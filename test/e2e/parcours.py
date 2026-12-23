@@ -2,7 +2,7 @@
 Chaque essai part d'un navigateur neuf et joue avec le doigt. Une erreur dans la console, un fichier manquant ou un texte absent le font échouer.
 """
 
-import json, os, re, sys, time, traceback
+import json, os, re, shutil, sys, time, traceback
 
 sys.path.insert(0, os.path.dirname(__file__))
 from kit import *
@@ -288,6 +288,8 @@ def ecrans(b, U):
         g = Game(b, U, w=w, h=h, out=OUT, init=partie({'levier': 3, 'signes': 1}))
 
         def voir(lieu, prises=True):
+            # les animations de l'interface suivent la vraie montre : on les termine avant de mesurer
+            g.js('document.getAnimations().forEach((a) => { try { a.finish(); } catch { a.cancel(); } }); void 0;')
             x = g.js(DEBORDE) + ([['hors écran', *q] for q in g.js(PRISES)] if prises else [])
             if x:
                 bad['%s, %s' % (nom, lieu)] = x
@@ -337,6 +339,14 @@ def sons(b, U):
     g.until("MT.play.level.value === 'levier'", 10)
     g.run(2)
     assert g.js('MT.audio.air()') == 'chantier', g.js('MT.audio.air()')
+    # chaque bruit demandé par le jeu existe, s'entend et ne sature pas
+    code = ''.join(open(os.path.join(d, f), encoding='utf-8').read() for d, _, l in os.walk(os.path.join(ROOT, 'src')) for f in l if f.endswith(('.ts', '.tsx')))
+    crete = g.js(
+        """(() => Object.fromEntries(Object.keys(MT.audio.S).map((k) => { let m = 0; for (const v of MT.audio.S[k]().getChannelData(0)) m = Number.isNaN(v) ? NaN : Math.max(m, Math.abs(v)); return [k, m]; })))()"""
+    )
+    assert all(0.3 < v < 0.95 for v in crete.values()), {k: v for k, v in crete.items() if not 0.3 < v < 0.95}
+    manque = {k for k in re.findall(r"sfx\(\s*'(\w+)'", code) if k not in crete}
+    assert not manque, manque
     g.press('Revenir à la boîte', 1.6)
     g.press('Réglages', 0.3)
     g.press('Musique', 0.2)
@@ -344,7 +354,7 @@ def sons(b, U):
     assert g.js('MT.settings.value.music === 0 && MT.settings.value.sfx === 0')
     g.open()
     assert g.js('MT.settings.value.music === 0'), 'le réglage doit être gardé'
-    return g, ''
+    return g, '%d bruits' % len(crete)
 
 
 def hors_ligne(b, U):
@@ -364,6 +374,43 @@ def hors_ligne(b, U):
     r = g.js("async () => (await Promise.all(['voix/fr/levier.m4a', 'voix/en/levier.m4a', 'fonts/hiero.woff2', 'icons/icon-180.png'].map((f) => fetch(f)))).every((r) => r.ok)")
     assert r, 'fichiers absents de la copie'
     g.errors[:] = [e for e in g.errors if 'ERR_INTERNET_DISCONNECTED' not in e]
+    return g, ''
+
+
+def mise_a_jour(b, U):
+    """Une nouvelle version publiée se propose d'elle-même sur l'accueil, et ne s'installe que si on la touche."""
+    d = os.path.join(OUT, 'site')
+    shutil.rmtree(d, ignore_errors=True)
+    shutil.copytree(DIST, d)
+    s = serve(d)
+    g = Game(b, 'http://127.0.0.1:%d/' % s.server_port, out=OUT, sw='allow', clock=False)
+
+    def attendre(x, n=60):
+        end = time.time() + n
+        while not g.js(x):
+            assert time.time() < end, x
+            time.sleep(0.3)
+
+    attendre("MT.offline.value === 'oui'")
+    f = os.path.join(d, 'sw.js')
+    t = open(f, encoding='utf-8').read()
+    open(f, 'w', encoding='utf-8').write(t.replace("KEY = 'mind-travel-", "KEY = 'mind-travel-suivante-"))
+    g.open()
+    attendre("[...document.querySelectorAll('.pied button')].some((x) => /Nouvelle version/.test(x.textContent))")
+    g.js('window.AVANT = 1; void 0;')
+    g.press('Nouvelle version')
+    end = time.time() + 40
+    while True:
+        try:
+            if g.p.evaluate("() => !globalThis.AVANT && globalThis.MT?.where.value === 'boite'"):
+                break
+        except Exception:
+            pass
+        assert time.time() < end, 'la nouvelle version ne se charge pas'
+        time.sleep(0.2)
+    k = g.js('caches.keys()')
+    assert len(k) == 1 and 'suivante' in k[0], k
+    s.shutdown()
     return g, ''
 
 
@@ -452,7 +499,7 @@ def budgets(b, U):
     return g, 'total %d Ko, code %d Ko, au plus %d dessins et %d triangles' % (poids, js, max(c for c, _ in dessin.values()), max(t for _, t in dessin.values()))
 
 
-ESSAIS = [premier_lancement, consignes_courtes, niveaux, reprise, bacs, decouvertes, langues, ecrans, aides, sons, hors_ligne, pannes, budgets]
+ESSAIS = [premier_lancement, consignes_courtes, niveaux, reprise, bacs, decouvertes, langues, ecrans, aides, sons, hors_ligne, mise_a_jour, pannes, budgets]
 if __name__ == '__main__':
     voulus = sys.argv[1:]
     ko = []

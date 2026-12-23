@@ -119,6 +119,15 @@ if (__KIND__ === 'pwa' && 'serviceWorker' in navigator && location.protocol !== 
       watch(r.installing ?? r.waiting);
       r.addEventListener('updatefound', () => watch(r.installing));
       if (r.active) offline.value = 'oui';
+      // une application posée sur l'écran d'accueil reste ouverte des jours : on demande la nouvelle version à l'ouverture, puis à chaque retour
+      let last = 0;
+      const ask = () => {
+        if (document.hidden || !r.active || Date.now() - last < 600000) return;
+        last = Date.now();
+        r.update().catch(() => {});
+      };
+      ask();
+      document.addEventListener('visibilitychange', ask);
     })
     .catch(() => {
       offline.value = 'non';

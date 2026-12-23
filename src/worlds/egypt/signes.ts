@@ -196,6 +196,8 @@ export class Signes extends Level {
       down: (p) => {
         this.last = p;
         this.near = 0;
+        this.grips++;
+        this.shown = false;
       },
       move: (p) => {
         if (!this.last) return;
@@ -214,6 +216,8 @@ export class Signes extends Level {
     };
   }
   private last: Vector3 | null = null;
+  /** Prises en main du jouet, et démonstration en cours : elle ne doit pas résoudre à la place du joueur. */ private grips = 0;
+  private shown = false;
 
   /* ---------- l'ombre ---------- */
   private gap() {
@@ -232,7 +236,7 @@ export class Signes extends Level {
     this.flame.rotation.z = Math.sin(t * 7) * 0.07;
     this.lamp.intensity = 38 + Math.sin(t * 13) * 3 + Math.sin(t * 7.3) * 3;
     if (this.toy && this.sign && this.shadow) {
-      if (!this.held && this.found) {
+      if (!this.held && this.found && !this.shown) {
         // assez près, le jouet finit le geste tout seul
         const g = this.gap();
         if (g < 0.42) {
@@ -252,7 +256,7 @@ export class Signes extends Level {
           warm = clamp(1 - g / 1.1);
         this.hollowMat.color.set('#67488a').lerp(tmp.set(C.soleil), warm * warm * 0.75);
         this.grelot.feel(g < 0.5 ? 'oh' : 'calme');
-        this.near = g < 0.13 ? this.near + dt : 0;
+        this.near = g < 0.13 && !this.shown ? this.near + dt : 0;
         if (this.near > 0.12) this.found();
       }
     }
@@ -302,8 +306,23 @@ export class Signes extends Level {
     const s = SIGNS[id];
     await this.reveal(id);
     this.near = 0;
-    this.demo = () =>
-      this.gesture(id === 'per' ? [V(0.4, 3.9, 3.4), V(0.4, 1.4, 3.4)] : [V(-1.5, 2.6, 3.4), V(1.5, 2.6, 3.4)], 1);
+    // la main tourne vraiment le jouet : l'ombre bouge, et l'on comprend
+    this.demo = async () => {
+      const flip = id === 'per',
+        a = flip ? this.pitch : this.yaw,
+        from = a.to,
+        grip = this.grips,
+        hand = this.gesture(flip ? [V(0.4, 3.9, 3.4), V(0.4, 1.4, 3.4)] : [V(-1.5, 2.6, 3.4), V(1.5, 2.6, 3.4)], 1);
+      await this.flow.wait(0.55);
+      if (this.grips === grip) {
+        this.shown = true;
+        a.to = from + (flip ? 0.55 : 0.8);
+      }
+      await this.flow.wait(1.15);
+      if (this.grips === grip) a.to = from;
+      await hand;
+      this.shown = false;
+    };
     await new Promise<void>((ok) => (this.found = ok));
     this.found = null;
     this.release();
