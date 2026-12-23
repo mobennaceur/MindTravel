@@ -40,7 +40,8 @@ ${
 <meta property="og:title" content="Mind Travel">
 <meta property="og:description" content="${DESC}">
 <meta property="og:url" content="${SITE}">
-<meta property="og:image" content="${SITE}icons/icon-512.png">
+<meta property="og:image" content="${SITE}icons/apercu.jpg">
+<meta name="twitter:card" content="summary_large_image">
 `
     : ''
 }<link rel="preload" href="fonts/grandstander-800.woff2" as="font" type="font/woff2" crossorigin>

@@ -1,18 +1,18 @@
 import XCTest
 
 /// Ce que fait une personne : elle ouvre la page dans Safari, suit les étapes que la page affiche, ouvre le jeu depuis son icône,
-/// crée son personnage, ferme le jeu et le retrouve. Le même téléphone est ensuite privé de réseau, puis passé en français.
+/// joue, change un réglage, ferme le jeu et le retrouve comme elle l'a laissé. Le même téléphone est ensuite privé de réseau, puis passé en français.
 final class Install: XCTestCase {
   let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
   let home = XCUIApplication(bundleIdentifier: "com.apple.springboard")
   let web = XCUIApplication(bundleIdentifier: "com.apple.webapp")
   let page = ProcessInfo.processInfo.environment["PAGE"] ?? "https://mobennaceur.github.io/MindTravel/"
-  let name = "Mind Travel"
+  let title = "Mind Travel"
 
   /// Les mots de la page, puis ceux des menus du téléphone, dans une langue.
-  struct Words { let begin, install, steps: String; let phone: [String] }
-  let en = Words(begin: "Begin", install: "Install on iPhone", steps: "On your Home Screen", phone: ["Share", "Add to Home Screen", "Add"])
-  let fr = Words(begin: "Commencer", install: "Installer sur l’iPhone", steps: "Sur l’écran d’accueil", phone: ["Partager", "Sur l’écran d’accueil", "Ajouter"])
+  struct Words { let install, steps: String; let phone: [String] }
+  let en = Words(install: "Install on iPhone", steps: "On your Home Screen", phone: ["Share", "Add to Home Screen", "Add"])
+  let fr = Words(install: "Installer sur l’iPhone", steps: "Sur l’écran d’accueil", phone: ["Partager", "Sur l’écran d’accueil", "Ajouter"])
   var count = 0
 
   // MARK: outils
@@ -71,7 +71,7 @@ final class Install: XCTestCase {
   }
   func open(_ query: String) { safari.launch(); safari.open(URL(string: page + query)!) }
   func openIcon() -> Bool {
-    let i = home.icons[name].firstMatch
+    let i = home.icons[title].firstMatch
     for k in 0..<6 {
       XCUIDevice.shared.press(.home)
       rest(1.5)
@@ -160,75 +160,64 @@ final class Install: XCTestCase {
 
   // MARK: essais
 
+  /// Touche la première pièce de la boîte, jusqu'à ce que le premier niveau donne sa consigne.
+  func play(_ tip: String) -> Bool {
+    for _ in 0..<4 {
+      web.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.83)).tap()
+      if text(web, tip).waitForExistence(timeout: 60) { return true }
+    }
+    return false
+  }
+
   func testInstall() throws {
     continueAfterFailure = true
     open("")
     guard let add = follow(en, "en", "") else { return }
     add.tap()
     rest(4)
-    let icon = home.icons[name]
+    let icon = home.icons[title]
     if !icon.waitForExistence(timeout: 6) { XCUIDevice.shared.press(.home); rest(2); home.swipeLeft(); rest(1) }
     guard icon.waitForExistence(timeout: 8) else { shot("sans-icone"); XCTFail("pas d'icône sur l'écran d'accueil"); return }
     shot("icone")
     icon.tap()
-    XCTAssertTrue(button(web, en.begin).waitForExistence(timeout: 150), "la version installée ne démarre pas")
-    rest(2)
+    XCTAssertTrue(button(web, "Settings").waitForExistence(timeout: 150), "la version installée ne démarre pas")
+    rest(3)
     shot("installe")
     XCTAssertFalse(button(web, en.install).exists, "la version installée propose encore de s'installer")
     say("ouvert depuis son icône, page \(web.webViews.firstMatch.frame), écran \(web.frame)")
 
-    // une partie commence
-    let field = web.webViews.textFields.firstMatch
-    XCTAssertTrue(reach(web, "Begin", button(web, "Skip")), "l'ouverture ne se lance pas")
-    rest(6)
-    shot("ouverture")
-    XCTAssertTrue(reach(web, "Skip", field, 40), "la création du personnage ne s'ouvre pas")
+    XCTAssertTrue(reach(web, "Settings", button(web, "Français")), "les réglages ne s'ouvrent pas")
+    XCTAssertTrue(reach(web, "Français", button(web, "Fermer")), "la langue ne change pas")
+    rest(1)
+    shot("reglages")
+    touch(web, button(web, "Fermer"))
     rest(2)
-    shot("creation")
-    for _ in 0..<3 where !((try? field.snapshot())?.value as? String ?? "").contains("Sami") {
-      touch(web, field)
-      rest(1.5)
-      web.typeText("Sami")
-      rest(0.8)
-    }
-    shot("clavier")
-    for k in ["Done", "selected", "checkmark", "Return", "return"] {
-      let b = web.buttons[k].firstMatch.exists ? web.buttons[k].firstMatch : web.keyboards.buttons[k].firstMatch
-      if b.exists && b.isHittable { b.tap(); rest(1); break }
-    }
-    XCTAssertTrue(reach(web, "Set off", text(web, "The Keeper"), 60), "la bibliothèque ne s'ouvre pas")
-    rest(3)
-    shot("gardienne")
-    for _ in 0..<12 where text(web, "The Keeper").exists { touch(web, button(web, "Next"), 4); rest(1) }
-    rest(1)
-    shot("bibliotheque")
-    let from = web.coordinate(withNormalizedOffset: CGVector(dx: 0.24, dy: 0.82)), to = web.coordinate(withNormalizedOffset: CGVector(dx: 0.24, dy: 0.72))
-    from.press(forDuration: 0.1, thenDragTo: to, withVelocity: .slow, thenHoldForDuration: 2)
-    rest(1)
-    shot("marche")
-    say("une partie est commencée dans la version installée")
+    XCTAssertTrue(play("Glisse la pierre"), "toucher la boîte ne lance pas le jeu")
+    rest(2)
+    shot("jeu")
+    say("un doigt sur la boîte, et le premier niveau commence")
     rest(25) // le temps que la copie hors ligne soit complète
 
     // fermer, rouvrir
     web.terminate()
     XCTAssertTrue(openIcon(), "l'icône ne se laisse pas toucher")
-    XCTAssertTrue(button(web, "Resume the journey").waitForExistence(timeout: 120), "la partie n'est pas retrouvée")
-    rest(2)
+    XCTAssertTrue(button(web, "Réglages").waitForExistence(timeout: 120), "le réglage n'est pas retrouvé")
+    rest(3)
     shot("retour")
-    say("fermé puis rouvert : la partie est là")
+    say("fermé puis rouvert : le jeu est comme on l'a laissé")
   }
 
   /// Le script coupe d'abord l'accès au site : tout doit venir de la copie gardée par le téléphone.
   func testOffline() throws {
     continueAfterFailure = true
     XCTAssertTrue(openIcon(), "l'icône ne se laisse pas toucher")
-    XCTAssertTrue(button(web, "Resume the journey").waitForExistence(timeout: 120), "le jeu ne s'ouvre pas sans réseau")
-    rest(1)
+    XCTAssertTrue(button(web, "Réglages").waitForExistence(timeout: 120), "le jeu ne s'ouvre pas sans réseau")
+    rest(2)
     shot("sans-reseau")
-    XCTAssertTrue(reach(web, "Resume the journey", button(web, "Notebook"), 60), "la partie ne reprend pas sans réseau")
-    rest(3)
+    XCTAssertTrue(play("Glisse la pierre"), "le jeu ne se lance pas sans réseau")
+    rest(2)
     shot("sans-reseau-partie")
-    say("sans réseau, le jeu s'ouvre et la partie reprend")
+    say("sans réseau, le jeu s'ouvre et se joue")
   }
 
   func testWords() throws { open("?mots"); _ = follow(fr, "fr", "?mots") }

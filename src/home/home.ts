@@ -4,7 +4,7 @@ import { type Object3D, Path, Shape, Vector3 } from 'three';
 import { Spring } from '../core/flow.ts';
 import { easeBack, easeOut } from '../core/math.ts';
 import { world } from '../worlds/index.ts';
-import { save } from '../game/state.ts';
+import { edit, save } from '../game/state.ts';
 import { Theatre } from '../game/theatre.ts';
 import { music, sfx, tone, warm } from '../sound/audio.ts';
 import { Baboon, Chick, Goose, Grelot, Hippo, type Toy } from '../toy/cast.ts';
@@ -96,6 +96,7 @@ export class Home extends Theatre {
       const t = this.add(new Tip(2.45, 2.35));
       t.put(0, TOP, -0.15).feel('joie', true);
       this.tip = t;
+      if (!S.best.fete) void this.crown(t);
     } else {
       const g = this.add(ghostTip());
       g.position.set(0, TOP + 0.04, 0.2);
@@ -109,9 +110,43 @@ export class Home extends Theatre {
     this.patience = this.first ? 2.2 : 5;
     this.demo = () => (next ? this.gesture([V(next.x + 0.3, next.y + next.h * 0.45, D)]) : Promise.resolve());
     music('boite');
-    warm(1);
+    warm(all ? 3 : 1);
   }
   private tip: Toy | null = null;
+  /** La première fois que tout est fini : la pointe dorée tombe du ciel et le quartier fait la fête. */
+  private async crown(t: Toy) {
+    edit((s) => {
+      s.best.fete = 1;
+    });
+    const y = t.root.position.y;
+    t.root.position.y = 40;
+    t.feel('peur', true);
+    await this.flow.wait(1.1);
+    sfx('tombe', { v: 0.5 });
+    await this.flow.tween(
+      0.55,
+      (k) => (t.root.position.y = y + 14 * (1 - k)),
+      (k) => k * k,
+    );
+    sfx('clac', { v: 1 });
+    sfx('boum', { v: 0.6 });
+    this.shake(12);
+    t.squash(-9);
+    t.feel('rire');
+    this.fx.shine(0, y + 1.2, 1.4, 26, 0.3);
+    this.letters.forEach((l, i) => {
+      l.s.v = i % 2 ? 4 : -4;
+      l.y.v = 3;
+    });
+    sfx('gagne', { v: 0.9 });
+    for (let i = 0; i < 4; i++) {
+      this.fx.party((i % 2 ? 1 : -1) * (1.2 + i * 0.7), 6 + i * 2.2, 2, 60);
+      this.grelot.push(i % 2 ? 4 : -4);
+      this.grelot.squash(5);
+      this.rooms.forEach((r) => (r.bump.v = 6));
+      await this.flow.wait(0.55);
+    }
+  }
 
   /* ---------- la pyramide ---------- */
   private build() {
