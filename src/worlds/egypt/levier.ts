@@ -61,7 +61,7 @@ export class Levier extends Level {
   private rel: Float32Array;
 
   constructor(o: LevelStart) {
-    super(['#1fb0c4', '#8fdcc9', '#ffe08f', '#ffb877'], { x: 0.05, y: 2.9, w: 9.9, h: 9.7 }, o);
+    super(['#1fb0c4', '#8fdcc9', '#ffe08f', '#ffb877'], { x: 0.28, y: 2.9, w: 10.6, h: 9.7 }, o);
     this.tune = 'chantier';
     const back = group();
     back.add(

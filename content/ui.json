@@ -1,12 +1,4 @@
 {
- "charger": {
-  "fr": "Toc, toc…",
-  "en": "Knock, knock…"
- },
- "ouvrir": {
-  "fr": "Ouvrir la boîte",
-  "en": "Open the box"
- },
  "niveau": {
   "fr": "Niveau {n} : {nom}",
   "en": "Level {n}: {nom}"
@@ -135,10 +127,6 @@
   "fr": "Ici, ta partie ne sera pas gardée.",
   "en": "Your progress won't be saved here."
  },
- "bientot": {
-  "fr": "Un autre monde arrive…",
-  "en": "Another world is coming…"
- },
  "record": {
   "fr": "Record {n}",
   "en": "Best {n}"
@@ -206,10 +194,6 @@
  "outil_u2": {
   "fr": "Lancer le bloc",
   "en": "Launch the block"
- },
- "relance": {
-  "fr": "L'image s'était arrêtée. On reprend !",
-  "en": "The picture had stopped. Here we go again!"
  },
  "panne": {
   "fr": "Le jeu n'a pas pu démarrer. Relance-le. Si cela recommence, mets ton appareil à jour.",

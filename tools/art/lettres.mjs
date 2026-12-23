@@ -10,7 +10,10 @@ for (const c of new Set('MINDTRAVEL')) {
     k = 1 / f.unitsPerEm;
   out[c] = {
     w: r(g.advanceWidth * k),
-    d: g.path.commands.map((q) => [q.type, ...[q.x1, q.y1, q.x2, q.y2, q.x, q.y].filter((v) => v !== undefined).map((v) => r(v * k))]),
+    d: g.path.commands.map((q) => [
+      q.type,
+      ...[q.x1, q.y1, q.x2, q.y2, q.x, q.y].filter((v) => v !== undefined).map((v) => r(v * k)),
+    ]),
   };
 }
 writeFileSync(new URL('../../content/lettres.json', import.meta.url), JSON.stringify(out) + '\n');

@@ -383,6 +383,8 @@ export class Signes extends Level {
   private async name() {
     this.table.visible = false;
     this.turner.clear();
+    // le sol jusqu'au bord : les signes en fuite courent devant
+    void this.frame({ y: 5.95, h: 14.8 }, 0.6);
     const c = this.add(at(bake(cartouche()), 0, this.frameY, WALL + 0.12)),
       door = portal();
     this.add(door.root);

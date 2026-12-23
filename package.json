@@ -1,15 +1,14 @@
 {
   "name": "mind-travel",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "MIND TRAVEL : voyage dans le temps, explore le monde, comprends l'humanité.",
+  "description": "Mind Travel : une boîte à jouets s'ouvre sur l'Égypte ancienne.",
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "content": "node tools/check-content.mjs",
     "test": "node --test test/*.test.ts",
     "build": "node tools/build.mjs",
-    "bake": "node tools/bake.mjs",
     "ios": "node tools/build.mjs && cap sync ios",
     "serve": "node tools/serve.mjs",
     "e2e": "python3 test/e2e/parcours.py",
@@ -31,7 +30,6 @@
     "@types/three": "^0.188.0",
     "esbuild": "^0.28.2",
     "prettier": "^3.10.3",
-    "three-mesh-bvh": "^0.10.1",
     "typescript": "^7.1.2"
   },
   "engines": {
