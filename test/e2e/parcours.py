@@ -165,7 +165,7 @@ def bacs(b, U):
     g.shot('bac-nil')
     # le marché : attraper le voleur, encore et encore
     g.play('marche', 0, True)
-    dehors = 'MT.dir.stage.booths.some(b=>Math.abs(MT.dir.stage.thief.root.position.y-b.y)<.35)'
+    dehors = 'MT.dir.stage.thief.root.visible&&MT.dir.stage.thief.root.scale.y>1.3'
     for _ in range(4):
         g.until(dehors, 12, 0.05)
         g.tap('s.thief.root.position.clone().add({x:0,y:1.3,z:.6})', after=0.5)

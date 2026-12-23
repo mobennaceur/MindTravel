@@ -195,7 +195,7 @@ def marche(g, t, rate=True):
         fini(g, t + 1, 30)
         return
     consigne(g, 'l4_voleur', 30)
-    dehors = 'MT.dir.stage.booths.some(b=>Math.abs(MT.dir.stage.thief.root.position.y-b.y)<.35)'
+    dehors = 'MT.dir.stage.thief.root.visible&&MT.dir.stage.thief.root.scale.y>1.3'
     if rate:  # on le laisse filer une fois
         g.until(dehors, 12, 0.05)
         g.run(1.6)

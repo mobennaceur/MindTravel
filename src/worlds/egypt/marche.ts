@@ -1237,13 +1237,17 @@ export class Marche extends Level {
     t.root.scale.setScalar(1.5);
     t.turn.set(0);
     this.say('l4_voleur');
+    // il surgit de derrière le comptoir comme un diable de sa boîte
+    const show = (k: number) => {
+      t.root.visible = k > 0.04;
+      t.root.scale.set(1.5, Math.max(0.05, 1.5 * k), 1.5);
+    };
+    show(0);
     let hits = 0,
       miss = 0,
       last = -1,
       up = false,
       hit: (() => void) | null = null;
-    const loot = group();
-    this.add(loot);
     this.grabs.push({
       at: () => t.root.position.clone().add(V(0, 1.3, 0.6)),
       r: 1.6,
@@ -1261,7 +1265,8 @@ export class Marche extends Level {
         x = XS[i]! - 0.85,
         y = YS[i]!,
         sp = free ? Math.min(2.4, 1 + hits * 0.09) : 1 + hits * 0.12;
-      t.put(x, y - 3.3, -0.15).feel('malin', true);
+      show(0);
+      t.put(x, y, -0.5).feel('malin', true);
       t.reach(0.4, 2.6, 0, 0);
       await this.flow.wait((0.35 + R() * 0.4) / sp);
       if (this.flow.over) return;
@@ -1276,7 +1281,7 @@ export class Marche extends Level {
           ok();
         };
         void this.flow
-          .tween(0.2 / sp, (k) => (t.root.position.y = y - 3.3 + 3.3 * k), easeBack)
+          .tween(0.2 / sp, show, easeBack)
           .then(() => {
             if (!got) {
               t.feel('rire');
@@ -1291,11 +1296,12 @@ export class Marche extends Level {
       if (this.flow.over) return;
       if (!got) {
         up = false;
-        await this.flow.tween(0.16, (k) => (t.root.position.y = y - 3.3 * k));
+        await this.flow.tween(0.16, (k) => show(1 - k));
         q.p.feel('fache');
         void this.flow.wait(0.8).then(() => q.p.feel('calme'));
         if (free && ++miss >= 3) {
           miss = hits = 0;
+          this.record(0, String);
           sfx('rate', { v: 0.5 });
           this.shake(5);
         }
@@ -1330,7 +1336,7 @@ export class Marche extends Level {
           void this.flow.wait(0.7).then(() => q.p.feel('calme').reach(0.18));
         });
       up = false;
-      await this.flow.tween(0.2, (k) => (t.root.position.y = y - 3.3 * k), easeOut);
+      await this.flow.tween(0.2, (k) => show(1 - k), easeOut);
       b.reachS.to = 0;
       void b.hop(this.flow, home.x, home.y, 0.8, 0.3, home.z);
       if (!free) await this.flow.wait(0.12);
@@ -1344,6 +1350,8 @@ export class Marche extends Level {
   private async caught() {
     const t = this.thief,
       b = this.baboon;
+    t.root.visible = true;
+    t.root.scale.setScalar(1.35);
     t.put(-7, LOW, 2.7).turn.set(1.2);
     t.feel('peur', true);
     t.reach(2.6);
