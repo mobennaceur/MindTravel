@@ -10,7 +10,7 @@ const CERT = ['etabli', 'hypothese', 'debattu', 'fiction'];
 const vars = (s) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join();
 const both = (o, w) => { if (typeof o?.fr !== 'string' || typeof o?.en !== 'string') { err(`${w} : il manque une langue`); return; } if (!w.startsWith('ui.nil_vide') && !w.startsWith('ui.apjc') && (!o.fr.trim() || !o.en.trim())) err(`${w} : texte vide`); if (vars(o.fr) !== vars(o.en)) err(`${w} : variables différentes (${vars(o.fr)} / ${vars(o.en)})`); for (const l of ['fr', 'en']) if (/[\u2013\u2014]/.test(o[l])) err(`${w}.${l} : tiret long`); };
 const walk = (o, w) => { if (!o || typeof o !== 'object') return; if ('fr' in o || 'en' in o) both(o, w); for (const k of Object.keys(o)) if (typeof o[k] === 'object') walk(o[k], `${w}.${k}`); };
-for (const [n, o] of Object.entries({ ui, facts, items, people, dialogues: dial, egypte: eg, voix, frise, mondes, domaines: dom })) walk(o, n);
+for (const [n, o] of Object.entries({ sources: src, ui, facts, items, people, dialogues: dial, egypte: eg, voix, frise, mondes, domaines: dom })) walk(o, n);
 
 /* faits et objets : source, degré de certitude, doute exprimé quand il y en a un */
 for (const [k, f] of Object.entries(facts)) { if (!CERT.includes(f.c)) err(`facts.${k} : certitude inconnue « ${f.c} »`); if (!dom[f.d]) err(`facts.${k} : domaine inconnu`); if (!f.src?.length) err(`facts.${k} : aucune source`); for (const s of f.src ?? []) if (!src[s]) err(`facts.${k} : source inconnue ${s}`); if (f.c !== 'etabli' && !f.doubt) err(`facts.${k} : incertain, mais le doute n'est pas expliqué`); if (f.c === 'fiction') err(`facts.${k} : une fiction n'est pas un savoir`); }

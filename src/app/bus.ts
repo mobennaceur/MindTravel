@@ -5,10 +5,10 @@ export interface Commands {
   begin(): void; resume(): void; create(name: string, look: unknown, outfit: number, gear: string): void; preview(look: unknown): void;
   travel(world: string): void; home(): void; title(): void; act(): void; guide(): void;
   lens(): void; lensMove(x: number, y: number): void; lensTake(): void; lensClose(): void;
-  lab(id: string): void; view(id: string | null): void; link(a: string, b: string): string | null; replay(id: string): void;
+  lab(id: string): void; view(id: string | null): void; link(a: string, b: string): string | null; replay(id: string): void; /** Croquis d'un indice, vu de près. Rend une image, ou rien si la scène n'est pas là. */ sketch(clue: string): string;
 }
 const no = () => {};
-export const cmd: Commands = { begin: no, resume: no, create: no, preview: no, travel: no, home: no, title: no, act: no, guide: no, lens: no, lensMove: no, lensTake: no, lensClose: no, lab: no, view: no, link: () => null, replay: no };
+export const cmd: Commands = { begin: no, resume: no, create: no, preview: no, travel: no, home: no, title: no, act: no, guide: no, lens: no, lensMove: no, lensTake: no, lensClose: no, lab: no, view: no, link: () => null, replay: no, sketch: () => '' };
 
 /** Où se trouve le joueur : change ce que l'interface propose. */
 export const where = signal<'titre' | 'creer' | 'biblio' | 'gizeh' | 'vide'>('vide');

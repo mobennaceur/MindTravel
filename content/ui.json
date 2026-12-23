@@ -1338,5 +1338,13 @@
  "nil_vers": {
   "fr": "Vers {x}",
   "en": "To {x}"
+ },
+ "tuto_but": {
+  "fr": "Perdu ? Touche l'objectif, en haut à gauche : une lueur t'emmène.",
+  "en": "Lost? Tap the goal, top left: a glow will lead the way."
+ },
+ "tuto_lent": {
+  "fr": "La Lentille montre ce qui est sûr, ce qu'on suppose et ce qui est inventé. Touche-la.",
+  "en": "The Lens shows what is certain, what we suppose and what is invented. Tap it."
  }
 }

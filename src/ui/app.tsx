@@ -45,7 +45,7 @@ function Lentille() {
   const l = lens.value; if (!l) return null; const mv = (e: PointerEvent) => { if (e.buttons || e.pointerType === 'touch') cmd.lensMove(e.clientX, e.clientY - (e.pointerType === 'touch' ? 70 : 0)); }; const c = l.card;
   return <div class="lent touch" onPointerDown={(e) => { (e.target as Element).setPointerCapture?.(e.pointerId); mv(e); }} onPointerMove={mv} onPointerUp={() => cmd.lensTake()}>
     <div class="cercle" style={{ left: `${l.x}px`, top: `${l.y}px`, width: `${l.r * 2}px`, height: `${l.r * 2}px` }} />
-    <div class="legende" aria-hidden="true">{['etabli', 'hypothese', 'debattu'].map((k) => <Cert key={k} c={k} />)}</div>
+    <div class="legende" aria-hidden="true">{['etabli', 'hypothese', 'debattu', 'fiction'].map((k) => <Cert key={k} c={k} />)}</div>
     {c ? <div class="fiche" onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}><Cert c={c.c} /><h3>{c.t}</h3><p>{c.x}</p><div class="rang" style={{ marginTop: '14px', justifyContent: 'flex-start' }}>{c.ana ? <button class="b plein" onClick={() => cmd.view('ana:' + c.id)}>{t('ana_renvoyer')}</button> : <button class="b trait" onClick={() => cmd.lensTake()}>{t(c.f ? (c.known ? 'note_deja' : 'noter') : 'ok')}</button>}</div></div> : <p class="aide">{l.hit ? <><Cert c={l.hit.c} /><br />{l.hit.t}</> : t('lent_aide')}</p>}
     <button class="rondb" style={{ position: 'absolute', top: 'var(--haut)', right: 'var(--cote)' }} onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()} onClick={() => cmd.lensClose()} aria-label={t('fermer')}><I n="fermer" /></button>
   </div>;

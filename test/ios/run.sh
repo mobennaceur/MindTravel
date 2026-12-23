@@ -14,5 +14,6 @@ while [ $SECONDS -lt $end ]; do
   grep -q 'MT::fin::' "$L" && break; sleep 0.4
 done
 kill $PID 2>/dev/null || true; [ "$n" -gt 0 ] || xcrun simctl io "$ID" screenshot "$OUT/captures/00-bloque.png" > /dev/null 2>&1 || true
-grep -q 'MT::fin::' "$L" || { echo "le parcours n'est pas allé au bout"; tail -30 "$L"; }
+grep -q 'MT::fin::' "$L" || { echo "le parcours n'est pas allé au bout"; tail -30 "$L" | cut -c1-400; }
+grep -E 'MT::panne|\[error\]|[Ee]rror' "$L" | sort -u | head -12 | cut -c1-400 || true
 node test/ios/rapport.mjs "$L" "$OUT/autocontrole.json"

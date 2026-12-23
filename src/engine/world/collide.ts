@@ -3,6 +3,7 @@ import { lerp } from '../core/math.ts';
 export interface Disc { k: 0; x: number; z: number; r: number; y0: number; y1: number; on?: boolean; tag?: string }
 export interface Slab { k: 1; x: number; z: number; hw: number; hd: number; c: number; s: number; y0: number; y1: number; on?: boolean; tag?: string }
 export interface Deck { x: number; z: number; hw: number; hd: number; c: number; s: number; ya: number; yb: number; on?: boolean }
+interface Step { i: number; j: number; y: number; g: number; f: number; up: Step | null; shut: boolean }
 const CELL = 5;
 export class Space {
   private cells = new Map<number, (Disc | Slab)[]>(); private big: (Disc | Slab)[] = []; decks: Deck[] = []; all: (Disc | Slab)[] = [];
@@ -28,7 +29,21 @@ export class Space {
       if (!hit) break;
     }
   }
+  /** Chemin à pied, sur une grille de 45 cm (recherche A*) : contourne murs, étals et eau. Mène au plus près quand le but est dans un obstacle. */
+  route(a: { x: number; y: number; z: number }, b: { x: number; z: number }, r = 0.32, others: { x: number; z: number; r: number }[] = [], limit = 16000): [number, number][] {
+    const S = 0.45, key = (i: number, j: number) => (i + 2000) * 4096 + j + 2000, done = new Map<number, Step>(), H: Step[] = [], left = (i: number, j: number) => Math.hypot(a.x + i * S - b.x, a.z + j * S - b.z);
+    const stand = (x: number, z: number, y: number) => { if (!this.inside(x, z)) return NaN; const g = this.ground(x, z, y); if (Math.abs(g - y) > 0.5) return NaN; const q = { x, y: g, z }; this.resolve(q, r); if (Math.abs(q.x - x) + Math.abs(q.z - z) > 0.03) return NaN; for (const o of others) if ((x - o.x) ** 2 + (z - o.z) ** 2 < (r + o.r) ** 2) return NaN; return g; };
+    const push = (n: Step) => { let k = H.push(n) - 1; while (k > 0) { const p = (k - 1) >> 1; if (H[p]!.f <= n.f) break; H[k] = H[p]!; k = p; } H[k] = n; }, pop = () => { const top = H[0]!, n = H.pop()!; if (H.length) { let k = 0; for (;;) { let c = k * 2 + 1; if (c >= H.length) break; if (c + 1 < H.length && H[c + 1]!.f < H[c]!.f) c++; if (H[c]!.f >= n.f) break; H[k] = H[c]!; k = c; } H[k] = n; } return top; };
+    const first: Step = { i: 0, j: 0, y: a.y, g: 0, f: left(0, 0), up: null, shut: false }; let best = first; done.set(key(0, 0), first); push(first);
+    for (let n = 0; H.length && n < limit; n++) {
+      const c = pop(); if (c.shut) continue; c.shut = true; if (left(c.i, c.j) < left(best.i, best.j)) best = c; if (left(best.i, best.j) < S * 0.75) break;
+      for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) { if (!di && !dj) continue; const i = c.i + di, j = c.j + dj, k = key(i, j), o = done.get(k); if (o?.shut) continue; const g = c.g + (di && dj ? 1.4142 : 1) * S; if (o && o.g <= g) continue; const y = o ? o.y : stand(a.x + i * S, a.z + j * S, c.y); if (Number.isNaN(y)) continue; const s: Step = { i, j, y, g, f: g + left(i, j), up: c, shut: false }; done.set(k, s); push(s); }
+    }
+    const P: [number, number, number][] = []; for (let c: Step | null = best; c; c = c.up) P.unshift([a.x + c.i * S, a.z + c.j * S, c.y]); const e = P[P.length - 1]!, ye = stand(b.x, b.z, e[2]); if (!Number.isNaN(ye) && left(best.i, best.j) < S) P.push([b.x, b.z, ye]);
+    const sees = (p: [number, number, number], q: [number, number, number]) => { const n = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 0.3); let y = p[2]; for (let i = 1; i <= n; i++) { y = stand(lerp(p[0], q[0], i / n), lerp(p[1], q[1], i / n), y); if (Number.isNaN(y)) return false; } return true; };
+    const out: [number, number][] = []; for (let i = 0; i < P.length - 1; ) { let j = Math.min(P.length - 1, i + 60); while (j > i + 1 && !sees(P[i]!, P[j]!)) j--; out.push([P[j]![0], P[j]![1]]); i = j; } return out;
+  }
   /** Vrai si le segment est libre à cette hauteur (caméra, chemin des habitants). */
-  clear(x0: number, z0: number, x1: number, z1: number, y: number, r = 0.15) { const n = Math.max(2, Math.ceil(Math.hypot(x1 - x0, z1 - z0) / 0.3)); for (let i = 1; i <= n; i++) { const q = { x: lerp(x0, x1, i / n), y, z: lerp(z0, z1, i / n) }, a = q.x, b = q.z; this.point(q, r); if (Math.abs(q.x - a) + Math.abs(q.z - b) > 1e-4) return i / n; } return 1; }
+  clear(x0: number, z0: number, x1: number, z1: number, y: number, r = 0.15, y1 = y) { const n = Math.max(2, Math.ceil(Math.hypot(x1 - x0, z1 - z0) / 0.3)); for (let i = 1; i <= n; i++) { const q = { x: lerp(x0, x1, i / n), y: lerp(y, y1, i / n), z: lerp(z0, z1, i / n) }, a = q.x, b = q.z; this.point(q, r); if (Math.abs(q.x - a) + Math.abs(q.z - b) > 1e-4) return i / n; } return 1; }
   private point(p: { x: number; y: number; z: number }, r: number) { const l = this.cells.get(this.key(Math.floor(p.x / CELL), Math.floor(p.z / CELL))); for (const g of [l, this.big]) if (g) for (const o of g) { if (o.on === false || p.y > o.y1 || p.y < o.y0 || o.tag === 'soft') continue; const dx = p.x - o.x, dz = p.z - o.z; if (o.k === 0) { if (dx * dx + dz * dz < (o.r + r) ** 2) { p.x += 1; return; } } else { const u = dx * o.c - dz * o.s, v = dx * o.s + dz * o.c; if (Math.abs(u) < o.hw + r && Math.abs(v) < o.hd + r) { p.x += 1; return; } } } }
 }

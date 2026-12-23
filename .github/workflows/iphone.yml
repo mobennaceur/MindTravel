@@ -7,13 +7,13 @@ on:
   workflow_dispatch:
     inputs:
       testflight: { description: 'Envoyer à TestFlight', type: boolean, default: false }
-      mac: { description: 'Autre machine, par exemple macos-26', type: string, default: '' }
+      mac: { description: 'Autre machine, par exemple macos-15-intel', type: string, default: '' }
 permissions: { contents: read }
 defaults: { run: { shell: bash } } # un échec au milieu d'un tube arrête la tâche
 concurrency: { group: "iphone-${{ github.ref }}", cancel-in-progress: true }
 jobs:
   compiler:
-    runs-on: ${{ inputs.mac || 'macos-15-intel' }}
+    runs-on: ${{ inputs.mac || 'macos-26' }} # la 3D demande une machine Apple : les Intel n'ont pas de carte graphique, WebGL n'y démarre pas
     timeout-minutes: 60
     permissions: { contents: write } # seulement pour la branche des images
     steps:

@@ -1,7 +1,7 @@
 /* Les missions de Gizeh. Chaque étape a un objectif, un lieu où guider, et un déroulé. La partie reprend toujours au début de l'étape en cours. */
 import { Vector3 } from 'three';
 import egypte from '../../../content/egypte.json';
-import { gain, game, goal, learn, open, place, setGoal, sub, top, wait } from '../../engine/game/play.ts';
+import { gain, game, goal, learn, open, place, setGoal, sub, top, tuto, wait } from '../../engine/game/play.ts';
 import { edit, save, world } from '../../engine/game/state.ts';
 import { t, tx, type Txt } from '../../engine/game/i18n.ts';
 import { sfx } from '../../engine/audio/audio.ts';
@@ -23,6 +23,7 @@ const meet = (who: string, id: string) => async (s: Giza) => { let go = false; s
 
 /* ---- Mission 1 ---- */
 const CLUES: [string, number, number, number, [number, number, number], [number, number, number]][] = [['piste', -33.7, -14.1, 0.5, [-35.0, 1.15, -12.3], [-33.4, 0.05, -14.0]], ['trace', -22.4, -14, 0.4, [-25.2, 1.75, -12.1], [-19.5, -0.4, -14.3]], ['jarres', -26.8, -11.2, 0.6, [-25.4, 1.5, -9.4], [-26.9, 0.2, -11.3]], ['orniere', -32.6, -15.2, 0.6, [-34.5, 1.05, -16.6], [-32.7, 0.0, -14.85]], ['poutre', -30, -17, 0.6, [-28.4, 1.6, -18.9], [-29.9, 0.1, -17]]];
+export const clueView = (id: string) => CLUES.find((c) => c[0] === id);
 async function clue(s: Giza, c: (typeof CLUES)[0]) { s.input.locked = true; const y = s.space.ground(c[1], c[2]); s.ghost = true; void s.cut([c[4][0], y + c[4][1], c[4][2]], [c[5][0], y + c[5][1], c[5][2]], 0.7, s.g.h > s.g.w ? 48 : 36); sfx('indice', { v: 0.4 }); let ok = false; game.value = { n: 'indice', s: { t: tx(E.clues[c[0]]!.t), x: tx(E.clues[c[0]]!.x), end: () => { ok = true; } } }; await s.until(() => ok); game.value = null; flag('i:' + c[0]); s.release(0.6); s.ghost = false; s.input.locked = false; }
 const M1: Step[] = [
   { id: 'kai', goal: 'o_kai', way: npcAt('kai'), run: meet('kai', 'kai_1') },
@@ -34,8 +35,8 @@ const M1: Step[] = [
   { id: 'essai', goal: 'o_essai', way: (s) => V(s, -33.8, -23), run: async (s) => { await trySpot(s, 'main:essai', -33.8, -23.2, { fr: 'Faire un essai', en: 'Run a trial' }, () => s.sub((end) => new SandLab(s.g, false, end))); learn('friction', 2); learn('sable', 2); } },
   { id: 'kai4', goal: 'o_kai4', way: npcAt('kai'), run: meet('kai', 'kai_4') },
   { id: 'levier', goal: 'o_levier', way: (s) => V(s, -32.4, -15.8), run: async (s) => { await trySpot(s, 'main:levier', -32.2, -15.7, { fr: 'Placer le levier', en: 'Place the lever' }, () => s.sub((end) => new LeverLab(s.g, false, end))); s.tilt = 0; s.placeSled(U0); learn('levier', 2); } },
-  { id: 'halage', goal: 'o_halage', way: npcAt('kai'), run: async (s) => { if (!has('ordre')) { await meet('kai', 'kai_5')(s); flag('ordre'); } let go = false; s.spot({ id: 'main:signal', at: V(s, -34.2, -13, 1.4), r: 2.6, verb: { fr: 'Donner le signal', en: 'Give the signal' }, on: () => { go = true; }, prio: 1 }); await s.until(() => go); s.unspot('main:signal'); await runHaul(s); await s.fade(async () => { s.atTop(); }); } },
-  { id: 'haut', goal: 'o_haut', way: npcAt('kai'), run: async (s) => { s.atTop(true); s.input.locked = true; const p = s.me.position; await s.cut([p.x - 3.4, p.y + 2.5, p.z - 2.6], [p.x + 30, p.y - 1.4, p.z + 12], 0.1, s.g.h > s.g.w ? 60 : 46); await s.cut([p.x - 2.2, p.y + 2.0, p.z - 1.8], [p.x + 30, p.y - 1.0, p.z + 14], 3.2, s.g.h > s.g.w ? 56 : 44); s.release(0.8); s.input.locked = false; await s.chat('kai', 'kai_6'); await s.forces(); learn('pente', 2); learn('friction', 2); for (const i of ['traineau', 'levier', 'ciseau']) gain(i); await s.fade(async () => { s.down(); }); } },
+  { id: 'halage', goal: 'o_halage', way: npcAt('kai'), run: async (s) => { if (!has('ordre')) { await meet('kai', 'kai_5')(s); flag('ordre'); } for (;;) { let go = false; s.spot({ id: 'main:signal', at: V(s, -34.2, -13, 1.4), r: 2.8, verb: { fr: 'Donner le signal', en: 'Give the signal' }, on: () => { go = true; }, prio: 1 }); await s.until(() => go); s.unspot('main:signal'); if (await runHaul(s)) break; } await s.fade(async () => { s.atTop(); }); } },
+  { id: 'haut', goal: 'o_haut', way: npcAt('kai'), run: async (s) => { s.atTop(true); s.input.locked = true; const p = s.me.position; await s.cut([p.x - 3.4, p.y + 2.5, p.z - 2.6], [p.x + 30, p.y - 1.4, p.z + 12], 0.1, s.g.h > s.g.w ? 60 : 46); await s.cut([p.x - 2.2, p.y + 2.0, p.z - 1.8], [p.x + 30, p.y - 1.0, p.z + 14], 3.2, s.g.h > s.g.w ? 56 : 44); s.release(0.8); s.input.locked = false; await s.chat('kai', 'kai_6'); await s.forces(); learn('pente', 2); learn('friction', 2); for (const i of ['traineau', 'levier', 'ciseau']) gain(i); await s.fade(async () => { s.descend(); }); } },
 ];
 /* ---- Mission 2 ---- */
 export const BLOCKS: { x: number; z: number; a: number; signs: ('kh' | 'w' | 'f')[]; flip: boolean; before?: 'crown' | 'falcon'; ok?: boolean }[] = [
@@ -68,9 +69,11 @@ export const setGoods = (g: Partial<Record<Good, number>>, sn: Good[]) => edit((
 /** Un lieu où s'arrêter pour une expérience ; on peut la quitter et y revenir. */
 async function trySpot(s: Giza, id: string, x: number, z: number, verb: Txt, play: () => Promise<boolean>) { for (;;) { let go = false; s.spot({ id, at: V(s, x, z, 1.1), r: 2.7, verb, on: () => { go = true; }, prio: 1 }); await s.until(() => go); s.unspot(id); if (await play()) return; } }
 
+/* ---- premiers conseils à Gizeh, une seule fois ---- */
+async function hints(s: Giza) { const tell = async (k: string, sec: number) => { if (save.value!.seen[k]) return; edit((q) => { q.seen[k] = 1; }); tuto.value = t(k); await s.sleep(sec); if (tuto.value === t(k)) tuto.value = null; }, calm = () => !s.input.locked && !s.staged && !place.value; await s.until(() => !!goal.value && calm()); await s.sleep(2.5); await s.until(calm); await tell('tuto_but', 6.5); await s.sleep(5); await s.until(calm); await tell('tuto_lent', 6.5); }
 /* ---- déroulé ---- */
 export async function runMissions(s: Giza) {
-  if (!world().mission) edit((q) => { q.worlds.egypte!.mission = 'm1'; q.worlds.egypte!.step = 0; }, true); s.setup(); if (!save.value!.seen.lentille) edit((q) => { q.seen.lentille = 1; });
+  if (!world().mission) edit((q) => { q.worlds.egypte!.mission = 'm1'; q.worlds.egypte!.step = 0; }, true); s.setup(); void hints(s).catch(() => {}); if (!save.value!.seen.lentille) edit((q) => { q.seen.lentille = 1; });
   while (world().mission && world().mission !== 'libre') {
     const m = world().mission!, L = MISSIONS[m]!, st = L[world().step]; if (world().step === 0) { await s.sleep(m === 'm1' ? 5.6 : 1.2); place.value = { t: t(m), x: '' }; void wait(4.2).then(() => { if (place.value?.t === t(m)) place.value = null; }); }
     if (st) { const g = () => setGoal(st.goal, st.vars?.()); s.regoal = () => { if (goal.value) goal.value = { text: t(st.goal, st.vars?.()), at: Date.now() }; }; g(); s.guide = () => st.way(s); await st.run(s); if (s.dead) throw new Stop(); edit((q) => { q.worlds.egypte!.step++; }, true); continue; }

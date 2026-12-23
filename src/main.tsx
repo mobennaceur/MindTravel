@@ -12,8 +12,10 @@ install.value = { ios, standalone, prompt: null };
 addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); const ev = e as Event & { prompt(): Promise<void> }; install.value = { ...install.value, prompt: () => { void ev.prompt(); install.value = { ...install.value, prompt: null }; } }; });
 
 mount(document.getElementById('ui')!);
-const dir = new Director(document.getElementById('jeu') as HTMLCanvasElement);
-void dir.boot().catch((e) => { console.error(e); const b = document.getElementById('panne'); if (b) b.hidden = false; });
+/** L'écran de panne donne la raison exacte, en petit : sans elle, personne ne peut aider le joueur. */
+const broken = (e: unknown) => { console.error('MT::panne::' + JSON.stringify(String((e as Error)?.message ?? e).slice(0, 300))); const b = document.getElementById('panne'); if (!b) return; b.hidden = false; const s = document.createElement('small'); s.textContent = String((e as Error)?.message ?? e).slice(0, 200); b.append(s); };
+let dir!: Director;
+try { dir = new Director(document.getElementById('jeu') as HTMLCanvasElement); void dir.boot().catch(broken); } catch (e) { broken(e); }
 
 /* Copie hors ligne : le navigateur garde tout le jeu, puis signale les nouvelles versions. */
 if (__KIND__ === 'pwa' && 'serviceWorker' in navigator && location.protocol !== 'file:') {

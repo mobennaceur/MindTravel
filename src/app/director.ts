@@ -60,7 +60,7 @@ export class Director {
     cmd.view = (id) => { if (id?.startsWith('ana:')) { const g = this.giza; this.closeLens(); void g?.sendHome(id.slice(4)); return; } this.view(id); };
     cmd.lab = (id) => this.once(() => this.lab(id));
     cmd.replay = () => this.once(async () => { const s = this.walker(); if (!s) return; await new Promise<void>((ok) => { s.input.locked = true; game.value = { n: 'forces', s: { end: () => { game.value = null; s.input.locked = false; ok(); } } }; }); });
-    cmd.link = (a, b) => this.link(a, b);
+    cmd.link = (a, b) => this.link(a, b); cmd.sketch = (c) => this.giza?.sketch(c) ?? '';
   }
   private walker() { return where.value === 'gizeh' ? this.giza : where.value === 'biblio' ? this.lib : null; }
 
