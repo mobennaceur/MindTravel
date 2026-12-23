@@ -38,7 +38,7 @@ function Dialogue() {
   if (!d) return null; const next = () => { if (d.choices) return; if (!full.current) { full.current = true; setN(9999); return; } sfx('touche', { v: 0.16 }); d.pick(0); }, w = PEOPLE[d.who];
   return <div class="dial touch" onClick={next} role="dialog" aria-live="polite">
     {w && <div class="qui">{tx(w.n)}<small>{tx(w.r)}</small></div>}<p aria-label={txt}>{txt.slice(0, d.choices ? 9999 : n)}<span style={{ opacity: 0 }} aria-hidden="true">{d.choices ? '' : txt.slice(n)}</span></p>
-    {d.choices ? <div class="choix">{d.choices.map((c, i) => <button key={c} class={d.leave && i === d.choices!.length - 1 ? 'quit' : ''} onClick={(e) => { e.stopPropagation(); d.pick(i); }}>{c}</button>)}</div> : <button class="suite" onClick={(e) => { e.stopPropagation(); next(); }} aria-label={t('ok')}><I n="suite" /></button>}
+    {d.choices ? <div class="choix">{d.choices.map((c, i) => <button key={c} class={d.leave && i === d.choices!.length - 1 ? 'quit' : ''} onClick={(e) => { e.stopPropagation(); d.pick(i); }}>{c}</button>)}</div> : <button class="suite" onClick={(e) => { e.stopPropagation(); next(); }} aria-label={t('suivant')}><I n="suite" /></button>}
   </div>;
 }
 function Lentille() {

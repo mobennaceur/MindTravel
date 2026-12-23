@@ -4,7 +4,7 @@ import { effect } from '@preact/signals';
 import { settings } from '../game/state.ts';
 import { clamp, rng } from '../core/math.ts';
 
-let ac: AudioContext | null = null, master: GainNode, bus: Record<'music' | 'sfx' | 'voice' | 'amb', GainNode>, verb: ConvolverNode, wet: GainNode; const cache = new Map<string, AudioBuffer>(); const R = rng(9);
+let ac: AudioContext | null = null, master: GainNode, bus: Record<'music' | 'sfx' | 'voice' | 'amb', GainNode>, verb: ConvolverNode, wet: GainNode, mwet: GainNode; const cache = new Map<string, AudioBuffer>(); const R = rng(9);
 export const audioReady = () => !!ac && ac.state === 'running';
 export function context() { return ac; }
 /** À appeler dans un geste de l'utilisateur : les navigateurs n'autorisent le son qu'après un toucher. */
@@ -13,10 +13,14 @@ export function unlock() {
   if (ac.state !== 'running') void ac.resume().catch(() => {});
   if (tune && !timer) { const n = tune; tune = null; music(n); }
 }
-export function setup(c: BaseAudioContext, out: AudioNode) { ac = c as AudioContext; master = c.createGain(); const comp = c.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 3; master.connect(comp).connect(out); const g = (v: number) => { const n = c.createGain(); n.gain.value = v; n.connect(master); return n; }; bus = { music: g(0.7), sfx: g(0.8), voice: g(1), amb: g(0.6) }; verb = c.createConvolver(); verb.buffer = room(2.8); wet = c.createGain(); wet.gain.value = 0.5; verb.connect(wet).connect(master); volumes(); }
-function volumes() { const s = settings.value; if (!ac) return; const t = ac.currentTime; bus.music.gain.setTargetAtTime(s.music * 0.62, t, 0.15); bus.sfx.gain.setTargetAtTime(s.sfx, t, 0.05); bus.amb.gain.setTargetAtTime(s.sfx * 0.55, t, 0.15); bus.voice.gain.setTargetAtTime(s.voice * 1.1, t, 0.05); }
+export function setup(c: BaseAudioContext, out: AudioNode) { ac = c as AudioContext; master = c.createGain(); const comp = c.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 3; master.connect(comp).connect(out); const g = (v: number) => { const n = c.createGain(); n.gain.value = v; n.connect(master); return n; }; bus = { music: g(0.7), sfx: g(0.8), voice: g(1), amb: g(0.6) }; verb = c.createConvolver(); verb.buffer = room(2.8); wet = c.createGain(); wet.gain.value = 0.5; verb.connect(wet).connect(master); mwet = c.createGain(); mwet.connect(verb); volumes(); }
+/** Musique : environ 8 dB sous la voix quand elle se tait, 17 dB dessous quand elle parle. Son écho suit le même niveau. */
+const MUSIC = 2, DUCKED = 0.75; const level = (v: number, k: number) => { for (const n of [bus.music, mwet]) n.gain.setTargetAtTime(v, ac!.currentTime, k); };
+function volumes() { const s = settings.value; if (!ac) return; const t = ac.currentTime; level(s.music * MUSIC, 0.15); bus.sfx.gain.setTargetAtTime(s.sfx, t, 0.05); bus.amb.gain.setTargetAtTime(s.sfx * 0.9, t, 0.15); bus.voice.gain.setTargetAtTime(s.voice * 1.1, t, 0.05); }
 effect(volumes);
 if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) void ac.suspend(); else void ac.resume(); });
+/* Après un appel ou un passage par une autre application, iOS attend un toucher pour rendre le son. */
+if (typeof document !== 'undefined') document.addEventListener('pointerdown', () => { if (ac && ac.state !== 'running') void ac.resume().catch(() => {}); }, { passive: true });
 
 /* ---------- fabrique d'échantillons ---------- */
 const SR = 32000;
@@ -62,7 +66,7 @@ export function ambience(l: Record<string, number>) { for (const a of amb) if (!
 
 /* ---------- musique : phrases écrites, enchaînées librement ---------- */
 type Tune = 'biblio' | 'gizeh' | 'nil' | 'halage' | 'calme' | null; let tune: Tune = null, nextAt = 0, bar = 0, timer = 0; const N = (m: number) => 440 * 2 ** ((m - 69) / 12);
-function note(b: AudioBuffer, at: number, v: number, w = 0.5, pan = 0) { const s = ac!.createBufferSource(); s.buffer = b; const g = ac!.createGain(); g.gain.value = v; let n: AudioNode = s.connect(g); if (pan) { const p = ac!.createStereoPanner(); p.pan.value = pan; n = n.connect(p); } n.connect(bus.music); if (w) { const q = ac!.createGain(); q.gain.value = w * settings.value.music; n.connect(q).connect(verb); } s.start(Math.max(at, ac!.currentTime)); }
+function note(b: AudioBuffer, at: number, v: number, w = 0.5, pan = 0) { const s = ac!.createBufferSource(); s.buffer = b; const g = ac!.createGain(); g.gain.value = v; let n: AudioNode = s.connect(g); if (pan) { const p = ac!.createStereoPanner(); p.pan.value = pan; n = n.connect(p); } n.connect(bus.music); if (w) { const q = ac!.createGain(); q.gain.value = w * 1.6; n.connect(q).connect(mwet); } s.start(Math.max(at, ac!.currentTime)); }
 const BIB = [[50, 57, 61, 64, 66], [47, 54, 59, 62, 66], [43, 55, 59, 62, 69], [45, 57, 59, 64, 69]], MB = [[74, 0, 78, 0, 81, 0, 76, 0], [0, 73, 0, 78, 0, 0, 74, 0], [81, 0, 0, 79, 0, 78, 0, 74], [0, 0, 76, 0, 71, 0, 69, 0], [86, 0, 81, 0, 0, 78, 0, 0]];
 const GIZ = [[38, 50, 57, 62, 57, 65], [38, 50, 57, 60, 57, 64], [36, 48, 55, 60, 55, 64], [41, 53, 57, 60, 57, 65]], MG: [number, number, number][][] = [[[74, 0, 2], [77, 2, 1], [76, 3, 1], [74, 4, 2]], [[69, 0, 1], [72, 1, 1], [74, 2, 3], [72, 5, 1]], [[81, 0, 2], [79, 2, 1], [77, 3, 1], [74, 4, 2]], [[77, 0, 1], [76, 1, 1], [72, 2, 2], [69, 4, 2]], [[74, 0, 3], [69, 3, 3]]];
 const NIL = [[43, 55, 59, 62, 67, 62], [40, 52, 59, 64, 67, 64], [45, 57, 60, 64, 69, 64], [38, 50, 57, 62, 66, 62]], MN: [number, number, number][][] = [[[79, 0, 3], [78, 3, 1], [74, 4, 2]], [[76, 0, 2], [74, 2, 1], [71, 3, 3]], [[83, 0, 2], [81, 2, 2], [79, 4, 2]], [[74, 0, 4]]];
@@ -73,12 +77,12 @@ function schedule() {
     else { const st = 0.5; len = st * 8; note(drum(70, 0.7, 0.3), t, 0.5, 0.2); note(drum(150, 0.4, 0.5), t + st * 2, 0.2, 0.2, 0.2); note(drum(70, 0.7, 0.3), t + st * 4, 0.5, 0.2); note(drum(150, 0.4, 0.5), t + st * 6, 0.2, 0.2, 0.2); note(drum(150, 0.4, 0.5), t + st * 7, 0.14, 0.2, 0.2); const L = [[110, 'o'], [146.8, 'e'], [130.8, 'o'], [110, 'e']] as const, [f, w] = L[bar % 4]!; note(voix(f, 0.95, w), t, 0.34, 0.35); note(voix(f * (bar % 2 ? 1.5 : 1.335), 0.8, 'o'), t + st * 4, 0.24, 0.4, 0.2); if (bar % 2 === 0) for (const [q, at] of [[50, 0], [57, 2], [62, 3], [57, 5]] as const) note(pluck(N(q), 0.6), t + at * st, 0.16, 0.3, -0.3); }
     nextAt += len; bar++; }
 }
-export function music(n: Tune, fade = 1.2) { if (n === tune) return; tune = n; if (!ac) return; const g = bus.music.gain, t = ac.currentTime; g.cancelScheduledValues(t); g.setTargetAtTime(0.0001, t, fade / 4); setTimeout(() => { if (!ac) return; nextAt = ac.currentTime + 0.25; bar = 0; volumes(); }, fade * 1000); clearInterval(timer); timer = setInterval(schedule, 250) as unknown as number; }
+export function music(n: Tune, fade = 1.2) { if (n === tune) return; tune = n; if (!ac) return; const t = ac.currentTime; for (const q of [bus.music, mwet]) { q.gain.cancelScheduledValues(t); q.gain.setTargetAtTime(0.0001, t, fade / 4); } setTimeout(() => { if (!ac) return; nextAt = ac.currentTime + 0.25; bar = 0; volumes(); }, fade * 1000); clearInterval(timer); timer = setInterval(schedule, 250) as unknown as number; }
 
 /* ---------- voix de la Gardienne ---------- */
 let speaking: AudioBufferSourceNode | null = null;
-export function hush() { try { speaking?.stop(); } catch { /* rien à couper */ } speaking = null; if (ac) bus.music.gain.setTargetAtTime(settings.value.music * 0.62, ac.currentTime, 0.4); }
+export function hush() { try { speaking?.stop(); } catch { /* rien à couper */ } speaking = null; if (ac) level(settings.value.music * MUSIC, 0.4); }
 /** Joue une réplique. Rend sa durée en secondes, ou 0 si la voix est coupée ou absente. */
-export async function speak(id: string): Promise<number> { hush(); if (!ac || settings.value.voice <= 0) return 0; try { const u = `voix/${settings.value.lang}/${id}.m4a`; let b = cache.get(u); if (!b) { const r = await fetch(u); if (!r.ok) return 0; b = await ac.decodeAudioData(await r.arrayBuffer()); cache.set(u, b); } hush(); const s = ac.createBufferSource(); s.buffer = b; s.connect(bus.voice); const w = ac.createGain(); w.gain.value = 0.22 * settings.value.voice; s.connect(w).connect(verb); s.start(); speaking = s; bus.music.gain.setTargetAtTime(settings.value.music * 0.24, ac.currentTime, 0.2); s.onended = () => { if (speaking === s) hush(); }; return b.duration; } catch { return 0; } }
+export async function speak(id: string): Promise<number> { hush(); if (!ac || settings.value.voice <= 0) return 0; try { const u = `voix/${settings.value.lang}/${id}.m4a`; let b = cache.get(u); if (!b) { const r = await fetch(u); if (!r.ok) return 0; b = await ac.decodeAudioData(await r.arrayBuffer()); cache.set(u, b); } hush(); const s = ac.createBufferSource(); s.buffer = b; s.connect(bus.voice); const w = ac.createGain(); w.gain.value = 0.22 * settings.value.voice; s.connect(w).connect(verb); s.start(); speaking = s; level(settings.value.music * DUCKED, 0.2); s.onended = () => { if (speaking === s) hush(); }; return b.duration; } catch { return 0; } }
 /** Pour les tests : rend un morceau hors temps réel. */
-export const _test = { schedule, S, AMB, setTune: (n: Tune) => { tune = n; nextAt = 0.1; bar = 0; } };
+export const _test = { schedule, setup, volumes, S, AMB, setTune: (n: Tune) => { tune = n; nextAt = 0.1; bar = 0; } };

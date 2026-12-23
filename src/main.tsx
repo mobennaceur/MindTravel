@@ -5,6 +5,7 @@ import { cmd, install, offline, update, where } from './app/bus.ts';
 import { flushNow, save, settings, set } from './engine/game/state.ts';
 import * as play from './engine/game/play.ts';
 import * as walk from './engine/world/walk.ts';
+import { _test as audio } from './engine/audio/audio.ts';
 
 declare const __KIND__: string;
 const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), standalone = matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true || __KIND__ === 'ios';
@@ -27,4 +28,4 @@ if (__KIND__ === 'pwa' && 'serviceWorker' in navigator && location.protocol !== 
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (reload) location.reload(); });
 }
 /** Accès pour les tests automatiques. */
-(globalThis as unknown as Record<string, unknown>).MT = { dir, cmd, where, save, settings, set, play, walk, install, offline };
+(globalThis as unknown as Record<string, unknown>).MT = { dir, cmd, where, save, settings, set, play, walk, install, offline, audio };

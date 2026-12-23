@@ -95,7 +95,7 @@ def mission3(b, U):
     for r in (0, 1, -1): T(1, r)
     assert G()['ok'], G(); g.shot('barge'); g.tap('Partir', 2.5); g.until("MT.play.game.value?.s.ask", 15); g.tap('Hisser la voile'); g.until("MT.play.game.value?.s.msg === 'nil_rate_n'", 30); g.tap('Amener la voile'); _sail(g, False); g.until("MT.save.value.worlds.egypte.step === 7", 15); g.run(1); assert g.know('levier') == 3 and g.know('vent') == 2 and g.know('poussee') == 2
     g.path((1.2, -11.7)); g.act('main:pousser', 5); assert g.step() == ('m3', 7); g.path((-1, -10.6), (-5, -10.2)); g.act('main:jarre', 13); assert g.step() == ('m3', 8) and g.know('friction') == 3, g.state(); g.path((-2, -9), (0.4, -7)); g.act('v_parler:merer'); g.talk(); g.run(9); assert g.step() == ('libre', 0) and g.js("MT.save.value.worlds.egypte.done") == ['m1', 'm2', 'm3']; assert len(g.js("MT.save.value.museum")) == 5
-    g.path((-2, -3), (-1, 8), (1.6, 18.6)); g.act('v_ouvrir:retour', 1.6); g.until("MT.where.value === 'biblio' && !!MT.play.dial.value", 30); g.talk(); g.shot('retour'); return g
+    g.path((-2, -3), (-1, 8), (2.2, 19)); g.act('v_ouvrir:retour', 1.6); g.until("MT.where.value === 'biblio' && !!MT.play.dial.value", 30); g.talk(); g.shot('retour'); return g
 
 def anachronismes(b, U):
     """Les cinq objets hors de leur temps : repérés de près, vus à la Lentille, rangés dans la frise et le musée."""
@@ -157,12 +157,18 @@ def ecrans(b, U):
         assert not g.errors, g.errors; g.close()
     assert not fails, '\n'.join(fails[:40]); return None
 
+def sons(b, U):
+    """Chaque bruit et chaque musique, rendus hors temps réel : ni silence, ni saturation, des niveaux proches."""
+    g = Game(b, U, out=OUT, clock=False); R = g.js("""(async () => { const A = MT.audio, out = { S: {}, M: {} }, lv = (L) => { let p = 0, e = 0, n = 0; for (const d of L) for (const v of d) { if (!Number.isFinite(v)) return { bad: true }; p = Math.max(p, Math.abs(v)); e += v * v; n++; } return { p, r: 10 * Math.log10(e / n + 1e-12) }; };
+      const off = () => { const c = new OfflineAudioContext(2, 44100 * 26, 44100); Object.defineProperty(c, 'state', { get: () => 'running' }); return c; }; let c = off(); A.setup(c, c.destination); for (const [k, f] of [...Object.entries(A.S), ...Object.entries(A.AMB)]) out.S[k] = { ...lv([f().getChannelData(0)]), s: f().duration };
+      for (const n of ['biblio', 'gizeh', 'nil', 'halage', 'calme']) { c = off(); A.setup(c, c.destination); A.volumes(); A.setTune(n); for (let t = 0.3; t < 25; t += 1) void c.suspend(t).then(() => { A.schedule(); void c.resume(); }); A.schedule(); const b = await c.startRendering(); out.M[n] = lv([b.getChannelData(0), b.getChannelData(1)]); } return out; })()"""); quiet = [k for k, v in R['S'].items() if v.get('bad') or v['p'] < 0.05 or v['p'] > 1]; assert not quiet, quiet; print('   ' + ' ; '.join('%s %.0f dB, crête %.2f' % (k, v['r'], v['p']) for k, v in R['M'].items())); M = R['M'].values(); assert all(not v.get('bad') and v['p'] < 1 and -32 < v['r'] < -14 for v in M), R['M']; return g
+
 def budgets(b, U):
     """Poids, triangles et appels de dessin : ce qu'un téléphone de cinq ans tient sans chauffer."""
-    D = os.path.join(ROOT, 'dist', 'pwa'); size = sum(os.path.getsize(os.path.join(r, f)) for r, _, F in os.walk(D) for f in F) / 1024; js = sum(os.path.getsize(os.path.join(r, f)) for r, _, F in os.walk(D) for f in F if f.endswith('.js')) / 1024; g = Game(b, U, out=OUT); g._r = lambda: g.js("(() => { MT.dir.g._draw(); const i = MT.dir.g.r.info.render; return [i.calls, i.triangles]; })()"); R = {'titre': g._r()}; g.newcomer(); R['bibliothèque'] = g._r(); g.giza(mission='m1', step=1, pos=[-33.4, 2.6, -8.4]); R['traîneau'] = g._r(); g.js("(() => { const s = MT.dir.giza; s.warp(-12, 0, -1.6); })()"); g.run(0.6); R['marché'] = g._r(); t = g.js("(() => { const g = MT.dir.g, n = 60, a = performance.now(); return n; })()"); print('   poids %d Ko, code %d Ko ;' % (size, js), ' ; '.join('%s %d appels %d k triangles' % (k, v[0], v[1] / 1000) for k, v in R.items()))
+    D = DIST; size = sum(os.path.getsize(os.path.join(r, f)) for r, _, F in os.walk(D) for f in F) / 1024; js = sum(os.path.getsize(os.path.join(r, f)) for r, _, F in os.walk(D) for f in F if f.endswith('.js')) / 1024; g = Game(b, U, out=OUT); g._r = lambda: g.js("(() => { MT.dir.g._draw(); const i = MT.dir.g.r.info.render; return [i.calls, i.triangles]; })()"); R = {'titre': g._r()}; g.newcomer(); R['bibliothèque'] = g._r(); g.giza(mission='m1', step=1, pos=[-33.4, 2.6, -8.4]); R['traîneau'] = g._r(); g.js("(() => { const s = MT.dir.giza; s.warp(-12, 0, -1.6); })()"); g.run(0.6); R['marché'] = g._r(); t = g.js("(() => { const g = MT.dir.g, n = 60, a = performance.now(); return n; })()"); print('   poids %d Ko, code %d Ko ;' % (size, js), ' ; '.join('%s %d appels %d k triangles' % (k, v[0], v[1] / 1000) for k, v in R.items()))
     assert size < 4096, 'poids total %d Ko' % size; assert js < 1200 or js > 4000, 'code %d Ko' % js; assert all(v[0] < 150 and v[1] < 950000 for v in R.values()), R; return g
 
-ALL = [ouverture, mission1, mission2, mission3, anachronismes, reprise, sauvegarde, horsligne, langues, simplifiees, ecrans, budgets]
+ALL = [ouverture, mission1, mission2, mission3, anachronismes, reprise, sauvegarde, horsligne, langues, simplifiees, ecrans, sons, budgets]
 if __name__ == '__main__':
     want = sys.argv[1:]; bad = 0
     with sync_playwright() as p:

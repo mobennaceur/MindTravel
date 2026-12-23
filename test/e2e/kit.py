@@ -4,6 +4,7 @@ import functools, http.server, json, os, threading, time
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+DIST = os.environ.get('MT_DIST', os.path.join(ROOT, 'dist', 'pwa'))
 TYPES = {'.webmanifest': 'application/manifest+json', '.js': 'text/javascript', '.m4a': 'audio/mp4', '.woff2': 'font/woff2', '.webp': 'image/webp'}
 LOOK = {'sex': 'm', 'skin': '#9a6844', 'hair': 'court', 'hairColor': '#1a1310', 'eyes': '#3a2417', 'top': 'veste', 'topColor': '#2f5b6b', 'bottom': 'pantalon', 'bottomColor': '#5f5342', 'shoes': 'bottes', 'bag': 'sacoche', 'bagColor': '#7c5231', 'accent': '#7a4b2a'}
 
@@ -12,7 +13,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 
 def serve(folder=None):
-    s = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler, directory=folder or os.path.join(ROOT, 'dist', 'pwa')))
+    s = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler, directory=folder or DIST))
     threading.Thread(target=s.serve_forever, daemon=True).start(); return s
 
 def browser(p, name=None):
@@ -31,7 +32,7 @@ class Game:
         self.open()
     def _console(self, m):
         if 'texte manquant' in m.text: self.missing.append(m.text)
-        elif m.type == 'error' and 'Failed to load resource' not in m.text: self.errors.append(m.text)
+        elif (m.type == 'error' and 'Failed to load resource' not in m.text) or 'éclairage précalculé ignoré' in m.text: self.errors.append(m.text)
         elif m.type == 'warning' and not any(k in m.text for k in ('GPU stall', 'GL Driver', 'Service Worker registration blocked', 'swiftshader', 'SwiftShader')): print('   [page]', m.text[:300])
     def open(self, url=None):
         """Ouvre la page et attend l'écran titre. L'horloge est ensuite figée : elle n'avance que par run()."""

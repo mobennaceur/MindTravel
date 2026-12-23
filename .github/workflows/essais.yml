@@ -1,0 +1,27 @@
+name: Essais
+# Joue le jeu entier dans deux navigateurs : Chromium (Android, ordinateur) et WebKit (le moteur de Safari).
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md']
+  workflow_dispatch:
+permissions: { contents: read }
+defaults: { run: { shell: bash } }
+concurrency: { group: 'essais-${{ github.ref }}', cancel-in-progress: true }
+jobs:
+  parcours:
+    strategy: { fail-fast: false, matrix: { navigateur: [chromium, webkit] } }
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci && npm run build
+      - run: pip install playwright && python3 -m playwright install --with-deps ${{ matrix.navigateur }}
+      - name: Jouer le jeu de bout en bout
+        run: python3 test/e2e/parcours.py
+        env: { MT_BROWSER: '${{ matrix.navigateur }}', MT_OUT: build/essais }
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: 'essais-${{ matrix.navigateur }}', path: build/essais }

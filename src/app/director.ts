@@ -39,7 +39,8 @@ export class Director {
 
   async boot() {
     const light = fetch('data/gizeh.ao').then((r) => (r.ok ? r.arrayBuffer() : null)).then((b) => (b ? new Uint8Array(b) : null)).catch(() => null);
-    await Promise.all([loadDetail('tex/detail.webp'), document.fonts.load('20px Glyphic', 'Aé'), document.fonts.load('17px Atkinson', 'Aé'), signFont(), recover()]); this.bake = await light;
+    const fonts = Promise.allSettled([document.fonts.load('20px Glyphic', 'Aé'), document.fonts.load('17px Atkinson', 'Aé'), signFont()]); // une police absente ne doit pas empêcher de jouer
+    await Promise.all([loadDetail('tex/detail.webp').catch(() => loadDetail('tex/detail.webp')), fonts, recover()]); this.bake = await light;
     this.lib = new LibraryStage(this.g, this.input); await this.g.show(this.lib); this.lib.setMode('titre'); this.g.draw(); this.g.start(); where.value = 'titre'; veil.value = false;
   }
 
