@@ -21,6 +21,9 @@ jobs:
       - uses: actions/setup-node@v7
         with: { node-version: 24, cache: npm }
       - run: npm ci && npm run ios
+      - name: Carte son virtuelle # ces machines n'en ont pas, et WebKit ferme son processus graphique dès que le jeu y ouvre le son
+        continue-on-error: true
+        run: brew install --cask blackhole-2ch && sudo killall coreaudiod && sleep 8 && system_profiler SPAudioDataType | grep -iE "blackhole|default"
       - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_[0-9]*.app | grep -vi beta | sort -V | tail -1)" && xcodebuild -version
       - name: Compiler pour le simulateur
         run: mkdir -p build && xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build/sim CODE_SIGNING_ALLOWED=NO build | tee build/simulateur.log | tail -40

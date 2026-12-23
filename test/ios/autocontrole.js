@@ -137,7 +137,7 @@
       if (!MT.save.value) {
         MT.cmd.begin();
         await wait(2500);
-        note('son', true, MT.audio._test.state());
+        note('son', true, MT.audio.state());
         await vue('ouverture');
         document.querySelector('.passer')?.click();
         note('création du personnage', await until(() => MT.where.value === 'creer', 90000));
@@ -203,7 +203,12 @@
   };
   for (const [k, f] of Object.entries(steps)) {
     if (S.done.includes(k)) continue;
-    await f();
+    try {
+      await f();
+    } catch (e) {
+      note('étape ' + k, false, String((e && (e.stack || e)) || 'erreur').slice(0, 300));
+      break; // inutile d'attendre la fin du délai
+    }
     S.done.push(k);
     keep();
   }
