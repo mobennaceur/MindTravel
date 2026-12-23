@@ -96,29 +96,61 @@ export function camel(m: Mesher) {
     )
     .pop();
 }
+/** Pièce d'or frappée d'une chouette, à la manière d'Athènes : c'est ce que copient les premières monnaies d'Égypte. */
 export function coin(m: Mesher, r = 0.5) {
-  m.color('#e9b949')
-    .mat('metal')
+  const h = r * 0.17,
+    /* relief : x vers la droite, y vers le haut de la pièce, e l'épaisseur au-dessus du champ */
+    bump = (x: number, y: number, rx: number, ry: number, e: number, a = 0, seg = 14) =>
+      m
+        .push()
+        .move(x * r, h * 0.86, -y * r)
+        .rotY(a)
+        .ball(rx * r, e * r, ry * r, seg, 7)
+        .pop();
+  m.color('#d9a336')
+    .mat('metal', 5)
     .push()
     .rotX(Math.PI / 2)
+    .scale(1, 1, 0.96)
     .lathe(
       [
         [0.001, 0],
-        [r * 0.9, 0],
-        [r, 0.02],
-        [r, 0.09],
-        [r * 0.9, 0.11],
-        [r * 0.84, 0.09],
-        [0.001, 0.09],
-      ].map(([a, b]) => [a!, b! * r * 2] as const),
-      34,
+        [r * 0.93, 0],
+        [r * 0.99, h * 0.22],
+        [r, h * 0.6],
+        [r * 0.96, h * 0.95],
+        [r * 0.9, h],
+        [r * 0.84, h * 0.86],
+        [0.001, h * 0.86],
+      ],
+      44,
     );
-  m.color('#f6d27a')
-    .move(0, 0.09 * r * 2, 0)
-    .ball(r * 0.36, r * 0.1, r * 0.46, 14, 7);
-  m.color('#c98f2c')
-    .move(0, r * 0.09, r * 0.12)
-    .ball(r * 0.12, r * 0.05, r * 0.15, 9, 5);
+  m.color('#deaa3f');
+  bump(0.08, -0.12, 0.27, 0.44, 0.075, -0.2, 20);
+  bump(0.02, 0.34, 0.27, 0.23, 0.085, 0, 20);
+  m.color('#c58a26');
+  bump(0.2, -0.16, 0.12, 0.38, 0.095, -0.26, 16);
+  for (const x of [-0.09, 0.13]) {
+    m.color('#edc05a');
+    bump(x, 0.37, 0.1, 0.1, 0.105, 0, 16);
+    m.color('#7a4d10');
+    bump(x, 0.37, 0.045, 0.045, 0.118, 0, 10);
+  }
+  m.color('#edc05a');
+  bump(0.02, 0.25, 0.028, 0.075, 0.125, 0, 8);
+  m.color('#deaa3f');
+  for (const x of [-0.04, 0.12]) {
+    bump(x, -0.6, 0.04, 0.12, 0.07, 0, 8);
+    bump(x - 0.03, -0.71, 0.09, 0.032, 0.06, 0, 8);
+  }
+  /* rameau d'olivier */
+  bump(-0.52, 0.34, 0.02, 0.26, 0.045, -0.5, 8);
+  for (const [x, y, a] of [
+    [-0.6, 0.5, 0.5],
+    [-0.42, 0.46, -1.1],
+    [-0.6, 0.3, 0.9],
+  ] as const)
+    bump(x, y, 0.042, 0.13, 0.05, a, 10);
   m.pop();
 }
 export function wheel(m: Mesher, R = 0.5) {
@@ -217,23 +249,37 @@ export function maize(m: Mesher, L = 0.24) {
         .ball(L * 0.044, L * 0.046, L * 0.044, 6, 4)
         .pop();
     }
-  for (let i = 0; i < 5; i++) {
-    const a = (i / 5) * TAU;
-    m.color('#8aa34c', 0.1).push().rotY(a);
+  /* spathes : elles tiennent à la base, épousent l'épi, puis s'ouvrent */
+  m.color('#7d9440')
+    .mat('flat')
+    .push()
+    .move(0, -L * 0.14, 0)
+    .cyl(L * 0.045, L * 0.07, L * 0.18, 8, { bottom: true })
+    .pop();
+  for (let i = 0; i < 6; i++) {
+    const k = i % 2 ? 0.74 : 1;
+    m.color(i % 2 ? '#9db35c' : '#84a047', 0.1)
+      .push()
+      .rotY((i / 6) * TAU + 0.3);
     m.loft(
       [
-        [0.02, 0],
-        [0.24, 0.22],
-        [0.3, 0.52],
-        [0.16, 0.86],
-      ].map(
-        ([x, y]) =>
-          [
-            [x! * L, y! * L, -0.1 * L * (1.1 - y!)],
-            [x! * L * 1.12, y! * L, 0],
-            [x! * L, y! * L, 0.1 * L * (1.1 - y!)],
-          ] as V3[],
-      ),
+        [0.05, -0.02, 0.1],
+        [0.17, 0.1, 0.16],
+        [0.2, 0.28, 0.165],
+        [0.24, 0.46, 0.14],
+        [0.33, 0.62, 0.09],
+        [0.47, 0.73, 0.01],
+      ].map(([x, y, w]) => {
+        const X = x! * L * (0.94 + 0.06 * k),
+          Y = y! * L * k;
+        return [
+          [X * 0.8, Y, -w! * L],
+          [X * 0.96, Y, -w! * L * 0.5],
+          [X * 1.02, Y, 0],
+          [X * 0.96, Y, w! * L * 0.5],
+          [X * 0.8, Y, w! * L],
+        ] as V3[];
+      }),
       { twoSided: true },
     ).pop();
   }
@@ -332,13 +378,18 @@ export function model(id: string): Group {
     case 'ciseau':
       return add((m) => {
         m.push()
-          .scale(2.6)
+          .move(0.02, 0, 0.13)
+          .rotY(-0.45)
+          .rotZ(0.42)
+          .rotX(1.05)
+          .scale(3.3)
           .call(() => E.chiselTool(m))
           .pop();
         m.push()
-          .move(0.05, 0, 0.24)
-          .rotZ(1.4)
-          .scale(1.6)
+          .move(0.02, 0, -0.1)
+          .rotY(-0.45)
+          .rotZ(0.95)
+          .scale(1.75)
           .call(() => E.mallet(m))
           .pop();
       });

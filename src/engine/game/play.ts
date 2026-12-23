@@ -54,6 +54,7 @@ export interface Who {
   c: string;
   x?: Txt;
   src?: string[];
+  /** Mission après laquelle sa biographie rejoint le musée, pour ceux que l'on ne rencontre pas. */ after?: string;
 }
 export const FACTS = facts as unknown as Record<string, Fact>,
   ITEMS = items as unknown as Record<string, Item>,
@@ -235,11 +236,15 @@ export interface GlassInfo {
   ana?: boolean;
   tr?: boolean;
   known?: boolean;
+  /** Phrase fausse que le joueur cherche à réfuter, s'il y en a une. */
+  pr?: string;
 }
 export const lens = signal<{ x: number; y: number; r: number; hit: GlassInfo | null; card: GlassInfo | null } | null>(
   null,
 );
 export const lensAlert = signal(false);
+/** Phrase fausse en cours : ce qu'elle dit, et ce qui la contredit dans le décor. */
+export const claim = signal<{ text: string; hint: string; hit: string[]; ok: boolean } | null>(null);
 /* ---- jeu en cours (expérience, énigme) : l'interface propre à chacun ---- */
 export const game = signal<{ n: string; s: Record<string, unknown> } | null>(null);
 export const tuto = signal<string | null>(null);

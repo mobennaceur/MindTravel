@@ -19,20 +19,20 @@ Aucune notification, aucune récompense quotidienne, aucune perte en cas d'absen
 ## Parcours du joueur
 
 1. Écran titre, choix de la langue, proposition d'installer le jeu sur l'iPhone.
-2. Ouverture : la bibliothèque, ses portes, la voix de la Gardienne. Elle peut être passée, et revue plus tard.
+2. Ouverture : la bibliothèque, ses portes, la voix de la Gardienne. Elle peut être passée.
 3. Création de l'explorateur : prénom, silhouette, peau, yeux, coiffure, tenue, sac. L'équipement change l'apparence, sans effet sur les règles.
 4. Premiers pas dans la bibliothèque : marcher, regarder, ouvrir une porte.
 5. Arrivée à Gizeh, première mission, premier usage de la Lentille.
 6. Retour à la bibliothèque, qui a changé.
-7. Exploration libre : objets hors de leur temps, conversations, laboratoire.
+7. Après les trois missions : cinq phrases fausses à réfuter, objets hors de leur temps, conversations, laboratoire.
 
 ## La bibliothèque
 
-Une rotonde de nuit, huit portes bâties chacune dans la matière de sa civilisation. La table centrale ouvre la carte du monde ; les socles, le musée ; le pupitre, le laboratoire ; la voûte, le ciel des savoirs. Une seule porte s'ouvre pour l'instant. Les sept autres disent ce qui se prépare et restent fermées.
+Une rotonde de nuit, huit portes bâties chacune dans la matière de sa civilisation. La table centrale ouvre la carte du monde ; le cadran solaire, la frise du temps ; le pupitre, le journal ; l'établi, le laboratoire ; les socles, le musée ; la voûte, le ciel des savoirs. Une seule porte s'ouvre pour l'instant. Les sept autres disent ce qui se prépare et restent fermées.
 
 ## L'Égypte : Gizeh, an 27 de Khéops
 
-La saison est celle de la crue, documentée par le journal de Merer. Le joueur parcourt le port, le marché, la boulangerie, les silos, le chantier et la rampe. Une trentaine d'habitants nommés ou anonymes travaillent, se reposent, commentent son passage. L'équipe de halage compte quarante hommes.
+La saison est celle de la crue, documentée par le journal de Merer. Le joueur parcourt le port, le marché, la boulangerie, les silos, le chantier et la rampe. 26 habitants, dont 12 portent un nom, travaillent, se reposent et commentent son passage. L'équipe de halage compte 40 hommes, et trois autres équipes tirent au loin.
 
 ### Mission 1 : le mystère des bâtisseurs
 
@@ -64,6 +64,14 @@ La saison est celle de la crue, documentée par le journal de Merer. Le joueur p
 
 *Ce qui se réutilise.* Le levier, le signe de la voile et le sable humide.
 
+### Après les missions : cinq phrases fausses
+
+*Problème.* Le livre de l'Égypte contient encore cinq idées reçues : « Des esclaves enchaînés ont bâti la pyramide », « On taillait les blocs avec des outils de fer », et trois autres.
+
+*Déroulé.* Pour chacune, le joueur cherche dans Gizeh ce qui la contredit, pointe la Lentille dessus et affirme : « Voilà la preuve ». Une mauvaise preuve ne coûte rien et donne une piste. Une bonne preuve barre la phrase à la craie rouge et fait apparaître la version juste, avec son degré de certitude.
+
+*Ce qui s'applique.* Cinq savoirs que les missions font seulement découvrir : la vie des ouvriers, le port, la pierre de Toura, les outils de cuivre, les rampes. Sur les rampes, la bonne réponse est de reconnaître que personne ne sait.
+
 ### Trois missions à venir
 
 Elles figurent au cahier des charges et ne sont pas dans cette version.
@@ -79,7 +87,7 @@ Elles figurent au cahier des charges et ne sont pas dans cette version.
 | Ce qui est sollicité | Où |
 |---|---|
 | Observation | Indices du traîneau, cinq détails du marché, objets hors de leur temps |
-| Déduction | Fils entre les indices, bloc authentique parmi quatre |
+| Déduction | Fils entre les indices, bloc authentique parmi quatre, preuve qui réfute une phrase |
 | Compréhension scientifique | Dosage de l'eau, pierre d'appui, chargement de la barge |
 | Logique | Troc à plusieurs étapes |
 | Géométrie | Orientation des signes, équilibre de la barge |
@@ -89,7 +97,7 @@ Chaque mission a son geste principal : doser et tirer, tracer et orienter, écha
 
 ## Apprentissage
 
-Un savoir passe par trois états. **Découvert** : vu ou entendu. **Compris** : utilisé pour résoudre un problème. **Réutilisé** : appliqué dans une autre situation. Le journal affiche ces états par trois points, le ciel par l'éclat de l'étoile. Six domaines regroupent les savoirs : physique, construction, écriture, échanges, navigation, vie quotidienne.
+Un savoir passe par trois états. **Découvert** : vu ou entendu. **Compris** : utilisé pour résoudre un problème. **Réutilisé** : appliqué dans une autre situation. Le journal affiche ces états par trois points, le ciel par l'éclat de l'étoile. Six domaines regroupent les savoirs : physique, construction, écriture, échanges, navigation, vie quotidienne. Chacun des 19 savoirs a au moins une occasion de servir ; la vérification des contenus refuse un savoir qui n'en aurait pas.
 
 Le rappel se fait par la situation. Quand le joueur affronte un problème déjà rencontré sous une autre forme, un personnage ou le décor y fait allusion, sans donner la réponse. Le laboratoire permet de refaire chaque expérience et de revoir les explications.
 
@@ -97,7 +105,7 @@ Chaque fiche dit ce que l'on sait, comment on le sait, ce qui reste incertain, e
 
 ## Collection
 
-Dix objets et cinq objets hors de leur temps se rangent au musée. Chacun s'examine en volume, avec une fiche, une date et un degré de certitude. Les personnes rencontrées y ont leur biographie, qui précise si elles ont existé.
+Dix objets et cinq objets hors de leur temps se rangent au musée. Chacun s'examine en volume, avec une fiche, une origine et un degré de certitude. Le musée présente aussi cinq personnes qui ont vraiment existé : Khéops, Merer, Dédi, Ânkhhaf et Hémiounou. La Lentille, pointée sur un habitant, dit s'il est inventé.
 
 Les cinq objets hors de leur temps sont cachés dans Gizeh : un dromadaire de bât, une pièce d'or, une roue de char, une pioche de fer, du maïs. La Lentille rougit à leur approche. Les renvoyer les place sur la frise, à leur vraie date.
 
@@ -105,7 +113,7 @@ Les cinq objets hors de leur temps sont cachés dans Gizeh : un dromadaire de b�
 
 Les dialogues sont écrits à l'avance. Certains laissent choisir une question ou une réponse ; aucun choix ne bloque la suite. Merer et Dédi sont attestés par les papyrus du Ouadi el-Jarf : leurs paroles sont inventées, et le jeu le dit.
 
-**Personnages conversationnels, plus tard.** La base existe déjà : chaque réplique qui énonce un fait porte la clé d'un savoir, et chaque savoir porte ses sources et son niveau de certitude. Un assistant connecté recevrait la question du joueur, l'identité et l'époque du personnage, et la liste fermée des savoirs qu'il peut connaître. Il répondrait uniquement à partir de cette liste, en citant les clés utilisées ; une réponse sans clé valide serait remplacée par « je ne sais pas ». Cette fonction demanderait un serveur, une connexion et l'accord d'un parent pour les plus jeunes. Elle n'est pas dans cette version, et rien dans le jeu ne laisse croire le contraire.
+**Personnages conversationnels, plus tard.** La base existe déjà : les répliques qui transmettent un savoir en portent la clé, et chaque savoir porte ses sources et son niveau de certitude. Un assistant connecté recevrait la question du joueur, l'identité et l'époque du personnage, et la liste fermée des savoirs qu'il peut connaître. Il répondrait uniquement à partir de cette liste, en citant les clés utilisées ; une réponse sans clé valide serait remplacée par « je ne sais pas ». Cette fonction demanderait un serveur, une connexion et l'accord d'un parent pour les plus jeunes. Elle n'est pas dans cette version, et rien dans le jeu ne laisse croire le contraire.
 
 ## Modèle économique
 

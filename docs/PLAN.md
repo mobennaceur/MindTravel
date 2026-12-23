@@ -4,15 +4,15 @@
 
 Le cahier des charges définit un MVP en dix points. Chacun est présent et essayé.
 
-1. **Bibliothèque centrale** : rotonde, huit portes, table du monde, musée, laboratoire, voûte des savoirs.
+1. **Bibliothèque centrale** : rotonde, huit portes, table du monde, cadran du temps, journal, laboratoire, musée, voûte des savoirs.
 2. **Personnage personnalisable** : prénom, silhouette, peau, yeux, coiffure, tenue, sac.
 3. **Carte d'exploration** : carte du monde et frise du temps.
 4. **Environnement égyptien** : Gizeh pendant la crue, port, marché, boulangerie, chantier, rampe, Nil, Toura.
-5. **Trois missions complètes.**
+5. **Trois missions complètes**, puis une enquête finale : cinq idées reçues à réfuter.
 6. **Au moins trois façons de jouer** : enquêter et doser, tracer et orienter, échanger et naviguer.
-7. **Personnages interactifs** : quarante dialogues, réponses au choix, activités propres à chacun.
-8. **Musée personnel** : quinze objets à examiner, biographies.
-9. **Journal des connaissances** : dix-neuf savoirs, trois états, sources.
+7. **Personnages interactifs** : 40 dialogues, réponses au choix, activités propres à chacun.
+8. **Musée personnel** : 15 objets à examiner, cinq biographies.
+9. **Journal des connaissances** : 19 savoirs, trois états, sources.
 10. **Sauvegarde** : locale, double, exportable, plusieurs voyageurs.
 
 ## Versions réduites, et ce qui leur manque
@@ -33,7 +33,7 @@ Le cahier des charges définit un MVP en dix points. Chacun est présent et essa
 Avant tout nouveau contenu.
 
 1. Jouer 20 minutes sur l'iPhone, et noter la fluidité, la chaleur et la batterie.
-2. Observer 5 à 8 personnes, dont trois enfants, sans les aider. Le protocole est dans [ESSAIS.md](ESSAIS.md).
+2. Observer 8 personnes, dont trois enfants, sans les aider. Le protocole est dans [ESSAIS.md](ESSAIS.md).
 3. Faire relire les textes par un spécialiste.
 4. Corriger, puis décider de la suite.
 

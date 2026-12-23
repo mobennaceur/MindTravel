@@ -9,6 +9,8 @@ from kit import *
 
 SIGNS = json.load(open(os.path.join(ROOT, 'content', 'signes.json')))
 OUT = os.environ.get('MT_OUT', os.path.join(ROOT, 'build', 'essais'))
+UI, FAUX = (json.load(open(os.path.join(ROOT, 'content', n + '.json'), encoding='utf-8')) for n in ('ui', 'egypte'))
+FAUX = FAUX['faux']
 os.makedirs(OUT, exist_ok=True)
 CLUES = {
     'piste': [(-37.4, -9.4), (-37, -12.2), (-35.2, -12.6)],
@@ -158,6 +160,36 @@ def _haul(g, limit=150):
         t += 0.25
     assert t < limit, 'le halage n\u2019arrive pas au bout'
     return t
+
+
+def bibliotheque(b, U):
+    """La bibliothèque : chaque meuble ouvre ce qu'il promet, la voûte et les socles aussi."""
+    g = Game(b, U, out=OUT).newcomer()
+    g.js(
+        "(() => { const s = structuredClone(MT.save.value); for (const k of Object.keys(MT.play.FACTS)) s.know[k] = { s: 2, at: 1, seen: 1 }; s.museum = ['traineau', 'cartouche']; MT.save.value = s; })()"
+    )
+    g.run(0.5)
+    for spot, page, pts in [
+        ('v_voir:frise', 'frise', [(3, 5.4), (6.4, 1.6), (7.2, 0.4)]),
+        ('v_voir:labo', 'labo', [(6.5, 2.7)]),
+        ('carte:0', 'carte', [(1.6, 1.2)]),
+        ('v_voir:journal', 'savoirs', [(-2, 3), (-6.7, 2.7)]),
+        ('v_voir:m4.0-6.3', 'musee', [(-2, 3), (-3, -3), (3.2, -5.2)]),
+    ]:
+        g.path(*pts)
+        g.act(spot, 0.8)
+        assert g.js('MT.play.top.value?.n') == page, (spot, g.state())
+        g.js('MT.play.closeAll(); void 0;')
+        g.run(0.4)
+        if page == 'frise':
+            g.shot('cadran')
+    g.path((-3, -3), (-2, 3), (0, 5.2))
+    g.act('v_voir:ciel', 3)
+    assert g.js('MT.play.top.value?.n') == 'ciel', g.state()
+    g.js('MT.play.closeAll(); void 0;')
+    g.run(1)
+    assert not g.js('MT.dir.input.locked'), 'on redescend de la voûte'
+    return g
 
 
 def mission1(b, U):
@@ -513,10 +545,60 @@ def anachronismes(b, U):
     g.run(0.6)
     g.load(1.2)
     assert g.p.locator('.grille button').count() == 5
+    who = g.p.locator('.page').inner_text()
+    assert all(n in who for n in ('Khéops', 'Hémiounou', 'Ânkhhaf')), 'les biographies de ceux qui ont existé'
     g.shot('musee', draw=False)
     g.tap('Pièce d\u2019or', 1)
     g.shot('objet')
     assert '360' in g.p.locator('.vue').inner_text()
+    return g
+
+
+def phrases(b, U):
+    """Après les missions : cinq idées reçues, chacune réfutée par ce que montre la Lentille."""
+    g = Game(b, U, out=OUT).newcomer().giza(mission='libre', step=0, done=['m1', 'm2', 'm3'], pos=[-14, 1.4, 1])
+    g.run(2.4)
+    assert 'Cinq phrases fausses' in g.p.locator('.lieu').inner_text()
+    done = lambda: sum(k.startswith('e:') for k in g.js('Object.keys(MT.save.value.worlds.egypte.flags)'))
+    _look(g, 'toura', [])
+    typo = lambda k, i: FAUX[i][k]['fr'].replace("'", '\u2019')
+    assert typo('f', 0) in g.p.locator('.fiche').inner_text(), 'la phrase reste sous les yeux'
+    g.tap('Voilà la preuve', 0.4)
+    assert 'ne contredit pas' in g.p.locator('.annonces').inner_text() and done() == 0
+    g.tap_css('.lent > .rondb', after=0.4)
+    for i, (id, pts) in enumerate(
+        [
+            ('four', [(-22, 1.2), (-40, 1.6)]),
+            ('barge', [(-22, 1.2), (-3, -2)]),
+            ('toura', [(0.4, -3)]),
+            ('tailleurs', [(-3, -2), (-14, 0.4), (-31, -3), (-28.6, -9.8), (-27, -15), (-28, -21), (-36.4, -29.6)]),
+            ('rampe_pyr', []),
+        ]
+    ):
+        far = g.js(
+            "(() => { const s = MT.dir.giza, w = s.guide(), R = s.space.route(s.me.position, w), e = R.at(-1) ?? [s.me.position.x, s.me.position.z]; return Math.hypot(e[0] - w.x, e[1] - w.z); })()"
+        )
+        assert far < 3.2, 'phrase %d : la lueur mène à %.1f m du but' % (i + 1, far)
+        _look(g, id, pts)
+        g.tap('Voilà la preuve', 1)
+        assert g.js('MT.play.game.value?.n') == 'rature', g.state()
+        t = g.p.locator('.rature').inner_text()
+        assert typo('f', i) in t and typo('v', i) in t, t
+        if i == 1:
+            time.sleep(2.4)  # la craie finit son trait
+            g.shot('rature')
+        g.tap_css('.rature .b', after=1.2)
+        assert done() == i + 1 and g.know(FAUX[i]['id']) == 2, (i, g.state())
+        if i == 2:  # on ferme le jeu au milieu : l'enquête reprend à la quatrième phrase
+            pos = g.pos()
+            g.js('MT.dir.leaveGiza(); void 0;')
+            g.giza()
+            g.run(2)
+            assert typo('f', 3) in g.js('MT.play.goal.value.text'), g.state()
+    g.run(1.5)
+    assert 'est juste' in g.p.locator('.lieu').inner_text()
+    g.run(7)
+    assert 'est ouverte' in g.js('MT.play.goal.value.text') and not g.js('MT.play.claim.value')
     return g
 
 
@@ -555,6 +637,39 @@ def reprise(b, U):
             g.js("MT.dir.leaveGiza(); void 0;")
             assert not g.errors, (m, i, g.errors)
         done.append(m)
+    return g
+
+
+def installation(b, U):
+    """Sur un iPhone : la page propose de s'installer et nomme les mots du téléphone ; la version installée ne le propose plus."""
+    ua = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 %s'
+    g = Game(b, U, w=402, h=874, out=OUT, ua=ua % 'Safari/604.1')
+    g.run(1)
+    names = [x.inner_text() for x in g.p.locator('.seuil .pile .b').all()]
+    assert names == ['Installer sur l\u2019iPhone', 'Commencer'], names
+    g.shot('titre-iphone')
+    g.tap('Installer sur l\u2019iPhone', 0.6)
+    page = g.p.locator('.page').inner_text()
+    for w in ('trois points', 'Partager', 'Sur l\u2019écran d\u2019accueil', 'Ajouter'):
+        assert w in page, w
+    assert 'Ouvre cette page dans Safari' not in page
+    g.shot('etapes-iphone')
+    g.close()
+    g = Game(b, U, w=402, h=874, out=OUT, ua=(ua % 'Safari/604.1').replace('Version/26.2', 'CriOS/143.0'))
+    g.tap('Installer sur l\u2019iPhone', 0.6)
+    assert 'Ouvre cette page dans Safari' in g.p.locator('.page').inner_text(), 'dans Chrome, il faut passer par Safari'
+    g.close()
+    g = Game(
+        b,
+        U,
+        w=402,
+        h=874,
+        out=OUT,
+        ua=ua % 'Safari/604.1',
+        init="Object.defineProperty(navigator, 'standalone', { get: () => true })",
+    )
+    names = [x.inner_text() for x in g.p.locator('.seuil .pile .b').all()]
+    assert names == ['Commencer'], names
     return g
 
 
@@ -779,7 +894,12 @@ def ecrans(b, U):
         ('halage', "{ w: 4.6, v: 1, at: .4, msg: 'hal_1', on() {}, quit() {} }"),
         ('charge', "{ n: 6, free: .4, heel: 0, trim: 0, msg: 'ch_ok', ok: true, lab: false, end() {} }"),
         ('levier', "{ d: 1.1, men: 9, rise: .5, p: 0, msg: 'lev_1', done: true, free: false, quit() {} }"),
+        (
+            'rature',
+            "{ f: '%s', v: '%s', c: 'hypothese', n: 2, m: 5, end() {} }" % tuple(FAUX[1][k]['fr'] for k in 'fv'),
+        ),
     ]
+    goals = [(k, None) for k in UI if k.startswith('o_') and k != 'o_faux'] + [('o_faux', q['f']['fr']) for q in FAUX]
     CHECK = """() => { const W = innerWidth, H = innerHeight, bad = []; const scroll = (e) => { for (let p = e.parentElement; p; p = p.parentElement) { const c = getComputedStyle(p); if (/(auto|scroll)/.test(c.overflowX) || /(auto|scroll)/.test(c.overflowY)) return p; } return null; };
       for (const e of document.querySelectorAll('#ui *')) { const c = getComputedStyle(e); if (c.visibility === 'hidden' || +c.opacity === 0 || !e.getClientRects().length || e.closest('.hud, .voile, .noir, .porte, [aria-hidden=true], .cache, .annonces')) continue; const r = e.getBoundingClientRect(), own = [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()), s = scroll(e), t = String(e.innerText || e.getAttribute('aria-label') || e.getAttribute('class') || e.tagName).slice(0, 40);
         if (own && (r.left < -1 || r.right > W + 1) && !(s && s.scrollWidth > s.clientWidth + 1 && s.matches('.natte, .reserve, .cartev, .opts'))) bad.push('dépasse : ' + t + ' ' + Math.round(r.left) + '..' + Math.round(r.right)); if (own && parseFloat(c.fontSize) < 13) bad.push('texte trop petit : ' + t + ' ' + c.fontSize); if (own && !s && (r.top < -1 || r.bottom > H + 1)) bad.push('hors écran : ' + t);
@@ -804,6 +924,17 @@ def ecrans(b, U):
             g.js("MT.play.game.value = { n: '%s', s: %s }; void 0;" % (n, s))
             g.run(0.4)
             fails += ['%dx%d %s : %s' % (w, h, n, x) for x in g.p.evaluate(CHECK)]
+        g.js("MT.play.game.value = null; void 0;")
+        for n, q in goals:  # une annonce ne cache jamais l'objectif
+            g.js(
+                "(([k, p]) => { MT.play.setGoal(k, { n: 3, p }); MT.play.announce('ok', 'Le frottement', 'Nouvelle étoile'); })",
+                [n, q],
+            )
+            g.run(0.1)
+            over = g.js(
+                "(() => { const [a, b] = ['.but span', '.annonces'].map((q) => document.querySelector(q).getBoundingClientRect()); return a.bottom > b.top + 1 && a.right > b.left ? Math.round(a.bottom - b.top) : 0; })()"
+            )
+            fails += ['%dx%d %s : l\u2019annonce cache l\u2019objectif de %d px' % (w, h, n, over)] if over else []
         assert not g.errors, g.errors
         g.close()
     assert not fails, '\n'.join(fails[:40])
@@ -811,7 +942,7 @@ def ecrans(b, U):
 
 
 def contexte(b, U):
-    """Le téléphone reprend la mémoire graphique pendant qu'on est ailleurs : au retour, l'image est la même."""
+    """Le téléphone reprend la mémoire graphique : s'il la rend, l'image est la même ; sinon, le jeu se relance seul au même endroit."""
     g = Game(b, U, out=OUT).newcomer().giza(mission='m1', step=1, pos=[-33.4, 2.6, -8.4])
     g.run(2)
     see = lambda: g.js(
@@ -831,6 +962,19 @@ def contexte(b, U):
     c = see()
     d = sum(abs(x - y) for x, y in zip(a, c)) / len(a)
     assert d < 4, 'image différente après le retour : écart moyen %.1f' % d
+    g.js("MT.dir.g.r.getContext().getExtension('WEBGL_lose_context').loseContext(); window.AVANT = 1; void 0;")
+    time.sleep(0.5)
+    g.run(3)
+    assert g.js('window.AVANT && MT.dir.g.lost'), 'le jeu laisse sa chance au téléphone'
+    g.run(1.5)
+    g.reborn()
+    g.until("MT.where.value === 'gizeh' && !MT.play.door.value", 60)
+    g.run(1)
+    assert g.js('MT.dir.g.light && !MT.dir.g.r.getContext().getContextAttributes().antialias'), 'relance allégée'
+    assert g.step() == ('m1', 1) and 'reprend à ton dernier pas' in g.p.locator('.annonces').inner_text(), g.state()
+    c = see()
+    assert max(c[0::4]) - min(c[0::4]) > 40, 'l\u2019image est revenue'
+    g.errors = [e for e in g.errors if 'Context Lost' not in e]
     return g
 
 
@@ -880,11 +1024,14 @@ def budgets(b, U):
 
 ALL = [
     ouverture,
+    bibliotheque,
     mission1,
     mission2,
     mission3,
     anachronismes,
+    phrases,
     reprise,
+    installation,
     sauvegarde,
     horsligne,
     langues,

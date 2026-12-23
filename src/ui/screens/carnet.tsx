@@ -228,6 +228,7 @@ export function Musee() {
       <div class="grille">
         {all
           .filter((i) => !ITEMS[i]!.ana || have.includes(i))
+          .sort((a, b) => Number(have.includes(b)) - Number(have.includes(a)))
           .map((i) =>
             have.includes(i) ? (
               <button key={i} onClick={() => open('objet', i)}>
@@ -245,7 +246,7 @@ export function Musee() {
       <h2>{t('qui_etaient')}</h2>
       {P.map(
         (p) =>
-          (save.value!.seen['p:' + p] || p === 'kheops') && (
+          (p === 'kheops' || save.value!.seen['p:' + p] || world().done.includes(PEOPLE[p]!.after ?? '')) && (
             <div class="lig" key={p} style={{ alignItems: 'flex-start' }}>
               <span>
                 <strong>{tx(PEOPLE[p]!.n)}</strong>

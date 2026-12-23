@@ -12,7 +12,7 @@ Livrer un jeu d'aventure sur l'histoire et les sciences, jouable dès maintenant
 
 ## Lecture critique du concept
 
-Le concept tient sur une idée forte : ouvrir une porte en comprenant ce qu'il y a derrière. Elle donne au savoir un rôle dans l'aventure. Trois points du cahier des charges se contredisent, et chacun a demandé un arbitrage.
+Le concept tient sur une idée forte : ouvrir une porte en comprenant ce qu'il y a derrière. Elle donne au savoir un rôle dans l'aventure. Trois exigences du cahier des charges sont en tension, et chacune a demandé un arbitrage.
 
 **Mesurer les connaissances sans examen.** Une question à choix multiples vérifie la mémoire. Le jeu vérifie l'usage : un savoir passe à « compris » quand le joueur s'en sert pour résoudre un problème, puis à « réutilisé » quand il s'en sert ailleurs. Le levier appris à Gizeh sert à Toura pour soulever un bloc ; le dosage de l'eau appris sur la piste sert sur le quai ; le signe de la voile, tracé dans le sable, sert à lire un ordre de mission. Aucun score, aucune note.
 
@@ -32,7 +32,7 @@ Le concept tient sur une idée forte : ouvrir une porte en comprenant ce qu'il y
 
 Les poids indiqués pour Unity sont des ordres de grandeur, non mesurés dans ce projet.
 
-Unity reste le bon outil pour une équipe qui dispose de l'éditeur, d'une licence et de graphistes. Deux faits l'écartent aujourd'hui : l'éditeur ne peut pas tourner dans l'environnement où ce jeu a été produit, donc rien n'aurait pu être compilé ni essayé, et une application native ne reste installée sur un iPhone qu'avec un compte Apple Developer. Livrer du C# non compilé aurait enfreint deux des règles absolues : tester avant de déclarer terminé, et ne rien présenter comme fonctionnel qui ne l'est pas.
+Unity reste le bon outil pour une équipe qui dispose de l'éditeur, d'une licence et de graphistes. Deux faits l'écartent aujourd'hui : l'éditeur n'était pas disponible dans l'environnement où ce jeu a été produit, donc rien n'aurait pu être compilé ni essayé, et une application native ne reste installée sur un iPhone qu'avec un compte Apple Developer. Livrer du C# non compilé aurait enfreint deux des règles absolues : tester avant de déclarer terminé, et ne rien présenter comme fonctionnel qui ne l'est pas.
 
 ## Solution retenue et solution de repli
 
@@ -44,18 +44,18 @@ Unity reste le bon outil pour une équipe qui dispose de l'éditeur, d'une licen
 
 | Affirmation | Essai | Résultat |
 |---|---|---|
-| Les trois missions se jouent de bout en bout | Partie complète jouée par un script, deux navigateurs | voir [ESSAIS.md](ESSAIS.md) |
-| Le jeu s'ouvre et se joue sans réseau | Réseau coupé après le premier chargement | validé dans Chromium |
+| Les trois missions se jouent de bout en bout | Partie complète jouée par un script, dans Chromium et dans WebKit, le moteur de Safari | validé |
+| Le jeu s'ouvre et se joue sans réseau | Site coupé après le premier chargement | validé dans les deux |
 | Le jeu tient sur un téléphone de 5 ans | Triangles, appels de dessin et poids mesurés à chaque essai | partiellement validé : mesuré sur ordinateur, jamais sur un appareil |
 | L'effort de traction suit l'expérience publiée en 2014 | Tests unitaires sur la courbe de frottement | validé |
 | Le troc a une solution et ne bloque jamais | Exploration de tous les échanges possibles | validé |
-| Un joueur comprend sans qu'on l'interroge | Aucun essai possible ici | à faire avec 5 à 8 personnes, protocole dans [ESSAIS.md](ESSAIS.md) |
+| Un joueur comprend sans qu'on l'interroge | Aucun essai possible ici | à faire avec 8 personnes, protocole dans [ESSAIS.md](ESSAIS.md) |
 
 ## Risques
 
 **Trois causes d'échec plausibles à 6 mois.**
 
-1. *Le joueur finit l'Égypte et ne revient pas.* Trois missions représentent environ une heure. Parade : observer dix joueurs avant d'ouvrir un deuxième monde, et ne lancer la Grèce que si la majorité demande la suite.
+1. *Le joueur finit l'Égypte et ne revient pas.* Trois missions représentent environ une heure, estimation à confirmer. Parade : observer 8 joueurs avant d'ouvrir un deuxième monde, et ne lancer la Grèce que si la majorité demande la suite.
 2. *Une erreur historique est relevée publiquement.* Les textes ont été écrits d'après des sources citées, sans relecture par un égyptologue. Parade : faire relire [SOURCES.md](SOURCES.md) avant toute diffusion large.
 3. *Le téléphone chauffe ou ralentit.* La résolution s'adapte seule, et un réglage « Légère » existe. Parade : essai de 20 minutes sur un appareil ancien, avec mesure de la batterie.
 

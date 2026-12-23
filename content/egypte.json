@@ -510,5 +510,105 @@
     "en": "My arms say stop."
    }
   ]
- }
+ },
+ "faux": [
+  {
+   "id": "ouvriers",
+   "hit": [
+    "maisons",
+    "four",
+    "silos"
+   ],
+   "c": "etabli",
+   "f": {
+    "fr": "Des esclaves enchaînés ont bâti la pyramide.",
+    "en": "Slaves in chains built the pyramid."
+   },
+   "v": {
+    "fr": "Des équipes logées, nourries et soignées sur place ont bâti la pyramide.",
+    "en": "Crews housed, fed and cared for on site built the pyramid."
+   },
+   "h": {
+    "fr": "Où dormaient-ils ? Que mangeaient-ils ?",
+    "en": "Where did they sleep? What did they eat?"
+   }
+  },
+  {
+   "id": "port",
+   "hit": [
+    "port",
+    "barge"
+   ],
+   "c": "hypothese",
+   "f": {
+    "fr": "Aucun bateau ne pouvait approcher du chantier.",
+    "en": "No boat could come near the worksite."
+   },
+   "v": {
+    "fr": "Pendant la crue, des bassins amenaient les barges au pied du plateau. Leur tracé exact reste à trouver.",
+    "en": "During the flood, basins brought the barges to the foot of the plateau. Their exact outline is still to be found."
+   },
+   "h": {
+    "fr": "Va voir du côté de l'eau.",
+    "en": "Go and look by the water."
+   }
+  },
+  {
+   "id": "toura",
+   "hit": [
+    "toura"
+   ],
+   "c": "etabli",
+   "f": {
+    "fr": "Toutes les pierres viennent du plateau de Gizeh.",
+    "en": "All the stones come from the Giza plateau."
+   },
+   "v": {
+    "fr": "Le parement blanc vient de Toura, de l'autre côté du fleuve.",
+    "en": "The white casing comes from Tura, on the far side of the river."
+   },
+   "h": {
+    "fr": "Depuis le quai, regarde l'autre rive, tout au loin.",
+    "en": "From the quay, look at the far bank, a long way off."
+   }
+  },
+  {
+   "id": "outils",
+   "hit": [
+    "tailleurs"
+   ],
+   "c": "etabli",
+   "f": {
+    "fr": "On taillait les blocs avec des outils de fer.",
+    "en": "The blocks were cut with iron tools."
+   },
+   "v": {
+    "fr": "On taillait le calcaire au ciseau de cuivre.",
+    "en": "The limestone was cut with copper chisels."
+   },
+   "h": {
+    "fr": "Regarde travailler ceux qui taillent.",
+    "en": "Watch the stonecutters at work."
+   }
+  },
+  {
+   "id": "rampes",
+   "hit": [
+    "rampe_pyr"
+   ],
+   "c": "debattu",
+   "f": {
+    "fr": "On sait exactement quelle forme avaient les rampes.",
+    "en": "We know exactly what shape the ramps had."
+   },
+   "v": {
+    "fr": "Des rampes ont servi. Leur forme divise encore les spécialistes.",
+    "en": "Ramps were used. Their shape still divides scholars."
+   },
+   "h": {
+    "fr": "Lève les yeux vers la pyramide.",
+    "en": "Look up at the pyramid."
+   }
+  }
+ ]
 }

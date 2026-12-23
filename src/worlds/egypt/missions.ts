@@ -1,7 +1,7 @@
 /* Les missions de Gizeh. Chaque étape a un objectif, un lieu où guider, et un déroulé. La partie reprend toujours au début de l'étape en cours. */
 import { Vector3 } from 'three';
 import egypte from '../../../content/egypte.json';
-import { gain, game, goal, learn, open, place, setGoal, sub, top, tuto, wait } from '../../engine/game/play.ts';
+import { claim, gain, game, goal, learn, open, place, setGoal, sub, top, tuto, wait } from '../../engine/game/play.ts';
 import { edit, save, world } from '../../engine/game/state.ts';
 import { t, tx, type Txt } from '../../engine/game/i18n.ts';
 import { sfx } from '../../engine/audio/audio.ts';
@@ -14,7 +14,15 @@ import { runHaul } from './haul.ts';
 import { Nile } from './nile.ts';
 import { U0, type Giza } from './stage.ts';
 
-const E = egypte as unknown as { clues: Record<string, { t: Txt; x: Txt }>; links: { r: string }[] },
+interface Faux {
+  id: string;
+  hit: string[];
+  c: string;
+  f: Txt;
+  v: Txt;
+  h: Txt;
+}
+const E = egypte as unknown as { clues: Record<string, { t: Txt; x: Txt }>; links: { r: string }[]; faux: Faux[] },
   V = (s: Giza, x: number, z: number, y = 1.5) => new Vector3(x, s.space.ground(x, z) + y, z);
 const SEE: Txt = { fr: 'Examiner', en: 'Examine' };
 export interface Step {
@@ -198,6 +206,7 @@ const M1: Step[] = [
         s.unspot('main:signal');
         if (await runHaul(s)) break;
       }
+      learn('traineau', 2, true);
       await s.fade(async () => {
         s.atTop();
       });
@@ -297,6 +306,7 @@ const M2: Step[] = [
       BLOCKS.forEach((_, i) => s.unspot('v_voir:marque' + i));
       delete s.talkers.dedi;
       learn('sens', 2);
+      learn('marques', 2, true);
     },
   },
   { id: 'dedi2', goal: 'o_dedi2', way: npcAt('dedi'), run: meet('dedi', 'dedi_3') },
@@ -378,6 +388,7 @@ const M3: Step[] = [
       for (const w of Object.keys(MERCHANTS)) delete s.talkers[w];
       delete s.talkers.ouni;
       learn('troc', 2);
+      learn('rations', 2, true);
     },
   },
   {
@@ -516,6 +527,64 @@ async function trySpot(s: Giza, id: string, x: number, z: number, verb: Txt, pla
   }
 }
 
+/* ---- après les missions : cinq idées reçues à corriger, preuve à l'appui ---- */
+const PROOF: Record<string, [number, number]> = {
+  ouvriers: [-15.6, 5.4],
+  port: [1.2, -2.6],
+  toura: [1.2, -2.6],
+  outils: [-36.4, -30.6],
+  rampes: [-40, 1.6],
+};
+async function errata(s: Giza) {
+  const left = E.faux.filter((q) => !has('e:' + q.id));
+  if (!left.length) return;
+  if (left.length === E.faux.length) {
+    await s.sleep(1.2);
+    place.value = { t: t('faux_t'), x: t('faux_x') };
+    void wait(6).then(() => {
+      if (place.value?.t === t('faux_t')) place.value = null;
+    });
+  }
+  for (const q of left) {
+    const ask = () => {
+      setGoal('o_faux', { p: tx(q.f) });
+      claim.value = { text: tx(q.f), hint: tx(q.h), hit: q.hit, ok: false };
+    };
+    ask();
+    s.regoal = ask;
+    s.guide = () => V(s, ...PROOF[q.id]!);
+    await s.until(() => !!claim.value?.ok);
+    claim.value = null;
+    s.regoal = () => {};
+    let read = false;
+    s.input.locked = true;
+    sfx('etoile', { v: 0.35, wet: 0.5 });
+    game.value = {
+      n: 'rature',
+      s: {
+        f: tx(q.f),
+        v: tx(q.v),
+        c: q.c,
+        n: E.faux.filter((o) => has('e:' + o.id)).length + 1,
+        m: E.faux.length,
+        end: () => {
+          read = true;
+        },
+      },
+    };
+    await s.until(() => read);
+    game.value = null;
+    s.input.locked = false;
+    flag('e:' + q.id);
+    learn(q.id, 2);
+  }
+  await s.sleep(1);
+  sfx('gagne', { v: 0.5, wet: 0.5 });
+  place.value = { t: t('faux_fin'), x: t('faux_fin_x') };
+  await s.sleep(5);
+  place.value = null;
+}
+
 /* ---- premiers conseils à Gizeh, une seule fois ---- */
 async function hints(s: Giza) {
   const tell = async (k: string, sec: number) => {
@@ -538,6 +607,7 @@ async function hints(s: Giza) {
 }
 /* ---- déroulé ---- */
 export async function runMissions(s: Giza) {
+  claim.value = null;
   if (!world().mission)
     edit((q) => {
       q.worlds.egypte!.mission = 'm1';
@@ -588,7 +658,9 @@ export async function runMissions(s: Giza) {
     place.value = null;
     s.setup();
   }
-  setGoal('o_libre');
   s.guide = null;
   s.setup();
+  await errata(s);
+  setGoal('o_libre');
+  s.guide = null;
 }

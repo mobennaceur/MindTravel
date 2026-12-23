@@ -4,6 +4,7 @@ import { Director } from './app/director.ts';
 import { shortcuts } from './app/keys.ts';
 import { cmd, install, offline, update, where } from './app/bus.ts';
 import { flushNow, save, settings, set } from './engine/game/state.ts';
+import { t } from './engine/game/i18n.ts';
 import * as play from './engine/game/play.ts';
 import * as walk from './engine/world/walk.ts';
 import { _test as audio } from './engine/audio/audio.ts';
@@ -40,10 +41,53 @@ const broken = (e: unknown) => {
   s.textContent = String((e as Error)?.message ?? e).slice(0, 200);
   b.append(s);
 };
+
+/* Le téléphone peut reprendre la mémoire graphique sans jamais la rendre. Le jeu se relance alors seul, allégé, là où il en était. */
+const RELANCE = 'mindtravel.relance';
+interface Relance {
+  n: number;
+  t: number;
+  go: boolean;
+}
+const last = (() => {
+    try {
+      const r = JSON.parse(sessionStorage.getItem(RELANCE) ?? 'null') as Relance | null;
+      return r && Date.now() - r.t < 600000 ? r : null;
+    } catch {
+      return null;
+    }
+  })(),
+  keep = (r: Relance) => {
+    try {
+      sessionStorage.setItem(RELANCE, JSON.stringify(r));
+      return true;
+    } catch {
+      return false;
+    }
+  };
 let dir!: Director;
 try {
-  dir = new Director(document.getElementById('jeu') as HTMLCanvasElement);
-  void dir.boot().catch(broken);
+  dir = new Director(document.getElementById('jeu') as HTMLCanvasElement, !!last);
+  dir.g.stuck = () => {
+    const n = (last?.n ?? 0) + 1;
+    flushNow();
+    if (n <= 3 && keep({ n, t: Date.now(), go: where.value !== 'titre' && !!save.value })) location.reload();
+    else {
+      const b = document.getElementById('panne')!;
+      b.textContent = t('perte_3d');
+      b.hidden = false;
+    }
+  };
+  void dir
+    .boot()
+    .then(async () => {
+      if (!last?.go || !save.value) return;
+      keep({ ...last, go: false });
+      cmd.resume();
+      while (where.value !== 'gizeh' && where.value !== 'biblio') await play.wait(0.2);
+      play.announce('rejouer', t('relance'), t('relance_x'));
+    })
+    .catch(broken);
 } catch (e) {
   broken(e);
 }

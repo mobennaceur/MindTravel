@@ -107,10 +107,7 @@ export class WalkStage implements Stage {
     this.input = input;
     const s = this.sun;
     s.castShadow = true;
-    s.shadow.mapSize.set(
-      settings.value.quality === 'basse' ? 1024 : 2048,
-      settings.value.quality === 'basse' ? 1024 : 2048,
-    );
+    s.shadow.mapSize.setScalar(settings.value.quality === 'basse' || g.light ? 1024 : 2048);
     s.shadow.bias = -0.00012;
     s.shadow.normalBias = 0.022;
     this.scene.add(s, s.target, this.sky, this.dust.mesh, this.glow.mesh);

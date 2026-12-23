@@ -81,6 +81,10 @@ for (const [k, g] of Object.entries(eg.glass)) {
   if (!CERT.includes(g.c)) err(`egypte.glass.${k} : certitude inconnue`);
   if (g.f && !facts[g.f]) err(`egypte.glass.${k} : savoir inconnu ${g.f}`);
 }
+for (const q of eg.faux) {
+  if (facts[q.id]?.c !== q.c) err(`egypte.faux.${q.id} : savoir inconnu, ou certitude différente de sa fiche`);
+  for (const h of q.hit) if (!eg.glass[h]) err(`egypte.faux.${q.id} : preuve inconnue ${h}`);
+}
 const clue = Object.keys(eg.clues);
 for (const l of [...eg.links, ...eg.wrong])
   if (!clue.includes(l.a) || !clue.includes(l.b)) err(`egypte : lien vers un indice inconnu ${l.a}-${l.b}`);
@@ -111,9 +115,11 @@ const files = (d) =>
     readdirSync(d).flatMap((f) =>
       statSync(join(d, f)).isDirectory() ? files(join(d, f)) : /\.tsx?$/.test(f) ? [join(d, f)] : [],
     ),
-  used = new Set();
+  used = new Set(),
+  applied = new Set(eg.faux.map((q) => q.id));
 for (const f of files('src')) {
   const s = readFileSync(f, 'utf8');
+  for (const m of s.matchAll(/learn\('(\w+)', [23]/g)) applied.add(m[1]);
   for (const m of s.matchAll(/\bt\('([a-z0-9_]+)'\s*[,)]/g)) {
     used.add(m[1]);
     if (!ui[m[1]]) err(`${f} : texte d'interface manquant « ${m[1]} »`);
@@ -128,6 +134,8 @@ for (const f of files('src')) {
     if (!dial[k] && k !== 'hub_back') err(`${f} : dialogue manquant « ${k} »`);
   }
 }
+for (const k of Object.keys(facts))
+  if (!applied.has(k)) err(`facts.${k} : le joueur ne s'en sert jamais, il faut une occasion de l'appliquer`);
 if (bad.length) {
   console.error(bad.join('\n') + `\n${bad.length} erreur(s) de contenu`);
   process.exit(1);

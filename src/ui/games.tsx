@@ -10,6 +10,7 @@ import type { Lever } from '../worlds/egypt/games/levier.ts';
 import { GOODS, MERCHANTS, start, worth, type Good, type Merchant } from '../worlds/egypt/games/troc.ts';
 import { SIGNS, type SignId } from '../worlds/egypt/games/signes.ts';
 import { G } from '../worlds/egypt/signs.ts';
+import { Cert } from './app.tsx';
 import { I } from './icons.tsx';
 
 type P<T> = { s: T };
@@ -991,6 +992,24 @@ function Indice({ s }: P<{ t: string; x: string; end: () => void }>) {
     </div>
   );
 }
+/** Une phrase fausse, barrée à la craie rouge, et la bonne écrite dessous. */
+function Rature({ s }: P<{ f: string; v: string; c: string; n: number; m: number; end: () => void }>) {
+  return (
+    <div class="jeu">
+      <div class="fiche touch rature">
+        <small>{t('faux_n', { n: s.n, m: s.m })}</small>
+        <p>
+          <s>{s.f}</s>
+        </p>
+        <p class="vrai">{s.v}</p>
+        <Cert c={s.c} />
+        <button class="b plein" onClick={s.end}>
+          {t('ok')}
+        </button>
+      </div>
+    </div>
+  );
+}
 export const GAMES: Record<string, (p: { s: any }) => preact.JSX.Element> = {
   sable: Sable,
   levier: Levier,
@@ -1003,4 +1022,5 @@ export const GAMES: Record<string, (p: { s: any }) => preact.JSX.Element> = {
   charge: Charge,
   nil: Nil,
   indice: Indice,
+  rature: Rature,
 };

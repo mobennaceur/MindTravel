@@ -41,6 +41,7 @@ const UIT: Record<string, Txt> = {
   ouvrir: { fr: 'Entrer', en: 'Enter' },
   voir: { fr: 'Regarder', en: 'Look' },
   carte: { fr: 'Carte du monde', en: 'World map' },
+  frise: { fr: 'Frise du temps', en: 'Timeline' },
   journal: { fr: 'Journal', en: 'Journal' },
   labo: { fr: 'Laboratoire', en: 'Laboratory' },
   musee: { fr: 'Musée', en: 'Museum' },
@@ -131,7 +132,15 @@ export class LibraryStage extends WalkStage {
     for (let i = 0; i < 8; i++) door(i);
     this.spot({ id: 'carte:0', at: new Vector3(0, 1.15, 0), r: 2.5, verb: UIT.carte!, on: () => open('carte') });
     const j = polar(-1.95, 8.6),
-      l = polar(1.95, 8.5);
+      l = polar(1.95, 8.5),
+      d = polar(Math.PI / 2, 8.6);
+    this.spot({
+      id: 'v_voir:frise',
+      at: new Vector3(d.x, 1.3, d.z),
+      r: 2,
+      verb: UIT.frise!,
+      on: () => open('frise'),
+    });
     this.spot({
       id: 'v_voir:journal',
       at: new Vector3(j.x, 1.35, j.z),
@@ -159,7 +168,7 @@ export class LibraryStage extends WalkStage {
       this.spot({
         id: `v_voir:m${p.x.toFixed(1)}${p.z.toFixed(1)}`,
         at: new Vector3(p.x, 1.4, p.z),
-        r: 1.5,
+        r: 1.9,
         verb: UIT.musee!,
         on: () => open('musee'),
         when: () => (save.value?.museum.length ?? 0) > this.B.plinths.indexOf(p),

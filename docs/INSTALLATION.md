@@ -25,7 +25,7 @@ Ensuite, chaque envoi sur la branche `main` lance le travail « Site », qui vé
 
 ## Compiler l'application iOS
 
-Il faut un Mac avec Xcode 26 et Node 24.
+Il faut un Mac avec Xcode 26 et Node 22.18 ou plus récent.
 
 ```
 npm ci
@@ -67,5 +67,7 @@ npm run e2e                           parcours complets, environ 6 minutes
 **Aucun son.** Vérifier le bouton silence de l'iPhone, puis Carnet, Réglages. Après un appel, toucher l'écran relance le son.
 
 **L'image saccade ou l'appareil chauffe.** Carnet, Réglages, Qualité d'image : Légère.
+
+**L'image disparaît au retour d'une autre application.** Le téléphone a repris la mémoire graphique. Le jeu attend quatre secondes, puis se relance seul à la dernière étape.
 
 **L'icône ouvre une ancienne version.** L'ouvrir une fois avec une connexion, attendre le message « Une nouvelle version est prête » et toucher « Mettre à jour ».

@@ -21,6 +21,7 @@ Le jeu s'ouvre alors en plein écran et marche sans connexion. Il fonctionne aus
 - Une bibliothèque de huit portes, dont une ouverte.
 - L'Égypte de Khéops, en 3D : port, marché, boulangerie, chantier, Nil.
 - Trois missions complètes : Le mystère des bâtisseurs, Les secrets des hiéroglyphes, Le commerce sur le Nil.
+- Une enquête finale : cinq idées reçues sur l'Égypte, à réfuter preuve à l'appui.
 - La Lentille, qui colore le décor selon ce que l'on sait, ce que l'on suppose et ce que le jeu invente.
 - Un journal de 19 savoirs avec leurs sources, un musée de 15 objets, une frise, une carte, un laboratoire.
 - Le français et l'anglais, la voix et les sous-titres, des commandes simplifiées, une palette adaptée aux daltonismes.
@@ -43,7 +44,7 @@ Les sept autres mondes, les achats, la synchronisation en ligne et les personnag
 
 ## Développer
 
-Node 24 est nécessaire.
+Il faut Node 22.18 ou plus récent ; les vérifications automatiques tournent sous Node 24.
 
 ```
 npm ci

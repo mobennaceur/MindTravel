@@ -1,11 +1,16 @@
 /* Joué dans l'application, sur l'iPhone simulé : parcourt le jeu et dit dans la console ce qu'il mesure. Ajouté à la copie de test seulement.
-   Les machines de GitHub n'ont pas toujours de carte graphique : les délais sont larges, et la cadence relevée ne vaut pas pour un vrai téléphone. */
+   Les machines de GitHub n'ont pas toujours de carte graphique : les délais sont larges, et la cadence relevée ne vaut pas pour un vrai téléphone.
+   Si le jeu se relance après une perte de la 3D, le parcours reprend à l'étape interrompue. */
 (async () => {
   const say = (k, v) => console.log('MT::' + k + '::' + JSON.stringify(v ?? null)),
     wait = (ms) => new Promise((r) => setTimeout(r, ms)),
-    out = [];
+    S = JSON.parse(sessionStorage.getItem('essai') ?? '{"out":[],"done":[],"photos":0,"lost":0,"relances":-1}'),
+    keep = () => sessionStorage.setItem('essai', JSON.stringify(S));
+  S.relances++;
+  keep();
   const note = (what, ok, value) => {
-    out.push({ what, ok: !!ok, value });
+    S.out.push({ what, ok: !!ok, value });
+    keep();
     say('mesure', { what, ok: !!ok, value });
   };
   const until = async (f, ms) => {
@@ -21,15 +26,16 @@
     return false;
   };
   /* Demande une photo, puis attend que la machine l'ait prise : elle dépose alors un petit fichier à côté de la page. */
-  let photos = 0;
   const vue = async (n) => {
     await wait(1500);
+    const k = ++S.photos;
+    keep();
     say('vue', n);
-    const k = ++photos;
-    for (let i = 0; i < 120; i++) {
+    for (let i = 0; i < 160; i++) {
       await wait(500);
       try {
-        if ((await fetch(`vue-${k}.txt?${i}`)).ok) return;
+        const r = await fetch(`vue-${k}.txt?${i}`);
+        if (r.ok && (await r.text()).trim() === 'ok') return; // un fichier absent peut recevoir la page d'accueil en réponse
       } catch {
         /* pas encore */
       }
@@ -43,34 +49,65 @@
   );
 
   const t0 = performance.now();
-  if (!(await until(() => globalThis.MT && MT.where.value === 'titre', 180000))) {
+  if (!(await until(() => globalThis.MT && MT.where.value === 'titre', 180000)) && !S.done.length) {
     const p = document.getElementById('panne');
     note('le jeu démarre', false, p && !p.hidden ? p.innerText.slice(-160) : 'pas de titre');
-    say('fin', out);
+    say('fin', S.out);
     return;
   }
   const g = MT.dir.g,
-    gl = g.r.getContext();
+    gl = g.r.getContext(),
+    P = MT.play;
+  g.canvas.addEventListener('webglcontextlost', () => {
+    S.lost++;
+    keep();
+    say('3d', 'perdue');
+  });
+  g.canvas.addEventListener('webglcontextrestored', () => say('3d', 'rendue'));
+  if (S.relances) say('3d', 'relance ' + S.relances + (g.light ? ', version allégée' : ''));
   const fps = async (s) => {
-    let n = 0,
-      on = true;
-    const c = () => {
-      n++;
-      if (on) requestAnimationFrame(c);
-    };
-    requestAnimationFrame(c);
+    const n = g.r.info.render.frame;
     await wait(s * 1000);
-    on = false;
-    return Math.round(n / s);
+    return Math.round((g.r.info.render.frame - n) / s);
   };
-  let lost = 0;
-  g.canvas.addEventListener('webglcontextlost', () => lost++);
-  note('le jeu démarre', true, Math.round(performance.now() - t0) + ' ms après la page');
-  note('WebGL 2', gl instanceof WebGL2RenderingContext, gl.getParameter(gl.VERSION));
-  note('taille', true, innerWidth + ' x ' + innerHeight + ', densité ' + devicePixelRatio);
-  await vue('titre');
-  note('images par seconde, titre', true, await fps(3));
-
+  /* Dessine une image et regarde si elle a du relief : une toile vide est d'une seule couleur. */
+  const relief = () => {
+    if (g.lost || gl.isContextLost()) return 0;
+    const c = document.createElement('canvas');
+    c.width = c.height = 32;
+    g.draw();
+    const x = c.getContext('2d', { willReadFrequently: true });
+    x.drawImage(g.canvas, 0, 0, 32, 32);
+    const d = x.getImageData(0, 0, 32, 32).data;
+    let a = 255,
+      b = 0;
+    for (let i = 0; i < d.length; i += 4) {
+      a = Math.min(a, d[i]);
+      b = Math.max(b, d[i]);
+    }
+    return b - a;
+  };
+  const visible = async (where) => {
+    let r = 0;
+    await until(() => (r = relief()) > 24, 45000);
+    note('la 3D est visible, ' + where, r > 24, 'relief ' + r);
+  };
+  const read = async () => {
+    for (let i = 0; i < 60 && P.dial.value; i++) {
+      const d = P.dial.value;
+      d.pick(d.leave ? d.choices.length - 1 : 0);
+      await wait(260);
+    }
+  };
+  const gizeh = async () => {
+    await until(() => MT.where.value === 'gizeh' || MT.where.value === 'biblio', 120000);
+    if (MT.where.value === 'biblio') {
+      await until(() => P.dial.value, 6000);
+      await read();
+      MT.cmd.travel('egypte');
+    }
+    return (await until(() => MT.where.value === 'gizeh', 180000)) && until(() => !P.door.value, 60000);
+  };
   const look = {
     sex: 'f',
     skin: '#c08a62',
@@ -86,69 +123,89 @@
     bagColor: '#7c5231',
     accent: '#7a4b2a',
   };
-  const read = async () => {
-    for (let i = 0; i < 60 && MT.play.dial.value; i++) {
-      const d = MT.play.dial.value;
-      d.pick(d.leave ? d.choices.length - 1 : 0);
-      await wait(260);
-    }
+
+  const steps = {
+    async titre() {
+      note('le jeu démarre', true, Math.round(performance.now() - t0) + ' ms après la page');
+      note('WebGL 2', gl instanceof WebGL2RenderingContext, gl.getParameter(gl.VERSION));
+      note('taille', true, innerWidth + ' x ' + innerHeight + ', densité ' + devicePixelRatio);
+      await visible('écran titre');
+      note('images par seconde, titre', true, await fps(3));
+      await vue('titre');
+    },
+    async depart() {
+      if (!MT.save.value) {
+        MT.cmd.begin();
+        await wait(2500);
+        await vue('ouverture');
+        document.querySelector('.passer')?.click();
+        note('création du personnage', await until(() => MT.where.value === 'creer', 90000));
+        await vue('creation');
+        MT.cmd.create('Simulateur', look, 0, 'sacoche');
+      }
+      note('bibliothèque', await until(() => MT.where.value === 'biblio' && P.dial.value, 90000));
+      await vue('gardienne');
+      await read();
+      await visible('bibliothèque');
+      note('images par seconde, bibliothèque', true, await fps(3));
+      await vue('bibliotheque');
+    },
+    async gizeh() {
+      const t = performance.now();
+      note('Gizeh', await gizeh(), Math.round(performance.now() - t) + ' ms, portes comprises');
+      await visible('Gizeh');
+      note('images par seconde, Gizeh', true, await fps(4));
+      note('triangles', true, g.r.info.render.triangles);
+      note('appels de dessin', true, g.r.info.render.calls);
+      await vue('gizeh');
+    },
+    async dialogue() {
+      await gizeh();
+      const s = MT.dir.giza;
+      await until(() => P.goal.value && !s.input.locked && s.talkers.kai, 90000);
+      s.warp(-33.6, -8.7, Math.PI);
+      await wait(1500);
+      await vue('traineau');
+      s.talkers.kai?.();
+      note('dialogue', await until(() => P.dial.value, 120000));
+      await visible('dialogue');
+      await vue('kai');
+      await read();
+    },
+    async lentille() {
+      await gizeh();
+      const s = MT.dir.giza;
+      await until(() => !P.dial.value && !s.input.locked && !P.place.value, 60000);
+      MT.cmd.lens();
+      note('la Lentille s’ouvre', await until(() => P.lens.value, 30000));
+      await read();
+      await vue('lentille');
+      MT.cmd.lensClose();
+      await wait(1500);
+    },
+    async essai() {
+      await gizeh();
+      await until(() => !MT.dir.giza.input.locked, 30000);
+      MT.cmd.lab('sable');
+      note("banc d'essai", await until(() => P.game.value?.n === 'sable', 60000));
+      await visible("banc d'essai");
+      await vue('sable');
+      P.game.value?.s.quit();
+      await wait(2500);
+    },
+    async carnet() {
+      P.open('carnet');
+      await vue('carnet');
+      P.closeAll();
+      note('sauvegarde écrite', !!localStorage.getItem('mindtravel.v1'));
+    },
   };
-  MT.cmd.begin();
-  await wait(2500);
-  await vue('ouverture');
-  document.querySelector('.passer')?.click();
-  note('création du personnage', await until(() => MT.where.value === 'creer', 90000));
-  await vue('creation');
-  MT.cmd.create('Simulateur', look, 0, 'sacoche');
-  note('bibliothèque', await until(() => MT.where.value === 'biblio' && MT.play.dial.value, 90000));
-  await vue('gardienne');
-  await read();
-  await vue('bibliotheque');
-  note('images par seconde, bibliothèque', true, await fps(3));
-
-  const t1 = performance.now();
-  MT.cmd.travel('egypte');
-  note(
-    'Gizeh',
-    await until(() => MT.where.value === 'gizeh', 180000),
-    Math.round(performance.now() - t1) + ' ms, portes comprises',
-  );
-  await until(() => !MT.play.door.value, 60000);
-  await vue('gizeh');
-  note('images par seconde, Gizeh', true, await fps(4));
-  note('triangles', true, g.r.info.render.triangles);
-  note('appels de dessin', true, g.r.info.render.calls);
-  MT.set({ quality: 'basse' });
-
-  const s = MT.dir.giza;
-  s.warp(-33.6, -8.7, Math.PI);
-  await until(() => MT.play.goal.value && !s.input.locked, 90000);
-  await vue('traineau');
-  await until(() => s.talkers.kai, 90000);
-  s.talkers.kai?.();
-  note('dialogue', await until(() => MT.play.dial.value, 120000));
-  await vue('kai');
-  await read();
-  await until(() => !s.input.locked, 60000);
-
-  MT.cmd.lens();
-  await until(() => MT.play.lens.value, 30000);
-  await read();
-  await vue('lentille');
-  note('la Lentille s’ouvre', !!MT.play.lens.value, MT.play.lens.value?.hit?.t ?? null);
-  MT.cmd.lensClose();
-  await wait(1500);
-
-  MT.cmd.lab('sable');
-  note("banc d'essai", await until(() => MT.play.game.value?.n === 'sable', 60000));
-  await vue('sable');
-  MT.play.game.value?.s.quit();
-  await wait(2500);
-  MT.play.open('carnet');
-  await vue('carnet');
-  MT.play.closeAll();
-  await wait(300);
-  note('sauvegarde écrite', !!localStorage.getItem('mindtravel.v1'));
-  note('mémoire graphique reprise par le système, puis rendue', true, lost + ' fois');
-  say('fin', out);
+  for (const [k, f] of Object.entries(steps)) {
+    if (S.done.includes(k)) continue;
+    await f();
+    S.done.push(k);
+    keep();
+  }
+  note('mémoire graphique reprise par le système', true, `${S.lost} fois, ${S.relances} relance(s) du jeu`);
+  say('fin', S.out);
 })();

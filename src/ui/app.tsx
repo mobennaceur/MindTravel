@@ -12,6 +12,7 @@ import {
   door,
   game,
   goal,
+  claim,
   lens,
   lensAlert,
   notes,
@@ -267,6 +268,7 @@ function Lentille() {
       </div>
       {c ? (
         <div class="fiche" onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
+          {c.pr && <p class="dit">{t('faux_dit', { p: c.pr })}</p>}
           <Cert c={c.c} />
           <h3>{c.t}</h3>
           <p>{c.x}</p>
@@ -276,9 +278,16 @@ function Lentille() {
                 {t('ana_renvoyer')}
               </button>
             ) : (
-              <button class="b trait" onClick={() => cmd.lensTake()}>
-                {t(c.f ? (c.known ? 'note_deja' : 'noter') : 'ok')}
-              </button>
+              <>
+                {c.pr && (
+                  <button class="b plein" onClick={() => cmd.lensProof()}>
+                    {t('preuve_oui')}
+                  </button>
+                )}
+                <button class={'b ' + (c.pr ? 'nu' : 'trait')} onClick={() => cmd.lensTake()}>
+                  {t(c.f ? (c.known ? 'note_deja' : 'noter') : 'ok')}
+                </button>
+              </>
             )}
           </div>
         </div>
@@ -290,6 +299,8 @@ function Lentille() {
               <br />
               {l.hit.t}
             </>
+          ) : claim.value ? (
+            t('faux_dit', { p: claim.value.text })
           ) : (
             t('lent_aide')
           )}
@@ -409,6 +420,35 @@ const PAGES: Record<string, (p: { arg?: string }) => preact.JSX.Element | null> 
   profils: Profils,
   credits: Credits,
 };
+/** Les annonces se posent sous ce qui occupe déjà le haut de l'écran : objectif, consigne d'un jeu ou légende de la Lentille. */
+function Annonces({ page }: { page: boolean }) {
+  const box = useRef<HTMLDivElement>(null),
+    L = notes.value,
+    busy = [goal.value, lens.value?.card, game.value, dial.value];
+  useEffect(() => {
+    if (!L.length) return;
+    const f = requestAnimationFrame(() => {
+      let y = 0;
+      for (const e of document.querySelectorAll('.hud:not(.off) .but:not(.bref) span, .jeu .dire, .legende'))
+        y = Math.max(y, e.getBoundingClientRect().bottom);
+      box.current?.style.setProperty('--sous', y ? Math.round(y + 12) + 'px' : '');
+    });
+    return () => cancelAnimationFrame(f);
+  }, [L, ...busy]);
+  return (
+    <div ref={box} class={'annonces' + (page ? ' sur-page' : '')} aria-live="polite">
+      {L.map((n) => (
+        <div class="annonce" key={n.id}>
+          <I n={n.icon} />
+          <span>
+            {n.sub && <small>{n.sub}</small>}
+            {n.text}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
 function App() {
   const S = settings.value,
     w = where.value,
@@ -453,17 +493,7 @@ function App() {
         </div>
       )}
       {P && <P key={screen.value.length + p!.n + (p!.arg ?? '')} arg={p!.arg} />}
-      <div class="annonces" aria-live="polite">
-        {notes.value.map((n) => (
-          <div class="annonce" key={n.id}>
-            <I n={n.icon} />
-            <span>
-              {n.sub && <small>{n.sub}</small>}
-              {n.text}
-            </span>
-          </div>
-        ))}
-      </div>
+      <Annonces page={!!p} />
       {update.value && w === 'titre' && (
         <div class="annonces" style={{ top: 'auto', bottom: 'calc(var(--bas) + 250px)' }}>
           <button class="annonce" style={{ animation: 'none' }} onClick={update.value}>

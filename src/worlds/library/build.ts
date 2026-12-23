@@ -1,6 +1,6 @@
 /* La bibliothèque : une rotonde, huit portes, chacune bâtie dans la matière de sa civilisation. Lieu imaginaire. */
 import { BoxGeometry, BufferAttribute, Color, Group, InstancedMesh, Matrix4, Mesh, Quaternion, Vector3 } from 'three';
-import { Mesher, type V3 } from '../../engine/geo/mesher.ts';
+import { Mesher, type Layer, type V3 } from '../../engine/geo/mesher.ts';
 import { lerp, rng, smooth } from '../../engine/core/math.ts';
 import { Space } from '../../engine/world/collide.ts';
 import { worldMat } from '../../engine/gfx/materials.ts';
@@ -378,23 +378,33 @@ export function buildLibrary() {
     N = 64;
   S.inside = (x, z) => Math.hypot(x, z) < RAD_IN - 0.95;
   /* sol : rose des vents incrustée */
-  const ring = (r0: number, r1: number, n: number, col: (i: number) => string, y = 0) => {
-    for (let i = 0; i < n; i++) {
-      const a0 = (i / n) * TAU,
-        a1 = ((i + 1) / n) * TAU,
-        P = (a: number, r: number): V3 => [Math.sin(a) * r, y, -Math.cos(a) * r];
-      m.color(col(i), 0.05)
-        .mat('marble')
-        .ao(r1 > 11 ? 0.72 : 1);
-      m.quad(P(a0, r0), P(a1, r0), P(a1, r1), P(a0, r1), 2, Math.max(1, Math.round((r1 - r0) / 1.4)));
-    }
-  };
+  /* toutes les couronnes ont le même découpage, en 192 pas : leurs bords coïncident, sans jour entre elles */
+  const vein = rng(31),
+    ring = (r0: number, r1: number, n: number, col: (i: number) => string, mat: Layer = 'marble') => {
+      const k = 192 / n,
+        J = Math.max(1, Math.round((r1 - r0) / 1.4));
+      for (let i = 0; i < n; i++) {
+        const u = vein() * 3,
+          v = vein() * 3,
+          P = Array.from({ length: J + 1 }, (_, j) =>
+            Array.from({ length: k + 1 }, (_, q) => {
+              const a = ((i + q / k) / n) * TAU,
+                r = r0 + ((r1 - r0) * j) / J;
+              return [Math.sin(a) * r, 0, -Math.cos(a) * r] as V3;
+            }),
+          );
+        m.color(col(i), 0.05)
+          .mat(mat)
+          .ao(r1 > 11 ? 0.72 : 1)
+          .loft(P, { uv: (j, q) => [P[j]![q]![0] + u, P[j]![q]![2] + v] });
+      }
+    };
   ring(0.01, 2.6, 32, () => '#26335f');
-  ring(2.6, 2.8, 64, () => '#d6b262', 0.002);
+  ring(2.6, 2.8, 64, () => '#d6a548', 'metal');
   ring(2.8, 6.4, 32, (i) => ((i + 1) % 4 < 2 ? '#d9d3c4' : '#2f3d6b'));
-  ring(6.4, 6.55, 64, () => '#d6b262', 0.002);
+  ring(6.4, 6.55, 64, () => '#d6a548', 'metal');
   ring(6.55, 9.6, 48, (i) => (i % 2 ? '#c9c2b2' : '#d8d2c3'));
-  ring(9.6, 9.8, 64, () => '#d6b262', 0.002);
+  ring(9.6, 9.8, 64, () => '#d6a548', 'metal');
   ring(9.8, 13.6, 64, () => '#28345c');
   /* portes et murs de livres */
   const books: {
@@ -643,6 +653,65 @@ export function buildLibrary() {
           .pop();
     });
     S.box(p.x, p.z, 1.05, 0.45, -1.95, -1, 1.4);
+  }
+  /* cadran solaire : la frise du temps */
+  {
+    const p = polar(Math.PI / 2, 8.6);
+    m.at(p.x, 0, p.z, -Math.PI / 2, () => {
+      m.color('#cfc6b2', 0.03)
+        .mat('marble')
+        .lathe(
+          [
+            [0.4, 0],
+            [0.4, 0.1],
+            [0.28, 0.16],
+            [0.16, 0.3],
+            [0.13, 0.84],
+            [0.22, 0.94],
+            [0.26, 1.0],
+          ],
+          20,
+        );
+      m.push().move(0, 1.0, 0.02).rotX(0.42);
+      m.lathe(
+        [
+          [0.3, -0.02],
+          [0.5, 0],
+          [0.52, 0.03],
+          [0.5, 0.07],
+          [0.01, 0.07],
+        ],
+        36,
+        { capBottom: true },
+      );
+      m.color('#d6a548').mat('metal').push().move(0, 0.071, 0);
+      m.lathe(
+        [
+          [0.4, 0],
+          [0.4, 0.014],
+          [0.46, 0.014],
+          [0.46, 0],
+        ].reverse() as [number, number][],
+        44,
+      );
+      for (let i = -4; i <= 4; i++)
+        m.push()
+          .rotY(i * 0.36)
+          .move(0, 0, 0.33)
+          .box(i ? 0.014 : 0.024, 0.014, 0.1)
+          .pop();
+      const G: V3[] = [
+        [0, 0, 0.2],
+        [0, 0, -0.26],
+        [0, 0.34, -0.26],
+      ];
+      m.loft(
+        [-0.011, 0.011].map((x) => G.map(([, y, z]) => [x, y, z] as V3)),
+        { closeU: true, capStart: true, capEnd: true },
+      );
+      m.pop().pop();
+    });
+    S.disc(p.x, p.z, 0.48, -1, 1.5);
   }
   /* socles du musée */
   const plinths: { x: number; y: number; z: number; ry: number }[] = [];

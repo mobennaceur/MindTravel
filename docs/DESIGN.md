@@ -31,6 +31,8 @@ La certitude a ses propres couleurs, toujours doublées d'une forme et d'un mot.
 | Inventé | #EE9BBB | cercle pointillé | #F7F7F7 | 8,4 |
 | Hors de son temps | #FF6A5C | halo rouge | #FF7A2F | 6,2 |
 
+Dans le décor, le métal et la céramique vernissée reflètent un ciel, un horizon et un sol imaginaires, éclairés comme le lieu. Tout le reste est mat.
+
 Quand l'interface devient un objet, elle prend la matière de cet objet : `photo`, `laiton`, `sable`, `calcaire`, `dorure`, `papyrus`, chacune avec son encre.
 
 ### Typographie
@@ -53,7 +55,7 @@ Trois rayons et la pastille : 6, 14 et 22 px, 999 px. Écarts de deux en deux ju
 | Action `.agir` | parler, examiner, ouvrir, agir | apparaît à portée | suit la personne ou l'objet |
 | Joystick `.manche` | libre, au repos | naît sous le pouce | remplacé par le toucher du sol en commandes simplifiées |
 | Dialogue `.dial` | réplique, choix | texte qui s'écrit, texte complet | un toucher termine la phrase, le suivant avance |
-| Lentille `.lent` | recherche, fiche | vide, objet trouvé, objet hors de son temps | légende permanente |
+| Lentille `.lent` | recherche, fiche, preuve | vide, objet trouvé, objet hors de son temps, phrase à réfuter | légende permanente |
 | Page `.page` | sommaire, liste, fiche | défilement | rôle `dialog`, retour en haut à gauche |
 | Segment `.seg` | langue, taille, qualité | choisi | 44 px, `aria-pressed` |
 | Curseur, interrupteur | réglages | valeur, oui et non | étiquettes liées |
@@ -77,6 +79,11 @@ L'œil va au décor, puis au personnage, puis à l'action possible : c'est l'ord
 | La Lentille et l'objectif n'étaient expliqués qu'une fois, dans la bibliothèque | modérée | Deux conseils à l'arrivée à Gizeh | corrigé |
 | En commandes simplifiées, le personnage butait sur les étals | modérée | Recherche de chemin | corrigé |
 | Consigne et étiquette superposées au troc sur un très petit écran | mineure | Tailles et marges revues | corrigé |
+| Huit savoirs sur 19 étaient découverts sans jamais servir | modérée | Enquête finale à la Lentille, applications ajoutées dans les missions | corrigé |
+| Une annonce couvrait l'objectif, la consigne d'un jeu ou le titre d'une page | modérée | L'annonce se pose sous ce qui occupe le haut de l'écran, ou en bas d'une page | corrigé, essai ajouté |
+| Deux biographies du musée ne pouvaient jamais s'afficher | modérée | Elles arrivent après la première et la troisième mission | corrigé, essai ajouté |
+| La Lentille ne répondait pas pendant que la caméra revenait d'un dialogue | mineure | La demande attend, puis s'ouvre | corrigé |
+| Des jours apparaissaient dans le sol de la bibliothèque | mineure | Toutes les couronnes partagent le même découpage | corrigé |
 | Le premier traçage de signes demande un doigt précis | mineure | Tolérance élargie ; à observer avec des enfants | à suivre |
 
 ### Hiérarchie visuelle
@@ -92,7 +99,7 @@ Avant la passe d'harmonisation, la feuille de styles comptait 22 rayons, 16 dur�
 ### Accessibilité
 
 - **Contraste.** Tous les textes dépassent 4,5 sur leur fond de page. Sur le décor, un voile sombre garantit la lecture en plein ciel.
-- **Cibles.** 44 px au minimum, vérifiés automatiquement sur cinq tailles d'écran.
+- **Cibles.** 44 px visés, 42 px au minimum, vérifiés automatiquement sur cinq tailles d'écran.
 - **Lecture.** 14 px au minimum, 13,5 px pour les étiquettes du troc. Sous-titres pour toutes les voix.
 - **Limite.** La marche en 3D n'est pas utilisable avec un lecteur d'écran. Les textes, les menus et le carnet le sont.
 
@@ -105,5 +112,5 @@ Avant la passe d'harmonisation, la feuille de styles comptait 22 rayons, 16 dur�
 ### Priorités
 
 1. **Visages et mains.** Des modèles sculptés changeraient la qualité des dialogues. Voir [RESSOURCES.md](RESSOURCES.md).
-2. **Observer cinq joueurs.** La critique faite par l'auteur ne remplace pas un regard neuf.
+2. **Observer huit joueurs.** La critique faite par l'auteur ne remplace pas un regard neuf.
 3. **Musique.** Trois thèmes de plus éviteraient la répétition après une heure.

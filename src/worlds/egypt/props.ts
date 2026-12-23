@@ -420,12 +420,28 @@ export function fish(m: Mesher, s = 1, col = '#8f9aa0') {
 export function clothPile(m: Mesher, n: number, r: Rng) {
   const c = ['#efe5cf', '#e3d3b0', '#f4eddc', '#d8b46a', '#c8d0c0'];
   for (let i = 0; i < n; i++) {
+    const w = 0.24 + r.range(-0.012, 0.012),
+      d = 0.165 + r.range(-0.01, 0.01),
+      h = 0.031;
     m.color(r.pick(c), 0.05)
       .mat('cloth')
       .push()
-      .move(r.range(-0.02, 0.02), i * 0.055, r.range(-0.02, 0.02))
-      .rotY(r.range(-0.08, 0.08))
-      .box(0.5, 0.052, 0.34, { bevel: 0.017 });
+      .move(r.range(-0.014, 0.014), i * 0.054 + h, r.range(-0.012, 0.012))
+      .rotY(r.range(-0.07, 0.07));
+    /* pli rond en façade et derrière, lisières nettes sur les côtés, dessus à peine bombé */
+    m.loft(
+      Array.from({ length: 5 }, (_, j) => {
+        const x = -w + (j / 4) * 2 * w,
+          b = 1 + 0.1 * Math.sin((j / 4) * Math.PI);
+        return Array.from({ length: 12 }, (_, k) => {
+          const a = (k / 12) * Math.PI * 2 + Math.PI / 12,
+            q = Math.cos(a),
+            s = -Math.sin(a);
+          return [x, Math.sign(s) * Math.abs(s) ** 0.8 * h * b, Math.sign(q) * Math.abs(q) ** 0.34 * d] as V3;
+        });
+      }),
+      { closeU: true, capStart: true, capEnd: true },
+    );
     m.pop();
   }
 }
@@ -527,22 +543,32 @@ export function ropeCoil(m: Mesher, R = 0.3) {
       false,
     );
 }
+/** Ciseau de cuivre, tranchant vers +x : tête écrasée par le maillet, tige carrée, lame évasée. */
 export function chiselTool(m: Mesher) {
   m.color(PAL.copper)
     .mat('metal')
-    .push()
-    .rotZ(Math.PI / 2)
-    .lathe(
-      [
-        [0.004, -0.13],
-        [0.013, -0.12],
-        [0.012, 0.1],
-        [0.015, 0.13],
-      ],
-      8,
-      { capTop: true },
+    .loft(
+      (
+        [
+          [-0.132, 0.013, 0.013],
+          [-0.128, 0.0175, 0.018],
+          [-0.12, 0.0165, 0.0165],
+          [-0.108, 0.0115, 0.012],
+          [0.02, 0.0105, 0.0115],
+          [0.08, 0.0072, 0.0165],
+          [0.122, 0.0024, 0.0225],
+          [0.131, 0.0006, 0.0232],
+        ] as const
+      ).map(([x, h, w]) =>
+        Array.from({ length: 8 }, (_, k) => {
+          const a = (k / 8) * Math.PI * 2 + Math.PI / 8,
+            q = Math.cos(a),
+            u = -Math.sin(a);
+          return [x, Math.sign(u) * Math.abs(u) ** 0.6 * h, Math.sign(q) * Math.abs(q) ** 0.6 * w] as V3;
+        }),
+      ),
+      { closeU: true, capStart: true, capEnd: true },
     );
-  m.pop();
 }
 export function mallet(m: Mesher) {
   m.color(PAL.woodPale)

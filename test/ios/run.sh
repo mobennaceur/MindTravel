@@ -46,4 +46,5 @@ grep -q 'MT::fin::' "$L" || {
   tail -30 "$L" | cut -c1-400
 }
 grep -E 'MT::panne|\[error\]' "$L" | sort -u | head -12 | cut -c1-400 || true
+grep -o 'MT::3d::.*' "$L" | head -12 || true # pertes et retours de la 3D, dans l'ordre
 node test/ios/rapport.mjs "$L" "$OUT/autocontrole.json"

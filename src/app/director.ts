@@ -25,6 +25,7 @@ import {
   tuto,
   veil,
   wait,
+  claim,
   type GlassInfo,
 } from '../engine/game/play.ts';
 import { createProfile, edit, recover, save, settings, upToDate, world } from '../engine/game/state.ts';
@@ -55,8 +56,8 @@ export class Director {
   private lensOn = 0;
   private bake: Uint8Array | null = null;
 
-  constructor(canvas: HTMLCanvasElement) {
-    this.g = new Engine(canvas);
+  constructor(canvas: HTMLCanvasElement, light = false) {
+    this.g = new Engine(canvas, light);
     this.input = new Input(this.g);
     this.viewer = new Viewer(this.g);
     useEngine(this.g);
@@ -143,6 +144,7 @@ export class Director {
     cmd.lens = () => this.openLens();
     cmd.lensMove = (x, y) => this.moveLens(x, y);
     cmd.lensTake = () => this.takeLens();
+    cmd.lensProof = () => this.proveLens();
     cmd.lensClose = () => this.closeLens();
     cmd.view = (id) => {
       if (id?.startsWith('ana:')) {
@@ -344,7 +346,16 @@ export class Director {
   /* ---- Lentille ---- */
   private openLens() {
     const g = this.giza;
-    if (!g || lens.value || where.value !== 'gizeh' || game.value || dial.value || g.staged) return;
+    if (!g || lens.value || where.value !== 'gizeh' || game.value || dial.value) return;
+    if (g.staged) {
+      // la caméra revient d'un dialogue : la demande attend qu'elle soit en place
+      if (!g.input.locked)
+        void g
+          .until(() => !g.staged)
+          .then(() => !g.input.locked && this.openLens())
+          .catch(() => {});
+      return;
+    }
     this.input.reset();
     this.input.locked = true;
     g.goal = null;
@@ -375,6 +386,20 @@ export class Director {
       sfx('indice', { v: 0.3 });
       lens.value = { ...l, hit, card: hit };
     }
+  }
+  /** Le joueur affirme que ce qu'il voit contredit la phrase en cours. */
+  private proveLens() {
+    const l = lens.value,
+      c = claim.value;
+    if (!l?.card || !c) return;
+    if (c.hit.includes(l.card.id)) {
+      this.closeLens();
+      claim.value = { ...c, ok: true };
+      return;
+    }
+    sfx('non', { v: 0.3 });
+    announce('guide', c.hint, t('preuve_non'));
+    lens.value = { ...l, card: null, hit: null };
   }
   private note(i: GlassInfo) {
     const g = this.giza!;

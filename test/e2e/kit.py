@@ -76,6 +76,8 @@ class Game:
         settings=None,
         out='/tmp',
         sw='block',
+        ua=None,
+        init=None,
     ):
         self.out, self.url, self.errors, self.missing, self.clocked = out, url, [], [], clock
         self.ctx = browser.new_context(
@@ -86,6 +88,7 @@ class Game:
             is_mobile=touch,
             service_workers=sw,
             accept_downloads=True,
+            **({'user_agent': ua} if ua else {}),
         )
         self.p = p = self.ctx.new_page()
         p.on('requestfailed', lambda r: self.errors.append('requête échouée ' + r.url))
@@ -97,6 +100,8 @@ class Game:
                 "if(!localStorage.getItem('mindtravel.settings'))localStorage.setItem('mindtravel.settings',%s)"
                 % json.dumps(json.dumps(settings) if isinstance(settings, dict) else settings)
             )
+        if init:
+            p.add_init_script(init)
         if clock:
             p.clock.install()
         self.open()
@@ -125,9 +130,26 @@ class Game:
                 raise AssertionError('le jeu ne démarre pas : %s' % self.errors)
             time.sleep(0.1)
         if self.clocked:
-            p.evaluate("() => { const g = MT.dir.g; g._draw = g.draw.bind(g); g.draw = () => {}; }")
+            self._quiet()
             p.clock.pause_at(p.evaluate('Date.now()') / 1000 + 2)
             self._paused = True
+
+    def _quiet(self):
+        """Le jeu continue de tourner sans dessiner : une image n'est calculée que pour une photo."""
+        self.p.evaluate("() => { const g = MT.dir.g; g._draw = g.draw.bind(g); g.draw = () => {}; }")
+
+    def reborn(self, limit=60):
+        """Attend la page neuve, quand le jeu se recharge de lui-même. À préparer par js('window.AVANT = 1; void 0;')."""
+        end = time.time() + limit
+        while True:
+            try:
+                if self.p.evaluate('() => !globalThis.AVANT && !!globalThis.MT && !!MT.dir'):
+                    break
+            except Exception:
+                pass  # la page est en train de changer
+            assert time.time() < end, 'le jeu ne se relance pas'
+            time.sleep(0.1)
+        self._quiet()
 
     def js(self, x, arg=None):
         return self.p.evaluate(

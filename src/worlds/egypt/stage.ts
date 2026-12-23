@@ -37,6 +37,7 @@ import {
   setGoal,
   talk,
   wait,
+  claim,
   type GlassInfo,
 } from '../../engine/game/play.ts';
 import { edit, save, world } from '../../engine/game/state.ts';
@@ -543,7 +544,15 @@ export class Giza extends WalkStage {
         far,
         when,
         follow,
-        info: () => ({ id, t: tx(g.t), x: tx(g.x), c: g.c, f: g.f, known: g.f ? knows(g.f) : false }),
+        info: () => ({
+          id,
+          t: tx(g.t),
+          x: tx(g.x),
+          c: g.c,
+          f: g.f,
+          known: g.f ? knows(g.f) : false,
+          pr: claim.value?.text,
+        }),
       });
     };
     G('pyramide', -250, 48, -150, 62, 900);

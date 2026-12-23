@@ -171,7 +171,9 @@ reflectedLight.indirectDiffuse *= mix(.16, 1., vAo); reflectedLight.directDiffus
       )
       .replace(
         '#include <opaque_fragment>',
-        `{ float fr = pow(1. - max(dot(normalize(vViewPosition), normal), 0.), 3.); outgoingLight += uRim * fr * uRimK * (.35 + .65 * max(dot(normalize(vWp - cameraPosition), uSunDir), 0.)) * (diffuseColor.rgb + .06); outgoingLight += diffuseColor.rgb * uGlow; }
+        /* Métal et céramique vernissée : un ciel, un horizon et un sol imaginaires s'y reflètent, éclairés comme le lieu. */
+        `if (vLay == 14.) { vec3 mtR = transformDirectionByInverseViewMatrix(reflect(-normalize(vViewPosition), normalize(nonPerturbedNormal + normal)), viewMatrix); vec3 dI = max(diffuseColor.rgb, vec3(1e-3)), mtA = reflectedLight.indirectDiffuse / dI, mtS = reflectedLight.directDiffuse / dI; float env = mix(.16, 1.5, smoothstep(-.22, .1, mtR.y)) * mix(1., .42, smoothstep(.1, .8, mtR.y)); outgoingLight = outgoingLight * .5 + diffuseColor.rgb * ((mtA + mtS * .35) * env * 1.5 + mtS * pow(max(dot(mtR, uSunDir), 0.), 26.) * 3.2); }
+{ float fr = pow(1. - max(dot(normalize(vViewPosition), normal), 0.), 3.); outgoingLight += uRim * fr * uRimK * (.35 + .65 * max(dot(normalize(vWp - cameraPosition), uSunDir), 0.)) * (diffuseColor.rgb + .06); outgoingLight += diffuseColor.rgb * uGlow; }
 #include <opaque_fragment>
 gl_FragColor.rgb = mtFog(gl_FragColor.rgb, vWp, cameraPosition);`,
       )

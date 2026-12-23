@@ -14,6 +14,7 @@ export interface Commands {
   lens(): void;
   lensMove(x: number, y: number): void;
   lensTake(): void;
+  lensProof(): void;
   lensClose(): void;
   lab(id: string): void;
   view(id: string | null): void;
@@ -37,6 +38,7 @@ export const cmd: Commands = {
   lens: no,
   lensMove: no,
   lensTake: no,
+  lensProof: no,
   lensClose: no,
   lab: no,
   view: no,

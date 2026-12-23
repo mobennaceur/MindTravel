@@ -33,8 +33,14 @@ export class Engine {
   lost = false;
   time = 0;
   onFrame: ((dt: number) => void)[] = [];
-  constructor(canvas: HTMLCanvasElement) {
+  /** Version allégée, sans anticrénelage ni pleine densité : pour un appareil qui vient de perdre la 3D. */
+  readonly light: boolean;
+  /** Appelé quand la 3D perdue ne revient pas. */
+  stuck: (() => void) | null = null;
+  private timer: ReturnType<typeof setTimeout> | undefined;
+  constructor(canvas: HTMLCanvasElement, light = false) {
     this.canvas = canvas;
+    this.light = light;
     this.make();
     addEventListener('resize', () => this.fit());
     if (typeof ResizeObserver !== 'undefined')
@@ -44,16 +50,27 @@ export class Engine {
     canvas.addEventListener('webglcontextlost', (e) => {
       e.preventDefault();
       this.lost = true;
+      this.watch();
     });
     canvas.addEventListener('webglcontextrestored', () => {
+      clearTimeout(this.timer);
       this.lost = false;
       this.fit();
     });
   }
+  /** Quatre secondes sans retour, écran allumé : elle ne reviendra pas d'elle-même. */
+  private watch() {
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => {
+      if (!this.lost) return;
+      if (document.hidden) document.addEventListener('visibilitychange', () => this.watch(), { once: true });
+      else this.stuck?.();
+    }, 4000);
+  }
   private make() {
     this.r = new WebGLRenderer({
       canvas: this.canvas,
-      antialias: true,
+      antialias: !this.light,
       powerPreference: 'high-performance',
       stencil: false,
     });
@@ -68,7 +85,7 @@ export class Engine {
   /** Densité de rendu : jamais plus de 2 pixels par point, moins si l'appareil peine. */
   get dpr() {
     const q = settings.value.quality,
-      d = Math.min(devicePixelRatio || 1, q === 'basse' ? 1.25 : 2);
+      d = Math.min(devicePixelRatio || 1, q === 'basse' || this.light ? 1.25 : 2);
     return Math.max(0.75, d * (q === 'auto' ? this.quality.k : 1));
   }
   /** On mesure la toile elle-même : une application installée ne reçoit pas toujours tout de suite la vraie hauteur de l'écran. */

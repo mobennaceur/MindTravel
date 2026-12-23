@@ -58,11 +58,13 @@ tools/                 construction, vérification des textes, précalcul, fabri
 
 **La Lentille.** Chaque sommet porte son degré de certitude. La Lentille est un disque à l'écran dans lequel la matière affiche cette donnée au lieu de la couleur réelle. Elle ne coûte ni deuxième caméra, ni deuxième décor.
 
-**Les personnages.** Un corps est un seul maillage, porté par 17 articulations. Les mouvements sont calculés, les visages peints sur une petite image. Les foules rejouent un mouvement enregistré dans une texture : quarante haleurs coûtent deux appels de dessin.
+**Les personnages.** Un corps est un seul maillage, porté par 17 articulations. Les mouvements sont calculés, les visages peints sur une petite image. Les foules rejouent un mouvement enregistré dans une texture : 40 haleurs coûtent deux appels de dessin, un pour l'image et un pour l'ombre.
 
 **La lumière.** `npm run bake` calcule, pour chaque sommet de Gizeh, la part de ciel visible. Le fichier `static/data/gizeh.ao` doit être refait quand la géométrie du décor change. S'il ne correspond plus, le jeu l'ignore, l'écrit dans la console, et les essais échouent.
 
 **L'adaptation.** La résolution baisse par paliers quand la cadence passe sous le seuil, et remonte quand l'appareil suit. Un réglage « Légère » la limite d'office.
+
+**La perte de la 3D.** Un téléphone à court de mémoire peut fermer la 3D d'une page. S'il la rend, les scènes sont renvoyées à la carte graphique. S'il ne la rend pas en quatre secondes, le jeu enregistre la partie, se recharge en version allégée et revient à la dernière étape.
 
 ## Le lieu et la marche
 
@@ -134,7 +136,7 @@ Les polices, la voix et la carte du monde sont décrites dans [RESSOURCES.md](RE
 ## Commandes
 
 ```
-npm ci                installe les dépendances (Node 24)
+npm ci                installe les dépendances (Node 22.18 ou plus récent)
 npm run serve         sert dist/pwa en local, après npm run build
 npm run build         construit dist/pwa et dist/ios
 npm run typecheck     vérifie les types

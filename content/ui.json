@@ -1182,5 +1182,53 @@
  "credits_x": {
   "fr": "Voix de la Gardienne : synthèse Kokoro. La voix française a été entraînée sur la base SIWIS (Idiap et université d'Édimbourg, CC BY 4.0). Polices : Faculty Glyphic, Atkinson Hyperlegible Next, Noto Sans Egyptian Hieroglyphs. Carte : Natural Earth. Images : three.js. Interface : Preact.",
   "en": "The Keeper's voice: Kokoro speech synthesis. The French voice was trained on the SIWIS database (Idiap and University of Edinburgh, CC BY 4.0). Typefaces: Faculty Glyphic, Atkinson Hyperlegible Next, Noto Sans Egyptian Hieroglyphs. Map: Natural Earth. Graphics: three.js. Interface: Preact."
+ },
+ "faux_t": {
+  "fr": "Cinq phrases fausses",
+  "en": "Five false sentences"
+ },
+ "faux_x": {
+  "fr": "Elles traînent encore dans le livre de l'Égypte. Trouve ce qui les contredit.",
+  "en": "They still linger in the book of Egypt. Find what contradicts them."
+ },
+ "o_faux": {
+  "fr": "« {p} » C'est faux. Trouve la preuve avec la Lentille.",
+  "en": "“{p}” That is false. Find the proof with the Lens."
+ },
+ "faux_dit": {
+  "fr": "« {p} »",
+  "en": "“{p}”"
+ },
+ "preuve_oui": {
+  "fr": "Voilà la preuve",
+  "en": "This proves it"
+ },
+ "preuve_non": {
+  "fr": "Cela ne contredit pas la phrase.",
+  "en": "That does not contradict the sentence."
+ },
+ "faux_n": {
+  "fr": "Phrase corrigée, {n} sur {m}",
+  "en": "Sentence corrected, {n} of {m}"
+ },
+ "faux_fin": {
+  "fr": "Le livre de l'Égypte est juste",
+  "en": "The book of Egypt is right"
+ },
+ "faux_fin_x": {
+  "fr": "Il dit aussi ce que personne ne sait encore.",
+  "en": "It also says what nobody knows yet."
+ },
+ "relance": {
+  "fr": "La partie reprend à ton dernier pas.",
+  "en": "The game picks up where you left off."
+ },
+ "relance_x": {
+  "fr": "L'image s'était arrêtée",
+  "en": "The picture had stopped"
+ },
+ "perte_3d": {
+  "fr": "La 3D s'arrête sans cesse. Ferme les autres applications, puis rouvre le jeu. Ta partie est gardée.",
+  "en": "3D keeps stopping. Close your other apps, then open the game again. Your progress is safe."
  }
 }
