@@ -1,72 +1,73 @@
-/* Banc d'essai visuel, hors du jeu livré : rend une vue précise pour la relecture des images. */
-import * as THREE from 'three';
-import { loadDetail, U, worldMat } from '../engine/gfx/materials.ts';
-import { Mesher } from '../engine/geo/mesher.ts';
-import { Person } from '../engine/char/person.ts';
-import * as A from '../engine/char/anim.ts';
+/* Atelier d'essai, hors du jeu : montre les jouets sur un fond pour juger leur dessin. Servi par tools/lab.mjs. */
+import {
+  CanvasTexture,
+  DirectionalLight,
+  HemisphereLight,
+  PerspectiveCamera,
+  Scene,
+  SRGBColorSpace,
+  WebGLRenderer,
+  PCFShadowMap,
+} from 'three';
+import * as cast from '../toy/cast.ts';
+import * as forms from '../toy/forms.ts';
+import { C } from '../toy/paint.ts';
 
-import * as E from '../worlds/egypt/props.ts';
-import { makeSky } from '../engine/gfx/sky.ts';
-import { makeWater } from '../engine/gfx/water.ts';
-import { Zone } from '../engine/world/zone.ts';
-import { buildGiza, waterGeo, terrain, RAMP } from '../worlds/egypt/giza.ts';
-import { rng } from '../engine/core/math.ts';
-import { buildLibrary } from '../worlds/library/build.ts';
-import { model } from '../app/viewer.ts';
-const G = globalThis as unknown as Record<string, unknown>;
-export async function boot(w = 900, h = 700, dpr = 1) {
-  const cv = document.createElement('canvas');
-  document.body.style.margin = '0';
-  document.body.append(cv);
-  const r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: true });
-  r.setPixelRatio(dpr);
-  r.setSize(w, h);
-  r.shadowMap.enabled = true;
-  r.shadowMap.type = THREE.PCFShadowMap;
-  r.toneMapping = THREE.AgXToneMapping;
-  r.toneMappingExposure = 1.25;
-  await loadDetail('tex/detail.webp');
-  const scene = new THREE.Scene(),
-    cam = new THREE.PerspectiveCamera(35, w / h, 0.05, 2000);
-  scene.background = new THREE.Color('#b9cbd6');
-  const sun = new THREE.DirectionalLight('#ffe2b8', 3.4);
-  sun.position.set(3, 5, 4);
-  sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
-  const c = sun.shadow.camera;
-  c.left = c.bottom = -7;
-  c.right = c.top = 7;
-  c.far = 30;
-  sun.shadow.bias = -0.0006;
-  sun.shadow.normalBias = 0.02;
-  scene.add(sun, sun.target);
-  scene.add(new THREE.HemisphereLight('#a9c6e6', '#a87c50', 1.5));
-  U.uSunDir.value.copy(sun.position).normalize();
-  U.uFog.value.w = 0;
-  return {
-    r,
-    scene,
-    cam,
-    sun,
-    THREE,
-    A,
-    E,
-    rng,
-    Zone,
-    buildLibrary,
-    model,
-    buildGiza,
-    waterGeo,
-    terrain,
-    RAMP,
-    makeSky,
-    makeWater,
-    Person,
-    Mesher,
-    worldMat,
-    U,
-    render: () => r.render(scene, cam),
-  };
-}
-G.boot = boot;
-G.ready = true;
+const { at, box, group } = forms;
+const lab = {
+  cast,
+  forms,
+  C,
+  show(
+    make: (l: unknown) => { o: import('three').Object3D; tick?: (dt: number) => void },
+    o: { w?: number; h?: number; view?: number; cy?: number; pitch?: number; sky?: string[]; t?: number } = {},
+  ) {
+    const w = o.w ?? 1200,
+      h = o.h ?? 700,
+      cv = document.createElement('canvas');
+    cv.id = 'v';
+    document.body.append(cv);
+    const r = new WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: true });
+    r.setPixelRatio(1);
+    r.setSize(w, h);
+    r.shadowMap.enabled = true;
+    r.shadowMap.type = PCFShadowMap;
+    const s = new Scene(),
+      g = document.createElement('canvas');
+    g.width = 4;
+    g.height = 256;
+    const x = g.getContext('2d')!,
+      l = x.createLinearGradient(0, 0, 0, 256);
+    (o.sky ?? ['#35b7c9', '#ffd98a', '#ff9f7a']).forEach((c, i, a) => l.addColorStop(i / (a.length - 1), c));
+    x.fillStyle = l;
+    x.fillRect(0, 0, 4, 256);
+    s.background = new CanvasTexture(g);
+    (s.background as CanvasTexture).colorSpace = SRGBColorSpace;
+    const sun = new DirectionalLight('#fff0d6', 2.75);
+    sun.position.set(-7, 13, 10);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    const c = sun.shadow.camera;
+    c.left = c.bottom = -9;
+    c.right = c.top = 9;
+    c.far = 40;
+    sun.shadow.normalBias = 0.03;
+    sun.shadow.bias = -0.0006;
+    sun.shadow.radius = 3;
+    s.add(sun, new HemisphereLight('#d9ecff', '#ff9f86', 1.75));
+    s.add(at(box(30, 1, 12, C.sable, 0.1), 0, -0.5, 0));
+    const v = o.view ?? 9,
+      cam = new PerspectiveCamera(22, w / h, 0.1, 200),
+      d = v / (2 * Math.tan((11 * Math.PI) / 180) * (w / h)),
+      p = o.pitch ?? 0.16;
+    cam.position.set(0, (o.cy ?? 1.2) + Math.sin(p) * d, Math.cos(p) * d);
+    cam.lookAt(0, o.cy ?? 1.2, 0);
+    const m = make(lab);
+    s.add(m.o);
+    for (let i = 0; i < (o.t ?? 1.2) * 60; i++) m.tick?.(1 / 60);
+    r.render(s, cam);
+    return r.info.render;
+  },
+  group,
+};
+(globalThis as unknown as Record<string, unknown>).lab = lab;

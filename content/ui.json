@@ -1,1231 +1,215 @@
 {
- "slogan": {
-  "fr": "Voyage dans le temps. Explore le monde. Comprends l'humanité.",
-  "en": "Travel through time. Explore the world. Understand humanity."
- },
- "commencer": {
-  "fr": "Commencer",
-  "en": "Begin"
- },
- "continuer": {
-  "fr": "Reprendre le voyage",
-  "en": "Resume the journey"
- },
- "nouveau": {
-  "fr": "Nouveau voyageur",
-  "en": "New traveller"
- },
  "charger": {
-  "fr": "La bibliothèque s'éclaire",
-  "en": "The library is lighting up"
+  "fr": "Toc, toc…",
+  "en": "Knock, knock…"
  },
- "passer": {
-  "fr": "Passer",
-  "en": "Skip"
+ "ouvrir": {
+  "fr": "Ouvrir la boîte",
+  "en": "Open the box"
+ },
+ "niveau": {
+  "fr": "Niveau {n} : {nom}",
+  "en": "Level {n}: {nom}"
+ },
+ "fini": {
+  "fr": "terminé",
+  "en": "done"
+ },
+ "ferme": {
+  "fr": "fermé",
+  "en": "locked"
+ },
+ "retour": {
+  "fr": "Revenir à la boîte",
+  "en": "Back to the box"
+ },
+ "montre": {
+  "fr": "Montre-moi",
+  "en": "Show me"
+ },
+ "suite": {
+  "fr": "Suite",
+  "en": "Next"
+ },
+ "rejouer": {
+  "fr": "Rejouer",
+  "en": "Play again"
+ },
+ "essayer": {
+  "fr": "Jouer avec",
+  "en": "Play with it"
+ },
+ "plus": {
+  "fr": "En savoir plus",
+  "en": "Learn more"
+ },
+ "sources": {
+  "fr": "D'où ça vient",
+  "en": "Where this comes from"
  },
  "fermer": {
   "fr": "Fermer",
   "en": "Close"
  },
- "retour": {
-  "fr": "Retour",
-  "en": "Back"
- },
- "ok": {
-  "fr": "C'est noté",
-  "en": "Got it"
- },
- "oui": {
-  "fr": "Oui",
-  "en": "Yes"
- },
- "non": {
-  "fr": "Non",
-  "en": "No"
- },
- "installer": {
-  "fr": "Installer sur l'iPhone",
-  "en": "Install on iPhone"
- },
- "installer_autre": {
-  "fr": "Installer le jeu",
-  "en": "Install the game"
- },
- "inst_titre": {
-  "fr": "Sur l'écran d'accueil",
-  "en": "On your Home Screen"
- },
- "inst_x": {
-  "fr": "Le jeu s'ouvre alors en plein écran et marche sans connexion.",
-  "en": "The game then opens full screen and works offline."
- },
- "inst_1": {
-  "fr": "Touche les trois points, puis Partager. Sur un iOS plus ancien, touche directement le bouton Partager.",
-  "en": "Tap the three dots, then Share. On an older iOS, tap the Share button directly."
- },
- "inst_2": {
-  "fr": "Choisis « Sur l'écran d'accueil ».",
-  "en": "Choose Add to Home Screen."
- },
- "inst_3": {
-  "fr": "Touche Ajouter, puis ouvre le jeu depuis son icône.",
-  "en": "Tap Add, then open the game from its icon."
- },
- "inst_safari": {
-  "fr": "Ouvre cette page dans Safari pour l'installer.",
-  "en": "Open this page in Safari to install it."
- },
- "inst_save": {
-  "fr": "Installe le jeu avant de commencer : la version installée garde sa propre sauvegarde.",
-  "en": "Install before you start: the installed version keeps its own save."
- },
- "prenom": {
-  "fr": "Ton prénom",
-  "en": "Your first name"
- },
- "peau": {
-  "fr": "Peau",
-  "en": "Skin"
- },
- "visage": {
-  "fr": "Allure",
-  "en": "Build"
- },
- "cheveux": {
-  "fr": "Cheveux",
-  "en": "Hair"
- },
- "teinte": {
-  "fr": "Couleur des cheveux",
-  "en": "Hair colour"
- },
- "yeux": {
-  "fr": "Yeux",
-  "en": "Eyes"
- },
- "tenue": {
-  "fr": "Tenue",
-  "en": "Outfit"
- },
- "teinte_t": {
-  "fr": "Couleur de la tenue",
-  "en": "Outfit colour"
- },
- "equip": {
-  "fr": "Équipement",
-  "en": "Gear"
- },
- "partir": {
-  "fr": "Partir",
-  "en": "Set off"
- },
- "allure_a": {
-  "fr": "Silhouette A",
-  "en": "Build A"
- },
- "allure_b": {
-  "fr": "Silhouette B",
-  "en": "Build B"
- },
- "hasard": {
-  "fr": "Au hasard",
-  "en": "Surprise me"
- },
- "t_veste": {
-  "fr": "Veste de route",
-  "en": "Travel jacket"
- },
- "t_tunique": {
-  "fr": "Tunique",
-  "en": "Tunic"
- },
- "t_chemise": {
-  "fr": "Chemise et jupe",
-  "en": "Shirt and skirt"
- },
- "t_chemise_p": {
-  "fr": "Chemise et pantalon",
-  "en": "Shirt and trousers"
- },
- "g_sacoche": {
-  "fr": "Sacoche de croquis",
-  "en": "Sketch satchel"
- },
- "g_sac": {
-  "fr": "Sac à dos et couverture",
-  "en": "Backpack and bedroll"
- },
- "g_etui": {
-  "fr": "Étui à cartes",
-  "en": "Map case"
- },
- "h_court": {
-  "fr": "Courts",
-  "en": "Short"
- },
- "h_boucles": {
-  "fr": "Bouclés",
-  "en": "Curly"
- },
- "h_afro": {
-  "fr": "Afro",
-  "en": "Afro"
- },
- "h_queue": {
-  "fr": "Queue de cheval",
-  "en": "Ponytail"
- },
- "h_tresses": {
-  "fr": "Tresses",
-  "en": "Braids"
- },
- "h_chignon": {
-  "fr": "Chignon",
-  "en": "Bun"
- },
- "h_long": {
-  "fr": "Longs",
-  "en": "Long"
- },
- "h_foulard": {
-  "fr": "Foulard",
-  "en": "Headscarf"
- },
- "h_rase": {
-  "fr": "Rasés",
-  "en": "Shaved"
- },
- "carnet": {
-  "fr": "Carnet",
-  "en": "Notebook"
- },
- "m_savoirs": {
-  "fr": "Journal des connaissances",
-  "en": "Knowledge journal"
- },
- "m_sac": {
-  "fr": "Sac",
-  "en": "Bag"
- },
- "m_musee": {
-  "fr": "Musée personnel",
-  "en": "Personal museum"
- },
- "m_ciel": {
-  "fr": "Ciel des savoirs",
-  "en": "Sky of knowledge"
- },
- "m_carte": {
-  "fr": "Carte des civilisations",
-  "en": "Map of civilisations"
- },
- "m_frise": {
-  "fr": "Frise du temps",
-  "en": "Timeline"
- },
- "m_labo": {
-  "fr": "Laboratoire",
-  "en": "Laboratory"
- },
- "m_reglages": {
+ "reglages": {
   "fr": "Réglages",
   "en": "Settings"
  },
- "m_biblio": {
-  "fr": "Retourner à la bibliothèque",
-  "en": "Back to the library"
- },
- "m_titre": {
-  "fr": "Écran titre",
-  "en": "Title screen"
- },
- "v_deduire": {
-  "fr": "Relier les indices",
-  "en": "Link the clues"
- },
- "lentille": {
-  "fr": "Lentille",
-  "en": "Lens"
- },
- "lent_aide": {
-  "fr": "Déplace la Lentille sur ce que tu veux vérifier.",
-  "en": "Move the Lens over what you want to check."
- },
- "c_etabli": {
-  "fr": "Établi",
-  "en": "Established"
- },
- "c_hypothese": {
-  "fr": "Hypothèse",
-  "en": "Hypothesis"
- },
- "c_debattu": {
-  "fr": "Débattu",
-  "en": "Debated"
- },
- "c_fiction": {
-  "fr": "Inventé pour le jeu",
-  "en": "Invented for the game"
- },
- "c_ana": {
-  "fr": "Hors de son temps",
-  "en": "Out of its time"
- },
- "ana_renvoyer": {
-  "fr": "Renvoyer chez lui",
-  "en": "Send it home"
- },
- "ana_fait": {
-  "fr": "{n} objet sur 5 renvoyé",
-  "en": "{n} of 5 objects sent home"
- },
- "ana_fait2": {
-  "fr": "{n} objets sur 5 renvoyés",
-  "en": "{n} of 5 objects sent home"
- },
- "noter": {
-  "fr": "Noter dans le journal",
-  "en": "Write it in the journal"
- },
- "note_deja": {
-  "fr": "Déjà dans ton journal",
-  "en": "Already in your journal"
- },
- "nouveau_savoir": {
-  "fr": "Nouvelle étoile",
-  "en": "New star"
- },
- "savoir_2": {
-  "fr": "Compris",
-  "en": "Understood"
- },
- "savoir_3": {
-  "fr": "Réutilisé",
-  "en": "Put to use"
- },
- "nouvel_objet": {
-  "fr": "Au musée",
-  "en": "In the museum"
- },
- "s1": {
-  "fr": "Découvert",
-  "en": "Discovered"
- },
- "s2": {
-  "fr": "Compris",
-  "en": "Understood"
- },
- "s3": {
-  "fr": "Réutilisé",
-  "en": "Put to use"
- },
- "comment": {
-  "fr": "Comment on le sait",
-  "en": "How we know"
- },
- "doute": {
-  "fr": "Ce qui reste incertain",
-  "en": "What remains uncertain"
- },
- "sources": {
-  "fr": "Sources",
-  "en": "Sources"
- },
- "ou_servi": {
-  "fr": "Où ça a servi",
-  "en": "Where it was useful"
- },
- "refaire": {
-  "fr": "Refaire l'expérience",
-  "en": "Redo the experiment"
- },
- "revoir": {
-  "fr": "Revoir l'explication",
-  "en": "Watch the explanation again"
- },
- "vide_savoirs": {
-  "fr": "Rien encore. Tout ce que tu comprendras en chemin viendra se ranger ici.",
-  "en": "Nothing yet. Everything you understand along the way will end up here."
- },
- "vide_sac": {
-  "fr": "Ton sac est vide. Les indices et les marchandises y prendront place.",
-  "en": "Your bag is empty. Clues and goods will go here."
- },
- "vide_musee": {
-  "fr": "Les socles attendent. Chaque mission rapporte des objets.",
-  "en": "The plinths are waiting. Each mission brings objects back."
- },
- "ciel_x": {
-  "fr": "Une étoile par chose comprise. Elle brille davantage quand tu t'en es resservi.",
-  "en": "One star for each thing understood. It shines brighter once you have used it again."
- },
- "ciel_n": {
-  "fr": "{n} étoiles sur {m}",
-  "en": "{n} stars out of {m}"
- },
- "fermee": {
-  "fr": "Porte fermée. Ce monde n'est pas encore construit.",
-  "en": "Door closed. This world has not been built yet."
- },
- "voyager": {
-  "fr": "Voyager",
-  "en": "Travel"
- },
- "horsligne": {
-  "fr": "Disponible sans connexion",
-  "en": "Available offline"
- },
- "enligne": {
-  "fr": "Téléchargement en cours",
-  "en": "Downloading"
- },
- "avjc": {
-  "fr": "av. J.-C.",
-  "en": "BC"
- },
- "langue": {
-  "fr": "Langue",
-  "en": "Language"
- },
- "texte": {
-  "fr": "Taille du texte",
-  "en": "Text size"
+ "sons": {
+  "fr": "Bruits",
+  "en": "Sounds"
  },
  "musique": {
   "fr": "Musique",
   "en": "Music"
  },
- "bruits": {
-  "fr": "Sons",
-  "en": "Sounds"
- },
- "voix": {
-  "fr": "Voix",
-  "en": "Voice"
- },
- "sous": {
-  "fr": "Sous-titres de la voix",
-  "en": "Voice subtitles"
- },
- "simple": {
-  "fr": "Commandes simplifiées",
-  "en": "Simplified controls"
- },
- "simple_x": {
-  "fr": "Touche un endroit pour y marcher. La caméra suit seule.",
-  "en": "Tap a place to walk there. The camera follows on its own."
- },
- "couleurs": {
-  "fr": "Couleurs adaptées aux daltonismes",
-  "en": "Colour-blind friendly colours"
- },
- "calme": {
-  "fr": "Réduire les mouvements",
-  "en": "Reduce motion"
- },
- "qualite": {
-  "fr": "Qualité d'image",
-  "en": "Image quality"
- },
- "q_auto": {
-  "fr": "Auto",
-  "en": "Auto"
- },
- "q_basse": {
-  "fr": "Légère",
-  "en": "Light"
- },
- "q_haute": {
-  "fr": "Haute",
-  "en": "High"
- },
- "sens": {
-  "fr": "Vitesse de la caméra",
-  "en": "Camera speed"
- },
- "gauche": {
-  "fr": "Boutons à gauche",
-  "en": "Buttons on the left"
- },
- "profils": {
-  "fr": "Voyageurs",
-  "en": "Travellers"
- },
- "exporter": {
-  "fr": "Copier ma sauvegarde dans un fichier",
-  "en": "Save my progress to a file"
- },
- "importer": {
-  "fr": "Reprendre une sauvegarde",
-  "en": "Load a save file"
- },
- "importe": {
-  "fr": "Sauvegarde reprise.",
-  "en": "Save loaded."
- },
- "import_non": {
-  "fr": "Ce fichier n'est pas une sauvegarde de Mind Travel.",
-  "en": "This file is not a Mind Travel save."
- },
- "effacer": {
-  "fr": "Effacer ce voyageur",
-  "en": "Delete this traveller"
- },
- "effacer_sur": {
-  "fr": "Effacer {n} ? Toute sa progression sera perdue.",
-  "en": "Delete {n}? All their progress will be lost."
- },
- "stock_non": {
-  "fr": "Cet appareil refuse d'enregistrer. Ta progression sera perdue à la fermeture.",
-  "en": "This device refuses to save. Your progress will be lost when you close the game."
- },
- "apropos": {
-  "fr": "À propos des faits",
-  "en": "About the facts"
- },
- "apropos_x": {
-  "fr": "Chaque fait du jeu renvoie à une source. Aucun égyptologue n'a encore relu l'ensemble : si tu repères une erreur, elle nous intéresse.",
-  "en": "Every fact in the game points to a source. No Egyptologist has reviewed the whole yet: if you spot a mistake, we want to know."
- },
- "version": {
-  "fr": "Version {v}",
-  "en": "Version {v}"
- },
- "tuto_marche": {
-  "fr": "Glisse le pouce en bas à gauche pour marcher.",
-  "en": "Slide your thumb at the bottom left to walk."
- },
- "tuto_marche_s": {
-  "fr": "Touche le sol pour marcher.",
-  "en": "Tap the ground to walk."
- },
- "tuto_cam": {
-  "fr": "Glisse ailleurs pour regarder autour de toi.",
-  "en": "Slide anywhere else to look around."
- },
- "tuto_porte": {
-  "fr": "Approche-toi de la porte de lumière.",
-  "en": "Walk up to the door of light."
- },
- "maj": {
-  "fr": "Une nouvelle version est prête.",
-  "en": "A new version is ready."
- },
- "maj_b": {
-  "fr": "Mettre à jour",
-  "en": "Update"
- },
- "m1": {
-  "fr": "Le mystère des bâtisseurs",
-  "en": "The builders' mystery"
- },
- "m2": {
-  "fr": "Les secrets des hiéroglyphes",
-  "en": "The secrets of hieroglyphs"
- },
- "m3": {
-  "fr": "Le commerce sur le Nil",
-  "en": "Trade on the Nile"
- },
- "o_kai": {
-  "fr": "Trouve le chef de chantier, près du traîneau.",
-  "en": "Find the site overseer, near the sledge."
- },
- "o_indices": {
-  "fr": "Examine le traîneau et la piste. Indices : {n} sur 5.",
-  "en": "Examine the sledge and the track. Clues: {n} of 5."
- },
- "o_relier": {
-  "fr": "Relie les indices dans ton carnet.",
-  "en": "Link the clues in your notebook."
- },
- "o_kai2": {
-  "fr": "Raconte à Kaï ce que tu as compris.",
-  "en": "Tell Kai what you have worked out."
- },
- "o_hesy": {
-  "fr": "Retrouve Hésy, le porteur d'eau.",
-  "en": "Find Hesy, the water carrier."
- },
- "o_kai3": {
-  "fr": "Retourne voir Kaï.",
-  "en": "Go back to Kai."
- },
- "o_essai": {
-  "fr": "Trouve la bonne dose d'eau, sous l'auvent.",
-  "en": "Find the right amount of water, under the awning."
- },
- "o_kai4": {
-  "fr": "Montre ta courbe à Kaï.",
-  "en": "Show Kai your curve."
- },
- "o_levier": {
-  "fr": "Dégage le patin avec la poutre.",
-  "en": "Free the runner with the beam."
- },
- "o_halage": {
-  "fr": "Donne le signal aux haleurs.",
-  "en": "Give the haulers the signal."
- },
- "o_haut": {
-  "fr": "Rejoins Kaï en haut de la rampe.",
-  "en": "Join Kai at the top of the ramp."
- },
- "o_dedi": {
-  "fr": "Va voir Dédi, le scribe, à la maison des scribes.",
-  "en": "Go and see Dedi, at the scribes' house."
- },
- "o_signes": {
-  "fr": "Apprends les signes avec Dédi.",
-  "en": "Learn the signs with Dedi."
- },
- "o_bloc": {
-  "fr": "Trouve au chantier le bloc qui porte le nom de Khéops.",
-  "en": "In the yard, find the block that bears Khufu's name."
- },
- "o_dedi2": {
-  "fr": "Rapporte à Dédi ce que tu as lu.",
-  "en": "Tell Dedi what you read."
- },
- "o_graver": {
-  "fr": "Compose le nom du roi sur la dalle blanche.",
-  "en": "Set out the king's name on the white slab."
- },
- "o_dedi3": {
-  "fr": "Montre la dalle à Dédi.",
-  "en": "Show Dedi the slab."
- },
- "o_merer": {
-  "fr": "Va voir Merer, sur le quai.",
-  "en": "Go and see Merer, on the quay."
- },
- "o_commerce": {
-  "fr": "Avec la Lentille, trouve ce qui permet de compter. Trouvé : {n} sur 5.",
-  "en": "With the Lens, find how people keep count. Found: {n} of 5."
- },
- "o_merer2": {
-  "fr": "Retourne voir Merer.",
-  "en": "Go back to Merer."
- },
- "o_troc": {
-  "fr": "Obtiens deux lots de lin en échangeant au marché.",
-  "en": "Get two lots of linen by trading in the market."
- },
- "o_ouni": {
-  "fr": "Porte le lin à Ouni, au nord du quai.",
-  "en": "Take the linen to Weni, north of the quay."
- },
- "o_merer3": {
-  "fr": "Rapporte la rame à Merer.",
-  "en": "Bring the oar to Merer."
- },
- "o_nil": {
-  "fr": "Embarque avec Merer.",
-  "en": "Set sail with Merer."
- },
- "o_libre": {
-  "fr": "L'Égypte est ouverte. Cherche ce qui n'est pas à sa place, ou rentre à la bibliothèque.",
-  "en": "Egypt is open. Look for what does not belong, or go back to the library."
- },
- "lieu_giza": {
-  "fr": "Gizeh",
-  "en": "Giza"
- },
- "lieu_giza_x": {
-  "fr": "An 27 du règne de Khéops, vers 2600 av. J.-C.",
-  "en": "Year 27 of Khufu, about 2600 BC"
- },
- "lieu_nil": {
-  "fr": "Le Nil en crue",
-  "en": "The Nile in flood"
- },
- "lieu_nil_x": {
-  "fr": "Route de Toura",
-  "en": "On the way to Tura"
- },
- "qui_etaient": {
-  "fr": "Ceux qui ont vraiment existé",
-  "en": "People who really existed"
- },
- "relier_x": {
-  "fr": "Tire un fil entre deux indices qui s'expliquent l'un l'autre.",
-  "en": "Draw a thread between two clues that explain each other."
- },
- "relier_fin": {
-  "fr": "Tu sais pourquoi la pierre ne bouge plus.",
-  "en": "You know why the stone will not move."
- },
- "frise_x": {
-  "fr": "Chaque chose à sa place. Les objets que tu renvoies viennent s'y ranger.",
-  "en": "Everything in its place. The objects you send home settle here."
- },
- "labo_x": {
-  "fr": "Les expériences que tu as réussies, sans but ni limite.",
-  "en": "The experiments you have solved, with no goal and no limit."
- },
- "labo_sable": {
-  "fr": "Le sable, l'eau et la pente",
-  "en": "Sand, water and slope"
- },
- "labo_levier": {
-  "fr": "Le levier",
-  "en": "The lever"
- },
- "labo_charge": {
-  "fr": "Charger une barge",
-  "en": "Loading a barge"
- },
- "b_rame": {
-  "fr": "Rame-gouvernail",
-  "en": "Steering oar"
- },
- "b_lin1": {
-  "fr": "Un lot de lin",
-  "en": "One lot of linen"
- },
- "b_lin2": {
-  "fr": "Deux lots de lin",
-  "en": "Two lots of linen"
- },
- "b_pain": {
-  "fr": "Six miches de pain",
-  "en": "Six loaves of bread"
- },
- "b_biere": {
-  "fr": "Deux jarres de bière",
-  "en": "Two jars of beer"
- },
- "b_poisson": {
-  "fr": "Un panier de poisson séché",
-  "en": "A basket of dried fish"
- },
- "sable_1": {
-  "fr": "Tire la corde vers toi pour mesurer l'effort. Puis verse de l'eau, et recommence.",
-  "en": "Pull the rope towards you to measure the effort. Then pour some water and try again."
- },
- "sable_2": {
-  "fr": "Sable neuf, bien sec.",
-  "en": "Fresh sand, nice and dry."
- },
- "sable_sec": {
-  "fr": "À sec, il faut {n} hommes. Ils sont quarante.",
-  "en": "Dry, it takes {n} men. There are forty."
- },
- "sable_encore": {
-  "fr": "{n} hommes. Continue de chercher.",
-  "en": "{n} men. Keep looking."
- },
- "sable_bon": {
-  "fr": "{n} hommes. Là, ça passe ! Mais que se passe-t-il si tu continues de verser ?",
-  "en": "{n} men. That works! But what happens if you keep pouring?"
- },
- "sable_trop": {
-  "fr": "{n} hommes. Trop d'eau : le sable se change en boue et retient les patins.",
-  "en": "{n} men. Too much water: the sand turns to mud and grips the runners."
- },
- "sable_ok": {
-  "fr": "Ta courbe parle : ni sec, ni trempé. Au milieu, l'effort tombe presque de moitié.",
-  "en": "Your curve says it all: not dry, not soaked. In the middle, the effort drops by almost half."
- },
- "verser": {
-  "fr": "Verser",
-  "en": "Pour"
- },
- "sable_neuf": {
-  "fr": "Sable sec",
-  "en": "Dry sand"
- },
- "a_plat": {
-  "fr": "À plat",
-  "en": "Flat"
- },
- "en_pente": {
-  "fr": "En pente",
-  "en": "On the slope"
- },
- "hommes": {
-  "fr": "hommes",
-  "en": "men"
- },
- "eau_dose": {
-  "fr": "Dose d'eau",
-  "en": "Amount of water"
- },
- "terminer": {
-  "fr": "Terminer",
-  "en": "Finish"
- },
- "limite40": {
-  "fr": "40 hommes",
-  "en": "40 men"
- },
- "lev_1": {
-  "fr": "Fais glisser la pierre d'appui sous la poutre. Puis appuie sur le bout, vers le bas.",
-  "en": "Slide the fulcrum stone under the beam. Then press down on the end."
- },
- "lev_2": {
-  "fr": "Appuie maintenant sur le bout de la poutre.",
-  "en": "Now press down on the end of the beam."
- },
- "lev_loin": {
-  "fr": "Trop lourd ! Tu te suspends à la poutre et rien ne bouge. L'appui est trop loin de la charge.",
-  "en": "Too heavy! You hang from the beam and nothing moves. The support is too far from the load."
- },
- "lev_pres": {
-  "fr": "Facile... mais ça monte à peine. L'appui est trop près : tu gagnes en force ce que tu perds en hauteur.",
-  "en": "Easy... but it barely rises. The support is too close: what you gain in force you lose in height."
- },
- "lev_ok": {
-  "fr": "Presque. Appuie jusqu'au bout, et tiens.",
-  "en": "Almost. Press all the way down, and hold."
- },
- "lev_fin": {
-  "fr": "Le patin est sorti. Une cale glissée dessous, et il ne retombera pas.",
-  "en": "The runner is out. A wedge slipped underneath, and it will not drop back."
- },
- "lev_force": {
-  "fr": "Pour soulever",
-  "en": "To lift it"
- },
- "lev_haut": {
-  "fr": "Hauteur gagnée",
-  "en": "Height gained"
- },
- "lev_ornie": {
-  "fr": "il faut 9 cm",
-  "en": "9 cm needed"
- },
- "lev_pers": {
-  "fr": "{n} personne",
-  "en": "{n} person"
- },
- "lev_perss": {
-  "fr": "{n} personnes",
-  "en": "{n} people"
- },
- "ch_1": {
-  "fr": "Touche le pont pour poser les pierres. Un lot, c'est cinq pierres. Il en faut six.",
-  "en": "Tap the deck to place the stones. One lot is five stones. You need six."
- },
- "ch_gite": {
-  "fr": "Le bateau penche. Mets autant de poids d'un côté que de l'autre.",
-  "en": "The boat is leaning. Put as much weight on one side as on the other."
- },
- "ch_nez": {
-  "fr": "Il pique du nez ou s'assoit. Répartis de l'avant à l'arrière.",
-  "en": "It is nose-heavy or sitting on its stern. Spread the load front to back."
- },
- "ch_trop": {
-  "fr": "L'eau passe par-dessus bord. Ce lot-là, c'est pour demain.",
-  "en": "Water is coming over the side. That lot can wait until tomorrow."
- },
- "ch_ok": {
-  "fr": "Droit, et encore {n} centimètres de bord au-dessus de l'eau. On peut partir.",
-  "en": "Level, and still {n} centimetres of hull above the water. Ready to go."
- },
- "ch_bord": {
-  "fr": "Bord hors de l'eau",
-  "en": "Hull above water"
- },
- "ch_n": {
-  "fr": "{n} lots sur 6",
-  "en": "{n} lots of 6"
- },
- "nil_ordre": {
-  "fr": "Merer te tend ses ordres. Un nom, et un bateau dessiné à côté.",
-  "en": "Merer hands you his orders. A name, and a boat drawn next to it."
- },
- "nil_ordre2": {
-  "fr": "Même tablette, au dos. Le bateau n'est plus le même.",
-  "en": "Same tablet, on the back. The boat is not the same."
- },
- "nil_q": {
-  "fr": "Comment prépares-tu le bateau ?",
-  "en": "How do you get the boat ready?"
- },
- "nil_hisse": {
-  "fr": "Hisser la voile",
-  "en": "Raise the sail"
- },
- "nil_affale": {
-  "fr": "Amener la voile",
-  "en": "Lower the sail"
- },
- "nil_rate_s": {
-  "fr": "Le courant vous ramène vers Gizeh. Regarde le signe : sa voile est ouverte.",
-  "en": "The current is taking you back to Giza. Look at the sign: its sail is up."
- },
- "nil_rate_n": {
-  "fr": "Le vent vous repousse vers Toura. Regarde le signe : pas de voile.",
-  "en": "The wind is pushing you back to Tura. Look at the sign: no sail."
- },
- "nil_bord": {
-  "fr": "Le courant est plus doux près des rives.",
-  "en": "The current is gentler near the banks."
- },
- "nil_milieu": {
-  "fr": "Le courant est plus fort au milieu.",
-  "en": "The current is stronger in the middle."
- },
- "nil_gouv": {
-  "fr": "Glisse à gauche ou à droite pour gouverner.",
-  "en": "Slide left or right to steer."
- },
- "nil_sable": {
-  "fr": "Banc de sable !",
-  "en": "Sandbank!"
- },
- "nil_hippo": {
-  "fr": "Hippopotames ! Au large !",
-  "en": "Hippos! Steer clear!"
- },
- "toura": {
-  "fr": "Toura",
-  "en": "Tura"
- },
- "gizeh": {
-  "fr": "Gizeh",
-  "en": "Giza"
- },
- "voile": {
-  "fr": "Voile",
-  "en": "Sail"
- },
- "hal_1": {
-  "fr": "Tiens « Verser » pour mouiller le sable devant les patins. Ni trop, ni trop peu.",
-  "en": "Hold Pour to wet the sand in front of the runners. Not too much, not too little."
- },
- "hal_sec": {
-  "fr": "Trop sec, ça freine !",
-  "en": "Too dry, it is dragging!"
- },
- "hal_boue": {
-  "fr": "Trop d'eau, ça s'enfonce !",
-  "en": "Too much water, it is sinking!"
- },
- "hal_bien": {
-  "fr": "Ça glisse !",
-  "en": "It is sliding!"
- },
- "hal_stop": {
-  "fr": "Ipi : « On souffle, et on reprend. »",
-  "en": "Ipi: \"Catch your breath, then we go again.\""
- },
- "hal_pente": {
-  "fr": "La rampe ! Il faut plus de force, garde le sable parfait.",
-  "en": "The ramp! It takes more force, keep the sand just right."
- },
- "for_1": {
-  "fr": "Le bloc et son traîneau pèsent 2,8 tonnes. Ce poids tire droit vers le bas.",
-  "en": "The block and its sledge weigh 2.8 tonnes. That weight pulls straight down."
- },
- "for_2": {
-  "fr": "Le sol le porte, et le retient : c'est le frottement. Change la dose d'eau et regarde sa flèche.",
-  "en": "The ground carries it, and holds it back: that is friction. Change the amount of water and watch its arrow."
- },
- "for_3": {
-  "fr": "Sur une pente, une part du poids tire vers le bas de la rampe. Incline-la.",
-  "en": "On a slope, part of the weight pulls down the ramp. Tilt it."
- },
- "for_4": {
-  "fr": "Les haleurs doivent vaincre les deux à la fois. À quarante, jusqu'où peux-tu monter ?",
-  "en": "The haulers have to beat both at once. With forty of them, how steep can you go?"
- },
- "f_poids": {
-  "fr": "Poids",
-  "en": "Weight"
- },
- "f_frot": {
-  "fr": "Frottement",
-  "en": "Friction"
- },
- "f_pente": {
-  "fr": "Part de la pente",
-  "en": "Slope's share"
- },
- "f_tire": {
-  "fr": "Traction",
-  "en": "Pull"
- },
- "f_sol": {
-  "fr": "Soutien du sol",
-  "en": "Ground's support"
- },
- "pente": {
-  "fr": "Pente",
-  "en": "Slope"
- },
- "suivant": {
-  "fr": "Suivant",
-  "en": "Next"
- },
- "eau": {
-  "fr": "Eau",
-  "en": "Water"
- },
- "for_ok": {
-  "fr": "Quarante hommes suffisent.",
-  "en": "Forty men are enough."
- },
- "for_non": {
-  "fr": "Il faudrait {n} hommes.",
-  "en": "It would take {n} men."
- },
- "tr_1": {
-  "fr": "Suis le tracé avec ton doigt.",
-  "en": "Follow the lines with your finger."
- },
- "tr_kh": {
-  "fr": "Un disque rayé. Il se lit « kh », comme un raclement de gorge.",
-  "en": "A striped disc. It reads kh, like clearing your throat."
- },
- "tr_w": {
-  "fr": "Un poussin de caille. Il se lit « ou ».",
-  "en": "A quail chick. It reads u, as in rule."
- },
- "tr_f": {
-  "fr": "Une vipère à cornes. Elle se lit « f », comme son souffle.",
-  "en": "A horned viper. It reads f, like its hiss."
- },
- "tr_sail": {
-  "fr": "Un bateau, voile ouverte. Il ne se prononce pas : placé après un mot, il annonce un voyage vers le sud.",
-  "en": "A boat with its sail up. It has no sound: placed after a word, it announces a journey south."
- },
- "tr_encore": {
-  "fr": "Repasse sur ce qui reste en pointillé.",
-  "en": "Go over the parts still dotted."
- },
- "li_1": {
-  "fr": "Touche les signes dans l'ordre de lecture.",
-  "en": "Tap the signs in reading order."
- },
- "li_sens": {
-  "fr": "Pas par là. Vers où regarde le poussin ?",
-  "en": "Not that way. Which way is the chick looking?"
- },
- "li_non": {
-  "fr": "{x}. Ça ne veut rien dire, et le roi n'aimerait pas.",
-  "en": "{x}. It means nothing, and the king would not like it."
- },
- "li_oui": {
-  "fr": "Kh, ou, f, ou. Khoufou. C'est lui !",
-  "en": "Kh, u, f, u. Khufu. That is him!"
- },
- "li_autre": {
-  "fr": "Chercher ailleurs",
-  "en": "Look elsewhere"
- },
- "gr_1": {
-  "fr": "Pose les signes dans la boucle. Touche un signe posé pour le retourner.",
-  "en": "Place the signs in the loop. Tap a placed sign to turn it around."
- },
- "gr_port": {
-  "fr": "côté du port",
-  "en": "harbour side"
- },
- "gr_ordre": {
-  "fr": "L'ordre n'y est pas. On lit en partant du côté où les bêtes regardent.",
-  "en": "The order is wrong. You read from the side the creatures are facing."
- },
- "gr_dos": {
-  "fr": "Le roi tourne le dos à ceux qui arrivent du port. Retourne les bêtes.",
-  "en": "The king is turning his back on people coming from the harbour. Turn the creatures round."
- },
- "gr_faux": {
-  "fr": "Il y a un signe de trop, ou un signe étranger au nom.",
-  "en": "There is one sign too many, or one that does not belong in the name."
- },
- "gr_ok": {
-  "fr": "Khoufou, tourné vers ceux qui viennent du port.",
-  "en": "Khufu, facing those who come from the harbour."
- },
- "gr_valider": {
-  "fr": "Faire graver",
-  "en": "Have it carved"
- },
- "gr_vider": {
-  "fr": "Tout retirer",
-  "en": "Clear"
- },
- "tq_toi": {
-  "fr": "Ta natte",
-  "en": "Your mat"
- },
- "tq_lui": {
-  "fr": "La natte de {n}",
-  "en": "{n}'s mat"
- },
- "tq_pose": {
-  "fr": "Pose sur ta natte ce que tu donnes, et sur la sienne ce que tu demandes.",
-  "en": "Put what you give on your mat, and what you ask for on the other."
- },
- "tq_moins": {
-  "fr": "{n} secoue la tête : ce n'est pas assez.",
-  "en": "{n} shakes a head: that is not enough."
- },
- "tq_egal": {
-  "fr": "{n} approuve : l'échange est juste.",
-  "en": "{n} nods: a fair trade."
- },
- "tq_plus": {
-  "fr": "{n} sourit un peu trop. Tu donnes plus que ça ne vaut.",
-  "en": "{n} smiles a little too much. You are giving more than it is worth."
- },
- "tq_refus": {
-  "fr": "{n} n'en veut pas.",
-  "en": "{n} does not want that."
- },
- "tq_ok": {
-  "fr": "Échanger",
-  "en": "Trade"
- },
- "tq_reprendre": {
-  "fr": "Recommencer",
-  "en": "Start over"
- },
- "tq_vaut": {
-  "fr": "{n} chât",
-  "en": "{n} shat"
- },
- "g_pain": {
-  "fr": "Miche",
-  "en": "Loaf"
- },
- "g_biere": {
-  "fr": "Bière",
-  "en": "Beer"
- },
- "g_poisson": {
-  "fr": "Poisson séché",
-  "en": "Dried fish"
- },
- "g_lentille": {
-  "fr": "Lentilles",
-  "en": "Lentils"
- },
- "g_aiguille": {
-  "fr": "Aiguilles de cuivre",
-  "en": "Copper needles"
- },
- "g_lin": {
-  "fr": "Lot de lin",
-  "en": "Lot of linen"
- },
- "ok_verif": {
-  "fr": "Relire",
-  "en": "Read it back"
- },
- "o_quai": {
-  "fr": "La première pierre est coincée sur le quai. Aide l'équipe de Merer.",
-  "en": "The first stone is stuck on the quay. Help Merer's crew."
- },
- "q_pousser_x": {
-  "fr": "Vous poussez à onze. Le sable monte devant le bois, comme l'autre jour.",
-  "en": "Eleven of you push. The sand piles up in front of the wood, just like the other day."
- },
- "q_hommes_x": {
-  "fr": "Personne de libre. Et plus de bras n'empêcheraient pas le sable de s'amasser.",
-  "en": "Nobody is free. And more arms would not stop the sand from piling up."
- },
- "q_ok": {
-  "fr": "La piste fonce, le traîneau part d'un coup. Tu t'en es souvenu.",
-  "en": "The track darkens and the sledge takes off at once. You remembered."
- },
- "t_lever": {
-  "fr": "Les cordes ne passent pas sous la pierre. Il faut la soulever d'une main.",
-  "en": "The ropes will not go under the stone. It has to be lifted by a hand's breadth."
- },
- "t_arrive": {
-  "fr": "Toura. Les carriers ont préparé trente pierres.",
-  "en": "Tura. The quarrymen have thirty stones ready."
- },
- "m_fin": {
-  "fr": "Mission accomplie",
-  "en": "Mission complete"
- },
- "ana_ok": {
-  "fr": "{o} : chaque chose en son temps.",
-  "en": "{o}: everything in its own time."
- },
- "habitant": {
-  "fr": "Un habitant de Gizeh",
-  "en": "Someone from Giza"
- },
- "habitant_x": {
-  "fr": "Son visage est inventé. Ses vêtements, son maquillage et son travail viennent des peintures et des statues de l'Ancien Empire.",
-  "en": "The face is invented. The clothes, the make-up and the work come from Old Kingdom paintings and statues."
- },
- "nil_vide": {
-  "fr": "",
-  "en": ""
- },
- "lev_fin2": {
-  "fr": "La pierre est levée. Une cale, et les cordes passent dessous.",
-  "en": "The stone is up. A wedge in place, and the ropes slide underneath."
- },
- "nil_vers": {
-  "fr": "Vers {x}",
-  "en": "To {x}"
- },
- "tuto_but": {
-  "fr": "Perdu ? Touche l'objectif, en haut à gauche : une lueur t'emmène.",
-  "en": "Lost? Tap the goal, top left: a glow will lead the way."
- },
- "tuto_lent": {
-  "fr": "La Lentille montre ce qui est sûr, ce qu'on suppose et ce qui est inventé. Touche-la.",
-  "en": "The Lens shows what is certain, what we suppose and what is invented. Tap it."
+ "langue": {
+  "fr": "Langue",
+  "en": "Language"
+ },
+ "zero": {
+  "fr": "Tout recommencer",
+  "en": "Start all over"
+ },
+ "zero_sur": {
+  "fr": "Effacer tes niveaux ?",
+  "en": "Erase your levels?"
+ },
+ "oui": {
+  "fr": "Oui, effacer",
+  "en": "Yes, erase"
+ },
+ "non": {
+  "fr": "Non",
+  "en": "No"
  },
  "credits": {
-  "fr": "Crédits et licences",
-  "en": "Credits and licences"
+  "fr": "Crédits",
+  "en": "Credits"
  },
- "credits_x": {
-  "fr": "Voix de la Gardienne : synthèse Kokoro. La voix française a été entraînée sur la base SIWIS (Idiap et université d'Édimbourg, CC BY 4.0). Polices : Faculty Glyphic, Atkinson Hyperlegible Next, Noto Sans Egyptian Hieroglyphs. Carte : Natural Earth. Images : three.js. Interface : Preact.",
-  "en": "The Keeper's voice: Kokoro speech synthesis. The French voice was trained on the SIWIS database (Idiap and University of Edinburgh, CC BY 4.0). Typefaces: Faculty Glyphic, Atkinson Hyperlegible Next, Noto Sans Egyptian Hieroglyphs. Map: Natural Earth. Graphics: three.js. Interface: Preact."
+ "installer": {
+  "fr": "Installer sur l'iPhone",
+  "en": "Install on iPhone"
  },
- "faux_t": {
-  "fr": "Cinq phrases fausses",
-  "en": "Five false sentences"
+ "installer2": {
+  "fr": "Installer le jeu",
+  "en": "Install the game"
  },
- "faux_x": {
-  "fr": "Elles traînent encore dans le livre de l'Égypte. Trouve ce qui les contredit.",
-  "en": "They still linger in the book of Egypt. Find what contradicts them."
+ "inst_t": {
+  "fr": "Sur l'écran d'accueil",
+  "en": "On your Home Screen"
  },
- "o_faux": {
-  "fr": "« {p} » C'est faux. Trouve la preuve avec la Lentille.",
-  "en": "“{p}” That is false. Find the proof with the Lens."
+ "inst_1": {
+  "fr": "Touche les trois points, en bas",
+  "en": "Tap the three dots at the bottom"
  },
- "faux_dit": {
-  "fr": "« {p} »",
-  "en": "“{p}”"
+ "inst_2": {
+  "fr": "Partager",
+  "en": "Share"
  },
- "preuve_oui": {
-  "fr": "Voilà la preuve",
-  "en": "This proves it"
+ "inst_3": {
+  "fr": "Sur l'écran d'accueil",
+  "en": "Add to Home Screen"
  },
- "preuve_non": {
-  "fr": "Cela ne contredit pas la phrase.",
-  "en": "That does not contradict the sentence."
+ "inst_4": {
+  "fr": "Ajouter",
+  "en": "Add"
  },
- "faux_n": {
-  "fr": "Phrase corrigée, {n} sur {m}",
-  "en": "Sentence corrected, {n} of {m}"
+ "inst_s": {
+  "fr": "Ouvre d'abord cette page dans Safari.",
+  "en": "Open this page in Safari first."
  },
- "faux_fin": {
-  "fr": "Le livre de l'Égypte est juste",
-  "en": "The book of Egypt is right"
+ "inst_c": {
+  "fr": "Copier l'adresse",
+  "en": "Copy the address"
  },
- "faux_fin_x": {
-  "fr": "Il dit aussi ce que personne ne sait encore.",
-  "en": "It also says what nobody knows yet."
+ "inst_ok": {
+  "fr": "Adresse copiée",
+  "en": "Address copied"
+ },
+ "maj": {
+  "fr": "Nouvelle version",
+  "en": "New version"
+ },
+ "prive": {
+  "fr": "Ici, ta partie ne sera pas gardée.",
+  "en": "Your progress won't be saved here."
+ },
+ "bientot": {
+  "fr": "Un autre monde arrive…",
+  "en": "Another world is coming…"
+ },
+ "record": {
+  "fr": "Record {n}",
+  "en": "Best {n}"
+ },
+ "vrai": {
+  "fr": "C'est vrai",
+  "en": "It's true"
+ },
+ "probable": {
+  "fr": "On le pense",
+  "en": "We think so"
+ },
+ "debat": {
+  "fr": "On cherche encore",
+  "en": "Still a mystery"
+ },
+ "invente": {
+  "fr": "Inventé pour jouer",
+  "en": "Made up for fun"
+ },
+ "l1_glisse": {
+  "fr": "Glisse la pierre",
+  "en": "Slide the stone"
+ },
+ "l1_appuie": {
+  "fr": "Tire Grelot en bas",
+  "en": "Pull Grelot down"
+ },
+ "l1_pres": {
+  "fr": "Rapproche la pierre !",
+  "en": "Move the stone closer!"
+ },
+ "l1_saute": {
+  "fr": "Touche l'hippopotame",
+  "en": "Tap the hippo"
+ },
+ "l1_loin": {
+  "fr": "Déplace la pierre !",
+  "en": "Move the stone!"
+ },
+ "l1_encore": {
+  "fr": "Presque !",
+  "en": "Nearly!"
+ },
+ "outil_j0": {
+  "fr": "L'hippopotame saute",
+  "en": "The hippo jumps"
+ },
+ "outil_j1": {
+  "fr": "L'ouvrier saute",
+  "en": "The worker jumps"
+ },
+ "outil_j2": {
+  "fr": "L'oie saute",
+  "en": "The goose jumps"
+ },
+ "outil_u0": {
+  "fr": "Lancer la pointe",
+  "en": "Launch the capstone"
+ },
+ "outil_u1": {
+  "fr": "Lancer Grelot",
+  "en": "Launch Grelot"
+ },
+ "outil_u2": {
+  "fr": "Lancer le bloc",
+  "en": "Launch the block"
  },
  "relance": {
-  "fr": "La partie reprend à ton dernier pas.",
-  "en": "The game picks up where you left off."
- },
- "relance_x": {
-  "fr": "L'image s'était arrêtée",
-  "en": "The picture had stopped"
+  "fr": "L'image s'était arrêtée. On reprend !",
+  "en": "The picture had stopped. Here we go again!"
  },
  "panne": {
   "fr": "Le jeu n'a pas pu démarrer. Relance-le. Si cela recommence, mets ton appareil à jour.",
@@ -1236,7 +220,91 @@
   "en": "Restart the game"
  },
  "perte_3d": {
-  "fr": "La 3D s'arrête sans cesse. Ferme les autres applications, puis relance le jeu. Ta partie est gardée.",
-  "en": "3D keeps stopping. Close your other apps, then restart the game. Your progress is safe."
+  "fr": "L'image s'arrête sans cesse. Ferme les autres applications, puis relance le jeu. Ta partie est gardée.",
+  "en": "The picture keeps stopping. Close your other apps, then restart the game. Your progress is safe."
+ },
+ "l3_creuse": {
+  "fr": "Creuse avec ton doigt",
+  "en": "Dig with your finger"
+ },
+ "l3_sable": {
+  "fr": "Le sable boit l'eau !",
+  "en": "The sand drinks it!"
+ },
+ "l3_croco": {
+  "fr": "Il boit tout !",
+  "en": "He's drinking it all!"
+ },
+ "l3_tronc": {
+  "fr": "Touche le tronc",
+  "en": "Tap the trunk"
+ },
+ "outil_pelle": {
+  "fr": "Creuser",
+  "en": "Dig"
+ },
+ "outil_terre": {
+  "fr": "Remettre de la terre",
+  "en": "Put earth back"
+ },
+ "outil_goutte": {
+  "fr": "Verser de l'eau",
+  "en": "Pour water"
+ },
+ "l2_tourne": {
+  "fr": "Tourne le jouet",
+  "en": "Turn the toy"
+ },
+ "l2_attrape": {
+  "fr": "Attrape les signes !",
+  "en": "Catch the signs!"
+ },
+ "prenom": {
+  "fr": "Ton prénom",
+  "en": "Your name"
+ },
+ "l5_empile": {
+  "fr": "Empile jusqu'à l'étoile",
+  "en": "Stack up to the star"
+ },
+ "l5_large": {
+  "fr": "Le plus large en bas !",
+  "en": "Widest at the bottom!"
+ },
+ "l5_toit": {
+  "fr": "Ferme le toit !",
+  "en": "Close the roof!"
+ },
+ "l5_court": {
+  "fr": "Les petites d'abord !",
+  "en": "Short ones first!"
+ },
+ "l5_place": {
+  "fr": "Remets les morceaux",
+  "en": "Put the pieces back"
+ },
+ "l5_oie": {
+  "fr": "Touche l'oie !",
+  "en": "Tap the goose!"
+ },
+ "outil_trembler": {
+  "fr": "Secouer",
+  "en": "Shake"
+ },
+ "outil_encore": {
+  "fr": "Recommencer",
+  "en": "Start again"
+ },
+ "l4_donne": {
+  "fr": "Qui en a besoin ?",
+  "en": "Who needs it?"
+ },
+ "l4_babouin": {
+  "fr": "Il veut des figues !",
+  "en": "He wants figs!"
+ },
+ "l4_voleur": {
+  "fr": "Attrape le voleur !",
+  "en": "Catch the thief!"
  }
 }

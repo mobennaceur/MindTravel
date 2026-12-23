@@ -1,13 +1,12 @@
 /* Démarrage : interface, jeu, installation, mode hors ligne. */
 import { mount } from './ui/app.tsx';
-import { Director } from './app/director.ts';
-import { shortcuts } from './app/keys.ts';
-import { cmd, install, offline, update, where } from './app/bus.ts';
-import { flushNow, save, settings, set } from './engine/game/state.ts';
-import { t } from './engine/game/i18n.ts';
-import * as play from './engine/game/play.ts';
-import * as walk from './engine/world/walk.ts';
-import { _test as audio } from './engine/audio/audio.ts';
+import { Director } from './game/director.ts';
+import { install, offline, update } from './game/bus.ts';
+import { save, settings, set } from './game/state.ts';
+import { t } from './game/i18n.ts';
+import * as play from './game/play.ts';
+import { cmd, level, where } from './game/play.ts';
+import { _test as audio } from './sound/audio.ts';
 
 declare const __KIND__: string;
 const ua = navigator.userAgent,
@@ -30,7 +29,6 @@ addEventListener('beforeinstallprompt', (e) => {
 });
 
 mount(document.getElementById('ui')!);
-shortcuts();
 /** L'écran de panne : ce qui se passe, la raison exacte en petit, et un bouton pour relancer, que l'application installée n'a pas d'elle-même. */
 const panne = (text: string, why = '') => {
   const b = document.getElementById('panne')!;
@@ -51,25 +49,25 @@ const RELANCE = 'mindtravel.relance',
 interface Relance {
   n: number;
   t: number;
-  go: boolean;
+  /** Niveau en cours, à rouvrir. */ at: string | null;
 }
 const last = (() => {
-    try {
-      const r = JSON.parse(sessionStorage.getItem(RELANCE) ?? 'null') as Relance | null;
-      return r && Date.now() - r.t < 600000 ? r : null;
-    } catch {
-      return null;
-    }
-  })(),
-  keep = (r: Relance) => {
-    try {
-      sessionStorage.setItem(RELANCE, JSON.stringify(r));
-      return true;
-    } catch {
-      return false;
-    }
-  };
-/** Relances déjà faites sur cet appareil : à la deuxième, il démarre allégé d'office, sauf si le joueur a choisi la qualité haute. */
+  try {
+    const r = JSON.parse(sessionStorage.getItem(RELANCE) ?? 'null') as Relance | null;
+    return r && Date.now() - r.t < 600000 ? r : null;
+  } catch {
+    return null;
+  }
+})();
+const keep = (r: Relance) => {
+  try {
+    sessionStorage.setItem(RELANCE, JSON.stringify(r));
+    return true;
+  } catch {
+    return false;
+  }
+};
+/** Relances déjà faites sur cet appareil : à la deuxième, il démarre allégé d'office. */
 const relances = () => {
   try {
     return Number(localStorage.getItem(LEGER)) || 0;
@@ -79,31 +77,20 @@ const relances = () => {
 };
 let dir!: Director;
 try {
-  dir = new Director(
-    document.getElementById('jeu') as HTMLCanvasElement,
-    !!last || (relances() > 1 && settings.value.quality !== 'haute'),
-  );
+  dir = new Director(document.getElementById('jeu') as HTMLCanvasElement, !!last || relances() > 1);
   dir.g.stuck = () => {
     const n = (last?.n ?? 0) + 1;
-    flushNow();
     try {
       localStorage.setItem(LEGER, String(relances() + 1));
     } catch {
       /* stockage fermé : le choix ne sera pas retenu */
     }
-    if (n <= 3 && keep({ n, t: Date.now(), go: where.value !== 'titre' && !!save.value })) location.reload();
+    if (n <= 3 && keep({ n, t: Date.now(), at: where.value === 'niveau' ? level.value : null })) location.reload();
     else panne(t('perte_3d'));
   };
-  void dir
-    .boot()
-    .then(async () => {
-      if (!last?.go || !save.value) return;
-      keep({ ...last, go: false });
-      cmd.resume();
-      while (where.value !== 'gizeh' && where.value !== 'biblio') await play.wait(0.2);
-      play.announce('rejouer', t('relance'), t('relance_x'));
-    })
-    .catch(broken);
+  const at = last?.at ?? undefined;
+  if (last) keep({ ...last, at: null });
+  void dir.boot(at).catch(broken);
 } catch (e) {
   broken(e);
 }
@@ -120,7 +107,6 @@ if (__KIND__ === 'pwa' && 'serviceWorker' in navigator && location.protocol !== 
         const ok = () => {
           if (w.state === 'installed' && navigator.serviceWorker.controller && r.waiting)
             update.value = () => {
-              flushNow();
               reload = true;
               r.waiting?.postMessage('go');
             };
@@ -141,7 +127,7 @@ if (__KIND__ === 'pwa' && 'serviceWorker' in navigator && location.protocol !== 
     if (reload) location.reload();
   });
 }
-/** Accès pour les tests automatiques. */
+/** Accès pour les essais automatiques. */
 (globalThis as unknown as Record<string, unknown>).MT = {
   dir,
   cmd,
@@ -150,7 +136,6 @@ if (__KIND__ === 'pwa' && 'serviceWorker' in navigator && location.protocol !== 
   settings,
   set,
   play,
-  walk,
   install,
   offline,
   audio,

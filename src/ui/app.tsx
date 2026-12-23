@@ -1,527 +1,474 @@
-/* Interface : posée sur la scène, jamais devant sans raison. */
+/* L'interface : le moins possible. Trois boutons en jeu, une pancarte, une main qui montre. */
+import { signal } from '@preact/signals';
+import type { ComponentChildren } from 'preact';
 import { render } from 'preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
-import { cmd, install, skip, update, where } from '../app/bus.ts';
-import { stick } from '../engine/core/input.ts';
-import { active, bubbles, cinema, marks } from '../engine/world/walk.ts';
-import {
-  announce,
-  back,
-  dial,
-  dim,
-  door,
-  game,
-  goal,
-  claim,
-  lens,
-  lensAlert,
-  notes,
-  open,
-  PEOPLE,
-  place,
-  screen,
-  sub,
-  top,
-  tuto,
-  veil,
-} from '../engine/game/play.ts';
-import { save, settings, set, storageOk } from '../engine/game/state.ts';
-import { t, tx } from '../engine/game/i18n.ts';
-import { sfx, unlock } from '../engine/audio/audio.ts';
-import { I, Seal } from './icons.tsx';
-import { Creer } from './screens/creer.tsx';
-import { Carnet, Ciel, Objet, Musee, Sac, Savoir, Savoirs, Relier, Labo } from './screens/carnet.tsx';
-import { Carte, Frise } from './screens/carte.tsx';
-import { Credits, Installer, Profils, Reglages } from './screens/reglages.tsx';
-import { GAMES } from './games.tsx';
+import { useEffect, useRef } from 'preact/hooks';
+import { install, offline, update } from '../game/bus.ts';
+import { t, tx } from '../game/i18n.ts';
+import * as play from '../game/play.ts';
+import { cmd, found, sheet, where } from '../game/play.ts';
+import { erase, lang, save, set, settings, storageOk } from '../game/state.ts';
+import { sfx } from '../sound/audio.ts';
+import { find, world } from '../worlds/index.ts';
+import SOURCES from '../../content/sources.json';
+import { signes } from '../worlds/egypt/alphabet.ts';
+import { tone } from '../sound/audio.ts';
+import { Icon } from './icons.tsx';
 
-export const Cert = ({ c }: { c: string }) => (
-  <span class={'cert c-' + (c === 'anachronisme' ? 'ana' : c)}>
-    <Seal c={c === 'anachronisme' ? 'ana' : c} />
-    {t('c_' + (c === 'anachronisme' ? 'ana' : c))}
-  </span>
-);
-export const Page = ({
-  children,
-  title,
-  onBack,
-}: {
-  children: preact.ComponentChildren;
-  title?: string;
-  onBack?: () => void;
-}) => {
-  const r = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    r.current?.focus({ preventScroll: true });
-  }, []);
-  return (
-    <div class="page" ref={r} tabIndex={-1} role="dialog" aria-label={title}>
-      <div class="tetep">
-        <button class="rondb" onClick={onBack ?? back} aria-label={t('retour')}>
-          <I n="retour" />
-        </button>
-      </div>
-      <div class="corps">
-        {title && <h1>{title}</h1>}
-        {children}
-      </div>
-    </div>
-  );
+declare const __VERSION__: string;
+const tap = (f: () => void) => () => {
+  sfx('tap', { v: 0.5 });
+  f();
 };
+/** Bouton rond : une image, un nom pour les lecteurs d'écran. */
+const Round = ({ n, label, on, cls = '' }: { n: string; label: string; on: () => void; cls?: string }) => (
+  <button class={'rond ' + cls} aria-label={label} onClick={tap(on)}>
+    <Icon n={n} />
+  </button>
+);
+const Pill = ({
+  n,
+  on,
+  cls = '',
+  children,
+}: {
+  n?: string;
+  on: () => void;
+  cls?: string;
+  children: ComponentChildren;
+}) => (
+  <button class={'pilule ' + cls} onClick={tap(on)}>
+    {n && <Icon n={n} />}
+    <span>{children}</span>
+  </button>
+);
 
-const SPOT_ICON: Record<string, string> = { v_parler: 'parler', v_voir: 'loupe', v_ouvrir: 'porte', v_ferme: 'porte' };
+/* ---------- en jeu ---------- */
 function Hud() {
   const w = where.value,
-    a = active.value,
-    g = goal.value,
-    walking =
-      (w === 'biblio' || w === 'gizeh') && !cinema.value && !dial.value && !top.value && !lens.value && !game.value,
-    [old, setOld] = useState(false),
-    S = settings.value;
-  useEffect(() => {
-    setOld(false);
-    if (!g) return;
-    const i = setTimeout(() => setOld(true), 9000);
-    return () => clearTimeout(i);
-  }, [g?.at]);
-  if (w !== 'biblio' && w !== 'gizeh') return null;
-  const s = stick.value;
+    s = play.steps.value;
+  if (w !== 'niveau' && w !== 'libre' && w !== 'vitrine') return null;
   return (
-    <div class={'hud' + (walking ? '' : ' off')} aria-hidden={!walking}>
-      {marks.value.map((m) => (
-        <i
-          key={m.id}
-          class={'rep' + (m.on ? ' on' : '')}
-          style={{ transform: `translate(${m.x}px,${m.y}px)`, opacity: m.k }}
-        />
-      ))}
-      {bubbles.value.map((b) => (
-        <div key={b.id} class="bulle" style={{ transform: `translate(${b.x}px,${b.y}px)`, opacity: b.a }}>
-          <span>{b.text}</span>
-        </div>
-      ))}
-      {g && (
-        <button
-          class={'but' + (old ? ' bref' : '')}
-          onClick={() => {
-            setOld(false);
-            setTimeout(() => setOld(true), 7000);
-            cmd.guide();
-          }}
-          aria-label={g.text}
-        >
-          <I n="guide" />
-          <span>{g.text}</span>
-        </button>
-      )}
-      <button class="rondb menu" onClick={() => open('carnet')} aria-label={t('carnet')}>
-        <I n="carnet" />
-      </button>
-      {!S.simple &&
-        (s ? (
-          <div class="manche" style={{ left: `${s.x}px`, top: `${s.y}px` }}>
-            <i style={{ transform: `translate(${s.dx}px,${s.dy}px)` }} />
-          </div>
-        ) : (
-          <div
-            class="manche repos"
-            style={{
-              [S.lefty ? 'right' : 'left']: 'calc(var(--cote) + 6px)',
-              bottom: 'calc(var(--bas) + 14px)',
-              margin: 0,
-            }}
-          >
-            <i />
-          </div>
-        ))}
-      <div class="gest">
-        {w === 'gizeh' && save.value?.seen.lentille && (
-          <button
-            class={'verre' + (lensAlert.value ? ' appel' : '')}
-            onClick={() => cmd.lens()}
-            aria-label={t('lentille')}
-          >
-            <I n="lentille" />
-          </button>
-        )}
-        {a && (
-          <button class="agir" key={a.id} onClick={() => cmd.act()}>
-            <b>{tx(a.verb, { qui: a.name ? tx(a.name) : '' })}</b>
-            <i>
-              <I n={SPOT_ICON[a.id.split(':')[0]!] ?? 'main'} />
-            </i>
-          </button>
-        )}
-      </div>
-      {tuto.value && <p class="sous">{tuto.value}</p>}
-    </div>
-  );
-}
-function Dialogue() {
-  const d = dial.value,
-    [n, setN] = useState(0),
-    full = useRef(false);
-  const txt = d?.text ?? '',
-    calm = settings.value.calm;
-  useEffect(() => {
-    if (!d || d.choices) return;
-    full.current = false;
-    if (calm) {
-      setN(9999);
-      full.current = true;
-      return;
-    }
-    setN(0);
-    let i = 0;
-    const h = setInterval(() => {
-      i += 2;
-      setN(i);
-      if (i >= txt.length) {
-        full.current = true;
-        clearInterval(h);
-      }
-    }, 28);
-    return () => clearInterval(h);
-  }, [d?.n]);
-  if (!d) return null;
-  const next = () => {
-      if (d.choices) return;
-      if (!full.current) {
-        full.current = true;
-        setN(9999);
-        return;
-      }
-      sfx('touche', { v: 0.16 });
-      d.pick(0);
-    },
-    w = PEOPLE[d.who];
-  return (
-    <div class="dial touch" onClick={next} role="dialog" aria-live="polite">
-      {w && (
-        <div class="qui">
-          {tx(w.n)}
-          <small>{tx(w.r)}</small>
-        </div>
-      )}
-      <p aria-label={txt}>
-        {txt.slice(0, d.choices ? 9999 : n)}
-        <span style={{ opacity: 0 }} aria-hidden="true">
-          {d.choices ? '' : txt.slice(n)}
-        </span>
-      </p>
-      {d.choices ? (
-        <div class="choix">
-          {d.choices.map((c, i) => (
-            <button
-              key={c}
-              class={d.leave && i === d.choices!.length - 1 ? 'quit' : ''}
-              onClick={(e) => {
-                e.stopPropagation();
-                d.pick(i);
-              }}
-            >
-              {c}
-            </button>
+    <header class="haut">
+      <Round n="boite" label={t('retour')} on={() => cmd.home()} />
+      {w === 'niveau' && s && (
+        <ol class="perles" aria-label={`${s.n}/${s.of}`}>
+          {Array.from({ length: s.of }, (_, i) => (
+            <li key={i} class={i < s.n ? 'faite' : i === s.n ? 'ici' : ''} />
           ))}
-        </div>
-      ) : (
-        <button
-          class="suite"
-          onClick={(e) => {
-            e.stopPropagation();
-            next();
-          }}
-          aria-label={t('suivant')}
-        >
-          <I n="suite" />
-        </button>
+        </ol>
       )}
-    </div>
-  );
-}
-function Lentille() {
-  const l = lens.value;
-  if (!l) return null;
-  const mv = (e: PointerEvent) => {
-    if (e.buttons || e.pointerType === 'touch')
-      cmd.lensMove(e.clientX, e.clientY - (e.pointerType === 'touch' ? 70 : 0));
-  };
-  const c = l.card;
-  return (
-    <div
-      class="lent touch"
-      onPointerDown={(e) => {
-        (e.target as Element).setPointerCapture?.(e.pointerId);
-        mv(e);
-      }}
-      onPointerMove={mv}
-      onPointerUp={() => cmd.lensTake()}
-    >
-      <div
-        class="cercle"
-        style={{ left: `${l.x}px`, top: `${l.y}px`, width: `${l.r * 2}px`, height: `${l.r * 2}px` }}
-      />
-      <div class="legende" aria-hidden="true">
-        {['etabli', 'hypothese', 'debattu', 'fiction'].map((k) => (
-          <Cert key={k} c={k} />
-        ))}
-      </div>
-      {c ? (
-        <div class="fiche" onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
-          {c.pr && <p class="dit">{t('faux_dit', { p: c.pr })}</p>}
-          <Cert c={c.c} />
-          <h3>{c.t}</h3>
-          <p>{c.x}</p>
-          <div class="rang" style={{ marginTop: '14px', justifyContent: 'flex-start' }}>
-            {c.ana ? (
-              <button class="b plein" onClick={() => cmd.view('ana:' + c.id)}>
-                {t('ana_renvoyer')}
-              </button>
-            ) : (
-              <>
-                {c.pr && (
-                  <button class="b plein" onClick={() => cmd.lensProof()}>
-                    {t('preuve_oui')}
-                  </button>
-                )}
-                <button class={'b ' + (c.pr ? 'nu' : 'trait')} onClick={() => cmd.lensTake()}>
-                  {t(c.f ? (c.known ? 'note_deja' : 'noter') : 'ok')}
-                </button>
-              </>
-            )}
-          </div>
-        </div>
-      ) : (
-        <p class="aide">
-          {l.hit ? (
-            <>
-              <Cert c={l.hit.c} />
-              <br />
-              {l.hit.t}
-            </>
-          ) : claim.value ? (
-            t('faux_dit', { p: claim.value.text })
-          ) : (
-            t('lent_aide')
-          )}
+      {w === 'libre' && play.score.value && (
+        <p class={'score' + (play.score.value.hot ? ' chaud' : '')} key={play.score.value.v}>
+          <b>{play.score.value.v}</b>
+          <small>{t('record', { n: play.score.value.best })}</small>
         </p>
       )}
-      <button
-        class="rondb"
-        style={{ position: 'absolute', top: 'var(--haut)', right: 'var(--cote)' }}
-        onPointerDown={(e) => e.stopPropagation()}
-        onPointerUp={(e) => e.stopPropagation()}
-        onClick={() => cmd.lensClose()}
-        aria-label={t('fermer')}
-      >
-        <I n="fermer" />
-      </button>
-    </div>
+      {w !== 'vitrine' ? <Round n="main" label={t('montre')} on={() => cmd.help()} /> : <i class="vide" />}
+    </header>
   );
 }
-function Titre() {
-  const s = save.value,
-    i = install.value,
-    can = i.ios && !i.standalone;
+const Tip = () => {
+  const k = play.tip.value;
   return (
-    <div class="seuil">
-      <div class="marque">
-        <h1>Mind Travel</h1>
-        <p>{t('slogan')}</p>
-      </div>
-      <div class="pile">
-        {s ? (
-          <>
-            <button
-              class="b plein"
-              onClick={() => {
-                unlock();
-                cmd.resume();
-              }}
-            >
-              {t('continuer')}
-            </button>
-            {can ? (
-              <button
-                class="b trait"
-                onClick={() => {
-                  unlock();
-                  open('installer');
-                }}
-              >
-                {t('installer')}
-              </button>
-            ) : (
-              <button
-                class="b nu"
-                onClick={() => {
-                  unlock();
-                  open('profils');
-                }}
-              >
-                {t('profils')}
-              </button>
-            )}
-          </>
-        ) : (
-          <>
-            {can && (
-              <button
-                class="b plein"
-                onClick={() => {
-                  unlock();
-                  open('installer');
-                }}
-              >
-                {t('installer')}
-              </button>
-            )}
-            <button
-              class={'b ' + (can ? 'trait' : 'plein')}
-              onClick={() => {
-                unlock();
-                cmd.begin();
-              }}
-            >
-              {t('commencer')}
-            </button>
-          </>
-        )}
-        {i.prompt && !i.standalone && (
-          <button class="b nu" onClick={i.prompt}>
-            {t('installer_autre')}
-          </button>
-        )}
-        <div class="seg" role="group" aria-label={t('langue')}>
-          {(['fr', 'en'] as const).map((l) => (
-            <button key={l} aria-pressed={settings.value.lang === l} onClick={() => set({ lang: l })}>
-              {l === 'fr' ? 'Français' : 'English'}
-            </button>
-          ))}
-        </div>
-      </div>
+    <div class="pancarte" role="status" aria-live="polite">
+      {k && (
+        <p key={k}>
+          <span>{t(k)}</span>
+        </p>
+      )}
     </div>
   );
-}
-const PAGES: Record<string, (p: { arg?: string }) => preact.JSX.Element | null> = {
-  carnet: Carnet,
-  savoirs: Savoirs,
-  savoir: Savoir,
-  sac: Sac,
-  musee: Musee,
-  objet: Objet,
-  ciel: Ciel,
-  carte: Carte,
-  frise: Frise,
-  labo: Labo,
-  reglages: Reglages,
-  installer: Installer,
-  relier: Relier,
-  profils: Profils,
-  credits: Credits,
 };
-/** Les annonces se posent sous ce qui occupe déjà le haut de l'écran : objectif, consigne d'un jeu ou légende de la Lentille. */
-function Annonces({ page }: { page: boolean }) {
-  const box = useRef<HTMLDivElement>(null),
-    L = notes.value,
-    busy = [goal.value, lens.value?.card, game.value, dial.value];
-  useEffect(() => {
-    if (!L.length) return;
-    const f = requestAnimationFrame(() => {
-      let y = 0;
-      for (const e of document.querySelectorAll('.hud:not(.off) .but:not(.bref) span, .jeu .dire, .legende'))
-        y = Math.max(y, e.getBoundingClientRect().bottom);
-      box.current?.style.setProperty('--sous', y ? Math.round(y + 12) + 'px' : '');
-    });
-    return () => cancelAnimationFrame(f);
-  }, [L, ...busy]);
-  return (
-    <div ref={box} class={'annonces' + (page ? ' sur-page' : '')} aria-live="polite">
-      {L.map((n) => (
-        <div class="annonce" key={n.id}>
-          <I n={n.icon} />
-          <span>
-            {n.sub && <small>{n.sub}</small>}
-            {n.text}
-          </span>
-        </div>
+const Tools = () =>
+  play.tools.value.length ? (
+    <div class="outils">
+      {play.tools.value.map((o) => (
+        <button
+          key={o.k}
+          class={'rond petit' + (o.on ? ' pris' : '')}
+          aria-label={t('outil_' + o.k)}
+          aria-pressed={!!o.on}
+          onClick={() => cmd.tool(o.k)}
+        >
+          <Icon n={o.icon} />
+        </button>
       ))}
     </div>
+  ) : null;
+/** Écrire son prénom : chaque lettre tombe dans l'anneau royal. */
+function Nom() {
+  const n = play.nom.value;
+  if (n === null) return null;
+  const L = signes(n);
+  return (
+    <div class="nom">
+      <div class="anneau" aria-label={L.map((g) => g.l).join(' ')}>
+        {L.map((g, i) => (
+          <button
+            key={i + g.g}
+            style={{ fontSize: `${Math.min(64, 330 / Math.max(4, L.length))}px` }}
+            aria-label={g.l}
+            onClick={() => tone(62 + ((g.l.charCodeAt(0) * 5) % 24), 0.6, 'kalimba')}
+          >
+            {g.g}
+          </button>
+        ))}
+      </div>
+      <input
+        type="text"
+        maxLength={12}
+        value={n}
+        placeholder={t('prenom')}
+        aria-label={t('prenom')}
+        autoComplete="off"
+        autoCorrect="off"
+        spellcheck={false}
+        onInput={(e) => {
+          const v = e.currentTarget.value;
+          if (v.length > n.length) tone(62 + [0, 4, 7, 12, 16, 19, 24][v.length % 7]!, 0.55, 'kalimba');
+          play.nom.value = v;
+        }}
+      />
+    </div>
   );
 }
-function App() {
-  const S = settings.value,
-    w = where.value,
-    p = top.value,
-    D = door.value,
-    G = game.value;
+/** La main : dessinée par-dessus tout, elle suit la scène sans repasser par le rendu de la page. */
+function Hand() {
+  const r = useRef<SVGSVGElement>(null);
   useEffect(() => {
-    const r = document.documentElement;
-    r.lang = S.lang;
-    r.style.setProperty('--k', String(S.text));
-    r.dataset.colors = S.colors ? '1' : '';
-    r.dataset.calm = S.calm ? '1' : '';
-    r.dataset.lefty = S.lefty ? '1' : '';
-  }, [S]);
+    const H = play.hand,
+      f = () => {
+        const e = r.current;
+        if (!e) return;
+        const p = H.press.value;
+        e.style.opacity = String(H.a.value);
+        e.style.transform = `translate(${H.x.value}px,${H.y.value}px) rotate(${-12 + p * 6}deg) scale(${1.12 - p * 0.2})`;
+        e.style.setProperty('--rond', String(p));
+      };
+    const l = [H.x, H.y, H.a, H.press].map((s) => s.subscribe(f));
+    return () => l.forEach((x) => x());
+  }, []);
+  return (
+    <svg ref={r} class="main" viewBox="-40 -30 110 130" aria-hidden="true">
+      <circle class="onde" cx="0" cy="0" r="24" />
+      <path
+        class="doigt"
+        d="M0-8a9 9 0 0 1 9 9v25l26 6c9 2 14 9 13 18l-3 18c-2 9-9 15-18 15H4c-5 0-9-2-12-6l-22-28c-3-4-2-9 1-12 4-3 9-3 12 1l8 8V1a9 9 0 0 1 9-9Z"
+      />
+      <path class="pli" d="M9 26v14M22 30v12M35 34v10" />
+    </svg>
+  );
+}
+const Bubbles = () => (
+  <>
+    {play.bubbles.value.map((b) => (
+      <BubbleView key={b.id} b={b} />
+    ))}
+  </>
+);
+function BubbleView({ b }: { b: play.Bubble }) {
+  const r = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (!storageOk.value) announce('hors', t('stock_non'));
-  }, [storageOk.value]);
-  const P = p && PAGES[p.n],
-    GameUi = G && GAMES[G.n];
+    const f = () => r.current && (r.current.style.transform = `translate(${b.x.value}px,${b.y.value}px)`),
+      l = [b.x.subscribe(f), b.y.subscribe(f)];
+    return () => l.forEach((x) => x());
+  }, []);
+  return (
+    <div ref={r} class={'bulle ' + b.kind + (b.gone.value ? ' part' : '')} aria-hidden="true">
+      <span>{b.text}</span>
+    </div>
+  );
+}
+function Iris() {
+  const r = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const I = play.iris,
+      f = () => {
+        const e = r.current;
+        if (!e) return;
+        const R = I.r.value;
+        e.style.visibility = R > 3000 ? 'hidden' : 'visible';
+        e.style.background = `radial-gradient(circle at ${I.x.value}px ${I.y.value}px, transparent ${R}px, var(--corail) ${R + 1}px, var(--corail) ${R + 16}px, var(--prune) ${R + 17}px)`;
+      },
+      l = [I.x, I.y, I.r].map((s) => s.subscribe(f));
+    return () => l.forEach((x) => x());
+  }, []);
+  return <div ref={r} class="iris" aria-hidden="true" />;
+}
+
+/* ---------- découverte ---------- */
+function Found() {
+  const f = found.value;
+  if (!f || where.value !== 'vitrine') return null;
+  const d = find(f.id);
+  if (!d) return null;
+  return (
+    <section class="trouve" key={f.id}>
+      <p>{tx(d.dit)}</p>
+      <div class="rang">
+        {world.levels.some((l) => l.id === f.id) && (
+          <Pill n="jouer" on={() => cmd.free(f.id)}>
+            {t('essayer')}
+          </Pill>
+        )}
+        <Pill n="loupe" on={() => (sheet.value = 'plus')}>
+          {t('plus')}
+        </Pill>
+        <button
+          class="rond grand"
+          aria-label={t(f.fresh ? 'suite' : 'rejouer')}
+          onClick={tap(() => (f.fresh ? cmd.next() : cmd.play(f.id)))}
+        >
+          <Icon n={f.fresh ? 'suite' : 'encore'} />
+        </button>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- la boîte ---------- */
+const Home = () =>
+  where.value === 'boite' ? (
+    <>
+      <div class="coin">
+        <Round n="reglages" label={t('reglages')} on={() => (sheet.value = 'reglages')} />
+      </div>
+      <nav class="cache">
+        {world.levels.map((l, i) => {
+          const n = save.value.done[l.id] ?? 0,
+            open = i === 0 || (save.value.done[world.levels[i - 1]!.id] ?? 0) >= world.levels[i - 1]!.of;
+          return (
+            <button key={l.id} disabled={!open} onClick={() => (n >= l.of ? cmd.show(l.id) : cmd.play(l.id))}>
+              {t('niveau', { n: i + 1, nom: tx(find(l.id)?.nom) })}
+              {n >= l.of ? `, ${t('fini')}` : !open ? `, ${t('ferme')}` : ''}
+            </button>
+          );
+        })}
+      </nav>
+      <div class="pied">
+        {update.value ? (
+          <Pill n="encore" cls="soleil" on={update.value}>
+            {t('maj')}
+          </Pill>
+        ) : !storageOk.value ? (
+          <p class="avis">{t('prive')}</p>
+        ) : !install.value.standalone && (install.value.ios || install.value.prompt) ? (
+          <Pill n="installer" on={() => (install.value.prompt ? install.value.prompt() : (sheet.value = 'installer'))}>
+            {t(install.value.ios ? 'installer' : 'installer2')}
+          </Pill>
+        ) : null}
+      </div>
+    </>
+  ) : null;
+
+/* ---------- feuilles ---------- */
+const sure = signal(false),
+  copied = signal(false),
+  more = signal(false);
+const closeSheet = () => {
+  sheet.value = null;
+  sure.value = copied.value = more.value = false;
+};
+function Sheet() {
+  const k = sheet.value,
+    r = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!k) return;
+    const back = document.activeElement as HTMLElement | null;
+    r.current?.focus();
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && closeSheet();
+    addEventListener('keydown', esc);
+    return () => {
+      removeEventListener('keydown', esc);
+      back?.focus?.();
+    };
+  }, [k]);
+  if (!k) return null;
+  return (
+    <div class="fond" onClick={(e) => e.target === e.currentTarget && closeSheet()}>
+      <section
+        ref={r}
+        class={'feuille ' + k}
+        role="dialog"
+        aria-modal="true"
+        tabIndex={-1}
+        aria-label={t(k === 'installer' ? 'inst_t' : k)}
+      >
+        <Round n="fermer" label={t('fermer')} on={closeSheet} cls="petit fin" />
+        {k === 'plus' ? <More /> : k === 'reglages' ? <Settings /> : k === 'installer' ? <Install /> : <Credits />}
+      </section>
+    </div>
+  );
+}
+function More() {
+  const d = found.value && find(found.value.id);
+  if (!d) return null;
+  const S = SOURCES as unknown as Record<string, { ref: { fr: string; en: string }; url: string }>;
   return (
     <>
-      {w === 'titre' && !p && <Titre />}
-      {w === 'creer' && <Creer />}
-      <Hud />
-      {GameUi && !dial.value && !p && <GameUi s={G!.s} />}
-      <Lentille />
-      <Dialogue />
-      {sub.value && !tuto.value && (
-        <p class={'sous' + (sub.value.high ? ' haut' : '')} key={sub.value.text} aria-live="polite">
-          {sub.value.text}
-        </p>
-      )}
-      {skip.value && (
-        <button class="b nu passer" onClick={skip.value}>
-          {t('passer')}
+      <h2>{tx(d.nom)}</h2>
+      <ul class="faits">
+        {d.plus.map((p, i) => (
+          <li key={i} class={p.c}>
+            <Icon n={p.c} />
+            <div>
+              <b>{t(p.c)}</b>
+              <p>{tx(p.t)}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+      {more.value ? (
+        <ul class="sources">
+          {[...new Set(d.plus.flatMap((p) => p.s))].map((id) => (
+            <li key={id}>
+              <a href={S[id]!.url} target="_blank" rel="noopener">
+                {tx(S[id]!.ref)}
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <button class="lien" onClick={tap(() => (more.value = true))}>
+          {t('sources')}
         </button>
       )}
-      {place.value && (
-        <div class="lieu" key={place.value.t}>
-          <h2>{place.value.t}</h2>
-          <p>{place.value.x}</p>
-        </div>
-      )}
-      {P && <P key={screen.value.length + p!.n + (p!.arg ?? '')} arg={p!.arg} />}
-      <Annonces page={!!p} />
-      {update.value && w === 'titre' && (
-        <div class="annonces" style={{ top: 'auto', bottom: 'calc(var(--bas) + 250px)' }}>
-          <button class="annonce" style={{ animation: 'none' }} onClick={update.value}>
-            <I n="rejouer" />
-            <span>
-              <small>{t('maj')}</small>
-              {t('maj_b')}
-            </span>
-          </button>
-        </div>
-      )}
-      <div class={'porte' + (D?.shut ? ' ferme' : '')}>
-        <i />
-        <i />
-        {D && (
-          <b>
-            {D.t}
-            <small>{D.x}</small>
-          </b>
-        )}
-      </div>
-      <div class={'noir' + (dim.value ? ' la' : '')} />
-      <div class={'voile' + (veil.value ? '' : ' leve')}>
-        <p class="titre" style={{ fontSize: 'var(--f-xl)' }}>
-          {t('charger')}
-        </p>
-      </div>
     </>
   );
 }
+const Settings = () => {
+  const s = settings.value;
+  return (
+    <>
+      <div class="grille">
+        <button
+          class={'case' + (s.sfx ? ' oui' : '')}
+          aria-pressed={!!s.sfx}
+          onClick={() => (set({ sfx: s.sfx ? 0 : 0.8 }), sfx('grelot'))}
+        >
+          <Icon n={s.sfx ? 'son' : 'muet'} />
+          {t('sons')}
+        </button>
+        <button
+          class={'case' + (s.music ? ' oui' : '')}
+          aria-pressed={!!s.music}
+          onClick={tap(() => set({ music: s.music ? 0 : 0.7 }))}
+        >
+          <Icon n={s.music ? 'musique' : 'chut'} />
+          {t('musique')}
+        </button>
+      </div>
+      <div class="langues" role="group" aria-label={t('langue')}>
+        {(['fr', 'en'] as const).map((l) => (
+          <button
+            key={l}
+            class={lang.value === l ? 'oui' : ''}
+            aria-pressed={lang.value === l}
+            lang={l}
+            onClick={tap(() => set({ lang: l }))}
+          >
+            {l === 'fr' ? 'Français' : 'English'}
+          </button>
+        ))}
+      </div>
+      {!install.value.standalone && install.value.ios && (
+        <Pill n="installer" on={() => (sheet.value = 'installer')}>
+          {t('installer')}
+        </Pill>
+      )}
+      {sure.value ? (
+        <div class="sur" role="alert">
+          <p>{t('zero_sur')}</p>
+          <div class="rang">
+            <Pill on={() => (sure.value = false)}>{t('non')}</Pill>
+            <Pill
+              cls="corail"
+              on={() => {
+                erase();
+                closeSheet();
+                cmd.home();
+              }}
+            >
+              {t('oui')}
+            </Pill>
+          </div>
+        </div>
+      ) : (
+        <p class="bas">
+          <button class="lien" onClick={tap(() => (sure.value = true))}>
+            {t('zero')}
+          </button>
+          <button class="lien" onClick={tap(() => (sheet.value = 'credits'))}>
+            {t('credits')}
+          </button>
+        </p>
+      )}
+    </>
+  );
+};
+function Install() {
+  const safari = /Safari/.test(navigator.userAgent) && !/CriOS|FxiOS|EdgiOS|OPiOS|GSA/.test(navigator.userAgent);
+  return (
+    <>
+      <h2>{t('inst_t')}</h2>
+      {!safari && (
+        <div class="sur">
+          <p>{t('inst_s')}</p>
+          <Pill
+            on={() => {
+              void navigator.clipboard?.writeText(location.href.split('?')[0]!).then(() => (copied.value = true));
+            }}
+          >
+            {t(copied.value ? 'inst_ok' : 'inst_c')}
+          </Pill>
+        </div>
+      )}
+      <ol class="etapes">
+        {(['points', 'partager', 'ajouter', 'ok'] as const).map((n, i) => (
+          <li key={n}>
+            <Icon n={n} />
+            <b>{t('inst_' + (i + 1))}</b>
+          </li>
+        ))}
+      </ol>
+    </>
+  );
+}
+function Credits() {
+  const txt = signal('');
+  useEffect(() => {
+    void fetch('licenses/tout.txt')
+      .then((r) => r.text())
+      .then((x) => (txt.value = x))
+      .catch(() => {});
+  }, []);
+  return (
+    <>
+      <h2>Mind Travel {__VERSION__}</h2>
+      <p>{tx(CREDITS)}</p>
+      <pre tabIndex={0}>{txt}</pre>
+      {offline.value === 'oui' && <span class="cache">offline</span>}
+    </>
+  );
+}
+const CREDITS = {
+  fr: 'Les jouets, les décors, les sons et la musique sont fabriqués par le code du jeu. Polices : Grandstander, Bagel Fat One, Noto Sans Egyptian Hieroglyphs. Voix : Kokoro.',
+  en: 'Toys, sets, sounds and music are all made by the game’s own code. Typefaces: Grandstander, Bagel Fat One, Noto Sans Egyptian Hieroglyphs. Voice: Kokoro.',
+};
+
+const App = () => (
+  <>
+    <Bubbles />
+    <Tip />
+    <Hud />
+    <Tools />
+    <Nom />
+    <Home />
+    <Found />
+    <Hand />
+    <Iris />
+    <Sheet />
+  </>
+);
 export const mount = (el: HTMLElement) => render(<App />, el);
