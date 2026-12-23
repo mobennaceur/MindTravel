@@ -31,15 +31,18 @@ addEventListener('beforeinstallprompt', (e) => {
 
 mount(document.getElementById('ui')!);
 shortcuts();
-/** L'écran de panne donne la raison exacte, en petit : sans elle, personne ne peut aider le joueur. */
-const broken = (e: unknown) => {
-  console.error('MT::panne::' + JSON.stringify(String((e as Error)?.message ?? e).slice(0, 300)));
-  const b = document.getElementById('panne');
-  if (!b) return;
+/** L'écran de panne : ce qui se passe, la raison exacte en petit, et un bouton pour relancer, que l'application installée n'a pas d'elle-même. */
+const panne = (text: string, why = '') => {
+  const b = document.getElementById('panne')!;
+  b.querySelector('p')!.textContent = text;
+  b.querySelector('small')!.textContent = why;
+  b.querySelector('button')!.textContent = t('relancer');
   b.hidden = false;
-  const s = document.createElement('small');
-  s.textContent = String((e as Error)?.message ?? e).slice(0, 200);
-  b.append(s);
+};
+const broken = (e: unknown) => {
+  const why = String((e as Error)?.message ?? e);
+  console.error('MT::panne::' + JSON.stringify(why.slice(0, 300)));
+  panne(t('panne'), why.slice(0, 200));
 };
 
 /* Le téléphone peut reprendre la mémoire graphique sans jamais la rendre. Le jeu se relance alors seul, allégé, là où il en était. */
@@ -89,11 +92,7 @@ try {
       /* stockage fermé : le choix ne sera pas retenu */
     }
     if (n <= 3 && keep({ n, t: Date.now(), go: where.value !== 'titre' && !!save.value })) location.reload();
-    else {
-      const b = document.getElementById('panne')!;
-      b.textContent = t('perte_3d');
-      b.hidden = false;
-    }
+    else panne(t('perte_3d'));
   };
   void dir
     .boot()

@@ -1004,6 +1004,58 @@ def contexte(b, U):
     return g
 
 
+def panne(b, U):
+    """Le jeu ne peut pas démarrer, ou la 3D s'arrête sans cesse : un écran entier le dit et propose de relancer."""
+
+    def page(lang='fr-FR', init='', sans=None):
+        p = b.new_context(viewport={'width': 393, 'height': 852}, locale=lang, service_workers='block').new_page()
+        p.add_init_script(init)
+        if sans:
+            p.route('**/' + sans, lambda r: r.abort())
+        p.goto(U)
+        return p, p.locator('#panne')
+
+    def shown(p, e):
+        e.wait_for(state='visible', timeout=30000)
+        assert p.evaluate(
+            "() => [0.1, 0.5, 0.9].every((y) => document.elementFromPoint(innerWidth / 2, innerHeight * y).closest('#panne'))"
+        ), 'autre chose reste visible'
+        return e.inner_text().replace('\u2019', "'")
+
+    def title(p):
+        end = time.time() + 60
+        while not p.evaluate("() => !!globalThis.MT && MT.where.value === 'titre'"):
+            assert time.time() < end, 'le jeu ne repart pas'
+            time.sleep(0.2)
+
+    sans_3d = "if (!sessionStorage.getItem('repare')) HTMLCanvasElement.prototype.getContext = () => null;"
+    for lang, text, again in (
+        ('en-GB', 'The game could not start', 'Restart the game'),
+        ('fr-FR', "Le jeu n'a pas pu démarrer", 'Relancer le jeu'),
+    ):
+        p, e = page(lang, sans_3d)
+        s = shown(p, e)
+        assert text in s and again in s and 'WebGL' in s, s
+    p.screenshot(path=os.path.join(OUT, 'panne.png'))
+    p.evaluate("() => sessionStorage.setItem('repare', '1')")
+    e.get_by_role('button').click()
+    time.sleep(1)
+    title(p)
+    assert e.is_hidden(), 'le jeu est reparti'
+    # quatrième arrêt de suite : le jeu cesse de se relancer seul
+    p, e = page(
+        init="sessionStorage.setItem('mindtravel.relance', JSON.stringify({ n: 3, t: Date.now(), go: false }));"
+    )
+    title(p)
+    p.evaluate('() => MT.dir.g.stuck()')
+    s = shown(p, e)
+    assert "s'arrête sans cesse" in s and 'Relancer le jeu' in s, s
+    # le programme du jeu n'arrive pas : la page parle dans les deux langues
+    p, e = page(sans='app.js')
+    s = shown(p, e)
+    assert "n'a pas pu démarrer" in s and 'could not start' in s and 'Relancer' in s, s
+
+
 def sons(b, U):
     """Chaque bruit et chaque musique, rendus hors temps réel : ni silence, ni saturation, des niveaux proches."""
     g = Game(b, U, out=OUT, clock=False)
@@ -1065,6 +1117,7 @@ ALL = [
     simplifiees,
     ecrans,
     contexte,
+    panne,
     sons,
     budgets,
 ]

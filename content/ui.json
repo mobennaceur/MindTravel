@@ -1227,8 +1227,16 @@
   "fr": "L'image s'était arrêtée",
   "en": "The picture had stopped"
  },
+ "panne": {
+  "fr": "Le jeu n'a pas pu démarrer. Relance-le. Si cela recommence, mets ton appareil à jour.",
+  "en": "The game could not start. Try again. If it keeps happening, update your device."
+ },
+ "relancer": {
+  "fr": "Relancer le jeu",
+  "en": "Restart the game"
+ },
  "perte_3d": {
-  "fr": "La 3D s'arrête sans cesse. Ferme les autres applications, puis rouvre le jeu. Ta partie est gardée.",
-  "en": "3D keeps stopping. Close your other apps, then open the game again. Your progress is safe."
+  "fr": "La 3D s'arrête sans cesse. Ferme les autres applications, puis relance le jeu. Ta partie est gardée.",
+  "en": "3D keeps stopping. Close your other apps, then restart the game. Your progress is safe."
  }
 }

@@ -14,6 +14,7 @@ const list = (d, b = '') =>
   readdirSync(d)
     .flatMap((f) => (statSync(join(d, f)).isDirectory() ? list(join(d, f), b + f + '/') : [b + f]))
     .sort();
+const SITE = 'https://mobennaceur.github.io/MindTravel/'; // l'aperçu d'un lien partagé demande des adresses complètes
 const DESC =
   "Voyage dans le temps. Explore le monde. Comprends l'humanité. Un jeu d'aventure en 3D sur l'histoire et les sciences.";
 
@@ -38,7 +39,8 @@ ${
 <link rel="icon" href="icons/icon-192.png">
 <meta property="og:title" content="Mind Travel">
 <meta property="og:description" content="${DESC}">
-<meta property="og:image" content="icons/icon-512.png">
+<meta property="og:url" content="${SITE}">
+<meta property="og:image" content="${SITE}icons/icon-512.png">
 `
     : ''
 }<link rel="preload" href="fonts/glyphic.woff2" as="font" type="font/woff2" crossorigin>
@@ -47,8 +49,9 @@ ${
 <body>
 <canvas id="jeu" aria-label="Mind Travel" tabindex="-1"></canvas>
 <div id="ui"></div>
-<p id="panne" hidden>Le jeu n'a pas pu démarrer. Mets ton appareil à jour, puis recharge la page.<br>The game could not start. Update your device, then reload the page.</p>
+<div id="panne" role="alert" hidden><p>Le jeu n'a pas pu démarrer. Relance-le. Si cela recommence, mets ton appareil à jour.<br><span lang="en">The game could not start. Try again. If it keeps happening, update your device.</span></p><small></small><button class="b plein">Relancer / Restart</button></div>
 <noscript>Mind Travel a besoin de JavaScript. Mind Travel needs JavaScript.</noscript>
+<script src="secours.js"></script>
 <script type="module" src="app.js"></script>
 </body>
 </html>
@@ -101,6 +104,7 @@ for (const kind of ['pwa', 'ios']) {
     (f) => `== ${f.replace('.txt', '')}\n\n${readFileSync('static/licenses/' + f, 'utf8')}\n`,
   );
   writeFileSync(`${out}/licenses/tout.txt`, [...textes, ...paquets].join('\n'));
+  cpSync('src/pwa/secours.js', `${out}/secours.js`);
   writeFileSync(`${out}/index.html`, html(kind));
   if (kind !== 'pwa') continue;
   writeFileSync(

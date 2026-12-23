@@ -2249,16 +2249,23 @@ input::placeholder {
 .tablette .hi {
   font-size: 116px;
 }
+/* Le jeu ne démarre pas, ou la 3D s'arrête sans cesse : un écran entier, sinon le mot « s'éclaire » resterait dessous. */
 #panne {
   position: fixed;
-  inset: auto 24px 30%;
-  text-align: center;
-  color: var(--craie);
+  inset: 0;
   z-index: 30;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 18px;
+  padding: 24px max(24px, calc(50vw - 230px));
+  background: var(--nuit);
+  text-align: center;
+}
+#panne[hidden] {
+  display: none;
 }
 #panne small {
-  display: block;
-  margin-top: 14px;
   opacity: 0.7;
   overflow-wrap: anywhere;
 }
