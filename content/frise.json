@@ -1,0 +1,167 @@
+[
+ {
+  "y": -3300,
+  "t": {
+   "fr": "Premiers hiéroglyphes connus",
+   "en": "First known hieroglyphs"
+  },
+  "w": "egypte",
+  "s": "signes"
+ },
+ {
+  "y": -2600,
+  "t": {
+   "fr": "Merer livre la pierre de Khéops",
+   "en": "Merer delivers Khufu's stone"
+  },
+  "w": "egypte",
+  "s": "merer",
+  "k": "merer",
+  "door": "egypte"
+ },
+ {
+  "y": -1880,
+  "t": {
+   "fr": "Djéhoutyhotep fait peindre son colosse sur un traîneau",
+   "en": "Djehutihotep has his colossus painted on a sledge"
+  },
+  "w": "egypte",
+  "s": "djehouti",
+  "k": "sable"
+ },
+ {
+  "y": -1700,
+  "t": {
+   "fr": "Le char à cheval arrive en Égypte",
+   "en": "The horse-drawn chariot reaches Egypt"
+  },
+  "s": "cheval",
+  "k": "a_roue"
+ },
+ {
+  "y": -550,
+  "t": {
+   "fr": "Les Égyptiens fondent le fer",
+   "en": "Egyptians smelt iron"
+  },
+  "s": "fer",
+  "k": "a_fer"
+ },
+ {
+  "y": -508,
+  "t": {
+   "fr": "Athènes invente la démocratie",
+   "en": "Athens invents democracy"
+  },
+  "w": "grece",
+  "door": "grece"
+ },
+ {
+  "y": -500,
+  "t": {
+   "fr": "Le dromadaire devient une bête de somme courante",
+   "en": "The camel becomes a common pack animal"
+  },
+  "s": "dromadaire",
+  "k": "a_dromadaire"
+ },
+ {
+  "y": -360,
+  "t": {
+   "fr": "Première monnaie frappée en Égypte",
+   "en": "First coin struck in Egypt"
+  },
+  "s": "monnaie",
+  "k": "a_piece"
+ },
+ {
+  "y": 80,
+  "t": {
+   "fr": "Le Colisée ouvre à Rome",
+   "en": "The Colosseum opens in Rome"
+  },
+  "w": "rome",
+  "door": "rome"
+ },
+ {
+  "y": 830,
+  "t": {
+   "fr": "Bagdad, capitale des savants",
+   "en": "Baghdad, capital of scholars"
+  },
+  "w": "bagdad",
+  "door": "bagdad"
+ },
+ {
+  "y": 1325,
+  "t": {
+   "fr": "Tombouctou, ville de livres du Mali",
+   "en": "Timbuktu, Mali's city of books"
+  },
+  "w": "afrique",
+  "door": "afrique"
+ },
+ {
+  "y": 1500,
+  "t": {
+   "fr": "Le maïs traverse l'Atlantique",
+   "en": "Maize crosses the Atlantic"
+  },
+  "s": "mais",
+  "k": "a_mais"
+ },
+ {
+  "y": 1609,
+  "t": {
+   "fr": "Galilée tourne sa lunette vers le ciel",
+   "en": "Galileo points his telescope at the sky"
+  },
+  "w": "science",
+  "door": "science"
+ },
+ {
+  "y": 1650,
+  "t": {
+   "fr": "Edo, capitale des shoguns",
+   "en": "Edo, city of the shoguns"
+  },
+  "w": "japon",
+  "door": "japon"
+ },
+ {
+  "y": 1822,
+  "t": {
+   "fr": "Champollion déchiffre les hiéroglyphes",
+   "en": "Champollion deciphers hieroglyphs"
+  },
+  "s": "signes",
+  "k": "sons"
+ },
+ {
+  "y": 1830,
+  "t": {
+   "fr": "Le train relie Liverpool et Manchester",
+   "en": "Trains link Liverpool and Manchester"
+  },
+  "w": "industrie",
+  "door": "industrie"
+ },
+ {
+  "y": 2013,
+  "t": {
+   "fr": "Le journal de Merer sort du sable",
+   "en": "Merer's log comes out of the sand"
+  },
+  "s": "merer",
+  "k": "merer"
+ },
+ {
+  "y": 2014,
+  "t": {
+   "fr": "Des physiciens tirent un traîneau sur du sable mouillé",
+   "en": "Physicists drag a sledge over wet sand"
+  },
+  "s": "sable",
+  "k": "sable"
+ }
+]

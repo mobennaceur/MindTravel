@@ -1,0 +1,26 @@
+{
+ "physique": {
+  "fr": "Physique",
+  "en": "Physics"
+ },
+ "construction": {
+  "fr": "Construction",
+  "en": "Building"
+ },
+ "ecriture": {
+  "fr": "Écriture",
+  "en": "Writing"
+ },
+ "echanges": {
+  "fr": "Échanges",
+  "en": "Trade"
+ },
+ "navigation": {
+  "fr": "Navigation",
+  "en": "Sailing"
+ },
+ "vie": {
+  "fr": "Vie quotidienne",
+  "en": "Daily life"
+ }
+}

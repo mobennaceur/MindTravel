@@ -1,0 +1,137 @@
+{
+ "merer": {
+  "ref": "Pierre Tallet, Les papyrus de la mer Rouge I. Le « Journal de Merer », IFAO, 2017",
+  "url": "https://en.wikipedia.org/wiki/Diary_of_Merer",
+  "kind": "papyrus"
+ },
+ "dedi": {
+  "ref": "Pierre Tallet, Les papyrus de la mer Rouge II. Le « Journal de Dedi », IFAO, 2021",
+  "url": "https://en.wikipedia.org/wiki/Diary_of_Merer",
+  "kind": "papyrus"
+ },
+ "scrolls": {
+  "ref": "Robert Cioffi, sur The Red Sea Scrolls de P. Tallet et M. Lehner, London Review of Books, vol. 47, no 8",
+  "url": "https://www.lrb.co.uk/the-paper/v47/n08/robert-cioffi/in-gold-and-lapis-lazuli",
+  "kind": "etude"
+ },
+ "sable": {
+  "ref": "A. Fall et al., Sliding Friction on Wet and Dry Sand, Physical Review Letters 112, 175502, 2014",
+  "url": "https://iop.uva.nl/content/news/2014/00/prl-egyptian-pyramids.html",
+  "kind": "experience"
+ },
+ "sable2": {
+  "ref": "Sliding on wet sand, Granular Matter, 2020",
+  "url": "https://link.springer.com/article/10.1007/s10035-020-01022-0",
+  "kind": "experience"
+ },
+ "djehouti": {
+  "ref": "Peinture de la tombe de Djéhoutyhotep, vers 1880 av. J.-C., commentée par Physics World, 2014",
+  "url": "https://physicsworld.com/a/did-slippery-sand-help-egyptians-build-the-pyramids/",
+  "kind": "image"
+ },
+ "hatnub": {
+  "ref": "Mission IFAO et université de Liverpool, rampe de Hatnoub, 2018, Archaeology Magazine",
+  "url": "https://archaeology.org/news/2018/10/31/181031-egypt-quarry-ramp/",
+  "kind": "fouille"
+ },
+ "hatnub2": {
+  "ref": "Becky Little, avis de Kara Cooney sur la rampe de Hatnoub, History, 2018",
+  "url": "https://www.history.com/articles/ancient-egypt-pyramid-ramp-discovery",
+  "kind": "etude"
+ },
+ "pyramide": {
+  "ref": "Great Pyramid of Giza, dimensions, pierres, équipes et marques",
+  "url": "https://en.wikipedia.org/wiki/Great_Pyramid_of_Giza",
+  "kind": "synthese"
+ },
+ "ville": {
+  "ref": "Ancient Egypt Research Associates (Mark Lehner), The Lost City of the Pyramids",
+  "url": "https://www.aeraweb.org/lost-city/",
+  "kind": "fouille"
+ },
+ "pain": {
+  "ref": "Ancient Egypt Research Associates, Feeding Pyramid Workers",
+  "url": "https://aeraweb.org/feeding-pyramid-workers/",
+  "kind": "fouille"
+ },
+ "rations": {
+  "ref": "Claire Malleson, Providing for the Pyramid Builders, RAWI",
+  "url": "https://rawi-publishing.com/articles/pyramid_builders",
+  "kind": "etude"
+ },
+ "marche": {
+  "ref": "Royal Ontario Museum, Merchants : scènes de marché de l'Ancien Empire",
+  "url": "https://rom.on.ca/fr/node/8998",
+  "kind": "image"
+ },
+ "chat": {
+  "ref": "Brian Muhs, The Ancient Egyptian Economy, Cambridge, 2016 : contrat Caire JE 42787",
+  "url": "https://giza.fas.harvard.edu/objects/55155/full/",
+  "kind": "inscription"
+ },
+ "voile": {
+  "ref": "The development and construction of watercraft, The Past",
+  "url": "https://the-past.com/feature/the-development-and-construction-of-watercraft/",
+  "kind": "etude"
+ },
+ "voile2": {
+  "ref": "Houston Museum of Natural Science, modèle de bateau",
+  "url": "https://artsandculture.google.com/asset/boat-model/SgFB4kfnvRIBHw",
+  "kind": "objet"
+ },
+ "signes": {
+  "ref": "James P. Allen, Middle Egyptian, Cambridge University Press",
+  "url": "https://assets.cambridge.org/97805215/17966/excerpt/9780521517966_excerpt.pdf",
+  "kind": "etude"
+ },
+ "sens": {
+  "ref": "Egyptian writing, cours de Carnegie Mellon University",
+  "url": "https://www.andrew.cmu.edu/course/98-030/writing.pdf",
+  "kind": "etude"
+ },
+ "outils": {
+  "ref": "Technology and Engineering: Building the Pyramids, Encyclopedia.com",
+  "url": "https://www.encyclopedia.com/history/news-wires-white-papers-and-books/technology-and-engineering-building-pyramids",
+  "kind": "synthese"
+ },
+ "stocks": {
+  "ref": "Denys A. Stocks, Immutable laws of friction, Antiquity, 2003",
+  "url": "https://www.cambridge.org/core/journals/antiquity/article/immutable-laws-of-friction-preparing-and-fitting-stone-blocks-into-the-great-pyramid-of-giza/CD874146AF40155D37CE7CF9417B0755",
+  "kind": "experience"
+ },
+ "dromadaire": {
+  "ref": "University College London, Digital Egypt : Camels",
+  "url": "https://www.ucl.ac.uk/museums-static/digitalegypt/foodproduction/camel.html",
+  "kind": "synthese"
+ },
+ "cheval": {
+  "ref": "World History Encyclopedia, chevaux introduits à la Deuxième Période intermédiaire",
+  "url": "https://www.worldhistory.org/image/11167/egyptian-vessel-with-galloping-horses/",
+  "kind": "objet"
+ },
+ "monnaie": {
+  "ref": "Ptolemaic coinage : première monnaie frappée en Égypte vers 360 av. J.-C.",
+  "url": "https://en.wikipedia.org/wiki/Ptolemaic_coinage",
+  "kind": "synthese"
+ },
+ "fer": {
+  "ref": "Iron in Egyptian relics came from space, Nature, 2013",
+  "url": "https://www.nature.com/articles/nature.2013.13091",
+  "kind": "experience"
+ },
+ "equipes": {
+  "ref": "Mark Lehner, entretien NOVA, 1997, repris par Ancient Origins : noms d'équipes peints sur les blocs",
+  "url": "https://www.ancient-origins.net/news-history-archaeology/giza-pyramids-built-by-slaves-builders-evidence-00128327",
+  "kind": "etude"
+ },
+ "mais": {
+  "ref": "Ross-Ibarra Lab, UC Davis, A Brief History of Maize",
+  "url": "https://rilab.ucdavis.edu/maize_history.html",
+  "kind": "etude"
+ },
+ "statuette": {
+  "ref": "Campbell Price, Statuette of Khufu, Ancient Egypt no 143, The Past",
+  "url": "https://the-past.com/shorts/objects/statuette-of-khufu/",
+  "kind": "objet"
+ }
+}

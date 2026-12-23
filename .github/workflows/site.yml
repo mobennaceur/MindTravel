@@ -1,0 +1,27 @@
+name: Site
+# Vérifie, construit et publie le jeu sur https://mobennaceur.github.io/MindTravel/
+on:
+  push: { branches: [main] }
+  workflow_dispatch:
+permissions: { contents: read, pages: write, id-token: write }
+concurrency: { group: pages, cancel-in-progress: true }
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: "${{ steps.d.outputs.page_url || steps.encore.outputs.page_url }}" }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci && npm run typecheck && npm run content && npm test && npm run build
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with: { path: dist/pwa }
+      - id: d
+        uses: actions/deploy-pages@v5
+        continue-on-error: true # le service ne trouve pas toujours le dépôt du premier coup : un second essai suit
+      - if: steps.d.outcome == 'failure'
+        run: sleep 45
+      - id: encore
+        if: steps.d.outcome == 'failure'
+        uses: actions/deploy-pages@v5

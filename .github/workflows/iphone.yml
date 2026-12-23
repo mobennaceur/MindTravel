@@ -1,0 +1,72 @@
+name: iPhone
+# Compile le projet Xcode, essaie le jeu sur un iPhone simulé et garde les images dans la branche « captures-iphone ».
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md']
+  workflow_dispatch:
+    inputs:
+      testflight: { description: 'Envoyer à TestFlight', type: boolean, default: false }
+      mac: { description: 'Autre machine, par exemple macos-26', type: string, default: '' }
+permissions: { contents: read }
+defaults: { run: { shell: bash } } # un échec au milieu d'un tube arrête la tâche
+concurrency: { group: "iphone-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  compiler:
+    runs-on: ${{ inputs.mac || 'macos-15-intel' }}
+    timeout-minutes: 60
+    permissions: { contents: write } # seulement pour la branche des images
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci && npm run ios
+      - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_[0-9]*.app | grep -vi beta | sort -V | tail -1)" && xcodebuild -version
+      - name: Compiler pour le simulateur
+        run: mkdir -p build && xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build/sim CODE_SIGNING_ALLOWED=NO build | tee build/simulateur.log | tail -40
+      - name: Essayer sur un iPhone simulé
+        run: test/ios/run.sh build/sim/Build/Products/Debug-iphonesimulator/App.app build
+      - name: Garder les images
+        if: always()
+        run: |
+          cd build/captures 2>/dev/null || exit 0
+          for f in *.png; do [ -e "$f" ] && sips -Z 1000 "$f" > /dev/null; done
+          git init -q -b captures-iphone && git add . && git -c user.name=build -c user.email=build@users.noreply.github.com commit -q -m "Images de l'iPhone simulé, ${{ github.sha }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" captures-iphone
+      - name: Compiler pour iPhone, sans signature
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build/dev CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION=${{ github.run_number }} build | tee build/appareil.log | tail -40
+          mkdir -p build/Payload && cp -R build/dev/Build/Products/Release-iphoneos/App.app build/Payload/ && cd build && zip -qry MindTravel-non-signe.ipa Payload
+      - name: Nommer les erreurs de compilation
+        if: failure()
+        run: grep -hE "error:|BUILD FAILED" build/*.log | sort -u | head -20 | sed 's/^/::error title=xcodebuild::/' || true
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: mind-travel-iphone
+          path: |
+            build/MindTravel-non-signe.ipa
+            build/captures
+            build/autocontrole.json
+  testflight:
+    if: github.event_name == 'workflow_dispatch' && inputs.testflight
+    needs: compiler
+    runs-on: macos-latest
+    timeout-minutes: 40
+    # Demande l'abonnement Apple Developer et quatre secrets du dépôt : APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8
+    env: { KEY: "${{ secrets.ASC_KEY_ID }}", ISSUER: "${{ secrets.ASC_ISSUER_ID }}", TEAM: "${{ secrets.APPLE_TEAM_ID }}" }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci && npm run ios
+      - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_[0-9]*.app | grep -vi beta | sort -V | tail -1)" && xcodebuild -version
+      - name: Archiver et envoyer
+        run: |
+          umask 077; printf '%s' "${{ secrets.ASC_KEY_P8 }}" > "$RUNNER_TEMP/key.p8"
+          AUTH="-allowProvisioningUpdates -authenticationKeyPath $RUNNER_TEMP/key.p8 -authenticationKeyID $KEY -authenticationKeyIssuerID $ISSUER"
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath build/MindTravel.xcarchive DEVELOPMENT_TEAM=$TEAM CODE_SIGN_STYLE=Automatic CURRENT_PROJECT_VERSION=${{ github.run_number }} $AUTH archive | tail -40
+          /usr/libexec/PlistBuddy -c 'Add :method string app-store-connect' -c 'Add :destination string upload' -c "Add :teamID string $TEAM" build/export.plist
+          xcodebuild -exportArchive -archivePath build/MindTravel.xcarchive -exportOptionsPlist build/export.plist -exportPath build/out $AUTH | tail -20
+      - if: always()
+        run: rm -f "$RUNNER_TEMP/key.p8"

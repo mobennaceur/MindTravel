@@ -1,0 +1,38 @@
+{
+ "intro": {
+  "fr": "Tout ce que l'humanité a découvert, construit, imaginé et compris existe quelque part dans le temps. Mais certaines portes sont restées fermées. À toi de les ouvrir.",
+  "en": "Everything humanity has discovered, built, imagined and understood exists somewhere in time. But some doors have stayed closed. It is up to you to open them."
+ },
+ "hub1": {
+  "fr": "Te voilà, {nom}. Huit portes, et une seule qui réponde encore : l'Égypte, au temps de Khéops.",
+  "en": "There you are, {nom}. Eight doors, and only one still answers: Egypt, in Khufu's time."
+ },
+ "hub2": {
+  "fr": "Une porte se ferme quand plus personne ne comprend ce qu'il y a derrière. On la rouvre en comprenant.",
+  "en": "A door closes when nobody understands what lies behind it any more. You open it by understanding."
+ },
+ "hub3": {
+  "fr": "Prends la Lentille. Elle ne montre pas le passé. Elle montre ce que nous en savons, et ce que nous en imaginons.",
+  "en": "Take the Lens. It does not show the past. It shows what we know of it, and what we imagine."
+ },
+ "lens1": {
+  "fr": "Turquoise : c'est établi. Ambre : c'est une hypothèse. Violet : les spécialistes se disputent. Rose : c'est inventé pour le voyage.",
+  "en": "Turquoise means established. Amber means hypothesis. Violet means scholars disagree. Pink means invented for the journey."
+ },
+ "lens2": {
+  "fr": "Et si quelque chose rougit, c'est que cet objet a glissé hors de son temps. Il y en a cinq en Égypte. Renvoie-les chez eux.",
+  "en": "And if something turns red, that object has slipped out of its own time. There are five in Egypt. Send them home."
+ },
+ "back1": {
+  "fr": "La pierre avance de nouveau. Regarde le ciel : de nouvelles étoiles. Une par chose comprise.",
+  "en": "The stone is moving again. Look at the sky: new stars. One for each thing understood."
+ },
+ "back2": {
+  "fr": "Tu as lu un nom que plus personne ne savait lire. Il a fallu quinze siècles au monde pour y revenir.",
+  "en": "You read a name nobody could read any more. It took the world fifteen centuries to get back to it."
+ },
+ "back3": {
+  "fr": "La porte d'Égypte ne se refermera plus. Les autres attendent. Je n'ai pas encore fini de les réparer.",
+  "en": "The door to Egypt will not close again. The others are waiting. I have not finished mending them yet."
+ }
+}

@@ -1,0 +1,178 @@
+{
+ "egypte": {
+  "open": true,
+  "tier": "gratuit",
+  "n": {
+   "fr": "Égypte antique",
+   "en": "Ancient Egypt"
+  },
+  "d": {
+   "fr": "Gizeh, an 27 de Khéops",
+   "en": "Giza, year 27 of Khufu"
+  },
+  "y": -2600,
+  "at": [
+   31.13,
+   29.98
+  ],
+  "th": {
+   "fr": "Pierre, écriture, fleuve",
+   "en": "Stone, script, river"
+  },
+  "mat": "calcaire"
+ },
+ "grece": {
+  "open": false,
+  "tier": "premium",
+  "n": {
+   "fr": "Grèce antique",
+   "en": "Ancient Greece"
+  },
+  "d": {
+   "fr": "Athènes",
+   "en": "Athens"
+  },
+  "y": -430,
+  "at": [
+   23.73,
+   37.98
+  ],
+  "th": {
+   "fr": "Philosophie, démocratie, théâtre",
+   "en": "Philosophy, democracy, theatre"
+  },
+  "mat": "marbre"
+ },
+ "rome": {
+  "open": false,
+  "tier": "premium",
+  "n": {
+   "fr": "Rome antique",
+   "en": "Ancient Rome"
+  },
+  "d": {
+   "fr": "Rome",
+   "en": "Rome"
+  },
+  "y": 120,
+  "at": [
+   12.49,
+   41.89
+  ],
+  "th": {
+   "fr": "Routes, droit, aqueducs",
+   "en": "Roads, law, aqueducts"
+  },
+  "mat": "brique"
+ },
+ "bagdad": {
+  "open": false,
+  "tier": "premium",
+  "n": {
+   "fr": "Bagdad, âge d'or islamique",
+   "en": "Baghdad, Islamic Golden Age"
+  },
+  "d": {
+   "fr": "Bagdad",
+   "en": "Baghdad"
+  },
+  "y": 830,
+  "at": [
+   44.36,
+   33.31
+  ],
+  "th": {
+   "fr": "Algèbre, médecine, étoiles",
+   "en": "Algebra, medicine, stars"
+  },
+  "mat": "faience"
+ },
+ "afrique": {
+  "open": false,
+  "tier": "premium",
+  "n": {
+   "fr": "Royaumes d'Afrique",
+   "en": "African kingdoms"
+  },
+  "d": {
+   "fr": "Mali, Bénin, Grande Zimbabwe",
+   "en": "Mali, Benin, Great Zimbabwe"
+  },
+  "y": 1325,
+  "at": [
+   -3.0,
+   16.77
+  ],
+  "th": {
+   "fr": "Or, livres, bronze",
+   "en": "Gold, books, bronze"
+  },
+  "mat": "terre"
+ },
+ "japon": {
+  "open": false,
+  "tier": "premium",
+  "n": {
+   "fr": "Japon féodal",
+   "en": "Feudal Japan"
+  },
+  "d": {
+   "fr": "Edo",
+   "en": "Edo"
+  },
+  "y": 1650,
+  "at": [
+   139.75,
+   35.68
+  ],
+  "th": {
+   "fr": "Bois, sabre, papier",
+   "en": "Wood, sword, paper"
+  },
+  "mat": "bois"
+ },
+ "science": {
+  "open": false,
+  "tier": "premium",
+  "n": {
+   "fr": "Révolution scientifique",
+   "en": "Scientific Revolution"
+  },
+  "d": {
+   "fr": "Padoue, Londres",
+   "en": "Padua, London"
+  },
+  "y": 1609,
+  "at": [
+   11.88,
+   45.41
+  ],
+  "th": {
+   "fr": "Lunettes, lois, vide",
+   "en": "Telescopes, laws, vacuum"
+  },
+  "mat": "laiton"
+ },
+ "industrie": {
+  "open": false,
+  "tier": "premium",
+  "n": {
+   "fr": "Révolution industrielle",
+   "en": "Industrial Revolution"
+  },
+  "d": {
+   "fr": "Manchester",
+   "en": "Manchester"
+  },
+  "y": 1830,
+  "at": [
+   -2.24,
+   53.48
+  ],
+  "th": {
+   "fr": "Vapeur, acier, rail",
+   "en": "Steam, steel, rail"
+  },
+  "mat": "fer"
+ }
+}
