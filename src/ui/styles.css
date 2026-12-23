@@ -1758,9 +1758,11 @@ input::placeholder {
 }
 .passer {
   position: absolute;
-  right: calc(var(--cote) - 8px);
+  right: var(--cote);
   bottom: calc(var(--bas) + 6px);
-  text-shadow: 0 1px 10px rgb(var(--ombre));
+  padding-inline: 22px;
+  border-radius: var(--rond);
+  background: rgb(var(--ombre) / 0.55);
   color: var(--craie);
 }
 .ardoise {

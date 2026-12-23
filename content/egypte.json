@@ -517,7 +517,8 @@
    "hit": [
     "maisons",
     "four",
-    "silos"
+    "silos",
+    "p:khenout"
    ],
    "c": "etabli",
    "f": {
@@ -537,7 +538,8 @@
    "id": "port",
    "hit": [
     "port",
-    "barge"
+    "barge",
+    "p:merer"
    ],
    "c": "hypothese",
    "f": {
@@ -556,7 +558,8 @@
   {
    "id": "toura",
    "hit": [
-    "toura"
+    "toura",
+    "p:merer"
    ],
    "c": "etabli",
    "f": {
@@ -575,7 +578,9 @@
   {
    "id": "outils",
    "hit": [
-    "tailleurs"
+    "tailleurs",
+    "p:tepi",
+    "p:sabou"
    ],
    "c": "etabli",
    "f": {

@@ -46,9 +46,10 @@ Relevés le 23 décembre 2026.
 - **Poids** : 3,0 Mo, dont 1,0 Mo de code.
 - **Affichage à Gizeh** : 814 000 triangles et 75 appels de dessin près du traîneau, 912 000 et 88 au marché. À la bibliothèque : 106 000 et 11.
 - **Musiques** : de -26 à -21 dB en moyenne, crêtes à 0,62 au plus.
-- **iPhone simulé** : lors d'un premier passage, le téléphone a repris la 3D à l'entrée de Gizeh sans la rendre. Le jeu se relance désormais seul dans ce cas.
+- **iPhone 17 Pro simulé, iOS 26.2** : le parcours complet passe, de l'écran titre au carnet, et la 3D est visible à chaque étape. Cadence de 22 images par seconde à l'écran titre, 34 dans la bibliothèque et 21 à Gizeh, sur une machine sans carte graphique : ces chiffres ne valent pas pour un vrai téléphone.
+- **Compilation pour un iPhone réel** : réussie, sans signature.
 
-Trois défauts sérieux ont été trouvés par ces essais et corrigés : un toucher qui déplaçait le joueur à l'autre bout du chantier, une erreur de la musique au premier démarrage du son, et une image interrompue quand le téléphone reprend la mémoire graphique.
+Quatre défauts sérieux ont été trouvés par ces essais et corrigés : un toucher qui déplaçait le joueur à l'autre bout du chantier, une erreur de la musique au premier démarrage du son, une image interrompue quand le téléphone reprend la mémoire graphique, et une image vide quand il ne la rend pas.
 
 ## Ce qui n'a pas été essayé
 

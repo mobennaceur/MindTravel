@@ -605,8 +605,8 @@ export class Giza extends WalkStage {
         info: () => {
           const w = (cmdPeople as Record<string, { n: Txt; r: Txt; x?: Txt; c: string }>)[s.id];
           return w
-            ? { id: 'p:' + s.id, t: tx(w.n), x: w.x ? tx(w.x) : tx(w.r), c: w.c }
-            : { id: 'p:x', t: t('habitant'), x: t('habitant_x'), c: 'fiction' };
+            ? { id: 'p:' + s.id, t: tx(w.n), x: w.x ? tx(w.x) : tx(w.r), c: w.c, pr: claim.value?.text }
+            : { id: 'p:x', t: t('habitant'), x: t('habitant_x'), c: 'fiction', pr: claim.value?.text };
         },
       });
     }
@@ -643,7 +643,9 @@ export class Giza extends WalkStage {
         lim = Math.max(px, 26) + r * 0.34;
       if (q > lim) continue;
       const s =
-        (q / lim) * 0.7 + Math.min(1, px / 260) * 0.5 - (l.id.startsWith('a_') ? 0.6 : l.id.startsWith('t:') ? 0.4 : 0);
+        (q / lim) * 0.7 +
+        Math.min(1, px / 260) * 0.5 -
+        (l.id.startsWith('a_') ? 0.6 : l.id.startsWith('t:') || claim.value?.hit.includes(l.id) ? 0.4 : 0);
       if (s < bs) {
         bs = s;
         best = l;

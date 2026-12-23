@@ -145,9 +145,18 @@ export async function narrate(id: string, high = false, skip?: () => boolean) {
     text = tx(x);
   const d = await speak(id),
     show = settings.value.subs || !d;
-  if (show) sub.value = { text, high };
-  const end = Date.now() + (d ? d * 1000 + 350 : Math.max(2600, text.length * 58));
-  while (Date.now() < end && !skip?.()) await wait(0.08);
+  /* à l'ouverture, une phrase à la fois : chacune reste le temps que la voix met à la dire */
+  const parts = (high && text.match(/[^.!?]+[.!?]+/g)?.map((p) => p.trim())) || [text],
+    from = Date.now(),
+    long = d ? d * 1000 : Math.max(2600, text.length * 58);
+  let on = -1;
+  while (Date.now() < from + long + 350 && !skip?.()) {
+    const read = ((Date.now() - from) / long) * text.length;
+    let i = 0;
+    for (let n = parts[0]!.length; i < parts.length - 1 && n < read;) n += parts[++i]!.length + 1;
+    if (show && i !== on) sub.value = { text: parts[(on = i)]!, high };
+    await wait(0.08);
+  }
   hush();
   if (show) sub.value = null;
 }

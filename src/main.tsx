@@ -43,7 +43,8 @@ const broken = (e: unknown) => {
 };
 
 /* Le téléphone peut reprendre la mémoire graphique sans jamais la rendre. Le jeu se relance alors seul, allégé, là où il en était. */
-const RELANCE = 'mindtravel.relance';
+const RELANCE = 'mindtravel.relance',
+  LEGER = 'mindtravel.leger';
 interface Relance {
   n: number;
   t: number;
@@ -65,12 +66,28 @@ const last = (() => {
       return false;
     }
   };
+/** Relances déjà faites sur cet appareil : à la deuxième, il démarre allégé d'office, sauf si le joueur a choisi la qualité haute. */
+const relances = () => {
+  try {
+    return Number(localStorage.getItem(LEGER)) || 0;
+  } catch {
+    return 0;
+  }
+};
 let dir!: Director;
 try {
-  dir = new Director(document.getElementById('jeu') as HTMLCanvasElement, !!last);
+  dir = new Director(
+    document.getElementById('jeu') as HTMLCanvasElement,
+    !!last || (relances() > 1 && settings.value.quality !== 'haute'),
+  );
   dir.g.stuck = () => {
     const n = (last?.n ?? 0) + 1;
     flushNow();
+    try {
+      localStorage.setItem(LEGER, String(relances() + 1));
+    } catch {
+      /* stockage fermé : le choix ne sera pas retenu */
+    }
     if (n <= 3 && keep({ n, t: Date.now(), go: where.value !== 'titre' && !!save.value })) location.reload();
     else {
       const b = document.getElementById('panne')!;

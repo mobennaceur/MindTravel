@@ -477,7 +477,7 @@ function App() {
       <Lentille />
       <Dialogue />
       {sub.value && !tuto.value && (
-        <p class={'sous' + (sub.value.high ? ' haut' : '')} aria-live="polite">
+        <p class={'sous' + (sub.value.high ? ' haut' : '')} key={sub.value.text} aria-live="polite">
           {sub.value.text}
         </p>
       )}

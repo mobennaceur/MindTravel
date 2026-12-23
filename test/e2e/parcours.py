@@ -27,8 +27,15 @@ def ouverture(b, U):
     voice = json.load(open(os.path.join(ROOT, 'content', 'voix.json')))['intro']['fr']
     g.run(1)
     g.tap('Commencer', 1)
-    g.until("!!document.querySelector('.sous.haut')?.innerText", 20)
-    said = g.js("document.querySelector('.sous.haut').innerText")
+    said = []  # la voix dit le texte phrase par phrase
+    while g.js("MT.where.value !== 'creer'") and len(said) < 9:
+        x = g.js("document.querySelector('.sous.haut')?.innerText ?? ''")
+        if x and x not in said:
+            said.append(x)
+            len(said) == 2 and g.shot('texte')
+        g.run(0.25)
+    assert len(said) == 3, said
+    said = ' '.join(said)
     norm = lambda s: re.sub(r'[\s\u202f\u00a0]+', ' ', s.replace('\u2019', "'")).strip()
     assert norm(said) == norm(voice), said
     g.until("MT.where.value === 'creer'", 40)
@@ -339,7 +346,7 @@ def mission2(b, U):
     return g
 
 
-def _look(g, id, pts):
+def _look(g, id, pts, also=()):
     """Va voir quelque chose à la Lentille, en tournant le regard comme le ferait le joueur."""
     g.path(*pts)
     g.tap_css('.verre', after=0.4)
@@ -360,10 +367,10 @@ def _look(g, id, pts):
         g.js("(([x, y]) => MT.cmd.lensMove(x, y))", [x, y])
         g.run(0.15)
     hit = g.js("MT.play.lens.value?.hit?.id")
-    assert hit == id, 'la Lentille voit %s au lieu de %s' % (hit, id)
+    assert hit in (id, *also), 'la Lentille voit %s au lieu de %s' % (hit, id)
     g.js("MT.cmd.lensTake(); void 0;")
     g.run(0.3)
-    assert g.js("MT.play.lens.value?.card?.id") == id
+    assert g.js("MT.play.lens.value?.card?.id") in (id, *also)
 
 
 def _trade(g, who, give, take, pts, ok=True):
@@ -579,7 +586,7 @@ def phrases(b, U):
             "(() => { const s = MT.dir.giza, w = s.guide(), R = s.space.route(s.me.position, w), e = R.at(-1) ?? [s.me.position.x, s.me.position.z]; return Math.hypot(e[0] - w.x, e[1] - w.z); })()"
         )
         assert far < 3.2, 'phrase %d : la lueur mène à %.1f m du but' % (i + 1, far)
-        _look(g, id, pts)
+        _look(g, id, pts, FAUX[i]['hit'])  # un tailleur de pierre prouve autant que son atelier
         g.tap('Voilà la preuve', 1)
         assert g.js('MT.play.game.value?.n') == 'rature', g.state()
         t = g.p.locator('.rature').inner_text()

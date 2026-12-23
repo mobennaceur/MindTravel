@@ -64,7 +64,7 @@ tools/                 construction, vérification des textes, précalcul, fabri
 
 **L'adaptation.** La résolution baisse par paliers quand la cadence passe sous le seuil, et remonte quand l'appareil suit. Un réglage « Légère » la limite d'office.
 
-**La perte de la 3D.** Un téléphone à court de mémoire peut fermer la 3D d'une page. S'il la rend, les scènes sont renvoyées à la carte graphique. S'il ne la rend pas en quatre secondes, le jeu enregistre la partie, se recharge en version allégée et revient à la dernière étape.
+**La perte de la 3D.** Un téléphone à court de mémoire peut fermer la 3D d'une page. S'il la rend, les scènes sont renvoyées à la carte graphique. S'il ne la rend pas en quatre secondes, le jeu enregistre la partie, se recharge en version allégée et revient à la dernière étape. Un appareil qui en a eu besoin deux fois démarre ensuite allégé d'office.
 
 ## Le lieu et la marche
 

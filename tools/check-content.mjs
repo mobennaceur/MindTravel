@@ -83,7 +83,8 @@ for (const [k, g] of Object.entries(eg.glass)) {
 }
 for (const q of eg.faux) {
   if (facts[q.id]?.c !== q.c) err(`egypte.faux.${q.id} : savoir inconnu, ou certitude différente de sa fiche`);
-  for (const h of q.hit) if (!eg.glass[h]) err(`egypte.faux.${q.id} : preuve inconnue ${h}`);
+  for (const h of q.hit)
+    if (!eg.glass[h] && !people[h.replace(/^p:/, '')]) err(`egypte.faux.${q.id} : preuve inconnue ${h}`);
 }
 const clue = Object.keys(eg.clues);
 for (const l of [...eg.links, ...eg.wrong])

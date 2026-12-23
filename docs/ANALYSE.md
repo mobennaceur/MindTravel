@@ -49,6 +49,7 @@ Unity reste le bon outil pour une équipe qui dispose de l'éditeur, d'une licen
 | Le jeu tient sur un téléphone de 5 ans | Triangles, appels de dessin et poids mesurés à chaque essai | partiellement validé : mesuré sur ordinateur, jamais sur un appareil |
 | L'effort de traction suit l'expérience publiée en 2014 | Tests unitaires sur la courbe de frottement | validé |
 | Le troc a une solution et ne bloque jamais | Exploration de tous les échanges possibles | validé |
+| Le jeu revient si le téléphone coupe la 3D | Coupure provoquée, rendue puis jamais rendue | validé |
 | Un joueur comprend sans qu'on l'interroge | Aucun essai possible ici | à faire avec 8 personnes, protocole dans [ESSAIS.md](ESSAIS.md) |
 
 ## Risques

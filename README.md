@@ -37,6 +37,7 @@ Les sept autres mondes, les achats, la synchronisation en ligne et les personnag
 | [Architecture](docs/ARCHITECTURE.md) | Code, données, sauvegarde, ajout d'une mission ou d'un monde |
 | [Design](docs/DESIGN.md) | Jetons, composants, critique de l'interface |
 | [Sources](docs/SOURCES.md) | Ce que le jeu affirme, avec quel degré de certitude et d'après quoi |
+| [Contrôle](docs/CONTROLE.md) | Le cahier des charges point par point : conforme, réduit, non livré |
 | [Essais](docs/ESSAIS.md) | Ce qui est vérifié, ce qui ne l'est pas, protocole avec des joueurs |
 | [Installation](docs/INSTALLATION.md) | iPhone, publication, Xcode, TestFlight, dépannage |
 | [Ressources](docs/RESSOURCES.md) | Ce qui demanderait un graphiste, un acteur, un historien |
