@@ -444,6 +444,44 @@ def pannes(b, U):
     return None, ''
 
 
+def ombres(b, U):
+    """Le soleil éclaire le décor sur tout appareil. Un iPhone simulé répondait « à l'ombre » à chaque comparaison de profondeur : tout y était terne."""
+    IMAGE = """() => { const g = MT.dir.g, c = document.createElement('canvas'); c.width = 98; c.height = 213; g._draw();
+        const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(g.canvas, 0, 0, 98, 213); return Array.from(x.getImageData(0, 0, 98, 213).data); }"""
+    image = lambda g: [v for i, v in enumerate(g.p.evaluate(IMAGE)) if i % 4 < 3]
+    ecart = lambda a, c: sum(abs(x - y) for x, y in zip(a, c)) / len(a)
+    clair = lambda a: sum(a) / len(a)
+    MENT = "(() => { const P = WebGL2RenderingContext.prototype, f = P.texParameteri; P.texParameteri = function (t, k, v) { return f.call(this, t, k, k === this.TEXTURE_COMPARE_FUNC ? this.NEVER : v); }; })()"
+    AVEUGLE = "(() => { const P = WebGL2RenderingContext.prototype, f = P.framebufferTexture2D; P.framebufferTexture2D = function (t, k, ...r) { return k === this.DEPTH_ATTACHMENT ? undefined : f.call(this, t, k, ...r); }; })()"
+    vues = {}
+    g = Game(b, U)
+    mode = g.js('MT.ombres.mode')
+    assert mode != 'aucune', mode
+    for id in ('levier', 'marche', 'pyramide'):
+        g.js("void MT.regler(MT.dir.g.r, 'douces')")
+        g.play(id)
+        g.run(1.5)
+        vues[id] = image(g)
+        if mode == 'douces':
+            g.js("void MT.regler(MT.dir.g.r, 'calculées')")
+            e = ecart(vues[id], image(g))
+            assert e < 1.2, '%s : les deux façons de calculer diffèrent de %.2f' % (id, e)
+    assert not g.errors, g.errors
+    g.ctx.close()
+    for nom, init, attendu in (('le matériel se trompe', MENT, 'calculées'), ('les profondeurs sont illisibles', AVEUGLE, 'aucune')):
+        g = Game(b, U, init=init)
+        vu = g.js('MT.ombres.mode')
+        assert vu == attendu, (nom, vu)
+        for id in vues:
+            g.play(id)
+            g.run(1.5)
+            q = clair(image(g)) / clair(vues[id])
+            assert 0.97 < q < 1.08, '%s, %s : %.2f fois la lumière attendue' % (nom, id, q)
+        assert not g.errors, g.errors
+        g.ctx.close()
+    return None, 'ombres %s ici ; même lumière quand le matériel compare mal, ou pas du tout' % mode
+
+
 def aides(b, U):
     """« Montre-moi » rejoue le geste ; un joueur perdu le voit venir tout seul ; mouvements réduits respectés ; tout a un nom au lecteur d'écran."""
     g = Game(b, U, out=OUT)
@@ -560,7 +598,7 @@ def budgets(b, U):
     return g, 'total %d Ko, code %d Ko, au plus %d dessins et %d triangles' % (poids, js, max(c for c, _ in dessin.values()), max(t for _, t in dessin.values()))
 
 
-ESSAIS = [premier_lancement, consignes_courtes, niveaux, reprise, bacs, decouvertes, langues, ecrans, aides, sons, hors_ligne, mise_a_jour, pannes, singe, budgets]
+ESSAIS = [premier_lancement, consignes_courtes, niveaux, reprise, bacs, decouvertes, langues, ecrans, ombres, aides, sons, hors_ligne, mise_a_jour, pannes, singe, budgets]
 if __name__ == '__main__':
     voulus = sys.argv[1:]
     ko = []

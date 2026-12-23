@@ -1,5 +1,6 @@
 /* Boucle du jeu : une scène à la fois, un doigt à la fois, une résolution qui s'adapte à l'appareil, une reprise propre après une perte du contexte graphique. */
-import { NoToneMapping, PCFShadowMap, type PerspectiveCamera, type Scene, WebGLRenderer } from 'three';
+import { NoToneMapping, type PerspectiveCamera, type Scene, WebGLRenderer } from 'three';
+import { regler } from './ombres.ts';
 import { Quality } from './quality.ts';
 
 /** Une scène : tout ce qui se montre et se touche à un instant donné. Les positions du doigt sont en pixels de page. */
@@ -35,8 +36,7 @@ export class Engine {
     this.canvas = canvas;
     this.light = light;
     this.r = new WebGLRenderer({ canvas, antialias: !light, powerPreference: 'high-performance', stencil: false });
-    this.r.shadowMap.enabled = true;
-    this.r.shadowMap.type = PCFShadowMap;
+    regler(this.r);
     this.r.toneMapping = NoToneMapping;
     this.fit();
     addEventListener('resize', () => this.fit());

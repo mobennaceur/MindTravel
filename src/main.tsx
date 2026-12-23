@@ -7,6 +7,7 @@ import { t } from './game/i18n.ts';
 import * as play from './game/play.ts';
 import { cmd, level, where } from './game/play.ts';
 import { _test as audio } from './sound/audio.ts';
+import { ombres, regler } from './core/ombres.ts';
 
 declare const __KIND__: string;
 const ua = navigator.userAgent,
@@ -148,4 +149,6 @@ if (__KIND__ === 'pwa' && 'serviceWorker' in navigator && location.protocol !== 
   install,
   offline,
   audio,
+  ombres,
+  regler,
 };

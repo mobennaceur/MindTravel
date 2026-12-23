@@ -133,6 +133,18 @@
     }
     return b - a;
   };
+  /* Clarté moyenne de l'image, de 0 à 255 : un décor entier à l'ombre se voit ici, pas dans le relief. */
+  const clarte = () => {
+    const c = document.createElement('canvas');
+    c.width = c.height = 48;
+    g.draw();
+    const x = c.getContext('2d', { willReadFrequently: true });
+    x.drawImage(g.canvas, 0, 0, 48, 48);
+    const d = x.getImageData(0, 20, 48, 22).data;
+    let s = 0;
+    for (let i = 0; i < d.length; i += 4) s += d[i] + d[i + 1] + d[i + 2];
+    return Math.round((s / d.length) * (4 / 3));
+  };
   const visible = async (where) => {
     let r = 0;
     await real(() => (r = relief()) > 24, 45000);
@@ -159,9 +171,11 @@
       if (MT.where.value !== 'boite') await jusque(() => (MT.cmd.home(), MT.where.value === 'boite'), 5);
       await touche(px(-2, 1.6, 1));
       note('un doigt suffit pour jouer', await jusque(() => P.level.value === 'levier', 12));
+      await real(() => /^running/.test(MT.audio.state()), 8000);
       note('son', /^running/.test(MT.audio.state()), MT.audio.state());
       await jusque(() => P.tip.value === 'l1_glisse');
       await visible('niveau 1');
+      note('le soleil éclaire le décor', clarte() > 170, `clarté ${clarte()}, ombres ${MT.ombres.mode}`);
       note('images par seconde, niveau 1', true, await fps(4));
       note('triangles', true, g.r.info.render.triangles);
       await vue('levier');
@@ -232,8 +246,9 @@
       note('« En savoir plus »', document.querySelectorAll('.faits li').length === 4);
       await vue('savoir');
       P.sheet.value = null;
-      const r = await fetch('voix/' + MT.settings.value.lang + '/marche.m4a');
-      note('voix présente', r.ok && (await r.arrayBuffer()).byteLength > 9000);
+      const s = await MT.audio.lire('marche');
+      note('la phrase se lit à voix haute', s > 3, s.toFixed(1) + ' s');
+      MT.audio.taire();
       note('sauvegarde écrite', /"levier":1/.test(localStorage.getItem('mindtravel.v2') ?? ''));
     },
   };

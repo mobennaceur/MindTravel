@@ -960,7 +960,7 @@ export async function speak(id: string): Promise<number> {
     let b = cache.get(u);
     if (!b) {
       const r = await fetch(u);
-      if (!r.ok) return 0;
+      if (r.status >= 400) return 0; // dans l'application compilée, les sons arrivent sans code (0) : « ok » y serait faux
       b = await ac.decodeAudioData(await r.arrayBuffer());
       cache.set(u, b);
     }
@@ -985,6 +985,8 @@ export const _test = {
   state: () => (ac ? `${ac.state}, ${ac.sampleRate} Hz` : 'fermé'),
   /** Air joué en ce moment. */
   air: () => tune,
+  lire: speak,
+  taire: hush,
   schedule,
   setup,
   volumes,

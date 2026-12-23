@@ -16,6 +16,7 @@ import type { Stage } from '../core/engine.ts';
 import { Flow, Spring } from '../core/flow.ts';
 import { clamp, easeInOut, lerp } from '../core/math.ts';
 import { signal } from '@preact/signals';
+import { ombres } from '../core/ombres.ts';
 import { sfx } from '../sound/audio.ts';
 import type { Toy } from '../toy/cast.ts';
 import { dispose } from '../toy/forms.ts';
@@ -77,7 +78,7 @@ export abstract class Theatre implements Stage {
     this.sky(sky);
     const s = (this.sun = new DirectionalLight('#fff0d6', 2.75));
     s.position.set(-7, 13, 10);
-    s.castShadow = true;
+    s.castShadow = ombres.mode !== 'aucune';
     s.shadow.mapSize.set(2048, 2048);
     s.shadow.normalBias = 0.035;
     s.shadow.bias = -0.0006;
