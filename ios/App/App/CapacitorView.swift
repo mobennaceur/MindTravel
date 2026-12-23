@@ -5,7 +5,6 @@ import SwiftUI
 /// pour que le pouce posé sur le joystick ne quitte pas l'application par erreur.
 final class GameViewController: CAPBridgeViewController {
     override var prefersStatusBarHidden: Bool { true }
-    override var prefersHomeIndicatorAutoHidden: Bool { false }
     override var preferredScreenEdgesDeferringSystemGestures: UIRectEdge { [.bottom, .left] }
 }
 
