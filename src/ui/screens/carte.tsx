@@ -5,7 +5,7 @@ import mondes from '../../../content/mondes.json';
 import terre from '../../../content/terre.json';
 import { cmd, offline, where } from '../../app/bus.ts';
 import { back, closeAll } from '../../engine/game/play.ts';
-import { save } from '../../engine/game/state.ts';
+import { save, settings } from '../../engine/game/state.ts';
 import { t, tx, type Txt } from '../../engine/game/i18n.ts';
 import { sfx } from '../../engine/audio/audio.ts';
 import { Page } from '../app.tsx';
@@ -13,6 +13,8 @@ import { I } from '../icons.tsx';
 interface M {
   open: boolean;
   n: Txt;
+  /** Nom court, pour la carte. */
+  c?: Txt;
   d: Txt;
   y: number;
   at: [number, number];
@@ -63,16 +65,27 @@ const Go = ({ id }: { id: string }) => {
 export function Carte() {
   const [s, setS] = useState('egypte'),
     r = useRef<HTMLDivElement>(null),
-    k = Math.max((innerHeight * 0.92) / T.h, innerWidth / T.w),
+    /* de Manchester et Tombouctou jusqu'à Bagdad, points et noms compris : ce que l'écran doit montrer sans glisser */
+    [west, east] = [at(W.afrique!.at)[0], at(W.bagdad!.at)[0]],
+    names = 124 * Math.min(settings.value.text, 1.15),
+    k = Math.max(innerWidth / T.w, Math.min((innerHeight * 0.92) / T.h, (innerWidth - names) / (east - west))),
     drag = useRef<[number, number, number, number] | null>(null);
-  useEffect(() => {
-    const [x, y] = at(W[s]!.at),
-      e = r.current!;
-    e.scrollTo({
-      left: x * k - innerWidth / 2,
+  /* La carte s'ouvre au Japon et glisse jusqu'à l'Égypte : on voit qu'elle se déplace, et que le monde continue à l'est. */
+  const go = (id: string, smooth: boolean) => {
+    const [x, y] = at(W[id]!.at);
+    r.current?.scrollTo({
+      left: (id === 'egypte' ? (west + east) / 2 : x) * k - innerWidth / 2,
       top: y * k - innerHeight * 0.36,
-      behavior: s === 'egypte' ? 'auto' : 'smooth',
+      behavior: smooth && !settings.value.calm ? 'smooth' : 'auto',
     });
+  };
+  const seen = useRef(false);
+  useEffect(() => {
+    if (seen.current) return go(s, true);
+    seen.current = true;
+    go('japon', false);
+    const f = requestAnimationFrame(() => go(s, true));
+    return () => cancelAnimationFrame(f);
   }, [s]);
   return (
     <>
@@ -108,7 +121,7 @@ export function Carte() {
                 }}
               >
                 <i />
-                <b>{tx(W[id]!.n)}</b>
+                <b>{tx(W[id]!.c ?? W[id]!.n)}</b>
               </button>
             );
           })}

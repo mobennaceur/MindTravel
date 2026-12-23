@@ -8,7 +8,7 @@ Les expériences scientifiques se déroulent sur ce papier bleu : une force y es
 
 ## Jetons
 
-Tous sont définis en tête de `src/ui/styles.css`. Aucune couleur n'est écrite en dur dans le reste de la feuille de styles.
+Tous sont définis en tête de `src/ui/styles.css`. Aucune couleur n'est écrite en dur dans le reste de la feuille de styles ; la palette adaptée aux daltonismes redéfinit les mêmes jetons.
 
 ### Couleurs
 
@@ -79,6 +79,9 @@ L'œil va au décor, puis au personnage, puis à l'action possible : c'est l'ord
 | La Lentille et l'objectif n'étaient expliqués qu'une fois, dans la bibliothèque | modérée | Deux conseils à l'arrivée à Gizeh | corrigé |
 | En commandes simplifiées, le personnage butait sur les étals | modérée | Recherche de chemin | corrigé |
 | Consigne et étiquette superposées au troc sur un très petit écran | mineure | Tailles et marges revues | corrigé |
+| Sur la carte, des noms étaient coupés au bord et d'autres se couvraient | modérée | Échelle calculée pour que sept mondes tiennent sur un téléphone, noms courts, une place pour chacun ; la carte glisse depuis le Japon | corrigé, essai ajouté |
+| Le texte de l'ouverture couvrait l'image d'un seul bloc | modérée | Une phrase à la fois, au rythme de la voix | corrigé |
+| « Passer » se lisait mal sur le marbre clair | mineure | Fond sombre sous le mot | corrigé |
 | Huit savoirs sur 19 étaient découverts sans jamais servir | modérée | Enquête finale à la Lentille, applications ajoutées dans les missions | corrigé |
 | Une annonce couvrait l'objectif, la consigne d'un jeu ou le titre d'une page | modérée | L'annonce se pose sous ce qui occupe le haut de l'écran, ou en bas d'une page | corrigé, essai ajouté |
 | Deux biographies du musée ne pouvaient jamais s'afficher | modérée | Elles arrivent après la première et la troisième mission | corrigé, essai ajouté |

@@ -7,6 +7,10 @@
    "fr": "Égypte antique",
    "en": "Ancient Egypt"
   },
+  "c": {
+   "fr": "Égypte",
+   "en": "Egypt"
+  },
   "d": {
    "fr": "Gizeh, an 27 de Khéops",
    "en": "Giza, year 27 of Khufu"
@@ -29,6 +33,10 @@
   "n": {
    "fr": "Grèce antique",
    "en": "Ancient Greece"
+  },
+  "c": {
+   "fr": "Grèce",
+   "en": "Greece"
   },
   "d": {
    "fr": "Athènes",
@@ -53,6 +61,10 @@
    "fr": "Rome antique",
    "en": "Ancient Rome"
   },
+  "c": {
+   "fr": "Rome",
+   "en": "Rome"
+  },
   "d": {
    "fr": "Rome",
    "en": "Rome"
@@ -75,6 +87,10 @@
   "n": {
    "fr": "Bagdad, âge d'or islamique",
    "en": "Baghdad, Islamic Golden Age"
+  },
+  "c": {
+   "fr": "Bagdad",
+   "en": "Baghdad"
   },
   "d": {
    "fr": "Bagdad",
@@ -121,6 +137,10 @@
   "n": {
    "fr": "Japon féodal",
    "en": "Feudal Japan"
+  },
+  "c": {
+   "fr": "Japon",
+   "en": "Japan"
   },
   "d": {
    "fr": "Edo",

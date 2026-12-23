@@ -27,13 +27,16 @@ PID=$!
 
 photo() { xcrun simctl io "$ID" screenshot "$OUT/captures/$1.png" > /dev/null 2>&1 || true; }
 n=0
-end=$((SECONDS + 1500))
+end=$((SECONDS + 2400))
+T0=$SECONDS
 while [ $SECONDS -lt $end ]; do
   c=$(grep -c 'MT::vue::' "$L" || true)
   while [ "$n" -lt "$c" ]; do
     n=$((n + 1))
     name=$(grep 'MT::vue::' "$L" | sed -n "${n}p" | sed -E 's/.*MT::vue::"([a-z]+)".*/\1/')
+    s=$SECONDS
     photo "$(printf %02d $n)-$name"
+    echo "$((s - T0)) s : $name, photo prise en $((SECONDS - s)) s"
     echo ok > "$DANS/vue-$n.txt" # le jeu attend ce fichier pour passer à la suite
   done
   grep -q 'MT::fin::' "$L" && break
@@ -45,6 +48,9 @@ grep -q 'MT::fin::' "$L" || {
   echo "le parcours n'est pas allé au bout"
   tail -30 "$L" | cut -c1-400
 }
+# si WebKit a perdu un de ses processus, la raison qu'il donne et le début du rapport de plantage
+xcrun simctl spawn "$ID" log show --last 45m --style compact --predicate 'subsystem == "com.apple.WebKit" AND (eventMessage CONTAINS "rocessExited" OR eventMessage CONTAINS "DidTerminate" OR eventMessage CONTAINS[c] "unresponsive" OR eventMessage CONTAINS[c] "context lost")' 2> /dev/null | cut -c1-330 | tail -12 || true
+python3 test/ios/plantages.py || true
 grep -E 'MT::panne|\[error\]' "$L" | sort -u | head -12 | cut -c1-400 || true
 grep -oE 'MT::(vue|3d|panne)::.*' "$L" | cut -c1-160 | head -40 || true # photos, pertes et retours de la 3D, dans l'ordre
 node test/ios/rapport.mjs "$L" "$OUT/autocontrole.json"

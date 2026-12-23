@@ -52,6 +52,13 @@
   --lin: #cdd5f0;
   --eau: #7fc4dc;
   --ombre: 16 22 58;
+  /* mêmes teintes en composantes, pour les transparences */
+  --craie-v: 245 242 232;
+  --or-v: 255 217 138;
+  --brume-v: 180 191 227;
+  --sepia-v: 92 69 44;
+  --natte: 214 188 134;
+  --natte-2: 170 142 92;
   --etabli: #55bccb;
   --hypothese: #f2b441;
   --debattu: #b996ff;
@@ -214,7 +221,7 @@ svg.i {
   color: var(--nuit);
 }
 .b.trait {
-  box-shadow: inset 0 0 0 1.5px rgb(245 242 232 / 0.55);
+  box-shadow: inset 0 0 0 1.5px rgb(var(--craie-v) / 0.55);
 }
 .b.nu {
   padding-inline: 14px;
@@ -383,7 +390,7 @@ svg.i {
   margin: -62px 0 0 -62px;
   border-radius: 50%;
   box-shadow:
-    inset 0 0 0 2px rgb(245 242 232 / 0.38),
+    inset 0 0 0 2px rgb(var(--craie-v) / 0.38),
     0 0 0 1px rgb(var(--ombre) / 0.18);
   background: rgb(var(--ombre) / 0.14);
 }
@@ -395,7 +402,7 @@ svg.i {
   height: 54px;
   margin: -27px;
   border-radius: 50%;
-  background: rgb(245 242 232 / 0.82);
+  background: rgb(var(--craie-v) / 0.82);
   box-shadow: 0 3px 14px rgb(var(--ombre) / 0.4);
 }
 .manche.repos {
@@ -516,13 +523,13 @@ svg.i {
   min-height: 52px;
   padding: 12px 18px;
   border-radius: var(--r2);
-  background: rgb(245 242 232 / 0.12);
+  background: rgb(var(--craie-v) / 0.12);
   font-size: var(--f-m);
   line-height: 1.32;
   text-align: left;
 }
 .choix button:active {
-  background: rgb(245 242 232 / 0.26);
+  background: rgb(var(--craie-v) / 0.26);
 }
 .choix button.quit {
   background: none;
@@ -542,7 +549,7 @@ svg.i {
   box-shadow:
     0 0 0 3px var(--or),
     0 0 0 9px rgb(var(--ombre) / 0.5),
-    0 0 0 10px rgb(255 217 138 / 0.5),
+    0 0 0 10px rgb(var(--or-v) / 0.5),
     0 18px 60px rgb(var(--ombre) / 0.6);
 }
 .lent .cercle::after {
@@ -719,7 +726,7 @@ svg.i {
   font-family: Glyphic;
   font-size: var(--f-xl);
   line-height: 1.15;
-  border-bottom: 1px solid rgb(180 191 227 / 0.18);
+  border-bottom: 1px solid rgb(var(--brume-v) / 0.18);
 }
 .somm button small {
   font: 400 var(--f-m) Atkinson;
@@ -734,7 +741,7 @@ svg.i {
   align-items: center;
   width: 100%;
   padding: 12px 0;
-  border-bottom: 1px solid rgb(180 191 227 / 0.16);
+  border-bottom: 1px solid rgb(var(--brume-v) / 0.16);
   min-height: 58px;
 }
 .lig > span {
@@ -777,7 +784,7 @@ svg.i {
   gap: 16px;
   min-height: 60px;
   padding: 8px 0;
-  border-bottom: 1px solid rgb(180 191 227 / 0.16);
+  border-bottom: 1px solid rgb(var(--brume-v) / 0.16);
 }
 .reg > span:first-child {
   flex: 1 1 130px;
@@ -793,7 +800,7 @@ svg.i {
   width: 58px;
   height: 34px;
   border-radius: var(--rond);
-  background: rgb(180 191 227 / 0.28);
+  background: rgb(var(--brume-v) / 0.28);
   flex: none;
   transition: background var(--t2);
 }
@@ -817,7 +824,7 @@ svg.i {
 .seg {
   display: inline-flex;
   border-radius: var(--rond);
-  background: rgb(180 191 227 / 0.16);
+  background: rgb(var(--brume-v) / 0.16);
   padding: 4px;
   flex: none;
 }
@@ -845,7 +852,7 @@ input[type='range'] {
 input[type='range']::-webkit-slider-runnable-track {
   height: 6px;
   border-radius: var(--rond);
-  background: rgb(180 191 227 / 0.34);
+  background: rgb(var(--brume-v) / 0.34);
 }
 input[type='range']::-webkit-slider-thumb {
   -webkit-appearance: none;
@@ -858,7 +865,7 @@ input[type='range']::-webkit-slider-thumb {
 input[type='range']::-moz-range-track {
   height: 6px;
   border-radius: var(--rond);
-  background: rgb(180 191 227 / 0.34);
+  background: rgb(var(--brume-v) / 0.34);
 }
 input[type='range']::-moz-range-thumb {
   width: 28px;
@@ -884,7 +891,7 @@ input[type='text']:focus {
   border-color: var(--or);
 }
 input::placeholder {
-  color: rgb(180 191 227 / 0.55);
+  color: rgb(var(--brume-v) / 0.55);
 }
 
 /* ---- ouverture ---- */
@@ -1285,7 +1292,7 @@ input::placeholder {
 .nomv input {
   text-align: center;
   font-size: min(calc(var(--f-xxl) * 0.92), 7.6vw);
-  border-color: rgb(245 242 232 / 0.5);
+  border-color: rgb(var(--craie-v) / 0.5);
   text-shadow: 0 1px 16px rgb(var(--ombre));
 }
 .nomv input.manque {
@@ -1351,7 +1358,7 @@ input::placeholder {
   width: 42px;
   height: 42px;
   border-radius: 50%;
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22);
+  box-shadow: inset 0 0 0 1px rgb(var(--craie-v) / 0.22);
 }
 .ligne-c [aria-checked='true'] {
   box-shadow:
@@ -1367,7 +1374,7 @@ input::placeholder {
   min-height: 42px;
   padding: 8px 14px;
   border-radius: var(--rond);
-  background: rgb(180 191 227 / 0.15);
+  background: rgb(var(--brume-v) / 0.15);
   font-size: var(--f-m);
   line-height: 1.15;
 }
@@ -1449,7 +1456,7 @@ input::placeholder {
 }
 .grille .vide .vig {
   background: none;
-  box-shadow: inset 0 0 0 1.5px rgb(180 191 227 / 0.22);
+  box-shadow: inset 0 0 0 1.5px rgb(var(--brume-v) / 0.22);
 }
 .grille .vide {
   opacity: 0.65;
@@ -1535,7 +1542,7 @@ input::placeholder {
 .cartev .pt.o i {
   background: var(--or);
   box-shadow:
-    0 0 0 4px rgb(255 217 138 / 0.3),
+    0 0 0 4px rgb(var(--or-v) / 0.3),
     0 0 26px var(--or);
 }
 .cartev .pt b {
@@ -1545,28 +1552,46 @@ input::placeholder {
   transform: translateX(-50%);
   width: max-content;
   max-width: 130px;
-  font: 400 var(--f-s)/1.1 Glyphic;
+  font: 400 min(var(--f-s), 16px) / 1.1 Glyphic;
   text-align: center;
   color: var(--brume);
 }
 .cartev .pt.o b {
   color: var(--craie);
-  font-size: var(--f-m);
+  font-size: min(var(--f-m), 19px);
 }
 .cartev .pt.s i {
   transform: scale(1.35);
 }
-.cartev .pt.v-science b {
+/* chaque nom prend la place que ses voisins lui laissent */
+.cartev .pt.v-bagdad b {
   top: auto;
   bottom: 38px;
 }
-.cartev .pt.v-rome b {
-  left: auto;
-  right: 38px;
-  top: 16px;
+.cartev .pt.v-afrique b {
+  max-width: 90px;
+}
+.cartev .pt.v-science b {
+  left: 38px;
+  top: 8px;
   transform: none;
-  max-width: 80px;
+  width: min-content;
+  text-align: left;
+}
+.cartev .pt.v-industrie b,
+.cartev .pt.v-rome b,
+.cartev .pt.v-grece b {
+  left: auto;
+  right: 10px;
+  transform: none;
+  width: min-content;
   text-align: right;
+}
+.cartev .pt.v-rome b {
+  right: 30px;
+}
+.cartev .pt.v-grece b {
+  right: 18px;
 }
 .carteb {
   position: fixed;
@@ -1630,7 +1655,7 @@ input::placeholder {
 }
 .frisev li.su::before {
   background: var(--or);
-  box-shadow: 0 0 0 4px rgb(255 217 138 / 0.22);
+  box-shadow: 0 0 0 4px rgb(var(--or-v) / 0.22);
 }
 .frisev li.pas {
   opacity: 0.52;
@@ -1741,7 +1766,7 @@ input::placeholder {
 /* ---- expériences et énigmes : craie sur papier bleu ---- */
 .carta {
   background:
-    radial-gradient(130% 80% at 50% 30%, rgb(16 22 58 / 0), rgb(16 22 58 / 0.62)),
+    radial-gradient(130% 80% at 50% 30%, rgb(var(--ombre) / 0), rgb(var(--ombre) / 0.62)),
     url(img/papier.webp) 0 0 / 384px var(--carta);
   pointer-events: auto;
   animation: venirf var(--t2);
@@ -1842,7 +1867,7 @@ input::placeholder {
   position: relative;
   height: 10px;
   border-radius: var(--r1);
-  background: rgb(180 191 227 / 0.26);
+  background: rgb(var(--brume-v) / 0.26);
   margin: 6px 0;
 }
 .jg i {
@@ -2037,7 +2062,7 @@ input::placeholder {
   min-width: min(66px, 16.6vw);
   min-height: 92px;
   justify-content: center;
-  box-shadow: inset 0 0 0 1.5px rgb(92 69 44 / 0.3);
+  box-shadow: inset 0 0 0 1.5px rgb(var(--sepia-v) / 0.3);
   margin: 6px 2px;
 }
 .versport {
@@ -2093,7 +2118,7 @@ input::placeholder {
   min-height: 84px;
   padding: 6px;
   border-radius: var(--r2);
-  background: repeating-linear-gradient(90deg, rgb(214 188 134 / 0.24) 0 5px, rgb(170 142 92 / 0.24) 5px 10px);
+  background: repeating-linear-gradient(90deg, rgb(var(--natte) / 0.24) 0 5px, rgb(var(--natte-2) / 0.24) 5px 10px);
   overflow-x: auto;
   align-items: center;
 }
@@ -2138,7 +2163,7 @@ input::placeholder {
 }
 .bien.off {
   background: none;
-  box-shadow: inset 0 0 0 1.5px rgb(245 242 232 / 0.4);
+  box-shadow: inset 0 0 0 1.5px rgb(var(--craie-v) / 0.4);
 }
 .pic {
   width: 38px;

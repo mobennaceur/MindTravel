@@ -31,7 +31,7 @@
     const k = ++S.photos;
     keep();
     say('vue', n);
-    for (let i = 0; i < 160; i++) {
+    for (let i = 0; i < 360; i++) {
       await wait(500);
       try {
         const r = await fetch(`vue-${k}.txt?${i}`);

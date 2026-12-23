@@ -14,7 +14,7 @@ concurrency: { group: "iphone-${{ github.ref }}-${{ inputs.mac }}", cancel-in-pr
 jobs:
   compiler:
     runs-on: ${{ inputs.mac || 'macos-15-intel' }} # sans carte graphique, donc lent, mais toujours libre ; les machines Apple Silicon manquent souvent
-    timeout-minutes: 60
+    timeout-minutes: 80
     permissions: { contents: write } # seulement pour la branche des images
     steps:
       - uses: actions/checkout@v7

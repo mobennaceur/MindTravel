@@ -871,6 +871,19 @@ def simplifiees(b, U):
     return g
 
 
+# La carte : chaque nom est entier à l'écran, sauf le Japon qui attend plus à l'est, et aucun n'en couvre un autre.
+MAP = """() => {
+  const P = [...document.querySelectorAll('.cartev .pt')].filter((e) => !e.classList.contains('v-japon')),
+    R = P.map((e) => e.querySelector('b').getBoundingClientRect()), I = P.map((e) => e.querySelector('i').getBoundingClientRect()), bad = [],
+    hit = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+  P.forEach((e, i) => {
+    if (R[i].left < 0 || R[i].right > innerWidth) bad.push('nom coupé : ' + e.innerText);
+    P.forEach((o, j) => { if (j > i && hit(R[i], R[j])) bad.push(e.innerText + ' sur ' + o.innerText); if (j !== i && hit(R[i], I[j])) bad.push(e.innerText + ' sur le point de ' + o.innerText); });
+  });
+  return bad;
+}"""
+
+
 def ecrans(b, U):
     """Toutes les pages, en cinq tailles : rien ne dépasse, tout se touche du pouce, tout se lit."""
     P = [
@@ -931,7 +944,13 @@ def ecrans(b, U):
             g.js("MT.play.game.value = { n: '%s', s: %s }; void 0;" % (n, s))
             g.run(0.4)
             fails += ['%dx%d %s : %s' % (w, h, n, x) for x in g.p.evaluate(CHECK)]
-        g.js("MT.play.game.value = null; void 0;")
+        g.js("MT.play.game.value = null; MT.play.open('carte'); void 0;")
+        g.run(0.3)
+        end = time.time() + 6  # la carte glisse du Japon à l'Égypte, au rythme du navigateur
+        while g.p.evaluate(MAP) and time.time() < end:
+            time.sleep(0.25)
+        fails += ['%dx%d carte : %s' % (w, h, x) for x in g.p.evaluate(MAP)]
+        g.js('MT.play.closeAll(); void 0;')
         for n, q in goals:  # une annonce ne cache jamais l'objectif
             g.js(
                 "(([k, p]) => { MT.play.setGoal(k, { n: 3, p }); MT.play.announce('ok', 'Le frottement', 'Nouvelle étoile'); })",
