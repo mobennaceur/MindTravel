@@ -865,6 +865,8 @@ export async function speak(id: string): Promise<number> {
 }
 /** Pour les tests : rend un morceau hors temps réel. */
 export const _test = {
+  /** État du son, pour les relevés sur téléphone. */
+  state: () => (ac ? `${ac.state}, ${ac.sampleRate} Hz` : 'fermé'),
   schedule,
   setup,
   volumes,

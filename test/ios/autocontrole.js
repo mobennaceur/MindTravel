@@ -137,6 +137,7 @@
       if (!MT.save.value) {
         MT.cmd.begin();
         await wait(2500);
+        note('son', true, MT.audio._test.state());
         await vue('ouverture');
         document.querySelector('.passer')?.click();
         note('création du personnage', await until(() => MT.where.value === 'creer', 90000));

@@ -28,7 +28,7 @@
 | Hors ligne | Site coupé après le premier chargement : ouverture, création, voyage |
 | Langues | Toutes les pages en anglais, aucun mot français oublié |
 | Clavier, commandes simplifiées | Jouer sans écran tactile, jouer sans joystick |
-| Écrans | 15 pages et 9 panneaux de jeu en cinq tailles : rien ne dépasse, 42 px au moins par cible, 13 px au moins par texte, aucune annonce sur un objectif |
+| Écrans | 15 pages et 9 panneaux de jeu en cinq tailles : rien ne dépasse, 42 px au moins par cible, 13 px au moins par texte, aucune annonce sur un objectif, aucun nom coupé ou couvert sur la carte |
 | Mémoire graphique | Reprise par le système puis rendue : l'image est la même. Jamais rendue : le jeu se relance seul, au même endroit |
 | Sons | Chaque bruit et chaque musique : ni silence, ni saturation, niveaux proches |
 | Budgets | Poids, triangles, appels de dessin |

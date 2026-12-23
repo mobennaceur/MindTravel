@@ -57,6 +57,7 @@ Les dix points du MVP sont livrés, et chacun est parcouru par un essai automati
 - Huit savoirs étaient découverts sans jamais servir. Une enquête finale et 3 applications dans les missions y répondent.
 - La chronologie manquait dans la bibliothèque elle-même. Un cadran solaire l'ouvre désormais.
 - Une annonce pouvait couvrir l'objectif, la consigne d'un jeu ou le titre d'une page.
+- Des noms de la carte étaient coupés au bord de l'écran ou se couvraient.
 - L'iPhone simulé a perdu la 3D sans la retrouver, et l'image restait vide. Le jeu se relance maintenant seul.
 - La documentation se contredisait sur le nombre de joueurs à observer, sur une ouverture prétendument rejouable et sur la version de Node.
 
