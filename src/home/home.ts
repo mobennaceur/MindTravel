@@ -2,17 +2,16 @@
    Une natte fermée, c'est à venir ; une natte qui remue, c'est maintenant ; une pièce ouverte, c'est à toi. */
 import { type Object3D, Path, Shape, Vector3 } from 'three';
 import { Spring } from '../core/flow.ts';
-import { damp, easeBack, easeOut } from '../core/math.ts';
-import { find, world } from '../worlds/index.ts';
+import { easeBack, easeOut } from '../core/math.ts';
+import { world } from '../worlds/index.ts';
 import { save } from '../game/state.ts';
-import { cmd } from '../game/play.ts';
 import { Theatre } from '../game/theatre.ts';
 import { music, sfx, tone, warm } from '../sound/audio.ts';
-import { Baboon, Chick, Goose, Grelot, Hippo, Peg, type Toy } from '../toy/cast.ts';
+import { Baboon, Chick, Goose, Grelot, Hippo, type Toy } from '../toy/cast.ts';
 import { at, bake, ball, box, cut, cyl, group, grow, type Pt } from '../toy/forms.ts';
 import { letter, width } from '../toy/letters.ts';
 import { C, glow, stone } from '../toy/paint.ts';
-import { cloud, ghost, palm, pyramid, Rock, stand, star, Tip, V } from '../toy/props.ts';
+import { cloud, palm, pyramid, Rock, stand, star, Tip, V } from '../toy/props.ts';
 
 const B = 5.5,
   H = 10.4,
@@ -42,6 +41,8 @@ interface Room {
 export class Home extends Theatre {
   grelot = new Grelot();
   rooms: Room[] = [];
+  /** Écran couché : le titre passe à gauche de la pyramide. */ private wide = false;
+  private banner = group();
   private letters: { o: Object3D; s: Spring; y: Spring; x: number; h: number }[] = [];
   private pick: (id: string) => void;
   private going = false;
@@ -67,7 +68,7 @@ export class Home extends Theatre {
         ),
       ),
     );
-    this.add(stand({ front: C.lapis, frieze: [C.turquoise, C.corail, C.soleil] }));
+    this.add(stand({ w: 66, front: C.lapis, frieze: [C.turquoise, C.corail, C.soleil] }));
     this.add(at(cloud(2.6, '#e6a0c4', 9), -3.9, 11.6, -5));
     this.add(at(cloud(2.1, '#c79ae0', 9), 4, 9.7, -5.4));
     // un ciel piqué d'étoiles
@@ -94,7 +95,7 @@ export class Home extends Theatre {
     if (all) {
       const t = this.add(new Tip(2.45, 2.35));
       t.put(0, TOP, -0.15).feel('joie', true);
-      this.toysOnTop = t;
+      this.tip = t;
     } else {
       const g = this.add(ghostTip());
       g.position.set(0, TOP + 0.04, 0.2);
@@ -110,7 +111,7 @@ export class Home extends Theatre {
     music('boite');
     warm(1);
   }
-  private toysOnTop: Toy | null = null;
+  private tip: Toy | null = null;
 
   /* ---------- la pyramide ---------- */
   private build() {
@@ -378,8 +379,8 @@ export class Home extends Theatre {
         if (Math.sin(t * 0.9) > 0.995) b.squash(3);
       };
     }
-    const p = put(new Goose(), 0, 0.98, 0, 0.42, -0.6),
-      m = bake(group(at(pyramid(1.7, 1.0, C.soleil, C.or, 0.4), 0, 0, 0)));
+    const p = put(new Goose(), 0.52, 0, 0.35, 0.62, -0.7),
+      m = at(bake(group(at(pyramid(1.75, 1.15, C.soleil, C.or, 0.4), 0, 0, 0))), -0.2, 0, -0.1);
     g.add(m);
     let n = 2;
     return (d, t) => {
@@ -393,7 +394,15 @@ export class Home extends Theatre {
   }
 
   /* ---------- le titre ---------- */
+  override resize(w: number, h: number) {
+    this.wide = w > h * 1.2;
+    this.view = this.wide ? { x: -4.6, y: 5.35, w: 21, h: 12.2, low: 0 } : { x: 0, y: 6.5, w: 9.9, h: 16, low: 0.1 };
+    at(this.banner, this.wide ? -9.6 : 0, this.wide ? -12.6 : 0, this.wide ? 0.4 : 0);
+    grow(this.banner, this.wide ? 1.5 : 1);
+    super.resize(w, h);
+  }
   private title() {
+    this.add(this.banner);
     const lines: [string, number, number][] = [
         ['MIND', 13.05, 1.95],
         ['TRAVEL', 11.35, 1.75],
@@ -412,7 +421,7 @@ export class Home extends Theatre {
         m.position.y = -h;
         o.add(bake(group(m, at(cyl(0.022, 0.022, 7, C.sable, 0.002, 6), 0, -0.1, -0.05))));
         at(o, x + adv / 2, y + h, -0.4);
-        this.add(o);
+        this.banner.add(o);
         const L = {
           o,
           s: new Spring(0, 26, 1.1),
@@ -425,8 +434,8 @@ export class Home extends Theatre {
         const n = k;
         this.letters.push(L);
         this.grabs.push({
-          at: () => V(L.x, y + h * 0.5, 0),
-          r: adv * 0.6,
+          at: () => this.banner.localToWorld(V(L.x, y + h * 0.5, 0)),
+          r: adv * (this.wide ? 0.8 : 0.6),
           down: () => {
             tone(62 + [0, 1, 4, 5, 7, 8, 10, 12, 13, 16][n]!, 0.6);
             L.s.v = (Math.random() < 0.5 ? -1 : 1) * 3.4;
@@ -493,6 +502,15 @@ export class Home extends Theatre {
       sfx('tinte', { v: 0.7 });
       sfx('rire', { v: 0.3, r: 1.4 });
       void this.flow.wait(1.2).then(() => g.feel('calme'));
+      return;
+    }
+    if (this.tip && Math.abs(p.x) < 1.35 && p.y > TOP - 0.1 && p.y < TOP + 2.5) {
+      this.going = true;
+      this.tip.squash(8);
+      this.tip.feel('rire');
+      sfx('etoile', { v: 0.6 });
+      this.fx.shine(0, TOP + 1.2, 1.5, 12, 0.22);
+      void this.flow.wait(0.35).then(() => this.pick(world.bonus));
       return;
     }
     const r =
@@ -581,14 +599,7 @@ export class Home extends Theatre {
     const r = this.rooms.find((q) => q.id === id);
     return r ? this.px(V(r.x, r.y + r.h / 2, 0.3)) : null;
   }
-  names() {
-    return this.rooms.map((r) => find(r.id)?.nom);
-  }
 }
-void damp;
-void cmd;
-void ghost;
-void Peg;
 /** Garde le groupe, mais colle ses pièces. */
 function bakeKeep(g: Object3D) {
   const l = [...g.children];

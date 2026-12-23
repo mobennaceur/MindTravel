@@ -4,7 +4,7 @@ import { Flow } from '../core/flow.ts';
 import { easeInOut } from '../core/math.ts';
 import { Home } from '../home/home.ts';
 import { hush, music, sfx, speak, unlock } from '../sound/audio.ts';
-import { find, info, world } from '../worlds/index.ts';
+import { info, world } from '../worlds/index.ts';
 import { Vitrine } from '../worlds/egypt/vitrine.ts';
 import { bubbles, cmd, found, hand, iris, level, sheet, steps, tip, where } from './play.ts';
 import { edit, recover, save } from './state.ts';
@@ -125,7 +125,7 @@ export class Director {
     return this.swap(() => {
       where.value = 'vitrine';
       level.value = id;
-      this.g.show(new Vitrine(id, fresh));
+      this.g.show(new Vitrine(id));
       music('boite');
       found.value = { id, fresh };
       if (!save.value.found.includes(id)) edit((s) => s.found.push(id));
@@ -134,13 +134,18 @@ export class Director {
       });
     });
   }
+  /** Après une découverte : le niveau suivant, et tout à la fin, d'où viennent ces jouets. */
   next() {
-    const i = world.levels.findIndex((l) => l.id === found.value?.id),
+    const id = found.value?.id,
+      i = world.levels.findIndex((l) => l.id === id),
       n = world.levels[i + 1];
     if (n && (save.value.done[n.id] ?? 0) < n.of) return this.play(n.id);
+    if (
+      id !== world.bonus &&
+      !save.value.found.includes(world.bonus) &&
+      world.levels.every((l) => (save.value.done[l.id] ?? 0) >= l.of)
+    )
+      return this.show(world.bonus, true);
     return this.home();
-  }
-  name(id: string) {
-    return find(id)?.nom;
   }
 }

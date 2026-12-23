@@ -199,33 +199,61 @@ function Iris() {
 
 /* ---------- découverte ---------- */
 function Found() {
-  const f = found.value;
-  if (!f || where.value !== 'vitrine') return null;
+  const f = found.value,
+    r = useRef<HTMLElement>(null),
+    on = !!f && where.value === 'vitrine';
+  // la scène se cadre dans la place que la fiche lui laisse
+  useEffect(() => {
+    const e = r.current;
+    if (!e) return;
+    const f = () => {
+        const side = e.offsetHeight > innerHeight * 0.9 && e.offsetWidth < innerWidth * 0.7;
+        play.card.side = side ? e.offsetWidth : 0;
+        play.card.low = side ? 0 : e.offsetHeight;
+      },
+      o = new ResizeObserver(f);
+    f();
+    o.observe(e);
+    addEventListener('resize', f);
+    return () => {
+      o.disconnect();
+      removeEventListener('resize', f);
+    };
+  }, [on, f?.id]);
+  if (!f || !on) return null;
   const d = find(f.id);
   if (!d) return null;
+  const level = world.levels.some((l) => l.id === f.id);
   return (
-    <section class="trouve" key={f.id}>
+    <section ref={r} class="trouve" key={f.id}>
       <p>{tx(d.dit)}</p>
-      <div class="rang">
-        {world.levels.some((l) => l.id === f.id) && (
-          <Pill n="jouer" on={() => cmd.free(f.id)}>
-            {t('essayer')}
+      <div class="actions">
+        <div>
+          {level && (
+            <Pill n="jouer" on={() => cmd.free(f.id)}>
+              {t('essayer')}
+            </Pill>
+          )}
+          <Pill n="loupe" on={() => (sheet.value = 'plus')}>
+            {t('plus')}
           </Pill>
+        </div>
+        {f.fresh ? (
+          <Big n="suite" label={t('suite')} on={() => cmd.next()} />
+        ) : level ? (
+          <Big n="encore" label={t('rejouer')} on={() => cmd.play(f.id)} />
+        ) : (
+          <Big n="boite" label={t('retour')} on={() => cmd.home()} />
         )}
-        <Pill n="loupe" on={() => (sheet.value = 'plus')}>
-          {t('plus')}
-        </Pill>
-        <button
-          class="rond grand"
-          aria-label={t(f.fresh ? 'suite' : 'rejouer')}
-          onClick={tap(() => (f.fresh ? cmd.next() : cmd.play(f.id)))}
-        >
-          <Icon n={f.fresh ? 'suite' : 'encore'} />
-        </button>
       </div>
     </section>
   );
 }
+const Big = ({ n, label, on }: { n: string; label: string; on: () => void }) => (
+  <button class="rond grand" aria-label={label} onClick={tap(on)}>
+    <Icon n={n} />
+  </button>
+);
 
 /* ---------- la boîte ---------- */
 const Home = () =>

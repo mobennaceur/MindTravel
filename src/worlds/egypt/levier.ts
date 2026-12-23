@@ -8,9 +8,9 @@ import { Level, type LevelStart } from '../../game/level.ts';
 import { cmd, tools } from '../../game/play.ts';
 import { loop, sfx, tone } from '../../sound/audio.ts';
 import { Goose, Grelot, Hippo, Peg, Sun, type Toy } from '../../toy/cast.ts';
-import { at, bake, ball, box, cut, cyl, group, rope } from '../../toy/forms.ts';
+import { at, bake, box, cyl, group, rope } from '../../toy/forms.ts';
 import { C, stone } from '../../toy/paint.ts';
-import { cloud, ghost, hill, palm, pyramid, Rock, stand, Tip, V } from '../../toy/props.ts';
+import { cloud, ghost, hill, palm, pyramid, Rock, stand, Tip, V, wedge } from '../../toy/props.ts';
 
 const L = 5.7,
   TIPX = -1.4,
@@ -96,32 +96,7 @@ export class Levier extends Level {
     this.sunny.feel('calme', true);
     this.add(bake(group(at(box(2.35, PLINTH, 2.2, [C.pierre, C.dune], 0.08), TOWER, PLINTH / 2, 0)), stone));
     // la pierre d'appui, avec une grosse prise corail pour qu'on ait envie de la saisir
-    this.stone = this.add(
-      bake(
-        group(
-          at(
-            cut(
-              [
-                [-0.72, 0],
-                [-0.24, HF],
-                [0.24, HF],
-                [0.72, 0],
-              ],
-              1.3,
-              '#8a7fb0',
-              '#73689c',
-              0.09,
-            ),
-            0,
-            0,
-            0,
-          ),
-          at(cyl(0.2, 0.2, 0.14, C.corail, 0.04, 20), 0, 0.36, 0.62, Math.PI / 2),
-          at(ball(0.07, C.platre, 1, 1, 0.5, 10), 0, 0.36, 0.77),
-        ),
-        stone,
-      ),
-    );
+    this.stone = this.add(wedge(HF));
     this.beam = this.add(box(L, TH, 0.78, C.cuir, 0.07));
     // la planche plie : on garde la forme de départ de chaque sommet
     this.beam.frustumCulled = false;

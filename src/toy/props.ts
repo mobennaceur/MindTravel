@@ -153,7 +153,7 @@ export function star(r = 0.6, c: string = C.soleil, d = 0.2, n = 5) {
 export function stand(
   o: { top?: string; front?: string; frieze?: readonly [string, string, string]; w?: number; depth?: number } = {},
 ) {
-  const w = o.w ?? 34,
+  const w = o.w ?? 48,
     d = o.depth ?? 8.5,
     [a, b, c] = o.frieze ?? [C.turquoise, C.corail, C.soleil],
     g = group(
@@ -220,4 +220,25 @@ export function ghost(w: number, h: number, c: string = C.platre): Object3D {
   });
   return g;
 }
+/** Pierre d'appui, avec une grosse prise corail : on a envie de la saisir. */
+export const wedge = (h = 0.85) =>
+  bake(
+    group(
+      cut(
+        [
+          [-0.72, 0],
+          [-0.24, h],
+          [0.24, h],
+          [0.72, 0],
+        ],
+        1.3,
+        '#8a7fb0',
+        '#73689c',
+        0.09,
+      ),
+      at(cyl(0.2, 0.2, 0.14, C.corail, 0.04, 20), 0, h * 0.42, 0.62, Math.PI / 2),
+      at(ball(0.07, C.platre, 1, 1, 0.5, 10), 0, h * 0.42, 0.77),
+    ),
+    stone,
+  );
 export const V = (x: number, y = 0, z = 0) => new Vector3(x, y, z);

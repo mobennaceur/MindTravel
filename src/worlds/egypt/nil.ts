@@ -20,7 +20,7 @@ const m4 = new Matrix4(),
   up = new Vector3(0, 1, 0),
   sc = new Vector3();
 /** Une plantation : beaucoup de pousses identiques, chacune avec son ressort. */
-class Pousses {
+export class Pousses {
   im: InstancedMesh;
   l: { x: number; y: number; a: number; s: Spring }[] = [];
   cap: number;
@@ -50,7 +50,7 @@ class Pousses {
     this.im.instanceMatrix.needsUpdate = true;
   }
 }
-const ble = () => {
+export const ble = () => {
   const g = group();
   for (let i = 0; i < 5; i++) {
     const a = (i / 5) * Math.PI * 2,
@@ -187,7 +187,7 @@ export class Nil extends Level {
     this.hemi.groundColor.set('#ffb98f');
     this.add(sol(this.terre, this.eau, this.time));
     // le fleuve : des vagues de contreplaqué qui coulissent, comme au théâtre
-    const nappe = at(box(46, 0.1, 18, '#2a6fd0', 0), 0, 0.02, -GH - 9);
+    const nappe = at(box(60, 0.1, 18, '#2a6fd0', 0), 0, 0.02, -GH - 9);
     nappe.castShadow = false;
     this.add(nappe);
     [
@@ -202,9 +202,9 @@ export class Nil extends Level {
       '#3d9be0',
       C.lapis,
     ].forEach((c, i) => {
-      const p: Pt[] = [[-15, -0.4]];
-      for (let k = 0; k <= 60; k++) p.push([-15 + k * 0.5, 0.42 + (k % 2 ? 0.2 : -0.12)]);
-      p.push([15, -0.4]);
+      const p: Pt[] = [[-24, -0.4]];
+      for (let k = 0; k <= 96; k++) p.push([-24 + k * 0.5, 0.42 + (k % 2 ? 0.2 : -0.12)]);
+      p.push([24, -0.4]);
       const w = this.add(at(cut(blob(p, 3), 0.24, c, C.lagon, 0.04), 0, 0.05, -GH - 0.5 - i * 0.95));
       this.rows.push(w);
     });

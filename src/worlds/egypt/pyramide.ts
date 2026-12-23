@@ -683,9 +683,9 @@ export class Pyramide extends Level {
       at(
         cut(
           [
-            [-B - 0.12, -0.05],
-            [B + 0.12, -0.05],
-            [0, T + 0.15],
+            [-B + 0.03, -0.05],
+            [B - 0.03, -0.05],
+            [0, T - 0.06],
           ],
           0.2,
           '#7a4a9c',
@@ -825,7 +825,7 @@ export class Pyramide extends Level {
   /** La pointe dorée : l'oie la porte, et ne la lâche qu'au bon moment. */
   private async capstone(y: number, w: number) {
     const g = this.goose,
-      t = this.add(new Tip(w * 0.98, 2.35)),
+      t = this.add(new Tip(w * 1.02, 2.6)),
       Y = y + 3.6;
     let on = true,
       T = 0;
@@ -1012,8 +1012,8 @@ function sunburst() {
       at(
         cut(
           [
-            [-0.35, 1.6],
-            [0.35, 1.6],
+            [-0.02, 0],
+            [0.02, 0],
             [1.5, 13],
             [-1.5, 13],
           ],

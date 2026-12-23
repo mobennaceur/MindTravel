@@ -717,7 +717,7 @@ function oilLamp() {
   );
 }
 /** L'anneau de corde qui entoure le nom d'un roi. */
-function cartouche() {
+export function cartouche() {
   const w = 4.05,
     h = 1.0,
     p: Pt[] = [];

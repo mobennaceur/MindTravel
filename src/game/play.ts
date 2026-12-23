@@ -29,6 +29,8 @@ export const iris = { x: signal(0), y: signal(0), r: signal(0) };
 
 /** La découverte affichée sous la vitrine. */
 export const found = signal<{ id: string; fresh: boolean } | null>(null);
+/** Place prise par la fiche de découverte, en pixels : en bas, ou à droite. */
+export const card = { low: 240, side: 0 };
 /** Feuille ouverte par-dessus : savoir plus, réglages, installation, crédits. */
 export const sheet = signal<'plus' | 'reglages' | 'installer' | 'credits' | null>(null);
 

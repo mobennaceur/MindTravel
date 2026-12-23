@@ -13,6 +13,7 @@ export interface Find {
 export interface World {
   id: string;
   levels: LevelInfo[];
+  /** Découverte offerte quand tout est fini. */ bonus: string;
   finds: Record<string, Find>;
 }
 export const worlds: World[] = [egypte];

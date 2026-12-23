@@ -357,6 +357,7 @@ export class Marche extends Level {
   constructor(o: LevelStart) {
     super(['#e0528a', '#ff8f7a', '#ffd08a', '#ffe7b0'], { x: 0, y: 4.75, w: 9.9, h: 14.6, low: 0.08 }, o);
     this.tune = 'marche';
+    this.quick = 5;
     this.add(
       bake(
         group(

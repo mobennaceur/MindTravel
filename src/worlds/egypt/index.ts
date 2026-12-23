@@ -16,5 +16,6 @@ export const egypte: World = {
     { id: 'marche', of: 3, make: (o) => new Marche(o) },
     { id: 'pyramide', of: 3, make: (o) => new Pyramide(o) },
   ],
+  bonus: 'boite',
   finds: textes as unknown as World['finds'],
 };

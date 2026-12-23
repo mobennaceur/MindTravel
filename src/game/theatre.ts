@@ -60,6 +60,8 @@ export abstract class Theatre implements Stage {
   /** Geste hors de toute prise. */ free: Omit<Grab, 'at' | 'r'> | null = null;
   /** Démonstration du geste attendu : rejouée tant que le joueur hésite. */ demo: (() => Promise<void>) | null = null;
   /** Secondes d'hésitation avant la démonstration. */ patience = 3.2;
+  /** La toute première arrive plus vite : le joueur n'a encore rien touché. */ quick = 1.5;
+  private virgin = true;
   private idle = 0;
   private showing = 0;
   view: View;
@@ -68,7 +70,8 @@ export abstract class Theatre implements Stage {
   h = 1;
   /** Pixels par unité, au centre du plan. */ k = 1;
   private jolt = new Spring(0, 420, 9);
-  /** Marge basse supplémentaire, quand une carte recouvre le bas de l'écran. */ low = 0;
+  /** Marges prises par une fiche : en bas, ou à droite quand l'écran est couché. */ low = 0;
+  side = 0;
   constructor(sky: readonly string[], view: View) {
     this.view = view;
     this.sky(sky);
@@ -124,7 +127,7 @@ export abstract class Theatre implements Stage {
       f = this.ground ? Math.sin(p) : Math.cos(p),
       top = inset.top,
       bottom = inset.bottom + this.low;
-    this.k = Math.min(this.w / V.w, (this.h - top - bottom) / (V.h * f));
+    this.k = Math.min((this.w - this.side) / V.w, (this.h - top - bottom) / (V.h * f));
     const d = this.h / (this.k * 2 * T),
       extra = Math.max(0, (this.h - top - bottom) / (this.k * f) - V.h),
       dy = (top - bottom) / 2 / this.k + extra * (0.5 - (V.low ?? 0.14)),
@@ -134,6 +137,7 @@ export abstract class Theatre implements Stage {
     v.set(V.x, 0, 0);
     if (this.ground) v.z = -V.y;
     else v.y = V.y;
+    v.x += this.side / 2 / this.k;
     v.y += dy * Math.cos(p) + j * 0.12;
     v.z -= dy * Math.sin(p);
     c.aspect = this.w / this.h;
@@ -218,6 +222,7 @@ export abstract class Theatre implements Stage {
   }
   touched() {
     this.idle = 0;
+    this.virgin = false;
     this.showing++;
     hand.a.value = 0;
   }
@@ -312,7 +317,7 @@ export abstract class Theatre implements Stage {
     for (const n of this.notes) this.place(n);
     if (this.demo && !this.held) {
       this.idle += dt;
-      if (this.idle > this.patience) {
+      if (this.idle > (this.virgin ? Math.min(this.quick, this.patience) : this.patience)) {
         this.idle = -60;
         void this.show();
       }

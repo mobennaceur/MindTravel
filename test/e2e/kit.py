@@ -63,6 +63,7 @@ class Game:
         init=None,
     ):
         self.out, self.url, self.errors, self.missing, self.clocked = out, url, [], [], clock
+        self.lang = lang[:2]
         self.ctx = browser.new_context(
             viewport={'width': w, 'height': h},
             device_scale_factor=dpr,
@@ -92,7 +93,7 @@ class Game:
     def _console(self, m):
         if 'texte manquant' in m.text:
             self.missing.append(m.text)
-        elif (m.type == 'error' and 'Failed to load resource' not in m.text) or 'éclairage précalculé ignoré' in m.text:
+        elif (m.type == 'error' and 'Failed to load resource' not in m.text):
             self.errors.append(m.text)
         elif m.type == 'warning' and not any(
             k in m.text
@@ -211,7 +212,7 @@ class Game:
         self.run(after)
 
     def button(self, name):
-        return self.p.get_by_role('button', name=name).first
+        return self.p.get_by_role('button', name=name.replace("'", '\u2019')).first
 
     def press(self, name, after=0.2):
         self.button(name).click(timeout=8000)

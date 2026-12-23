@@ -1,131 +1,66 @@
 {
- "merer": {
+ "levier": {
   "ref": {
-   "fr": "Pierre Tallet, Les papyrus de la mer Rouge I. Le « Journal de Merer », IFAO, 2017, résumé par Wikipedia",
-   "en": "Pierre Tallet, Les papyrus de la mer Rouge I. Le « Journal de Merer », IFAO, 2017 (in French), as summarised by Wikipedia"
+   "fr": "EBSCO, Simple Machines: Lever",
+   "en": "EBSCO, Simple Machines: Lever"
   },
-  "url": "https://en.wikipedia.org/wiki/Diary_of_Merer",
-  "kind": "papyrus"
+  "url": "https://ebsco.com/research-starters/physics/simple-machines-lever"
  },
- "dedi": {
+ "blocs": {
   "ref": {
-   "fr": "Pierre Tallet, Les papyrus de la mer Rouge II. Le « Journal de Dedi », IFAO, 2021, résumé par Wikipedia",
-   "en": "Pierre Tallet, Les papyrus de la mer Rouge II. Le « Journal de Dedi », IFAO, 2021 (in French), as summarised by Wikipedia"
+   "fr": "Wikipédia, Egyptian pyramid construction techniques",
+   "en": "Wikipedia, Egyptian pyramid construction techniques"
   },
-  "url": "https://en.wikipedia.org/wiki/Diary_of_Merer",
-  "kind": "papyrus"
+  "url": "https://en.wikipedia.org/wiki/Egyptian_pyramid_construction_techniques"
  },
- "scrolls": {
+ "hippo": {
   "ref": {
-   "fr": "Robert Cioffi, sur The Red Sea Scrolls de P. Tallet et M. Lehner, London Review of Books, vol. 47, no 8",
-   "en": "Robert Cioffi on The Red Sea Scrolls by P. Tallet and M. Lehner, London Review of Books, vol. 47, no. 8"
+   "fr": "Metropolitan Museum of Art, hippopotame de faïence dit « William », vers 1961-1878 av. J.-C.",
+   "en": "Metropolitan Museum of Art, faience hippopotamus known as “William”, ca. 1961–1878 BC"
   },
-  "url": "https://www.lrb.co.uk/the-paper/v47/n08/robert-cioffi/in-gold-and-lapis-lazuli",
-  "kind": "etude"
+  "url": "https://www.metmuseum.org/art/collection/search/544227"
  },
- "sable": {
+ "poids": {
   "ref": {
-   "fr": "A. Fall et al., Sliding Friction on Wet and Dry Sand, Physical Review Letters 112, 175502, 2014, présenté par l'université d'Amsterdam",
-   "en": "A. Fall et al., Sliding Friction on Wet and Dry Sand, Physical Review Letters 112, 175502, 2014, presented by the University of Amsterdam"
+   "fr": "San Diego Zoo Wildlife Alliance, fiche Hippopotame",
+   "en": "San Diego Zoo Wildlife Alliance, Hippopotamus fact sheet"
   },
-  "url": "https://iop.uva.nl/content/news/2014/00/prl-egyptian-pyramids.html",
-  "kind": "experience"
+  "url": "https://ielc.libguides.com/sdzg/factsheets/hippopotamus"
  },
- "sable2": {
+ "statuette": {
   "ref": {
-   "fr": "Sliding on wet sand, Granular Matter, 2020",
-   "en": "Sliding on wet sand, Granular Matter, 2020"
+   "fr": "Campbell Price, Statuette of Khufu, Ancient Egypt no 143, The Past",
+   "en": "Campbell Price, Statuette of Khufu, Ancient Egypt 143, The Past"
   },
-  "url": "https://link.springer.com/article/10.1007/s10035-020-01022-0",
-  "kind": "experience"
- },
- "djehouti": {
-  "ref": {
-   "fr": "Peinture de la tombe de Djéhoutyhotep, vers 1880 av. J.-C., commentée par Physics World, 2014",
-   "en": "Painting in the tomb of Djehutihotep, about 1880 BC, discussed in Physics World, 2014"
-  },
-  "url": "https://physicsworld.com/a/did-slippery-sand-help-egyptians-build-the-pyramids/",
-  "kind": "image"
- },
- "hatnub": {
-  "ref": {
-   "fr": "Mission IFAO et université de Liverpool, rampe de Hatnoub, 2018, Archaeology Magazine",
-   "en": "IFAO and University of Liverpool mission, Hatnub ramp, 2018, Archaeology Magazine"
-  },
-  "url": "https://archaeology.org/news/2018/10/31/181031-egypt-quarry-ramp/",
-  "kind": "fouille"
- },
- "hatnub2": {
-  "ref": {
-   "fr": "Becky Little, avis de Kara Cooney sur la rampe de Hatnoub, History, 2018",
-   "en": "Becky Little, Kara Cooney's view of the Hatnub ramp, History, 2018"
-  },
-  "url": "https://www.history.com/articles/ancient-egypt-pyramid-ramp-discovery",
-  "kind": "etude"
+  "url": "https://the-past.com/shorts/objects/statuette-of-khufu/"
  },
  "pyramide": {
   "ref": {
-   "fr": "Great Pyramid of Giza, Wikipedia : dimensions, pierres, équipes et marques",
-   "en": "Great Pyramid of Giza, Wikipedia: dimensions, stones, gangs and marks"
+   "fr": "Wikipédia, Great Pyramid of Giza",
+   "en": "Wikipedia, Great Pyramid of Giza"
   },
-  "url": "https://en.wikipedia.org/wiki/Great_Pyramid_of_Giza",
-  "kind": "synthese"
+  "url": "https://en.wikipedia.org/wiki/Great_Pyramid_of_Giza"
  },
- "ville": {
+ "maison": {
   "ref": {
-   "fr": "Ancient Egypt Research Associates (Mark Lehner), The Lost City of the Pyramids",
-   "en": "Ancient Egypt Research Associates (Mark Lehner), The Lost City of the Pyramids"
+   "fr": "Wikipédia, Pr (hieroglyph)",
+   "en": "Wikipedia, Pr (hieroglyph)"
   },
-  "url": "https://www.aeraweb.org/lost-city/",
-  "kind": "fouille"
+  "url": "https://en.wikipedia.org/wiki/Pr_(hieroglyph)"
  },
- "pain": {
+ "kh": {
   "ref": {
-   "fr": "Ancient Egypt Research Associates, Feeding Pyramid Workers",
-   "en": "Ancient Egypt Research Associates, Feeding Pyramid Workers"
+   "fr": "Thot Sign List, université de Liège et Académie des sciences de Berlin, signe Aa1",
+   "en": "Thot Sign List, University of Liège and Berlin Academy of Sciences, sign Aa1"
   },
-  "url": "https://aeraweb.org/feeding-pyramid-workers/",
-  "kind": "fouille"
+  "url": "https://thotsignlist.org/mysign?id=931"
  },
- "rations": {
+ "sens": {
   "ref": {
-   "fr": "Claire Malleson, Providing for the Pyramid Builders, RAWI",
-   "en": "Claire Malleson, Providing for the Pyramid Builders, RAWI"
+   "fr": "University College London, Digital Egypt : écriture et art",
+   "en": "University College London, Digital Egypt: art and script"
   },
-  "url": "https://rawi-publishing.com/articles/pyramid_builders",
-  "kind": "etude"
- },
- "marche": {
-  "ref": {
-   "fr": "Royal Ontario Museum, Merchants : scènes de marché de l'Ancien Empire",
-   "en": "Royal Ontario Museum, Merchants: Old Kingdom market scenes"
-  },
-  "url": "https://rom.on.ca/fr/node/8998",
-  "kind": "image"
- },
- "chat": {
-  "ref": {
-   "fr": "Brian Muhs, The Ancient Egyptian Economy, Cambridge, 2016 : contrat Caire JE 42787",
-   "en": "Brian Muhs, The Ancient Egyptian Economy, Cambridge, 2016: contract Cairo JE 42787"
-  },
-  "url": "https://giza.fas.harvard.edu/objects/55155/full/",
-  "kind": "inscription"
- },
- "voile": {
-  "ref": {
-   "fr": "The development and construction of watercraft, The Past",
-   "en": "The development and construction of watercraft, The Past"
-  },
-  "url": "https://the-past.com/feature/the-development-and-construction-of-watercraft/",
-  "kind": "etude"
- },
- "voile2": {
-  "ref": {
-   "fr": "Houston Museum of Natural Science, modèle de bateau",
-   "en": "Houston Museum of Natural Science, model boat"
-  },
-  "url": "https://artsandculture.google.com/asset/boat-model/SgFB4kfnvRIBHw",
-  "kind": "objet"
+  "url": "https://www.ucl.ac.uk/museums-static/digitalegypt/art/artscript.html"
  },
  "signes": {
   "ref": {
@@ -135,100 +70,75 @@
   "url": "https://assets.cambridge.org/97805215/17966/excerpt/9780521517966_excerpt.pdf",
   "kind": "etude"
  },
- "sens": {
+ "crue": {
   "ref": {
-   "fr": "Egyptian writing, cours de Carnegie Mellon University",
-   "en": "Egyptian writing, Carnegie Mellon University course notes"
+   "fr": "Smarthistory, Ancient Egypt, an introduction",
+   "en": "Smarthistory, Ancient Egypt, an introduction"
   },
-  "url": "https://www.andrew.cmu.edu/course/98-030/writing.pdf",
-  "kind": "etude"
+  "url": "https://smarthistory.org/?p=1055"
  },
- "outils": {
+ "kemet": {
   "ref": {
-   "fr": "Technology and Engineering: Building the Pyramids, Encyclopedia.com",
-   "en": "Technology and Engineering: Building the Pyramids, Encyclopedia.com"
+   "fr": "Musée royal de l'Ontario, Environnement : Terre noire et Terre rouge",
+   "en": "Royal Ontario Museum, Environment: Black Land and Red Land"
   },
-  "url": "https://www.encyclopedia.com/history/news-wires-white-papers-and-books/technology-and-engineering-building-pyramids",
-  "kind": "synthese"
+  "url": "https://rom.on.ca/fr/node/8986"
  },
- "stocks": {
+ "canaux": {
   "ref": {
-   "fr": "Denys A. Stocks, Immutable laws of friction, Antiquity, 2003",
-   "en": "Denys A. Stocks, Immutable laws of friction, Antiquity, 2003"
+   "fr": "History, How the Nile River shaped ancient Egypt",
+   "en": "History, How the Nile River shaped ancient Egypt"
   },
-  "url": "https://www.cambridge.org/core/journals/antiquity/article/immutable-laws-of-friction-preparing-and-fitting-stone-blocks-into-the-great-pyramid-of-giza/CD874146AF40155D37CE7CF9417B0755",
-  "kind": "experience"
+  "url": "https://www.history.com/articles/ancient-egypt-nile-river"
  },
- "dromadaire": {
+ "sable": {
   "ref": {
-   "fr": "University College London, Digital Egypt : Camels",
-   "en": "University College London, Digital Egypt: Camels"
+   "fr": "Programme COMET et Luther College, Soil properties",
+   "en": "COMET Program and Luther College, Soil properties"
   },
-  "url": "https://www.ucl.ac.uk/museums-static/digitalegypt/foodproduction/camel.html",
-  "kind": "synthese"
+  "url": "https://www.faculty.luther.edu/~bernatzr/RainfallRunoff/comet/hydro/basic/Runoff/print_version/04-soilproperties.htm"
  },
- "cheval": {
+ "babouin": {
   "ref": {
-   "fr": "World History Encyclopedia, chevaux introduits à la Deuxième Période intermédiaire",
-   "en": "World History Encyclopedia, horses introduced in the Second Intermediate Period"
+   "fr": "Egypt Museum, relief du mastaba de Tepemankh à Saqqara, 5e dynastie, musée du Caire JE 37101",
+   "en": "Egypt Museum, relief from the mastaba of Tepemankh at Saqqara, 5th Dynasty, Cairo Museum JE 37101"
   },
-  "url": "https://www.worldhistory.org/image/11167/egyptian-vessel-with-galloping-horses/",
-  "kind": "objet"
+  "url": "https://egypt-museum.com/relief-of-baboon-catch-criminals/"
  },
  "monnaie": {
   "ref": {
-   "fr": "Ptolemaic coinage, Wikipedia : première monnaie frappée en Égypte vers 360 av. J.-C.",
-   "en": "Ptolemaic coinage, Wikipedia: first coins struck in Egypt, about 360 BC"
+   "fr": "Wikipédia, Ptolemaic coinage : premières pièces frappées en Égypte vers 360 av. J.-C.",
+   "en": "Wikipedia, Ptolemaic coinage: first coins struck in Egypt about 360 BC"
   },
-  "url": "https://en.wikipedia.org/wiki/Ptolemaic_coinage",
-  "kind": "synthese"
+  "url": "https://en.wikipedia.org/wiki/Ptolemaic_coinage"
  },
- "fer": {
+ "chat": {
   "ref": {
-   "fr": "Iron in Egyptian relics came from space, Nature, 2013",
-   "en": "Iron in Egyptian relics came from space, Nature, 2013"
+   "fr": "Brian Muhs, The Ancient Egyptian Economy, Cambridge, 2016 : contrat Caire JE 42787",
+   "en": "Brian Muhs, The Ancient Egyptian Economy, Cambridge, 2016: contract Cairo JE 42787"
   },
-  "url": "https://www.nature.com/articles/nature.2013.13091",
-  "kind": "experience"
+  "url": "https://giza.fas.harvard.edu/objects/55155/full/",
+  "kind": "inscription"
  },
- "equipes": {
+ "galerie": {
   "ref": {
-   "fr": "Mark Lehner, entretien NOVA, 1997, repris par Ancient Origins : noms d'équipes peints sur les blocs",
-   "en": "Mark Lehner, NOVA interview, 1997, quoted by Ancient Origins: gang names painted on the blocks"
+   "fr": "Madain Project, Grand Gallery (Pyramid of Khufu)",
+   "en": "Madain Project, Grand Gallery (Pyramid of Khufu)"
   },
-  "url": "https://www.ancient-origins.net/news-history-archaeology/giza-pyramids-built-by-slaves-builders-evidence-00128327",
-  "kind": "etude"
+  "url": "https://madainproject.com/grand_gallery_%28pyramid_of_khufu%29"
  },
- "mais": {
+ "volume": {
   "ref": {
-   "fr": "Ross-Ibarra Lab, UC Davis, A Brief History of Maize",
-   "en": "Ross-Ibarra Lab, UC Davis, A Brief History of Maize"
+   "fr": "Calcul du jeu : volume d'une pyramide, 1 − 0,8³ = 48,8 % en bas, 0,2³ = 0,8 % en haut",
+   "en": "The game's own sum: volume of a pyramid, 1 − 0.8³ = 48.8% at the bottom, 0.2³ = 0.8% at the top"
   },
-  "url": "https://rilab.ucdavis.edu/maize_history.html",
-  "kind": "etude"
+  "url": "https://en.wikipedia.org/wiki/Pyramid_(geometry)"
  },
- "statuette": {
+ "maquettes": {
   "ref": {
-   "fr": "Campbell Price, Statuette of Khufu, Ancient Egypt no 143, The Past",
-   "en": "Campbell Price, Statuette of Khufu, Ancient Egypt no. 143, The Past"
+   "fr": "Metropolitan Museum of Art, maquettes de la tombe de Méketrê, vers 1981-1975 av. J.-C.",
+   "en": "Metropolitan Museum of Art, models from the tomb of Meketre, ca. 1981–1975 BC"
   },
-  "url": "https://the-past.com/shorts/objects/statuette-of-khufu/",
-  "kind": "objet"
- },
- "flotte": {
-  "ref": {
-   "fr": "University Physics, volume 1, OpenStax : principe d'Archimède et flottaison",
-   "en": "University Physics, volume 1, OpenStax: Archimedes' principle and buoyancy"
-  },
-  "url": "https://openstax.org/books/university-physics-volume-1/pages/14-4-archimedes-principle-and-buoyancy",
-  "kind": "synthese"
- },
- "plan": {
-  "ref": {
-   "fr": "EBSCO Research Starters, Simple Machines : le plan incliné",
-   "en": "EBSCO Research Starters, Simple Machines: Inclined Plane"
-  },
-  "url": "https://www.ebsco.com/research-starters/physics/simple-machines-inclined-plane",
-  "kind": "synthese"
+  "url": "https://www.metmuseum.org/art/collection/search/544214"
  }
 }

@@ -983,6 +983,8 @@ export async function speak(id: string): Promise<number> {
 export const _test = {
   /** État du son, pour les relevés sur téléphone. */
   state: () => (ac ? `${ac.state}, ${ac.sampleRate} Hz` : 'fermé'),
+  /** Air joué en ce moment. */
+  air: () => tune,
   schedule,
   setup,
   volumes,
