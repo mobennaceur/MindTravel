@@ -61,3 +61,54 @@ test('personne n\u2019accepte directement tout le sac contre du lin', () => {
 test('chaque marchand propose autre chose que ce qu\u2019il prend', () => {
   for (const m of Object.values(MERCHANTS)) for (const g of m.has) assert.ok(!m.takes.includes(g));
 });
+test('aucun échange juste ne mène à une impasse', () => {
+  const next = new Map<string, string[]>(),
+    q: Bag[] = [start()],
+    won = new Set<string>();
+  next.set(key(start()), []);
+  while (q.length) {
+    const b = q.shift()!,
+      from = key(b);
+    if ((b.lin ?? 0) >= 2) {
+      won.add(from);
+      continue;
+    }
+    for (const M of Object.values(MERCHANTS)) {
+      const G = M.takes.filter((g) => (b[g] ?? 0) > 0);
+      const give = (i: number, cur: Bag) => {
+        if (i < G.length) {
+          for (let c = 0; c <= b[G[i]!]!; c++) give(i + 1, { ...cur, [G[i]!]: c });
+          return;
+        }
+        const w = worth(cur);
+        for (const h of M.has) {
+          const n = w / GOODS[h].v;
+          if (!w || !Number.isInteger(n)) continue;
+          const nb: Bag = { ...b };
+          for (const g of G) nb[g] = (nb[g] ?? 0) - (cur[g] ?? 0);
+          nb[h] = (nb[h] ?? 0) + n;
+          const to = key(nb);
+          next.get(from)!.push(to);
+          if (!next.has(to)) {
+            next.set(to, []);
+            q.push(nb);
+          }
+        }
+      };
+      give(0, {});
+    }
+  }
+  for (let grew = true; grew;) {
+    grew = false;
+    for (const [k, l] of next)
+      if (!won.has(k) && l.some((x) => won.has(x))) {
+        won.add(k);
+        grew = true;
+      }
+  }
+  assert.ok(next.size > 100, 'l’exploration couvre tous les sacs possibles');
+  assert.deepEqual(
+    [...next.keys()].filter((k) => !won.has(k)),
+    [],
+  );
+});

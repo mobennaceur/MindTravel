@@ -1,8 +1,4 @@
 {
- "app": {
-  "fr": "Mind Travel",
-  "en": "Mind Travel"
- },
  "slogan": {
   "fr": "Voyage dans le temps. Explore le monde. Comprends l'humanité.",
   "en": "Travel through time. Explore the world. Understand humanity."
@@ -82,10 +78,6 @@
  "inst_save": {
   "fr": "Installe le jeu avant de commencer : la version installée garde sa propre sauvegarde.",
   "en": "Install before you start: the installed version keeps its own save."
- },
- "creer_titre": {
-  "fr": "Qui part en voyage ?",
-  "en": "Who is travelling?"
  },
  "prenom": {
   "fr": "Ton prénom",
@@ -207,10 +199,6 @@
   "fr": "Carnet",
   "en": "Notebook"
  },
- "m_mission": {
-  "fr": "Mission en cours",
-  "en": "Current mission"
- },
  "m_savoirs": {
   "fr": "Journal des connaissances",
   "en": "Knowledge journal"
@@ -251,82 +239,6 @@
   "fr": "Écran titre",
   "en": "Title screen"
  },
- "v_parler": {
-  "fr": "Parler à {qui}",
-  "en": "Talk to {qui}"
- },
- "v_voir": {
-  "fr": "Examiner",
-  "en": "Examine"
- },
- "v_ouvrir": {
-  "fr": "Entrer",
-  "en": "Enter"
- },
- "v_ferme": {
-  "fr": "Regarder la porte",
-  "en": "Look at the door"
- },
- "v_utiliser": {
-  "fr": "Utiliser",
-  "en": "Use"
- },
- "v_prendre": {
-  "fr": "Prendre",
-  "en": "Take"
- },
- "v_carte": {
-  "fr": "Consulter la carte",
-  "en": "Read the map"
- },
- "v_musee": {
-  "fr": "Voir le musée",
-  "en": "See the museum"
- },
- "v_labo": {
-  "fr": "Refaire une expérience",
-  "en": "Redo an experiment"
- },
- "v_journal": {
-  "fr": "Lire le journal",
-  "en": "Read the journal"
- },
- "v_ciel": {
-  "fr": "Lever les yeux",
-  "en": "Look up"
- },
- "v_sortir": {
-  "fr": "Rentrer à la bibliothèque",
-  "en": "Go back to the library"
- },
- "v_essai": {
-  "fr": "Faire un essai",
-  "en": "Run a trial"
- },
- "v_levier": {
-  "fr": "Placer le levier",
-  "en": "Place the lever"
- },
- "v_haler": {
-  "fr": "Donner le signal",
-  "en": "Give the signal"
- },
- "v_lire": {
-  "fr": "Lire la marque",
-  "en": "Read the mark"
- },
- "v_graver": {
-  "fr": "Graver le nom",
-  "en": "Carve the name"
- },
- "v_troquer": {
-  "fr": "Proposer un échange",
-  "en": "Offer a trade"
- },
- "v_charger": {
-  "fr": "Monter à bord",
-  "en": "Climb aboard"
- },
  "v_deduire": {
   "fr": "Relier les indices",
   "en": "Link the clues"
@@ -338,14 +250,6 @@
  "lent_aide": {
   "fr": "Déplace la Lentille sur ce que tu veux vérifier.",
   "en": "Move the Lens over what you want to check."
- },
- "lent_rien": {
-  "fr": "Rien de particulier ici.",
-  "en": "Nothing special here."
- },
- "lent_pret": {
-  "fr": "Cette partie du décor est inventée pour le jeu.",
-  "en": "This part of the scene is invented for the game."
  },
  "c_etabli": {
   "fr": "Établi",
@@ -378,14 +282,6 @@
  "ana_fait2": {
   "fr": "{n} objets sur 5 renvoyés",
   "en": "{n} of 5 objects sent home"
- },
- "ana_indice": {
-  "fr": "Un objet hors de son temps est tout près.",
-  "en": "Something out of its time is very close."
- },
- "ana_reste": {
-  "fr": "Objets hors de leur temps",
-  "en": "Objects out of their time"
  },
  "noter": {
   "fr": "Noter dans le journal",
@@ -447,10 +343,6 @@
   "fr": "Revoir l'explication",
   "en": "Watch the explanation again"
  },
- "rappel": {
-  "fr": "Tu connais déjà ça",
-  "en": "You already know this"
- },
  "vide_savoirs": {
   "fr": "Rien encore. Tout ce que tu comprendras en chemin viendra se ranger ici.",
   "en": "Nothing yet. Everything you understand along the way will end up here."
@@ -471,14 +363,6 @@
   "fr": "{n} étoiles sur {m}",
   "en": "{n} stars out of {m}"
  },
- "carte_x": {
-  "fr": "Une porte s'ouvre, sept sont en préparation.",
-  "en": "One door is open, seven are being prepared."
- },
- "ouverte": {
-  "fr": "Porte ouverte",
-  "en": "Door open"
- },
  "fermee": {
   "fr": "Porte fermée. Ce monde n'est pas encore construit.",
   "en": "Door closed. This world has not been built yet."
@@ -498,10 +382,6 @@
  "avjc": {
   "fr": "av. J.-C.",
   "en": "BC"
- },
- "apjc": {
-  "fr": "",
-  "en": "AD"
  },
  "langue": {
   "fr": "Langue",
@@ -610,10 +490,6 @@
  "version": {
   "fr": "Version {v}",
   "en": "Version {v}"
- },
- "commandes": {
-  "fr": "Commandes",
-  "en": "Controls"
  },
  "tuto_marche": {
   "fr": "Glisse le pouce en bas à gauche pour marcher.",
@@ -1015,10 +891,6 @@
   "fr": "Voile",
   "en": "Sail"
  },
- "nil_reste": {
-  "fr": "{n} m",
-  "en": "{n} m"
- },
  "hal_1": {
   "fr": "Tiens « Verser » pour mouiller le sable devant les patins. Ni trop, ni trop peu.",
   "en": "Hold Pour to wet the sand in front of the runners. Not too much, not too little."
@@ -1119,10 +991,6 @@
   "fr": "Un bateau, voile ouverte. Il ne se prononce pas : placé après un mot, il annonce un voyage vers le sud.",
   "en": "A boat with its sail up. It has no sound: placed after a word, it announces a journey south."
  },
- "tr_bien": {
-  "fr": "Voilà.",
-  "en": "There."
- },
  "tr_encore": {
   "fr": "Repasse sur ce qui reste en pointillé.",
   "en": "Go over the parts still dotted."
@@ -1219,10 +1087,6 @@
   "fr": "{n} chât",
   "en": "{n} shat"
  },
- "tq_note": {
-  "fr": "Dans ton carnet, tu notes ce que valent les choses. Un chât ne se touche pas : il sert à comparer.",
-  "en": "In your notebook you write down what things are worth. A shat cannot be touched: it is there to compare."
- },
  "g_pain": {
   "fr": "Miche",
   "en": "Loaf"
@@ -1247,10 +1111,6 @@
   "fr": "Lot de lin",
   "en": "Lot of linen"
  },
- "inconnu_v": {
-  "fr": "?",
-  "en": "?"
- },
  "ok_verif": {
   "fr": "Relire",
   "en": "Read it back"
@@ -1258,18 +1118,6 @@
  "o_quai": {
   "fr": "La première pierre est coincée sur le quai. Aide l'équipe de Merer.",
   "en": "The first stone is stuck on the quay. Help Merer's crew."
- },
- "q_pousser": {
-  "fr": "Pousser avec eux",
-  "en": "Push with them"
- },
- "q_jarre": {
-  "fr": "Prendre la jarre",
-  "en": "Pick up the jar"
- },
- "q_hommes": {
-  "fr": "Appeler plus de monde",
-  "en": "Call more people"
  },
  "q_pousser_x": {
   "fr": "Vous poussez à onze. Le sable monte devant le bois, comme l'autre jour.",
@@ -1295,29 +1143,9 @@
   "fr": "Mission accomplie",
   "en": "Mission complete"
  },
- "v_barre": {
-  "fr": "Prendre la barre",
-  "en": "Take the helm"
- },
  "ana_ok": {
   "fr": "{o} : chaque chose en son temps.",
   "en": "{o}: everything in its own time."
- },
- "marque_n": {
-  "fr": "Bloc {n}",
-  "en": "Block {n}"
- },
- "v_troc_x": {
-  "fr": "Échanger avec {qui}",
-  "en": "Trade with {qui}"
- },
- "continuer_ici": {
-  "fr": "Rester à Gizeh",
-  "en": "Stay in Giza"
- },
- "rentrer": {
-  "fr": "Rentrer à la bibliothèque",
-  "en": "Go back to the library"
  },
  "habitant": {
   "fr": "Un habitant de Gizeh",
@@ -1346,5 +1174,13 @@
  "tuto_lent": {
   "fr": "La Lentille montre ce qui est sûr, ce qu'on suppose et ce qui est inventé. Touche-la.",
   "en": "The Lens shows what is certain, what we suppose and what is invented. Tap it."
+ },
+ "credits": {
+  "fr": "Crédits et licences",
+  "en": "Credits and licences"
+ },
+ "credits_x": {
+  "fr": "Voix de la Gardienne : synthèse Kokoro. La voix française a été entraînée sur la base SIWIS (Idiap et université d'Édimbourg, CC BY 4.0). Polices : Faculty Glyphic, Atkinson Hyperlegible Next, Noto Sans Egyptian Hieroglyphs. Carte : Natural Earth. Images : three.js. Interface : Preact.",
+  "en": "The Keeper's voice: Kokoro speech synthesis. The French voice was trained on the SIWIS database (Idiap and University of Edinburgh, CC BY 4.0). Typefaces: Faculty Glyphic, Atkinson Hyperlegible Next, Noto Sans Egyptian Hieroglyphs. Map: Natural Earth. Graphics: three.js. Interface: Preact."
  }
 }

@@ -151,7 +151,7 @@ export function Frise() {
                   {tx(e.t)}
                 </button>
               ) : (
-                tx(e.t)
+                <span>{tx(e.t)}</span>
               )}
               {e.door && s === e.door && (
                 <div style={{ padding: '14px 0 6px' }}>

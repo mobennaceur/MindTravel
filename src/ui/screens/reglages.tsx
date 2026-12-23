@@ -1,7 +1,7 @@
 /* Réglages, voyageurs, installation. */
-import { useRef, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { cmd, install, where } from '../../app/bus.ts';
-import { announce, closeAll, open } from '../../engine/game/play.ts';
+import { announce, closeAll, FACTS, open } from '../../engine/game/play.ts';
 import {
   deleteProfile,
   exportSave,
@@ -162,6 +162,10 @@ export function Reglages() {
       )}
       <h2>{t('apropos')}</h2>
       <p class="faible">{t('apropos_x')}</p>
+      <button class="lig" onClick={() => open('credits')}>
+        <I n="carnet" />
+        <span>{t('credits')}</span>
+      </button>
       <p class="faible" style={{ marginTop: '14px' }}>
         {t('version', { v: __VERSION__ })}
       </p>
@@ -184,7 +188,7 @@ export function Profils() {
             }}
           >
             <strong>{p.name}</strong>
-            <small>{t('ciel_n', { n: Object.keys(p.know).length, m: 19 })}</small>
+            <small>{t('ciel_n', { n: Object.keys(p.know).length, m: Object.keys(FACTS).length })}</small>
           </span>
           {sure === p.id ? (
             <button
@@ -219,6 +223,22 @@ export function Profils() {
       >
         {t('nouveau')}
       </button>
+    </Page>
+  );
+}
+/** Tout ce que le jeu doit à d'autres, avec le texte complet de chaque licence. */
+export function Credits() {
+  const [text, setText] = useState('');
+  useEffect(() => {
+    void fetch('licenses/tout.txt')
+      .then((r) => (r.ok ? r.text() : ''))
+      .then(setText)
+      .catch(() => {});
+  }, []);
+  return (
+    <Page title={t('credits')}>
+      <p>{t('credits_x')}</p>
+      <pre class="licences">{text}</pre>
     </Page>
   );
 }

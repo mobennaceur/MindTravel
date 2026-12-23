@@ -31,7 +31,7 @@ import { I, Seal } from './icons.tsx';
 import { Creer } from './screens/creer.tsx';
 import { Carnet, Ciel, Objet, Musee, Sac, Savoir, Savoirs, Relier, Labo } from './screens/carnet.tsx';
 import { Carte, Frise } from './screens/carte.tsx';
-import { Installer, Profils, Reglages } from './screens/reglages.tsx';
+import { Credits, Installer, Profils, Reglages } from './screens/reglages.tsx';
 import { GAMES } from './games.tsx';
 
 export const Cert = ({ c }: { c: string }) => (
@@ -407,6 +407,7 @@ const PAGES: Record<string, (p: { arg?: string }) => preact.JSX.Element | null> 
   installer: Installer,
   relier: Relier,
   profils: Profils,
+  credits: Credits,
 };
 function App() {
   const S = settings.value,

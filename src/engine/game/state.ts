@@ -28,6 +28,7 @@ export interface WorldSave {
   done: string[];
   flags: Record<string, number>;
   pos?: [number, number, number];
+  /** Version du contenu avec laquelle la partie a été jouée. */ cv?: number;
 }
 export interface Save {
   v: number;
@@ -249,3 +250,13 @@ if (typeof addEventListener !== 'undefined') {
 
 export const lang = computed(() => settings.value.lang);
 export const world = () => save.value!.worlds.egypte!;
+/** Quand les missions d'un monde ont changé depuis la dernière visite, la mission en cours reprend à son début. Les missions finies et les savoirs restent. */
+export function upToDate(s: Save, id: string, v: number): Save {
+  const w = s.worlds[id];
+  if (!w || w.cv === v) return s;
+  const moved = w.cv !== undefined && w.mission !== null && w.mission !== 'libre';
+  return {
+    ...s,
+    worlds: { ...s.worlds, [id]: { ...w, cv: v, ...(moved ? { step: 0, flags: {}, pos: undefined } : {}) } },
+  };
+}

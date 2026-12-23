@@ -1,5 +1,6 @@
 /* Boucle du jeu : une scène à la fois, résolution qui s'adapte à l'appareil, reprise propre après une perte du contexte graphique. */
 import { AgXToneMapping, PCFShadowMap, PerspectiveCamera, type Scene, WebGLRenderer } from 'three';
+import { Quality } from './quality.ts';
 import { settings } from '../game/state.ts';
 import { U } from '../gfx/materials.ts';
 
@@ -26,15 +27,10 @@ export class Engine {
   h = 1;
   stage: Stage | null = null;
   private last = 0;
-  private acc = 0;
-  private n = 0;
-  private scaleK = 1;
-  private slow = 0;
-  private fast = 0;
+  private quality = new Quality();
   paused = false;
   frozen = false;
   lost = false;
-  fps = 60;
   time = 0;
   onFrame: ((dt: number) => void)[] = [];
   constructor(canvas: HTMLCanvasElement) {
@@ -73,7 +69,7 @@ export class Engine {
   get dpr() {
     const q = settings.value.quality,
       d = Math.min(devicePixelRatio || 1, q === 'basse' ? 1.25 : 2);
-    return Math.max(0.75, d * (q === 'auto' ? this.scaleK : 1));
+    return Math.max(0.75, d * (q === 'auto' ? this.quality.k : 1));
   }
   /** On mesure la toile elle-même : une application installée ne reçoit pas toujours tout de suite la vraie hauteur de l'écran. */
   fit() {
@@ -142,34 +138,19 @@ export class Engine {
     this.stage?.update(dt);
   }
   draw() {
-    const s = this.stage;
-    if (!s) return;
+    const s = this.stage,
+      gl = this.r.getContext();
+    if (!s || gl.isContextLost()) return;
     this.r.toneMappingExposure = s.expo ?? 1.25;
-    this.r.render(s.scene, s.camera);
+    try {
+      this.r.render(s.scene, s.camera);
+    } catch (e) {
+      // le téléphone peut reprendre la mémoire graphique au milieu d'une image : elle sera refaite au retour
+      if (!gl.isContextLost()) throw e;
+    }
   }
   /** Ajuste la résolution pour tenir la cadence. */
   private tune(dt: number) {
-    this.acc += dt;
-    this.n++;
-    if (this.acc < 1) return;
-    this.fps = this.n / this.acc;
-    this.acc = this.n = 0;
-    if (settings.value.quality !== 'auto') return;
-    if (this.fps < 46) {
-      this.slow++;
-      this.fast = 0;
-    } else if (this.fps > 57) {
-      this.fast++;
-      this.slow = 0;
-    } else this.slow = this.fast = 0;
-    if (this.slow >= 2 && this.scaleK > 0.5) {
-      this.scaleK = Math.max(0.5, this.scaleK - 0.12);
-      this.slow = 0;
-      this.fit();
-    } else if (this.fast >= 14 && this.scaleK < 1) {
-      this.scaleK = Math.min(1, this.scaleK + 0.06);
-      this.fast = 0;
-      this.fit();
-    }
+    if (this.quality.tick(dt) && settings.value.quality === 'auto') this.fit();
   }
 }

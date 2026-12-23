@@ -14,7 +14,8 @@
     "serve": "node tools/serve.mjs",
     "e2e": "python3 test/e2e/parcours.py",
     "format": "prettier --write \"src/**/*.{ts,tsx,css,js}\" \"test/**/*.{ts,js,mjs}\" \"tools/**/*.mjs\"",
-    "format:check": "prettier --check \"src/**/*.{ts,tsx,css,js}\" \"test/**/*.{ts,js,mjs}\" \"tools/**/*.mjs\""
+    "format:check": "prettier --check \"src/**/*.{ts,tsx,css,js}\" \"test/**/*.{ts,js,mjs}\" \"tools/**/*.mjs\"",
+    "sources": "node tools/sources.mjs"
   },
   "dependencies": {
     "@preact/signals": "^2.12.0",

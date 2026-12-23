@@ -7,14 +7,13 @@ on:
   workflow_dispatch:
     inputs:
       testflight: { description: 'Envoyer à TestFlight', type: boolean, default: false }
-      mac: { description: 'Autre machine, par exemple macos-15-intel', type: string, default: '' }
+      mac: { description: 'Autre machine, par exemple macos-26', type: string, default: '' }
 permissions: { contents: read }
 defaults: { run: { shell: bash } } # un échec au milieu d'un tube arrête la tâche
 concurrency: { group: "iphone-${{ github.ref }}-${{ inputs.mac }}", cancel-in-progress: true }
 jobs:
   compiler:
-    strategy: { fail-fast: false, matrix: { mac: "${{ fromJSON(inputs.mac && format('[\"{0}\"]', inputs.mac) || '[\"macos-15-intel\",\"macos-15\",\"macos-14\"]') }}" } }
-    runs-on: ${{ matrix.mac }}
+    runs-on: ${{ inputs.mac || 'macos-15-intel' }} # sans carte graphique, donc lent, mais toujours libre ; les machines Apple Silicon manquent souvent
     timeout-minutes: 60
     permissions: { contents: write } # seulement pour la branche des images
     steps:
@@ -25,6 +24,10 @@ jobs:
       - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_[0-9]*.app | grep -vi beta | sort -V | tail -1)" && xcodebuild -version
       - name: Compiler pour le simulateur
         run: mkdir -p build && xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build/sim CODE_SIGNING_ALLOWED=NO build | tee build/simulateur.log | tail -40
+      - name: Compiler pour iPhone, sans signature
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build/dev CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION=${{ github.run_number }} build | tee build/appareil.log | tail -40
+          mkdir -p build/Payload && cp -R build/dev/Build/Products/Release-iphoneos/App.app build/Payload/ && cd build && zip -qry MindTravel-non-signe.ipa Payload
       - name: Essayer sur un iPhone simulé
         run: test/ios/run.sh build/sim/Build/Products/Debug-iphonesimulator/App.app build
       - name: Garder les images
@@ -32,19 +35,15 @@ jobs:
         run: |
           cd build/captures 2>/dev/null || exit 0
           for f in *.png; do [ -e "$f" ] && sips -Z 1000 "$f" > /dev/null; done
-          git init -q -b captures-${{ matrix.mac }} && git add . && git -c user.name=build -c user.email=build@users.noreply.github.com commit -q -m "Images de l'iPhone simulé, ${{ github.sha }}"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" captures-${{ matrix.mac }}
-      - name: Compiler pour iPhone, sans signature
-        run: |
-          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build/dev CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION=${{ github.run_number }} build | tee build/appareil.log | tail -40
-          mkdir -p build/Payload && cp -R build/dev/Build/Products/Release-iphoneos/App.app build/Payload/ && cd build && zip -qry MindTravel-non-signe.ipa Payload
+          git init -q -b captures-iphone && git add . && git -c user.name=build -c user.email=build@users.noreply.github.com commit -q -m "Images de l'iPhone simulé, ${{ github.sha }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" captures-iphone
       - name: Nommer les erreurs de compilation
         if: failure()
         run: grep -hE "error:|BUILD FAILED" build/*.log | sort -u | head -20 | sed 's/^/::error title=xcodebuild::/' || true
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: mind-travel-${{ matrix.mac }}
+          name: mind-travel-iphone
           path: |
             build/MindTravel-non-signe.ipa
             build/captures

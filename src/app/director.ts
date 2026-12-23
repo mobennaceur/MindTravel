@@ -27,7 +27,7 @@ import {
   wait,
   type GlassInfo,
 } from '../engine/game/play.ts';
-import { createProfile, edit, recover, save, settings, world } from '../engine/game/state.ts';
+import { createProfile, edit, recover, save, settings, upToDate, world } from '../engine/game/state.ts';
 import { t, tx, type Txt } from '../engine/game/i18n.ts';
 import type { Look } from '../engine/char/body.ts';
 import { LibraryStage } from '../worlds/library/stage.ts';
@@ -40,7 +40,7 @@ const LINKS = egypte as unknown as {
   links: { a: string; b: string; r: string; t: Txt }[];
   wrong: { a: string; b: string; t: Txt }[];
 };
-const WORLDS = mondes as unknown as Record<string, { open: boolean; n: Txt; d: Txt }>;
+const WORLDS = mondes as unknown as Record<string, { open: boolean; v: number; n: Txt; d: Txt }>;
 const CERT = ['#6f7683', '#4fb7c5', '#f2b441', '#b48cff', '#e98fb0', '#ff5a4d'];
 const CERT_ALT = ['#6f7683', '#6fc8ff', '#ffd23f', '#9c7bff', '#f7f7f7', '#ff7a2f'];
 
@@ -256,6 +256,7 @@ export class Director {
       this.lib.exit();
       this.leaveGiza();
       const { Giza } = await import('../worlds/egypt/stage.ts');
+      save.value = upToDate(save.value!, 'egypte', m.v);
       const g = new Giza(this.g, this.input, this.bake);
       this.giza = g;
       await this.g.show(g);

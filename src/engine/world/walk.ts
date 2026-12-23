@@ -664,8 +664,8 @@ export class Npc {
       dz = st.me.position.z - p.position.z,
       d = Math.hypot(dx, dz),
       cam = p.position.distanceTo(st.camera.position);
-    p.visible = cam < 95;
-    if (!p.visible) return;
+    p.visible = cam < 95 && !(st.eye && cam < 2.1); // un passant collé à l'œil cacherait ce que la Lentille doit montrer
+    if (cam >= 95) return;
     p.detail(cam);
     if (this.s.path && !this.busy) {
       if (this.wait > 0) {

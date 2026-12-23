@@ -1,6 +1,7 @@
 {
  "egypte": {
   "open": true,
+  "v": 1,
   "tier": "gratuit",
   "n": {
    "fr": "Égypte antique",
@@ -23,6 +24,7 @@
  },
  "grece": {
   "open": false,
+  "v": 1,
   "tier": "premium",
   "n": {
    "fr": "Grèce antique",
@@ -45,6 +47,7 @@
  },
  "rome": {
   "open": false,
+  "v": 1,
   "tier": "premium",
   "n": {
    "fr": "Rome antique",
@@ -67,6 +70,7 @@
  },
  "bagdad": {
   "open": false,
+  "v": 1,
   "tier": "premium",
   "n": {
    "fr": "Bagdad, âge d'or islamique",
@@ -89,6 +93,7 @@
  },
  "afrique": {
   "open": false,
+  "v": 1,
   "tier": "premium",
   "n": {
    "fr": "Royaumes d'Afrique",
@@ -111,6 +116,7 @@
  },
  "japon": {
   "open": false,
+  "v": 1,
   "tier": "premium",
   "n": {
    "fr": "Japon féodal",
@@ -133,6 +139,7 @@
  },
  "science": {
   "open": false,
+  "v": 1,
   "tier": "premium",
   "n": {
    "fr": "Révolution scientifique",
@@ -155,6 +162,7 @@
  },
  "industrie": {
   "open": false,
+  "v": 1,
   "tier": "premium",
   "n": {
    "fr": "Révolution industrielle",

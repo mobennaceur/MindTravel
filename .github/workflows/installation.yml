@@ -4,14 +4,14 @@ on:
   workflow_run: { workflows: [Site], types: [completed], branches: [main] }
   workflow_dispatch:
     inputs:
-      mac: { description: 'Autre machine, par exemple macos-15', type: string, default: '' }
+      mac: { description: 'Autre machine, par exemple macos-26', type: string, default: '' }
 permissions: { contents: write } # seulement pour la branche des images
 defaults: { run: { shell: bash } }
 concurrency: { group: installation, cancel-in-progress: true }
 jobs:
   safari:
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
-    runs-on: ${{ inputs.mac || 'macos-26' }} # la 3D demande une machine Apple, avec sa carte graphique
+    runs-on: ${{ inputs.mac || 'macos-15-intel' }} # sans carte graphique, donc lent, mais toujours libre
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7

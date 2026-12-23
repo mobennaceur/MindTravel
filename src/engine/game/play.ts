@@ -24,6 +24,7 @@ export type Screen =
   | 'labo'
   | 'reglages'
   | 'installer'
+  | 'credits'
   | 'relier'
   | 'profils';
 export interface Fact {

@@ -24,8 +24,9 @@ def ouverture(b, U):
     g = Game(b, U, out=OUT)
     voice = json.load(open(os.path.join(ROOT, 'content', 'voix.json')))['intro']['fr']
     g.run(1)
-    g.tap('Commencer', 3)
-    said = g.js("document.querySelector('.sous.haut')?.innerText ?? ''")
+    g.tap('Commencer', 1)
+    g.until("!!document.querySelector('.sous.haut')?.innerText", 20)
+    said = g.js("document.querySelector('.sous.haut').innerText")
     norm = lambda s: re.sub(r'[\s\u202f\u00a0]+', ' ', s.replace('\u2019', "'")).strip()
     assert norm(said) == norm(voice), said
     g.until("MT.where.value === 'creer'", 40)
@@ -613,14 +614,19 @@ def sauvegarde(b, U):
 
 def horsligne(b, U):
     """Une fois chargé, le jeu s'ouvre et se joue sans réseau."""
-    if b.browser_type.name == 'webkit':
-        return None
+    site = serve()
+    U = 'http://127.0.0.1:%d/' % site.server_port
     g = Game(b, U, out=OUT, clock=False, sw='allow')
     g.until("MT.offline.value === 'oui'", 40, 0.5)
-    g.ctx.set_offline(True)
+    site.shutdown()
+    site.server_close()  # le site n'existe plus : tout doit venir de la copie gardée par le navigateur
+    assert g.js(
+        "(async () => { try { await fetch('rien-de-tel?' + Date.now()); return false; } catch { return true; } })()"
+    )
     g.errors.clear()
     g.open()
     assert g.js("navigator.serviceWorker.controller !== null")
+    g.errors.clear()
     g.p.locator('.seuil .b').first.tap()
     time.sleep(1.5)
     g.tap_css('.passer')
@@ -665,6 +671,7 @@ def langues(b, U):
         ('labo', None),
         ('reglages', None),
         ('installer', None),
+        ('credits', None),
         ('profils', None),
         ('relier', None),
     ] + [('savoir', k) for k in g.js('Object.keys(MT.play.FACTS)')]:
@@ -675,6 +682,42 @@ def langues(b, U):
     left = [f for f in fr if f in txt]
     assert not left, left
     assert 'undefined' not in txt and 'NaN' not in txt
+    return g
+
+
+def clavier(b, U):
+    """Sur un ordinateur : marcher, agir, ouvrir le carnet et la Lentille sans la souris."""
+    g = Game(b, U, w=1280, h=800, out=OUT, touch=False)
+    g.p.locator('.seuil .b').first.click()
+    g.run(1)
+    g.p.locator('.passer').click(force=True)
+    g.until("MT.where.value === 'creer'", 40)
+    g.js("(([n, l]) => MT.cmd.create(n, l, 0, 'sacoche'))", ['Ben', LOOK])
+    g.until("MT.where.value === 'biblio' && !!MT.play.dial.value", 20)
+    while g.js("!!MT.play.dial.value"):
+        g.js("MT.play.dial.value.pick(0)")
+        g.run(0.2)
+    g.giza(mission='m1', step=0, pos=[-28, 2.4, -6])
+    g.run(6)
+    a = g.pos()
+    g.p.keyboard.down('ArrowUp')
+    g.run(1)
+    g.p.keyboard.up('ArrowUp')
+    g.run(0.4)
+    assert math.dist(a, g.pos()) > 1, 'les flèches font marcher'
+    key = lambda k: (g.p.keyboard.press(k), g.run(0.5))
+    key('c')
+    assert g.js("MT.play.top.value?.n") == 'carnet'
+    key('Escape')
+    assert not g.js("!!MT.play.top.value")
+    key('l')
+    assert g.js("!!MT.play.lens.value"), 'L ouvre la Lentille'
+    key('Escape')
+    assert not g.js("!!MT.play.lens.value")
+    g.path((-31, -5), (-33.7, -9.3))
+    key('e')
+    g.until("!!MT.play.dial.value", 4)  # E parle à la personne la plus proche
+    g.shot('ordinateur')
     return g
 
 
@@ -720,6 +763,7 @@ def ecrans(b, U):
         ('labo', None),
         ('reglages', None),
         ('installer', None),
+        ('credits', None),
         ('relier', None),
         ('objet', 'traineau'),
     ]
@@ -763,7 +807,31 @@ def ecrans(b, U):
         assert not g.errors, g.errors
         g.close()
     assert not fails, '\n'.join(fails[:40])
-    return None
+    return g
+
+
+def contexte(b, U):
+    """Le téléphone reprend la mémoire graphique pendant qu'on est ailleurs : au retour, l'image est la même."""
+    g = Game(b, U, out=OUT).newcomer().giza(mission='m1', step=1, pos=[-33.4, 2.6, -8.4])
+    g.run(2)
+    see = lambda: g.js(
+        "(() => { const e = MT.dir.g, c = document.createElement('canvas'); c.width = c.height = 24; e._draw(); const x = c.getContext('2d'); x.drawImage(e.canvas, 0, 0, 24, 24); return [...x.getImageData(0, 0, 24, 24).data]; })()"
+    )
+    a = see()
+    assert max(a[0::4]) - min(a[0::4]) > 40, 'l\u2019image doit avoir du relief'
+    g.js(
+        "(() => { window.PERTE = MT.dir.g.r.getContext().getExtension('WEBGL_lose_context'); PERTE.loseContext(); MT.dir.g._draw(); })()"  # une image demandée pendant la perte
+    )
+    time.sleep(0.5)
+    assert g.js('MT.dir.g.lost'), 'la perte est vue'
+    g.js("PERTE.restoreContext(); void 0;")
+    time.sleep(1)
+    assert not g.js('MT.dir.g.lost'), 'le retour est vu'
+    g.errors = [e for e in g.errors if 'Context Lost' not in e]
+    c = see()
+    d = sum(abs(x - y) for x, y in zip(a, c)) / len(a)
+    assert d < 4, 'image différente après le retour : écart moyen %.1f' % d
+    return g
 
 
 def sons(b, U):
@@ -820,8 +888,10 @@ ALL = [
     sauvegarde,
     horsligne,
     langues,
+    clavier,
     simplifiees,
     ecrans,
+    contexte,
     sons,
     budgets,
 ]

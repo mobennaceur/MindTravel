@@ -2,6 +2,6 @@ node_modules
 dist
 build
 static
-ios
+/ios
 content
 package-lock.json

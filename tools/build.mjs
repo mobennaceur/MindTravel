@@ -90,15 +90,17 @@ for (const kind of ['pwa', 'ios']) {
     logLevel: 'warning',
   });
   for (const d of COPIED) if (existsSync('static/' + d)) cpSync('static/' + d, `${out}/${d}`, { recursive: true });
-  writeFileSync(
-    `${out}/licenses/paquets.txt`,
-    LIBS.map((n) => {
-      const d = `node_modules/${n}/`,
-        f = readdirSync(d).find((x) => /^licen[sc]e/i.test(x)),
-        p = JSON.parse(readFileSync(d + 'package.json', 'utf8'));
-      return `== ${n} ${p.version}\n\n${f ? readFileSync(d + f, 'utf8') : p.license}\n`;
-    }).join('\n'),
+  const paquets = LIBS.map((n) => {
+    const d = `node_modules/${n}/`,
+      f = readdirSync(d).find((x) => /^licen[sc]e/i.test(x)),
+      p = JSON.parse(readFileSync(d + 'package.json', 'utf8'));
+    return `== ${n} ${p.version}\n\n${f ? readFileSync(d + f, 'utf8') : p.license}\n`;
+  });
+  // un seul fichier, lu par la page « Crédits et licences »
+  const textes = readdirSync('static/licenses').map(
+    (f) => `== ${f.replace('.txt', '')}\n\n${readFileSync('static/licenses/' + f, 'utf8')}\n`,
   );
+  writeFileSync(`${out}/licenses/tout.txt`, [...textes, ...paquets].join('\n'));
   writeFileSync(`${out}/index.html`, html(kind));
   if (kind !== 'pwa') continue;
   writeFileSync(
@@ -129,7 +131,7 @@ for (const kind of ['pwa', 'ios']) {
       1,
     ),
   );
-  const files = list(out).filter((f) => !/^licenses\//.test(f)),
+  const files = list(out).filter((f) => !/^licenses\/(?!tout)/.test(f)),
     h = createHash('sha256');
   for (const f of files) h.update(f).update(readFileSync(join(out, f)));
   writeFileSync(

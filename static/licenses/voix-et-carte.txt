@@ -1,0 +1,20 @@
+Voix de la Gardienne
+====================
+Produites avec Kokoro-82M (hexgrad), poids publiés sous licence Apache 2.0.
+https://huggingface.co/hexgrad/Kokoro-82M
+
+La voix française (ff_siwis) a été entraînée sur la base SIWIS French Speech Synthesis Database,
+Pierre-Edouard Honnet, Alexandros Lazaridis, Philip N. Garner et Junichi Yamagishi, Idiap Research Institute
+et université d'Édimbourg, 2017, sous licence Creative Commons Attribution 4.0 (CC BY 4.0).
+https://creativecommons.org/licenses/by/4.0/
+Les enregistrements du jeu sont des voix de synthèse. Ils ont été légèrement égalisés.
+
+The Keeper's voice was generated with Kokoro-82M (Apache 2.0). The French voice was trained on the SIWIS French
+Speech Synthesis Database (CC BY 4.0).
+
+Carte du monde
+==============
+Contours tirés de Natural Earth, 1:110m, domaine public.
+https://www.naturalearthdata.com/
+
+Map outlines: Natural Earth, 1:110m, public domain.

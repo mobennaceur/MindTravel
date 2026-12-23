@@ -1,16 +1,16 @@
 {
  "merer": {
   "ref": {
-   "fr": "Pierre Tallet, Les papyrus de la mer Rouge I. Le « Journal de Merer », IFAO, 2017",
-   "en": "Pierre Tallet, Les papyrus de la mer Rouge I. Le « Journal de Merer », IFAO, 2017 (in French)"
+   "fr": "Pierre Tallet, Les papyrus de la mer Rouge I. Le « Journal de Merer », IFAO, 2017, résumé par Wikipedia",
+   "en": "Pierre Tallet, Les papyrus de la mer Rouge I. Le « Journal de Merer », IFAO, 2017 (in French), as summarised by Wikipedia"
   },
   "url": "https://en.wikipedia.org/wiki/Diary_of_Merer",
   "kind": "papyrus"
  },
  "dedi": {
   "ref": {
-   "fr": "Pierre Tallet, Les papyrus de la mer Rouge II. Le « Journal de Dedi », IFAO, 2021",
-   "en": "Pierre Tallet, Les papyrus de la mer Rouge II. Le « Journal de Dedi », IFAO, 2021 (in French)"
+   "fr": "Pierre Tallet, Les papyrus de la mer Rouge II. Le « Journal de Dedi », IFAO, 2021, résumé par Wikipedia",
+   "en": "Pierre Tallet, Les papyrus de la mer Rouge II. Le « Journal de Dedi », IFAO, 2021 (in French), as summarised by Wikipedia"
   },
   "url": "https://en.wikipedia.org/wiki/Diary_of_Merer",
   "kind": "papyrus"
@@ -25,8 +25,8 @@
  },
  "sable": {
   "ref": {
-   "fr": "A. Fall et al., Sliding Friction on Wet and Dry Sand, Physical Review Letters 112, 175502, 2014",
-   "en": "A. Fall et al., Sliding Friction on Wet and Dry Sand, Physical Review Letters 112, 175502, 2014"
+   "fr": "A. Fall et al., Sliding Friction on Wet and Dry Sand, Physical Review Letters 112, 175502, 2014, présenté par l'université d'Amsterdam",
+   "en": "A. Fall et al., Sliding Friction on Wet and Dry Sand, Physical Review Letters 112, 175502, 2014, presented by the University of Amsterdam"
   },
   "url": "https://iop.uva.nl/content/news/2014/00/prl-egyptian-pyramids.html",
   "kind": "experience"
@@ -65,8 +65,8 @@
  },
  "pyramide": {
   "ref": {
-   "fr": "Great Pyramid of Giza, dimensions, pierres, équipes et marques",
-   "en": "Great Pyramid of Giza: dimensions, stones, gangs and marks"
+   "fr": "Great Pyramid of Giza, Wikipedia : dimensions, pierres, équipes et marques",
+   "en": "Great Pyramid of Giza, Wikipedia: dimensions, stones, gangs and marks"
   },
   "url": "https://en.wikipedia.org/wiki/Great_Pyramid_of_Giza",
   "kind": "synthese"
@@ -177,8 +177,8 @@
  },
  "monnaie": {
   "ref": {
-   "fr": "Ptolemaic coinage : première monnaie frappée en Égypte vers 360 av. J.-C.",
-   "en": "Ptolemaic coinage: first coins struck in Egypt, about 360 BC"
+   "fr": "Ptolemaic coinage, Wikipedia : première monnaie frappée en Égypte vers 360 av. J.-C.",
+   "en": "Ptolemaic coinage, Wikipedia: first coins struck in Egypt, about 360 BC"
   },
   "url": "https://en.wikipedia.org/wiki/Ptolemaic_coinage",
   "kind": "synthese"
@@ -214,5 +214,21 @@
   },
   "url": "https://the-past.com/shorts/objects/statuette-of-khufu/",
   "kind": "objet"
+ },
+ "flotte": {
+  "ref": {
+   "fr": "University Physics, volume 1, OpenStax : principe d'Archimède et flottaison",
+   "en": "University Physics, volume 1, OpenStax: Archimedes' principle and buoyancy"
+  },
+  "url": "https://openstax.org/books/university-physics-volume-1/pages/14-4-archimedes-principle-and-buoyancy",
+  "kind": "synthese"
+ },
+ "plan": {
+  "ref": {
+   "fr": "EBSCO Research Starters, Simple Machines : le plan incliné",
+   "en": "EBSCO Research Starters, Simple Machines: Inclined Plane"
+  },
+  "url": "https://www.ebsco.com/research-starters/physics/simple-machines-inclined-plane",
+  "kind": "synthese"
  }
 }

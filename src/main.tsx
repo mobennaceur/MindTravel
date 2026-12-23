@@ -1,6 +1,7 @@
 /* Démarrage : interface, jeu, installation, mode hors ligne. */
 import { mount } from './ui/app.tsx';
 import { Director } from './app/director.ts';
+import { shortcuts } from './app/keys.ts';
 import { cmd, install, offline, update, where } from './app/bus.ts';
 import { flushNow, save, settings, set } from './engine/game/state.ts';
 import * as play from './engine/game/play.ts';
@@ -28,6 +29,7 @@ addEventListener('beforeinstallprompt', (e) => {
 });
 
 mount(document.getElementById('ui')!);
+shortcuts();
 /** L'écran de panne donne la raison exacte, en petit : sans elle, personne ne peut aider le joueur. */
 const broken = (e: unknown) => {
   console.error('MT::panne::' + JSON.stringify(String((e as Error)?.message ?? e).slice(0, 300)));

@@ -41,7 +41,7 @@ function Sable({ s }: P<Sand>) {
       <div class="bas">
         <div class="ardoise">
           <svg
-            viewBox="0 0 290 152"
+            viewBox="0 0 290 157"
             role="img"
             aria-label={line(s.slope)
               .map((p) => `${num(p[0])} : ${p[1]} ${t('hommes')}`)
@@ -52,7 +52,7 @@ function Sable({ s }: P<Sand>) {
             <text x={X(5)} y={Y(40) - 7} text-anchor="middle" class="or">
               {t('limite40')}
             </text>
-            <text x="153" y="146" text-anchor="middle">
+            <text x="153" y="152" text-anchor="middle">
               {t('eau_dose')}
             </text>
             {[false, true].map((sl) => {
