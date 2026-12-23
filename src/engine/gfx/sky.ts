@@ -2,11 +2,29 @@
 import { BackSide, Color, Mesh, ShaderMaterial, SphereGeometry } from 'three';
 import { FOG_GLSL, GRADE_GLSL, U } from './materials.ts';
 
-export function makeSky(o: { zenith: string; mid: string; horizon: string; sun?: string; cloud?: number; cloudColor?: string }) {
+export function makeSky(o: {
+  zenith: string;
+  mid: string;
+  horizon: string;
+  sun?: string;
+  cloud?: number;
+  cloudColor?: string;
+}) {
   const m = new ShaderMaterial({
-    side: BackSide, depthWrite: false, fog: false,
-    uniforms: { ...U, uA: { value: new Color(o.zenith) }, uB: { value: new Color(o.mid) }, uC: { value: new Color(o.horizon) }, uS: { value: new Color(o.sun ?? '#fff1d0') }, uCl: { value: o.cloud ?? 0.5 }, uCc: { value: new Color(o.cloudColor ?? '#ffffff') } },
-    vertexShader: 'varying vec3 vD; void main() { vD = normalize(position); vec4 p = projectionMatrix * mat4(mat3(modelViewMatrix)) * vec4(position, 1.); gl_Position = p.xyww; }',
+    side: BackSide,
+    depthWrite: false,
+    fog: false,
+    uniforms: {
+      ...U,
+      uA: { value: new Color(o.zenith) },
+      uB: { value: new Color(o.mid) },
+      uC: { value: new Color(o.horizon) },
+      uS: { value: new Color(o.sun ?? '#fff1d0') },
+      uCl: { value: o.cloud ?? 0.5 },
+      uCc: { value: new Color(o.cloudColor ?? '#ffffff') },
+    },
+    vertexShader:
+      'varying vec3 vD; void main() { vD = normalize(position); vec4 p = projectionMatrix * mat4(mat3(modelViewMatrix)) * vec4(position, 1.); gl_Position = p.xyww; }',
     fragmentShader: /* glsl */ `varying vec3 vD; uniform vec3 uA, uB, uC, uS, uCc; uniform float uCl, uTime; ${FOG_GLSL}${GRADE_GLSL}
 float h2(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float n2(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y); }
@@ -20,5 +38,8 @@ void main() { vec3 d = normalize(vD); float y = max(d.y, 0.), s = max(dot(d, uSu
   #include <colorspace_fragment>
   gl_FragColor.rgb = mtGrade(gl_FragColor.rgb); gl_FragColor.rgb += (h2(gl_FragCoord.xy * .7) - .5) / 220.; }`,
   });
-  const k = new Mesh(new SphereGeometry(10, 32, 20), m); k.frustumCulled = false; k.renderOrder = -10; return k;
+  const k = new Mesh(new SphereGeometry(10, 32, 20), m);
+  k.frustumCulled = false;
+  k.renderOrder = -10;
+  return k;
 }

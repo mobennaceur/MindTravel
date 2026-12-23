@@ -2,10 +2,25 @@
    L'attribut « ax.x » porte la profondeur (0 au bord, 255 au large). */
 import { Color, Mesh, ShaderMaterial, type BufferGeometry, UniformsLib, UniformsUtils } from 'three';
 import { FOG_GLSL, GRADE_GLSL, U } from './materials.ts';
-export function makeWater(geo: BufferGeometry, o: { deep: string; shallow: string; sky: string; horizon: string; flow?: readonly [number, number]; calm?: number }) {
+export function makeWater(
+  geo: BufferGeometry,
+  o: { deep: string; shallow: string; sky: string; horizon: string; flow?: readonly [number, number]; calm?: number },
+) {
   const m = new ShaderMaterial({
-    lights: true, transparent: true, depthWrite: true,
-    uniforms: { ...UniformsUtils.clone(UniformsLib.lights), ...U, uDeep: { value: new Color(o.deep) }, uShal: { value: new Color(o.shallow) }, uSkyC: { value: new Color(o.sky) }, uHor: { value: new Color(o.horizon) }, uFlow: { value: o.flow ?? [0, 0.05] }, uCalm: { value: o.calm ?? 1 }, uSunC: { value: new Color('#ffe9c0') } },
+    lights: true,
+    transparent: true,
+    depthWrite: true,
+    uniforms: {
+      ...UniformsUtils.clone(UniformsLib.lights),
+      ...U,
+      uDeep: { value: new Color(o.deep) },
+      uShal: { value: new Color(o.shallow) },
+      uSkyC: { value: new Color(o.sky) },
+      uHor: { value: new Color(o.horizon) },
+      uFlow: { value: o.flow ?? [0, 0.05] },
+      uCalm: { value: o.calm ?? 1 },
+      uSunC: { value: new Color('#ffe9c0') },
+    },
     vertexShader: /* glsl */ `attribute vec4 ax; varying vec3 vWp; varying float vDep; void main() { vDep = ax.x / 255.; vec4 w = modelMatrix * vec4(position, 1.); vWp = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
     fragmentShader: /* glsl */ `varying vec3 vWp; varying float vDep; uniform vec3 uDeep, uShal, uSkyC, uHor, uSunC; uniform vec2 uFlow; uniform float uTime, uCalm; ${FOG_GLSL}${GRADE_GLSL}
 uniform vec4 uLens; 
@@ -23,5 +38,7 @@ void main() { vec3 V = cameraPosition - vWp; float dist = length(V); V /= dist; 
   gl_FragColor.rgb = mtGrade(gl_FragColor.rgb);
   if (uLens.w > .004) { float m = smoothstep(uLens.z, uLens.z - 2., distance(gl_FragCoord.xy, uLens.xy)) * uLens.w; float l = dot(gl_FragColor.rgb, vec3(.3, .59, .11)); gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(l) * .62 + vec3(.05, .06, .09), m); } }`,
   });
-  const k = new Mesh(geo, m); k.renderOrder = 2; return k;
+  const k = new Mesh(geo, m);
+  k.renderOrder = 2;
+  return k;
 }

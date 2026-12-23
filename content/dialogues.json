@@ -44,8 +44,8 @@
  "hub_back2": [
   {
    "w": "gardienne",
-   "fr": "Tu as lu un nom que plus personne ne savait lire. Il a fallu quinze siècles au monde pour y revenir.",
-   "en": "You read a name nobody could read any more. It took the world fifteen centuries to get back to it.",
+   "fr": "Tu as lu un nom que plus personne ne savait lire. Il a fallu plus de quatorze siècles au monde pour y revenir.",
+   "en": "You read a name nobody could read any more. It took the world more than fourteen centuries to get back to it.",
    "v": "back2"
   }
  ],
@@ -594,7 +594,7 @@
  "merer_4": [
   {
    "w": "merer",
-   "fr": "Trente pierres dans les bons mois. Deux ou trois voyages tous les dix jours. Et Dédi qui note, qui note.",
+   "fr": "Trente pierres par voyage, dans les bons mois. Deux ou trois voyages tous les dix jours. Et Dédi qui note, qui note.",
    "en": "Thirty stones a trip in the good months. Two or three trips every ten days. And Dedi writing, always writing.",
    "k": "toura"
   },

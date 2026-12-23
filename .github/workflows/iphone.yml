@@ -13,7 +13,8 @@ defaults: { run: { shell: bash } } # un échec au milieu d'un tube arrête la t�
 concurrency: { group: "iphone-${{ github.ref }}-${{ inputs.mac }}", cancel-in-progress: true }
 jobs:
   compiler:
-    runs-on: ${{ inputs.mac || 'macos-26' }} # la 3D demande une machine Apple : les Intel n'ont pas de carte graphique, WebGL n'y démarre pas
+    strategy: { fail-fast: false, matrix: { mac: "${{ fromJSON(inputs.mac && format('[\"{0}\"]', inputs.mac) || '[\"macos-15-intel\",\"macos-15\",\"macos-14\"]') }}" } }
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 60
     permissions: { contents: write } # seulement pour la branche des images
     steps:
@@ -31,8 +32,8 @@ jobs:
         run: |
           cd build/captures 2>/dev/null || exit 0
           for f in *.png; do [ -e "$f" ] && sips -Z 1000 "$f" > /dev/null; done
-          git init -q -b captures-iphone && git add . && git -c user.name=build -c user.email=build@users.noreply.github.com commit -q -m "Images de l'iPhone simulé, ${{ github.sha }}"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" captures-iphone
+          git init -q -b captures-${{ matrix.mac }} && git add . && git -c user.name=build -c user.email=build@users.noreply.github.com commit -q -m "Images de l'iPhone simulé, ${{ github.sha }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" captures-${{ matrix.mac }}
       - name: Compiler pour iPhone, sans signature
         run: |
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build/dev CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION=${{ github.run_number }} build | tee build/appareil.log | tail -40
@@ -43,7 +44,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: mind-travel-iphone
+          name: mind-travel-${{ matrix.mac }}
           path: |
             build/MindTravel-non-signe.ipa
             build/captures

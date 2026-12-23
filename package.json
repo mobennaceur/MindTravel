@@ -12,7 +12,9 @@
     "bake": "node tools/bake.mjs",
     "ios": "node tools/build.mjs && cap sync ios",
     "serve": "node tools/serve.mjs",
-    "e2e": "python3 test/e2e/parcours.py"
+    "e2e": "python3 test/e2e/parcours.py",
+    "format": "prettier --write \"src/**/*.{ts,tsx,css,js}\" \"test/**/*.{ts,js,mjs}\" \"tools/**/*.mjs\"",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx,css,js}\" \"test/**/*.{ts,js,mjs}\" \"tools/**/*.mjs\""
   },
   "dependencies": {
     "@preact/signals": "^2.12.0",
@@ -26,6 +28,7 @@
     "@types/node": "^26.6.12",
     "@types/three": "^0.188.0",
     "esbuild": "^0.28.2",
+    "prettier": "^3.10.3",
     "three-mesh-bvh": "^0.10.1",
     "typescript": "^7.1.2"
   },
