@@ -469,6 +469,67 @@ def aides(b, U):
     return g, ''
 
 
+def singe(b, U):
+    """Un enfant de trois ans tape partout : rien ne casse, rien ne se bloque."""
+    import random
+
+    R = random.Random(int(os.environ.get('MT_GRAINE', '7')))
+    g = Game(b, U, out=OUT, init=partie(TOUT))
+    W, H = 393, 852
+    n = fins = 0
+
+    def agite(s):
+        nonlocal n
+        end = g.js('MT.dir.stage.flow.time') + s
+        while True:
+            x, y = R.uniform(4, W - 4), R.uniform(110, H - 4)
+            k = R.random()
+            # une fois sur deux, on vise ce qui s'attrape
+            q = g.js('(() => { const s = MT.dir.stage, l = s.grabs.filter((g) => !g.on || g.on()); if (!l.length) return null; const p = s.px(l[Math.floor(%f * l.length)].at()); return [p.x, p.y]; })()' % R.random())
+            if q and k < 0.6 and all(isinstance(v, (int, float)) and v == v for v in q):
+                x, y = min(W - 2, max(2, q[0])), min(H - 2, max(100, q[1]))
+            if k < 0.35:
+                g.tap({'x': x, 'y': y}, 0.05)
+            else:
+                g.drag({'x': x, 'y': y}, {'x': R.uniform(2, W - 2), 'y': R.uniform(100, H - 2)}, steps=4, dt=R.choice([0.02, 0.05, 0.12]), after=R.uniform(0, 0.3))
+            n += 1
+            if g.js('MT.where.value') == 'vitrine' or g.js('MT.dir.stage.flow.time') > end:
+                return
+
+    def sain(ou):
+        assert not g.errors, (ou, g.errors[:3])
+        x = g.js('(() => { let bad = []; MT.dir.stage.scene.traverse((o) => { const p = o.position; if (!(Number.isFinite(p.x) && Number.isFinite(p.y) && Number.isFinite(p.z) && Number.isFinite(o.scale.x) && Number.isFinite(o.rotation.z))) bad.push(o.type); }); return bad; })()')
+        assert not x, (ou, x[:5])
+
+    for id in ORDRE:
+        for t in range(3):
+            g.play(id, t)
+            agite(12)
+            sain('%s %d' % (id, t + 1))
+            terminer(g, id, t)  # aucun geste ne doit mener à une impasse
+            fins += 1
+        g.play(id, 0, True)
+        agite(14)
+        sain(id + ' libre')
+        g.until('!MT.dir.busy', 15)
+        g.js("void MT.cmd.show('%s')" % id)
+        g.run(1.5)
+        agite(8)
+        sain(id + ' découverte')
+        # changer de lieu au milieu d'un geste
+        g.play(id, R.randrange(3))
+        g.run(R.uniform(0, 3))
+        g.drag((0, 2, 0), (1, 3, 0), up=False)
+        g.until('!MT.dir.busy', 15)
+        g.js('MT.cmd.home(); void 0;')
+        g.run(1.5)
+        g.lift()
+        sain('retour de ' + id)
+    g.run(1)
+    assert g.js("MT.where.value === 'boite'")
+    return g, '%d gestes au hasard, %d tableaux finis ensuite' % (n, fins)
+
+
 def budgets(b, U):
     """Un téléphone modeste doit suivre : taille à télécharger, dessins par image, calcul par image."""
     g = Game(b, U, out=OUT, init=partie(TOUT))
@@ -499,7 +560,7 @@ def budgets(b, U):
     return g, 'total %d Ko, code %d Ko, au plus %d dessins et %d triangles' % (poids, js, max(c for c, _ in dessin.values()), max(t for _, t in dessin.values()))
 
 
-ESSAIS = [premier_lancement, consignes_courtes, niveaux, reprise, bacs, decouvertes, langues, ecrans, aides, sons, hors_ligne, mise_a_jour, pannes, budgets]
+ESSAIS = [premier_lancement, consignes_courtes, niveaux, reprise, bacs, decouvertes, langues, ecrans, aides, sons, hors_ligne, mise_a_jour, pannes, singe, budgets]
 if __name__ == '__main__':
     voulus = sys.argv[1:]
     ko = []

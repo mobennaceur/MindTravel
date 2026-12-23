@@ -285,5 +285,104 @@ def pyramide(g, t, rate=True):
         fini(g, 3)
 
 
+# ---------- finir depuis n'importe quel état ----------
+def terminer(g, id, t):
+    """Un tableau mis sens dessus dessous doit rester possible. On repart de ce qui est à l'écran."""
+    S = 'MT.dir.stage.'
+    reste = lambda: g.js('MT.where.value') in ('niveau', 'libre') and g.js('(MT.play.steps.value||{n:9}).n') <= t
+    att = lambda x, n=20: g.until('(%s)||(MT.play.steps.value||{n:9}).n>%d' % (x, t), n)
+    for _ in range(12):
+        if not reste():
+            return
+        if id == 'levier' and t < 2:
+            att('!%sbusy&&!!%srider' % (S, S), 20)
+            if not reste():
+                return
+            g.drag(PIERRE, (-0.1 if t == 0 else -2, 0.4, 0.8))
+            g.run(0.4)
+            if reste() and g.js('!!%srider' % S):
+                tirer(g, 300)
+            g.run(1)
+        elif id == 'levier':
+            att('!%sbusy' % S, 20)
+            if not reste():
+                return
+            g.drag(PIERRE, (2.4, 0.4, 0.8))
+            g.run(0.3)
+            g.tap(HIPPO)
+            g.run(4)
+        elif id == 'signes' and t < 2:
+            att('!%ssign||!!%sfound' % (S, S), 20)
+            if not reste():
+                return
+            k = g.js('%ssign&&%ssign.id' % (S, S))
+            if k and reste():
+                ombre(g, k)
+            g.run(1.5)
+        elif id == 'signes':
+            att('%sslots.length===4&&%srunners.length>=0' % (S, S), 20)
+            if not reste():
+                return
+            g.run(1)
+            q = g.js("""(() => { const s = MT.dir.stage; for (let k = 0; k < s.runners.length; k++) { const r = s.runners[k]; if (r.st !== 'sol') continue; const i = s.slots.findIndex((q) => q.id === r.s.id && !q.ok); if (i >= 0) return [k, s.slots[i].x]; } return null; })()""")
+            if q:
+                g.drag('s.runners[%d].t.root.position.clone().add({x:0,y:.55,z:0})' % q[0], (q[1], 9.0, 3.4), steps=8, dt=0.02, after=0.4)
+            elif g.js('%sslots.every((q) => q.ok)' % S):
+                fini(g, 3, 40)
+        elif id == 'nil':
+            if g.js('MT.play.tools.value.length'):
+                g.press('Recommencer', 1.5)
+            nil(g, t, False)
+        elif id == 'marche' and t < 2:
+            att('!%sheld_||!%sheld_.o.userData.busy' % (S, S), 8)
+            if not reste():
+                return
+            i = g.js('%sheld_?%sbooths.findIndex(b=>!b.ok&&b.want===%sheld_.k):-1' % (S, S, S))
+            if i >= 0:
+                donner(g, i)
+            elif g.js("%sheld_&&%sheld_.k==='figues'" % (S, S)):
+                g.drag(OBJET, 's.baboon.root.position.clone().add({x:0,y:1.2,z:1})', steps=8, dt=0.02)
+            g.run(1.2)
+        elif id == 'marche':
+            d = '%sthief.root.visible&&%sthief.root.scale.y>1.3' % (S, S)
+            for _ in range(60):
+                g.run(0.05)
+                if g.js(d) or not reste():
+                    break
+            if reste():
+                g.tap('s.thief.root.position.clone().add({x:0,y:1.3,z:.6})', after=0.5)
+            g.run(0.6 if g.js('MT.play.tip.value') else 4)
+        elif t < 2:
+            # tout ce qui traîne repart à sa ficelle, puis on construit dans l'ordre
+            for i in range(g.js('%sblocs.length' % S)):
+                if g.js("%sblocs[%d]&&%sblocs[%d].st==='libre'" % (S, i, S, i)):
+                    g.drag(bloc(i), (4.6 if t == 0 else 0, 7.5, 0.9), after=0.2)
+                    g.run(1.2)
+            att("%sblocs.every(b=>b.st==='pend')" % S, 25)
+            if not reste():
+                return
+            if t == 0:
+                for i, y in ((1, 1.2), (3, 2.4), (2, 3.5), (0, 4.6)):
+                    g.drag(bloc(i), (0.05, y, 0.8))
+                    g.run(0.9)
+            else:
+                for i, x, y in ((1, -1.95, 3.2), (2, 1.95, 3.2), (0, 0, 4)):
+                    g.drag(bloc(i), (x, y, 0.9))
+                    g.run(0.8)
+            g.run(3)
+        else:
+            if g.js('MT.play.tip.value') != 'l5_oie':
+                for i in (1, 0, 2, 3, 4):
+                    x, y = sum(q[0] for q in FORMES[i]) / 4, sum(q[1] for q in FORMES[i]) / 4 - 1.55
+                    g.drag((*LIEUX[i], 1.4), (x, y - 0.3, 1.4))
+                    g.run(0.6)
+                g.run(1.5)
+            else:
+                g.until('Math.abs(%sgoose.root.position.x)<.3&&!!%sfree' % (S, S), 14, 0.03)
+                g.tap((0, 6, 0))
+                g.run(3)
+    assert not reste(), 'le tableau %s %d est bloqué : %s' % (id, t + 1, g.state())
+
+
 JOUER = {'levier': levier, 'signes': signes, 'nil': nil, 'marche': marche, 'pyramide': pyramide}
 ORDRE = list(JOUER)

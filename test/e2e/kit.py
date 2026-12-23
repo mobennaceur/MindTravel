@@ -220,6 +220,7 @@ class Game:
 
     def play(self, id, stage=0, free=False):
         """Entre directement dans un niveau, au tableau voulu."""
+        self.until('!MT.dir.busy', 15)
         self.js("(([i, n, f]) => { MT.dir.play(i, n, f); })", [id, stage, free])
         self.until("MT.play.level.value === '%s' && MT.where.value !== 'vitrine'" % id)
         self.run(1.0)

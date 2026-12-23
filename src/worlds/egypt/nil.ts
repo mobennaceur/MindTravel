@@ -264,6 +264,8 @@ export class Nil extends Level {
       }
       for (const w of this.weeds) for (const p of w.l) if (Math.hypot(p.x - x, p.y - y) < 0.55) p.s.to = 0;
     }
+    this.worked += q;
+    if (this.worked > 12 && this.won && !tools.value.length) this.offer();
     if (q < 0.5) return;
     this.dug += q;
     if (this.dug > 9) {
@@ -278,6 +280,30 @@ export class Nil extends Level {
         life: 0.55,
       });
     }
+  }
+  /** Terre remuée dans ce tableau, et dernier instant où un champ a reçu de l'eau. */ private worked = 0;
+  private gain = 0;
+  /** Une fois la terre remuée, on peut la remettre à neuf : un canal raté ne doit jamais bloquer le joueur. */
+  private offer() {
+    tools.value = [{ k: 'encore', icon: 'encore' }];
+    cmd.tool = () => void this.redo();
+  }
+  private async redo() {
+    if (!this.won) return;
+    tools.value = [];
+    this.release();
+    this.last = null;
+    this.worked = 0;
+    sfx('glisse', { v: 0.4 });
+    sfx('coin', { v: 0.3, r: 1.3 });
+    this.fx.dust(0, 0.3, -GH / 2, 14, 0.5, [C.limon, '#7a4c55']);
+    this.build(this.stage);
+    this.gain = this.flow.time;
+    await this.pop();
+  }
+  /** L'eau coule depuis un moment et aucun champ n'en voit la couleur. */
+  private astray() {
+    return tools.value.length > 0 && this.worked > 60 && this.flow.time - this.gain > 12 && this.eau.n > 0;
   }
   private clinked = 0;
   private clink(x: number, y: number) {
@@ -427,6 +453,7 @@ export class Nil extends Level {
   /** Une goutte de plus dans un champ. */
   private soak(f: Champ) {
     f.got++;
+    this.gain = this.flow.time;
     if (f.got === 1) {
       this.say(null);
       f.man.feel('oh').reach(1.2);
@@ -635,7 +662,13 @@ export class Nil extends Level {
       0: () => [G(0.6, GH + 0.2, 0.2), G(-0.6, 9, 0.2), G(0.7, 6.4, 0.2), G(0.2, 3.8, 0.2)],
       1: () => [G(1, GH + 0.2, 0.2), G(1.05, 9, 0.2), G(0.95, 5.4, 0.2), G(0, 4.3, 0.2), G(-1.2, 3.2, 0.2)],
     };
+    this.worked = 0;
+    this.gain = this.flow.time;
     this.demo = async () => {
+      if (this.astray()) {
+        const b = document.querySelector('.outils button')?.getBoundingClientRect();
+        if (b) return this.gesture([this.world(b.x + b.width / 2, b.y + b.height / 2)]);
+      }
       if (i < 2) return this.gesture(path[i]!(), 1.8);
       const [l, r] = this.fields as [Champ, Champ];
       if (this.eau.n < 20) return this.gesture([G(0.2, GH + 0.2, 0.2), G(0, 8, 0.2)], 1.1);
@@ -658,6 +691,7 @@ export class Nil extends Level {
       ];
     await new Promise<void>((ok) => (this.won = ok));
     this.won = null;
+    tools.value = [];
     this.release();
     this.grabs = [];
     this.demo = null;

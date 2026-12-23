@@ -361,6 +361,7 @@ export class Levier extends Level {
     this.fx.dust(BLOCKX, 0.1, 1.2, 12, 0.34);
     this.zzz(b);
   }
+  /** Coupe le ronflement en cours. */ private snore = () => {};
   private zzz(b: Toy) {
     let t = 0.4;
     const stop = this.flow.every((dt) => {
@@ -369,7 +370,7 @@ export class Levier extends Level {
       if (t > 0 || b.face.mood !== 'dodo') return;
       t = 3.1;
       sfx('ronfle', { v: 0.22 });
-      this.bubble('Zzz', () => b.root.position.clone().add(V(0.9, 2.3, 0.8)), 1.7);
+      this.snore = this.bubble('Zzz', () => b.root.position.clone().add(V(0.9, 2.3, 0.8)), 1.7);
     });
   }
   protected override async intro() {
@@ -377,6 +378,9 @@ export class Levier extends Level {
       b = new Rock(2.1);
     this.dx = this.dxTo = FAR;
     this.beam.visible = this.stone.visible = false;
+    // de tout près : on voit les mines, puis la scène s'élargit quand la planche arrive
+    Object.assign(this.view, { x: -0.1, y: 2.3, w: 7.2, h: 6.6 });
+    this.aim();
     g.put(5.4, 0, 0.5).feel('joie', true);
     void this.sleeper(b);
     await this.flow.wait(0.5);
@@ -395,6 +399,7 @@ export class Levier extends Level {
     g.push(-7);
     g.lean.to = 0;
     b.feel('malin');
+    this.snore();
     void this.flow.wait(1.2).then(() => this.block === b && b.feel('dodo'));
     await g.hop(this.flow, 1.9, 0, 1.1, 0.5);
     g.feel('triste');
@@ -405,6 +410,7 @@ export class Levier extends Level {
   private async deliver() {
     const g = this.grelot;
     this.beam.visible = true;
+    if (this.view.w < 10) void this.frame({ x: 0.28, y: 2.9, w: 10.6, h: 9.7 }, 0.9);
     let h = 9;
     const fly = this.flow.every(() => (this.beam.position.y = h));
     g.feel('oh');
