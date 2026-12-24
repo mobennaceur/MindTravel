@@ -63,7 +63,7 @@ class Game:
         init=None,
     ):
         self.out, self.url, self.errors, self.missing, self.clocked = out, url, [], [], clock
-        self.lang = lang[:2]
+        self.lang, self.w, self.h = lang[:2], w, h
         self.ctx = browser.new_context(
             viewport={'width': w, 'height': h},
             device_scale_factor=dpr,
@@ -81,7 +81,7 @@ class Game:
         p.on('pageerror', lambda e: self.errors.append(str(e) + '\n' + (e.stack or '')))
         if settings:
             p.add_init_script(
-                "if(!localStorage.getItem('mindtravel.settings'))localStorage.setItem('mindtravel.settings',%s)"
+                "if(!localStorage.getItem('mindtravel.reglages'))localStorage.setItem('mindtravel.reglages',%s)"
                 % json.dumps(json.dumps(settings) if isinstance(settings, dict) else settings)
             )
         if init:
@@ -102,12 +102,12 @@ class Game:
             print('   [page]', m.text[:300])
 
     def open(self, url=None):
-        """Ouvre la page et attend la boîte. L'horloge est ensuite figée : elle n'avance que par run()."""
+        """Ouvre la page et attend la machine. L'horloge est ensuite figée : elle n'avance que par run()."""
         p = self.p
         self.clocked and getattr(self, '_paused', False) and p.clock.resume()
         p.goto(url or self.url)
         end = time.time() + 120
-        while not p.evaluate("() => !!globalThis.MT && !!MT.moteur"):
+        while not p.evaluate("() => !!globalThis.MT && !!MT.jeu"):
             if time.time() > end:
                 raise AssertionError('le jeu ne démarre pas : %s' % self.errors)
             time.sleep(0.1)
@@ -119,20 +119,23 @@ class Game:
 
     def _quiet(self):
         """Le jeu continue de tourner sans dessiner : une image n'est calculée que pour une photo."""
-        self.p.evaluate("() => { const m = MT.moteur; m._draw = m.draw.bind(m); m.draw = () => {}; }")
+        self.p.evaluate("() => { MT.dessine = () => {}; }")
 
     def reborn(self, limit=60):
         """Attend la page neuve, quand le jeu se recharge de lui-même. À préparer par js('window.AVANT = 1; void 0;')."""
+        self.clocked and self.p.clock.resume()
         end = time.time() + limit
         while True:
             try:
-                if self.p.evaluate('() => !globalThis.AVANT && !!globalThis.MT && !!MT.moteur'):
+                if self.p.evaluate('() => !globalThis.AVANT && !!globalThis.MT && !!MT.jeu'):
                     break
             except Exception:
                 pass  # la page est en train de changer
             assert time.time() < end, 'le jeu ne se relance pas'
             time.sleep(0.1)
         self._quiet()
+        if self.clocked:
+            self.p.clock.pause_at(self.p.evaluate('Date.now()') / 1000 + 1)
 
     def js(self, x, arg=None):
         return self.p.evaluate(
@@ -160,66 +163,45 @@ class Game:
 
     def state(self):
         return self.js(
-            "(() => JSON.stringify({ lieu: MT.V.lieu.value, jeu: MT.V.jeu.value, manche: MT.moteur.scene?.manche, consigne: MT.consigne.value, finie: MT.finie.value, fait: MT.save.value.done }))()"
+            "(() => JSON.stringify({ etape: MT.jeu.etape, aide: !!MT.jeu.guide.aide, tient: !!MT.jeu.doigt.tient, vue: MT.vue.cadre }))()"
         )
 
     def shot(self, name, draw=True):
         if draw and self.clocked:
-            self.js("MT.moteur._draw(); void 0;")
+            self.js("MT.vue.rendu.shadowMap.needsUpdate = true; MT.vue.dessine(); void 0;")
         f = os.path.join(self.out, name + '.png')
         self.p.screenshot(path=f, animations='allow')
         return f
 
     # ---- le doigt ----
-    def px(self, p):
-        """Un point de la boîte (x, y), ou un point déjà en pixels {'x':..,'y':..}, ou une expression JS rendant un point de la boîte."""
-        if isinstance(p, dict):
-            return p['x'], p['y']
-        q = (
-            self.js('(() => { const s = MT.moteur.scene; return s.px(%s); })()' % p)
-            if isinstance(p, str)
-            else self.js('(([x, y]) => MT.moteur.scene.px({ x, y }))', list(p))
-        )
-        return q['x'], q['y']
-
-    def tap(self, p, after=0.1):
-        x, y = self.px(p)
+    def tap(self, x, y, after=0.1):
         self.p.mouse.move(x, y)
         self.p.mouse.down()
         self.run(0.05)
         self.p.mouse.up()
         self.run(after)
 
-    def drag(self, *pts, steps=8, dt=0.03, hold=0.0, after=0.1, up=True):
-        """Pose le doigt au premier point, passe par les autres, relâche."""
-        P = [self.px(p) for p in pts]
-        self.p.mouse.move(*P[0])
+    def drag(self, P, d=0.6, hold=0.0, after=0.1, up=True, step=0.034):
+        """Pose le doigt au premier point, suit les autres en d secondes, tient, relâche."""
+        self.p.mouse.move(P[0]['x'], P[0]['y'])
         self.p.mouse.down()
-        self.run(0.04)
-        for a, b in zip(P, P[1:]):
-            for i in range(1, steps + 1):
-                self.p.mouse.move(a[0] + (b[0] - a[0]) * i / steps, a[1] + (b[1] - a[1]) * i / steps)
-                self.run(dt)
-        self.run(hold)
+        self.run(0.05)
+        n = max(2, int(d / step)) if len(P) > 1 else 0
+        for i in range(1, n + 1):
+            k = i / n * (len(P) - 1)
+            j = min(int(k), len(P) - 2)
+            a, b, f = P[j], P[j + 1], k - j
+            self.p.mouse.move(a['x'] + (b['x'] - a['x']) * f, a['y'] + (b['y'] - a['y']) * f)
+            self.run(step, step)
+        if hold:
+            self.run(hold)
         if up:
             self.p.mouse.up()
             self.run(after)
 
-    def lift(self, after=0.1):
-        self.p.mouse.up()
-        self.run(after)
-
     def button(self, name):
-        return self.p.get_by_role('button', name=name.replace("'", '\u2019')).first
+        return self.p.get_by_role('button', name=name).first
 
     def press(self, name, after=0.2):
         self.button(name).click(timeout=8000)
         self.run(after)
-
-    def play(self, id, manche=None):
-        """Entre directement dans une expérience, à la manche voulue."""
-        self.until('!MT.moteur.occupe.value', 15)
-        self.js("(([i, n]) => { MT.V.joue(i, n ?? undefined); })", [id, manche])
-        self.until("MT.V.jeu.value === '%s' && MT.V.lieu.value === 'jeu' && !MT.moteur.occupe.value" % id)
-        self.run(0.4)
-        return self

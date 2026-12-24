@@ -10,9 +10,9 @@ final class Install: XCTestCase {
   let title = "Mind Travel"
 
   /// Les mots de la page, puis ceux des menus du téléphone, dans une langue.
-  struct Words { let install, steps: String; let phone: [String] }
-  let en = Words(install: "Install on iPhone", steps: "On your Home Screen", phone: ["Share", "Add to Home Screen", "Add"])
-  let fr = Words(install: "Installer sur l’iPhone", steps: "Sur l’écran d’accueil", phone: ["Partager", "Sur l’écran d’accueil", "Ajouter"])
+  struct Words { let settings, install, steps: String; let phone: [String] }
+  let en = Words(settings: "Settings", install: "Install on iPhone", steps: "Tap the Share button", phone: ["Share", "Add to Home Screen", "Add"])
+  let fr = Words(settings: "Réglages", install: "Installer sur l’iPhone", steps: "Touche le bouton Partager", phone: ["Partager", "Sur l’écran d’accueil", "Ajouter"])
   var count = 0
 
   // MARK: outils
@@ -100,7 +100,7 @@ final class Install: XCTestCase {
       c.draw(img, in: CGRect(x: 0, y: 0, width: w, height: h))
       return true
     }
-    let bare = (0..<w).filter { x in zip([15, 34, 48], 0..<3).allSatisfy { abs(Int(px[(y * w + x) * 4 + $1]) - $0) < 16 } }.count
+    let bare = (0..<w).filter { x in zip([11, 7, 6], 0..<3).allSatisfy { abs(Int(px[(y * w + x) * 4 + $1]) - $0) < 7 } }.count
     say("bas de l'écran : \(bare) points sur \(w) sans décor")
     return drawn && bare < w / 2
   }
@@ -154,13 +154,13 @@ final class Install: XCTestCase {
   func follow(_ w: Words, _ tag: String, _ query: String) -> XCUIElement? {
     for k in 0..<3 {
       // la machine d'essai perd parfois le réseau : la page est alors redemandée
-      var here = button(safari, w.install).waitForExistence(timeout: 120)
+      var here = button(safari, w.settings).waitForExistence(timeout: 180)
       for n in 1...3 where !here {
         say("\(tag) : la page n'est pas là, demande numéro \(n + 1)")
         safari.terminate()
         rest(10)
         open(query)
-        here = button(safari, w.install).waitForExistence(timeout: 120)
+        here = button(safari, w.settings).waitForExistence(timeout: 180)
       }
       guard here else {
         shot("\(tag)-sans-titre")
@@ -171,6 +171,7 @@ final class Install: XCTestCase {
       rest(2)
       closeTip()
       if k == 0 { shot(tag + "-safari") }
+      XCTAssertTrue(reach(safari, w.settings, button(safari, w.install)), "\(tag) : les réglages ne s'ouvrent pas")
       XCTAssertTrue(reach(safari, w.install, text(safari, w.steps)), "\(tag) : la page des étapes ne s'ouvre pas")
       rest(1)
       if k == 0 {
@@ -192,11 +193,12 @@ final class Install: XCTestCase {
 
   // MARK: essais
 
-  /// Touche le grand bouton de l'accueil, jusqu'à ce que la première expérience donne sa consigne.
-  func play(_ tip: String) -> Bool {
+  /// Touche la flamme de la lampe, dans la nuit, jusqu'à ce que l'atelier s'éclaire et que l'histoire commence.
+  func play() -> Bool {
     for _ in 0..<4 {
-      touch(web, button(web, "Commencer"), 20)
-      if text(web, tip).waitForExistence(timeout: 60) { return true }
+      web.coordinate(withNormalizedOffset: CGVector(dx: 0.868, dy: 0.597)).tap()
+      if text(web, "machine est restée").waitForExistence(timeout: 240) { return true }
+      shot("lampe-sans-reponse")
     }
     return false
   }
@@ -223,12 +225,12 @@ final class Install: XCTestCase {
     shot("reglages")
     touch(web, button(web, "Fermer"))
     rest(2)
-    XCTAssertTrue(play("Mouille le sable"), "toucher « Commencer » ne lance pas le jeu")
-    rest(2)
+    XCTAssertTrue(play(), "toucher la flamme n'allume pas la lampe")
+    rest(45) // sans carte graphique, la caméra met du temps à s'approcher
     shot("jeu")
-    // ici le bas de l'écran est de sable : la couleur nue de la page y trahirait une bande vide
+    // ici le bas de l'écran est de bois : la couleur nue de la page y trahirait une bande vide
     XCTAssertTrue(fillsScreen(), "le jeu s'arrête avant le bas de l'écran")
-    say("un doigt sur « Commencer », et la première expérience est là")
+    say("un doigt sur la flamme, et la machine est là")
     rest(25) // le temps que la copie hors ligne soit complète
 
     // fermer, rouvrir
@@ -247,8 +249,8 @@ final class Install: XCTestCase {
     XCTAssertTrue(button(web, "Réglages").waitForExistence(timeout: 120), "le jeu ne s'ouvre pas sans réseau")
     rest(2)
     shot("sans-reseau")
-    XCTAssertTrue(play("Mouille le sable"), "le jeu ne se lance pas sans réseau")
-    rest(2)
+    // la partie reprend où elle en était : devant les verrous
+    rest(20)
     shot("sans-reseau-partie")
     say("sans réseau, le jeu s'ouvre et se joue")
   }

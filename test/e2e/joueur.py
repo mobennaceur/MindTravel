@@ -1,44 +1,38 @@
-"""Un joueur qui ne sait rien : il ne fait que recopier le geste montré par le jeu. S'il finit, tout joueur attentif peut finir."""
+"""Joue le chapitre comme un joueur qui suivrait l'aide : il recopie, au doigt, le geste que la main lumineuse montrerait à cet instant."""
 
 
 def geste(g):
-    """Le geste utile maintenant, en pixels, ou None."""
-    return g.js(
-        '(() => { const s = MT.moteur.scene, m = s.pause ? null : s.montre(); return m && { s: m.s ?? 1.4, p: m.path.map((q) => s.px(q)) }; })()'
-    )
+    return g.js('(() => MT.geste())()')
 
 
-def copie(g, m):
-    """Refait le geste au doigt, au rythme où il est montré."""
-    P, d = m['p'], m['s']
-    g.p.mouse.move(P[0]['x'], P[0]['y'])
-    g.p.mouse.down()
-    n = max(4, min(26, int(d / 0.06)))
-    for i in range(1, n + 1):
-        q = i / n * (len(P) - 1)
-        a, b, f = P[int(q)], P[min(len(P) - 1, int(q) + 1)], q - int(q)
-        g.p.mouse.move(a['x'] + (b['x'] - a['x']) * f, a['y'] + (b['y'] - a['y']) * f)
-        g.run(d / n)
-    g.run(0.12)
-    g.p.mouse.up()
-    g.run(0.15)
+def fait(g, q, photo=None):
+    """Recopie un geste ; photo(g) est appelée pendant l'appui."""
+    P, tient = q['p'], q['tient']
+    # une main humaine tient un peu plus longtemps que l'aide
+    g.drag(P, d=max(0.25, q['d'] * 0.7), hold=tient * 1.35, after=0.35)
+    if photo:
+        photo(g)
 
 
-def finis(g, id, limite=240):
-    """Joue l'expérience en cours jusqu'à la découverte. Rend le temps de jeu, manche par manche."""
-    t0, temps, m0 = g.js('MT.moteur.scene.t'), [], 0
-    while g.js('MT.finie.value') != id:
-        t = g.js('MT.moteur.scene.t')
-        if t - t0 > limite:
-            raise AssertionError('%s : pas fini en %d s ; %s' % (id, limite, g.state()))
-        n = g.js('MT.moteur.scene.manche')
-        if n != m0:
-            temps.append(round(t - t0))
-            m0 = n
-        m = geste(g)
-        if m:
-            copie(g, m)
-        else:
-            g.run(0.3)
-    temps.append(round(g.js('MT.moteur.scene.t') - t0))
-    return temps
+def etape(g, nom, limite=90, photo=None):
+    """Joue une étape jusqu'à la suivante. Rend le nombre de gestes et le temps passé."""
+    n, t = 0, 0.0
+    while g.js('MT.jeu.etape') == nom and t < limite:
+        q = geste(g)
+        vu = q and (q['pres'] or nom == 'cadran') and all(0 < p['x'] < g.w and 0 < p['y'] < g.h for p in q['p'][:1])
+        if not vu:
+            g.run(0.25)
+            t += 0.25
+            continue
+        if nom == 'cadran' and not q['pres']:
+            # de loin, toucher le cadran rapproche
+            g.tap(q['p'][0]['x'], q['p'][0]['y'], 0.5)
+            t += 0.5
+            continue
+        fait(g, q)
+        n += 1
+        t += q['d'] + q['tient'] + 0.4
+        if photo:
+            photo(g, nom, n)
+    assert g.js('MT.jeu.etape') != nom or nom == 'fin', "l'étape %s ne se termine pas : %s" % (nom, g.state())
+    return n, round(t, 1)

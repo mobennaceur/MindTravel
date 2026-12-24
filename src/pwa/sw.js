@@ -1,15 +1,33 @@
 /* Garde tout le jeu sur l'appareil : il s'ouvre et se joue sans connexion. La progression n'est pas ici, elle est dans le stockage du navigateur. */
 const KEY = '__KEY__',
-  FILES = __FILES__;
+  FILES = __FILES__,
+  // les versions 1 à 3 étaient d'autres jeux : on les remplace sans attendre
+  ANCIEN = /^mind-travel-[123]\./;
+const anciens = () => caches.keys().then((k) => k.some((x) => ANCIEN.test(x)));
 self.addEventListener('install', (e) =>
-  e.waitUntil(caches.open(KEY).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' }))))),
+  e.waitUntil(
+    caches
+      .open(KEY)
+      .then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' }))))
+      .then(anciens)
+      .then((oui) => oui && self.skipWaiting()),
+  ),
 );
 self.addEventListener('activate', (e) =>
   e.waitUntil(
-    caches
-      .keys()
-      .then((k) => Promise.all(k.filter((x) => x.startsWith('mind-travel-') && x !== KEY).map((x) => caches.delete(x))))
-      .then(() => self.clients.claim()),
+    anciens().then((oui) =>
+      caches
+        .keys()
+        .then((k) =>
+          Promise.all(k.filter((x) => x.startsWith('mind-travel-') && x !== KEY).map((x) => caches.delete(x))),
+        )
+        .then(() => self.clients.claim())
+        .then(() => (oui ? self.clients.matchAll({ type: 'window' }) : []))
+        .then((l) => {
+          // sans attendre : la page rechargée a besoin que cette étape soit finie pour recevoir ses fichiers
+          for (const c of l) c.navigate(c.url).catch(() => {});
+        }),
+    ),
   ),
 );
 /* Une nouvelle version attend que le joueur la demande : elle ne coupe jamais une partie en cours. */

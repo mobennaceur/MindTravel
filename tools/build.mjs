@@ -8,14 +8,14 @@ import { join } from 'node:path';
 process.chdir(new URL('..', import.meta.url).pathname);
 const V = JSON.parse(readFileSync('package.json', 'utf8')).version,
   dev = process.argv.includes('--dev');
-const COPIED = ['fonts', 'icons', 'licenses'],
-  LIBS = ['preact', '@preact/signals', '@preact/signals-core', 'planck'];
+const COPIED = ['fonts', 'icons', 'licenses', 'matieres'],
+  LIBS = ['three'];
 const list = (d, b = '') =>
   readdirSync(d)
     .flatMap((f) => (statSync(join(d, f)).isDirectory() ? list(join(d, f), b + f + '/') : [b + f]))
     .sort();
 const SITE = 'https://mobennaceur.github.io/MindTravel/'; // l'aperçu d'un lien partagé demande des adresses complètes
-const DESC = "Les grandes découvertes de l'humanité, entre tes mains. Égypte, Grèce, Rome : neuf expériences à jouer.";
+const DESC = "Alexandrie, la nuit. L'inventeur Héron a disparu, sa dernière machine est restée. Ouvre-la.";
 
 const html = (kind) => `<!DOCTYPE html>
 <html lang="fr">
@@ -25,7 +25,7 @@ const html = (kind) => `<!DOCTYPE html>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; media-src 'self' data: blob:; connect-src 'self' data: blob:; worker-src 'self'">
 <title>Mind Travel</title>
 <meta name="description" content="${DESC}">
-<meta name="theme-color" content="#0f2230">
+<meta name="theme-color" content="#0b0706">
 <meta name="color-scheme" content="dark">
 ${
   kind === 'pwa'
@@ -49,7 +49,8 @@ ${
 <body>
 <canvas id="jeu" aria-label="Mind Travel" tabindex="-1"></canvas>
 <div id="ui"></div>
-<div id="panne" role="alert" hidden><p>Le jeu n'a pas pu démarrer. Relance-le. Si cela recommence, mets ton appareil à jour.<br><span lang="en">The game could not start. Try again. If it keeps happening, update your device.</span></p><small></small><button class="bouton or">Relancer / Restart</button></div>
+<div id="attente" aria-hidden="true"><i></i>Mind Travel</div>
+<div id="panne" role="alert" hidden><p>Le jeu n'a pas pu démarrer. Relance-le. Si cela recommence, mets ton appareil à jour.<br><span lang="en">The game could not start. Try again. If it keeps happening, update your device.</span></p><small></small><button class="bouton">Relancer / Restart</button></div>
 <noscript>Mind Travel a besoin de JavaScript. Mind Travel needs JavaScript.</noscript>
 <script src="secours.js"></script>
 <script type="module" src="app.js"></script>
@@ -62,19 +63,15 @@ for (const kind of ['pwa', 'ios']) {
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
   await build({
-    entryPoints: { app: 'src/main.tsx' },
+    entryPoints: { app: 'src/main.ts' },
     outdir: out,
     bundle: true,
-    splitting: true,
     format: 'esm',
-    chunkNames: 'js/[name]-[hash]',
     minify: !dev,
     sourcemap: dev ? 'inline' : false,
     target: ['safari16.4', 'chrome110'],
     charset: 'utf8',
     legalComments: 'none',
-    jsx: 'automatic',
-    jsxImportSource: 'preact',
     define: {
       'process.env.NODE_ENV': dev ? '"development"' : '"production"',
       __VERSION__: JSON.stringify(V),
@@ -83,7 +80,7 @@ for (const kind of ['pwa', 'ios']) {
     logLevel: 'warning',
   });
   await build({
-    entryPoints: { app: 'src/ui/styles.css' },
+    entryPoints: { app: 'src/ui/style.css' },
     outdir: out,
     bundle: true,
     minify: !dev,
@@ -122,8 +119,8 @@ for (const kind of ['pwa', 'ios']) {
         display: 'fullscreen',
         display_override: ['fullscreen', 'standalone'],
         orientation: 'any',
-        background_color: '#0f2230',
-        theme_color: '#0f2230',
+        background_color: '#0b0706',
+        theme_color: '#0b0706',
         categories: ['games', 'education'],
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },

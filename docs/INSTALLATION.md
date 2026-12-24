@@ -7,21 +7,21 @@
 3. Faire défiler la liste et choisir **Sur l'écran d'accueil**, puis **Ajouter**.
 4. Ouvrir le jeu depuis son icône.
 
-iOS 16.4 ou plus récent est nécessaire. La première ouverture demande une connexion et charge 1 Mo. Ensuite, le jeu s'ouvre en avion comme dans le métro.
+iOS 16.4 ou plus récent est nécessaire. La première ouverture demande une connexion et charge environ 3 Mo. Ensuite, le jeu s'ouvre en avion comme dans le métro.
 
 **La partie est enregistrée sur l'appareil.** La version installée et la page dans Safari ont chacune leur sauvegarde : mieux vaut installer avant de commencer. Supprimer l'icône efface la partie.
 
-**Mise à jour.** Le jeu cherche une nouvelle version à chaque ouverture avec une connexion. Un bandeau « Nouvelle version prête » apparaît alors, avec un bouton « Mettre à jour ». Une icône posée avec la version 1 ou 2 reçoit la version 3 de cette façon : sur l'accueil de l'ancienne version, toucher « Nouvelle version ».
+**Mise à jour.** Le jeu cherche une nouvelle version à chaque ouverture avec une connexion. Un bandeau « Une nouvelle version est prête » apparaît alors, avec un bouton « La charger ». Une icône posée avec une version 1, 2 ou 3 se remplace toute seule : ouvrir le jeu avec une connexion et attendre une vingtaine de secondes, l'écran se recharge. La partie des anciennes versions n'est pas reprise, le jeu n'est plus le même.
 
 ## Sur Android ou un ordinateur
 
-Ouvrir la même adresse dans Chrome ou Edge. Un lien « Installer l'application » apparaît sur l'accueil quand le navigateur le permet. La souris remplace le doigt.
+Ouvrir la même adresse dans Chrome ou Edge. L'installation est proposée dans les réglages quand le navigateur le permet. La souris remplace le doigt.
 
 ## Publier le site
 
 Une seule fois, dans le dépôt : **Settings, Pages, Build and deployment, Source : GitHub Actions**.
 
-Ensuite, chaque envoi sur la branche `main` lance le travail « Site », qui vérifie la mise en forme, les types, les textes et les règles, construit la page et la publie. Une erreur arrête la publication, et la version en ligne reste en place.
+Ensuite, chaque envoi sur la branche `main` lance le travail « Site », qui vérifie la mise en forme, les types et les règles, construit la page et la publie. Une erreur arrête la publication, et la version en ligne reste en place.
 
 ## Compiler l'application iOS
 
@@ -62,8 +62,10 @@ npm run e2e                           parcours complets, environ 10 minutes
 
 ## Dépannage
 
-**« Le jeu a rencontré un problème ».** La raison exacte s'affiche en petit sous le message. Toucher « Relancer ». Si cela recommence, mettre l'appareil à jour : iOS 16.4 au moins.
+**« Le jeu n'a pas pu démarrer ».** La raison exacte s'affiche en petit sous le message. Toucher « Relancer ». Si cela recommence, mettre l'appareil à jour : iOS 16.4 au moins.
 
-**Aucun son.** Vérifier le bouton silence de l'iPhone, puis les réglages, en haut à droite de l'accueil. Après un appel, toucher l'écran relance le son.
+**Aucun son.** Vérifier le bouton silence de l'iPhone, puis les réglages, sous les trois points en haut à droite. Après un appel, toucher l'écran relance le son.
 
-**L'icône ouvre une ancienne version.** L'ouvrir une fois avec une connexion, attendre le bandeau « Nouvelle version prête » et toucher « Mettre à jour ».
+**Le jeu ralentit, ou l'image devient floue.** Le jeu baisse sa finesse quand le téléphone ne suit pas. La cadence mesurée s'affiche en bas des réglages : c'est le chiffre à relever.
+
+**L'icône ouvre une ancienne version.** L'ouvrir une fois avec une connexion, attendre une vingtaine de secondes, puis la fermer complètement et la rouvrir.
