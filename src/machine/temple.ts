@@ -37,12 +37,26 @@ export function temple(
   etincelles: { jette(o: T.Vector3, n: number, v?: number, haut?: number, large?: number): void },
 ) {
   const g = new T.Group(),
-    coupe = [new T.Plane(new T.Vector3(0, 1, 0), -(COTE.haut + 0.0))],
+    /** Copie d'une matière qui n'existe qu'au-dessus du couvercle : le temple sort du noir. Fait à la main plutôt qu'avec les
+        plans de coupe de three.js, qui obligeraient la puce graphique à tout recompiler au moment où il apparaît. */
     clip = <K extends T.Material>(x: K) => {
-      const c = x.clone();
-      c.clippingPlanes = coupe;
-      c.clipShadows = true;
-      return c as K;
+      const c = x.clone() as K;
+      c.onBeforeCompile = (q) => {
+        q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nvarying float vHaut;').replace(
+          '#include <project_vertex>',
+          `#include <project_vertex>
+            vec4 monde_ = vec4( transformed, 1.0 );
+            #ifdef USE_INSTANCING
+              monde_ = instanceMatrix * monde_;
+            #endif
+            vHaut = ( modelMatrix * monde_ ).y;`,
+        );
+        q.fragmentShader = q.fragmentShader
+          .replace('#include <common>', '#include <common>\nvarying float vHaut;')
+          .replace('#include <clipping_planes_fragment>', `if ( vHaut < ${COTE.haut.toFixed(3)} ) discard;`);
+      };
+      c.customProgramCacheKey = () => 'coupe';
+      return c;
     },
     marbre = clip(m.marbre),
     bronze = clip(m.bronze),
@@ -544,7 +558,7 @@ export function temple(
   passage.colorSpace = T.SRGBColorSpace;
   const vue = new T.Mesh(
     new T.PlaneGeometry(0.62, 0.9),
-    new T.MeshBasicMaterial({ map: passage, clippingPlanes: coupe, toneMapped: false }),
+    clip(new T.MeshBasicMaterial({ map: passage, toneMapped: false })),
   );
   vue.position.set(0, y0 + 0.44, 0.0);
   g.add(vue);

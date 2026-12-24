@@ -17,6 +17,23 @@ export interface Cadre {
   el1?: number;
 }
 const FOV = 30;
+/* Ombres douces comparées à la main. La comparaison câblée de three.js rend toute la scène noire sur certaines puces :
+   vu sur l'iPhone simulé, où tout ce que la lampe éclaire disparaissait. Seize lectures, un fondu régulier, aucun grain. */
+{
+  const n = 'shadowmap_pars_fragment',
+    dur = /float depth = textureLod\( shadowMap, shadowCoord\.xy, 0\.0 \)\.r;[\s\S]*?#endif/;
+  if (!dur.test(T.ShaderChunk[n])) throw Error('three.js a changé ses ombres');
+  T.ShaderChunk[n] = T.ShaderChunk[n].replace(
+    dur,
+    `vec2 q = shadowCoord.xy * shadowMapSize - 0.5, f = fract( q );
+				ivec2 b = ivec2( floor( q ) ), m = ivec2( shadowMapSize ) - 1;
+				vec4 wx = vec4( 1.0 - f.x, 1.0, 1.0, f.x ), wy = vec4( 1.0 - f.y, 1.0, 1.0, f.y );
+				shadow = 0.0;
+				for ( int j = 0; j < 4; j ++ ) for ( int i = 0; i < 4; i ++ )
+					shadow += wx[ i ] * wy[ j ] * step( shadowCoord.z, texelFetch( shadowMap, clamp( b + ivec2( i - 1, j - 1 ), ivec2( 0 ), m ), 0 ).r );
+				shadow /= 9.0;`,
+  );
+}
 /** Ressort amorti : la vitesse reste continue, même si la cible change en route. */
 class Ressort {
   v = 0;
@@ -68,7 +85,7 @@ export class Vue {
     this.rendu.toneMapping = T.ACESFilmicToneMapping;
     this.rendu.toneMappingExposure = 1.15;
     this.rendu.shadowMap.enabled = true;
-    this.rendu.shadowMap.type = T.PCFShadowMap;
+    this.rendu.shadowMap.type = T.BasicShadowMap; // adoucies plus haut
     this.rendu.setClearColor(0x0a0605);
     this.taille();
   }

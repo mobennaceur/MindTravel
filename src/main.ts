@@ -61,7 +61,6 @@ async function demarre() {
   ]);
   vue.scene.environment = reflets(vue.rendu);
   vue.scene.environmentIntensity = 0.9;
-  vue.rendu.localClippingEnabled = true;
   jeu = chapitre(vue, m, passage, ui.main, ui.scene);
   let tw = vue.w,
     th = vue.h;
@@ -72,10 +71,18 @@ async function demarre() {
     vue.taille();
     vue.dessine();
   }).observe(toile);
-  // tout préparer avant la première image : aucun arrêt quand une pièce apparaît
-  await vue.rendu.compileAsync(vue.scene, vue.camera).catch(() => {});
   const g = jeu,
-    n = partie.lit(g.noms);
+    n = partie.lit(g.noms),
+    temple = g._.Q.g,
+    plusTard = n < g.noms.indexOf('cadran');
+  // les programmes de la puce graphique se préparent avant la première image : aucun arrêt quand une pièce apparaît.
+  // Le temple n'arrive qu'au bout de quelques minutes : il se prépare pendant la partie, pour ouvrir le jeu plus vite.
+  if (plusTard) vue.scene.remove(temple);
+  await vue.rendu.compileAsync(vue.scene, vue.camera).catch(() => {});
+  if (plusTard) {
+    vue.scene.add(temple);
+    setTimeout(() => void vue.rendu.compileAsync(temple, vue.camera, vue.scene).catch(() => {}), 1500);
+  }
   void g.depart(n).catch(panne);
   let avant = performance.now(),
     i = 0;

@@ -90,7 +90,8 @@
     ev('pointerup', P.at(-1));
     await avance(0.35);
   };
-  /** L'image a-t-elle du relief ? Une toile vide est d'une seule couleur. */
+  /** L'image a-t-elle du relief ? Une toile vide est d'une seule couleur. Garde aussi la clarté du milieu de l'écran. */
+  let clarte = 0;
   const relief = () => {
     const c = document.createElement('canvas');
     c.width = c.height = 40;
@@ -100,10 +101,15 @@
     const d = x.getImageData(0, 0, 40, 40).data;
     let a = 255,
       b = 0;
+    let s = 0;
     for (let i = 0; i < d.length; i += 4) {
       a = Math.min(a, d[i]);
       b = Math.max(b, d[i]);
+      const c = (i / 4) % 40,
+        l = Math.floor(i / 160);
+      if (c > 7 && c < 32 && l > 13 && l < 26) s += (d[i] + d[i + 1] + d[i + 2]) / 3;
     }
+    clarte = Math.round(s / (24 * 12));
     return b - a;
   };
   try {
@@ -146,6 +152,8 @@
         g = 0;
       await avance(1.4);
       if (e !== 'lampe') await vue(e);
+      // de face, la porte de bronze est en pleine lumière : trop sombre, c'est que l'éclairage de la lampe est perdu
+      if (e === 'verrous') note('la lampe éclaire la machine', relief() && clarte > 95, 'clarté ' + clarte);
       while (jeu.etape === e && t < 70) {
         const q = MT.geste();
         if (

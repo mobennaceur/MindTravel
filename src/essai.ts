@@ -16,7 +16,6 @@ const m = await charge(),
   f = fontaine(m),
   k = cadran(m),
   q = temple(m, await new T.TextureLoader().loadAsync('matieres/passage-vide.webp'), d.etincelles);
-vue.rendu.localClippingEnabled = true;
 k.g.position.z = 0.0;
 c.bascule.add(k.g);
 f.piece.visible = true;
