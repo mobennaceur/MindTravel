@@ -359,31 +359,33 @@ final class Install: XCTestCase {
     open("")
     rest(50) // le temps que l'ancienne version garde sa copie
     shot("ancienne")
-    let vieux = text(safari, "Greece")
-    say("ancienne version affichée : \(vieux.exists)")
     safari.open(URL(string: page.replacingOccurrences(of: "MindTravel/", with: "bascule"))!)
     rest(5)
     safari.open(URL(string: page + "?journal")!)
-    let debut = Date(), e = safari.webViews.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "journal |")).firstMatch
+    let debut = Date()
     var venu = false
-    for k in 0..<30 where !venu {
-      rest(4)
-      venu = e.exists
-      if k == 0 || venu { shot("apres-\(Int(Date().timeIntervalSince(debut)))s") }
+    // le nouveau jeu se reconnaît à son journal, l'ancien à son bouton
+    for k in 0..<36 where !venu {
+      rest(3)
+      venu = !journal(safari).isEmpty
+      if k % 6 == 0 || venu {
+        let t = Int(Date().timeIntervalSince(debut))
+        say("\(t) s : nouveau \(venu), bouton de l'ancien \(button(safari, "Begin").exists)")
+        shot("apres-\(t)s")
+      }
     }
-    say("nouvelle version au bout de \(Int(Date().timeIntervalSince(debut))) s : \(venu)")
     XCTAssertTrue(venu, "l'ancien jeu reste affiché")
     if !venu {
       // fermer Safari et rouvrir la page suffit-il ?
       safari.terminate()
       rest(3)
       open("?journal")
-      say("après fermeture : \(e.waitForExistence(timeout: 60))")
+      say("après fermeture : nouveau \(within(60) { !self.journal(self.safari).isEmpty })")
       shot("rouvert")
     }
-    rest(30)
+    rest(20)
     shot("nouvelle")
-    if let s = try? e.snapshot() { say("journal : \(s.label.suffix(500))") }
+    say("journal : \(journal(safari).suffix(500))")
   }
 
   func testWords() throws { open("?mots"); _ = follow(fr, "fr", "?mots") }

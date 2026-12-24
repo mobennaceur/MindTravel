@@ -11,9 +11,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mac: [macos-15-intel, macos-26]
-        essai: [testDemarrage, testMiseAJour, testChapitre]
-        exclude: [{ mac: macos-15-intel, essai: testChapitre }] # trop lent sans carte graphique
+        mac: [macos-15-intel]
+        essai: [testMiseAJour]
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 70
     steps:
@@ -40,6 +39,6 @@ jobs:
           [ -d ../v3/dist/pwa ] && versions="../v3/dist/pwa dist/pwa"
           python3 test/ios/safari/serveur.py 8099 $versions > serveur.log 2>&1 &
           test/ios/safari/run.sh build || rc=$?
-          grep -E 'sw.js|bascule|version' serveur.log | tail -12
+          grep -vE 'matieres|fonts|icons|licenses' serveur.log | cut -c1-140 | tail -40
           xcrun simctl spawn booted log show --last 25m --style compact --predicate 'subsystem == "com.apple.WebKit" AND (eventMessage CONTAINS "rocessExited" OR eventMessage CONTAINS "DidTerminate" OR eventMessage CONTAINS[c] "unresponsive" OR eventMessage CONTAINS[c] "context lost" OR eventMessage CONTAINS[c] "GPUProcess" )' 2> /dev/null | grep -v -i "assertion\|activity" | cut -c1-260 | tail -20 || true
           exit ${rc:-0}

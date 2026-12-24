@@ -1,9 +1,9 @@
 /* Garde tout le jeu sur l'appareil : il s'ouvre et se joue sans connexion. La progression n'est pas ici, elle est dans le stockage du navigateur. */
 const KEY = '__KEY__',
   FILES = __FILES__,
-  // les versions 1 à 3 étaient d'autres jeux, les premières de la 4 pouvaient refuser de s'ouvrir : on les remplace sans attendre
-  ANCIEN = /^mind-travel-([123]\.|4\.0\.[0-4]-)/;
-const anciens = () => caches.keys().then((k) => k.some((x) => ANCIEN.test(x)));
+  // les versions 1 à 3 étaient d'autres jeux, les 4.0 corrigent des pannes : on les remplace sans attendre
+  ANCIEN = /^mind-travel-([123]|4\.0)\./;
+const anciens = () => caches.keys().then((k) => k.some((x) => x !== KEY && ANCIEN.test(x)));
 self.addEventListener('install', (e) =>
   e.waitUntil(
     caches
@@ -13,6 +13,16 @@ self.addEventListener('install', (e) =>
       .then((oui) => oui && self.skipWaiting()),
   ),
 );
+/* L'ancien jeu est encore à l'écran, et sa page ne sait rien du nouveau : on la recharge, en insistant.
+   Un téléphone chargé laisse parfois la première demande sans suite. */
+const remplace = async () => {
+  const vieilles = (await self.clients.matchAll({ type: 'window' })).map((c) => c.id);
+  for (const ms of [0, 1500, 3500, 7000]) {
+    await new Promise((r) => setTimeout(r, ms));
+    for (const c of await self.clients.matchAll({ type: 'window' }))
+      if (vieilles.includes(c.id)) c.navigate(c.url).catch(() => {});
+  }
+};
 self.addEventListener('activate', (e) =>
   e.waitUntil(
     anciens().then((oui) =>
@@ -22,10 +32,9 @@ self.addEventListener('activate', (e) =>
           Promise.all(k.filter((x) => x.startsWith('mind-travel-') && x !== KEY).map((x) => caches.delete(x))),
         )
         .then(() => self.clients.claim())
-        .then(() => (oui ? self.clients.matchAll({ type: 'window' }) : []))
-        .then((l) => {
+        .then(() => {
           // sans attendre : la page rechargée a besoin que cette étape soit finie pour recevoir ses fichiers
-          for (const c of l) c.navigate(c.url).catch(() => {});
+          if (oui) void remplace();
         }),
     ),
   ),
