@@ -7,15 +7,15 @@
 3. Faire défiler la liste et choisir **Sur l'écran d'accueil**, puis **Ajouter**.
 4. Ouvrir le jeu depuis son icône.
 
-iOS 16.4 ou plus récent est nécessaire. La première ouverture demande une connexion et charge 2 Mo. Ensuite, le jeu s'ouvre en avion comme dans le métro.
+iOS 16.4 ou plus récent est nécessaire. La première ouverture demande une connexion et charge 1 Mo. Ensuite, le jeu s'ouvre en avion comme dans le métro.
 
 **La partie est enregistrée sur l'appareil.** La version installée et la page dans Safari ont chacune leur sauvegarde : mieux vaut installer avant de commencer. Supprimer l'icône efface la partie.
 
-**Mise à jour.** Le jeu cherche une nouvelle version à chaque ouverture avec une connexion. Un bouton « Nouvelle version » apparaît alors en bas de l'accueil. Une icône posée avec la version 1 reçoit la version 2 de cette façon.
+**Mise à jour.** Le jeu cherche une nouvelle version à chaque ouverture avec une connexion. Un bandeau « Nouvelle version prête » apparaît alors, avec un bouton « Mettre à jour ». Une icône posée avec la version 1 ou 2 reçoit la version 3 de cette façon : sur l'accueil de l'ancienne version, toucher « Nouvelle version ».
 
 ## Sur Android ou un ordinateur
 
-Ouvrir la même adresse dans Chrome ou Edge. Un bouton « Installer le jeu » apparaît en bas de l'accueil quand le navigateur le permet. La souris remplace le doigt.
+Ouvrir la même adresse dans Chrome ou Edge. Un lien « Installer l'application » apparaît sur l'accueil quand le navigateur le permet. La souris remplace le doigt.
 
 ## Publier le site
 
@@ -57,15 +57,13 @@ npm ci
 npm run build && npm run serve        http://localhost:4173
 npm run typecheck && npm test         vérifications rapides
 pip install playwright && python3 -m playwright install chromium
-npm run e2e                           parcours complets, environ 6 minutes
+npm run e2e                           parcours complets, environ 10 minutes
 ```
 
 ## Dépannage
 
-**« Le jeu n'a pas pu démarrer ».** La raison exacte s'affiche en petit sous le message. La cause la plus fréquente est l'absence de 3D : appareil trop ancien, ou mode Isolement activé dans Réglages, Confidentialité et sécurité.
+**« Le jeu a rencontré un problème ».** La raison exacte s'affiche en petit sous le message. Toucher « Relancer ». Si cela recommence, mettre l'appareil à jour : iOS 16.4 au moins.
 
-**Aucun son.** Vérifier le bouton silence de l'iPhone, puis la roue dentée de l'accueil. Après un appel, toucher l'écran relance le son.
+**Aucun son.** Vérifier le bouton silence de l'iPhone, puis les réglages, en haut à droite de l'accueil. Après un appel, toucher l'écran relance le son.
 
-**L'image disparaît au retour d'une autre application.** Le téléphone a repris la mémoire graphique. Le jeu attend quatre secondes, puis se relance seul au même tableau.
-
-**L'icône ouvre une ancienne version.** L'ouvrir une fois avec une connexion, attendre le bouton « Nouvelle version » et le toucher.
+**L'icône ouvre une ancienne version.** L'ouvrir une fois avec une connexion, attendre le bandeau « Nouvelle version prête » et toucher « Mettre à jour ».

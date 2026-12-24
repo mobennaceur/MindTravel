@@ -9,15 +9,14 @@ export interface Settings {
 }
 export interface Save {
   v: number;
-  /** Tableaux réussis, par niveau. */ done: Record<string, number>;
-  /** Découvertes déjà montrées. */ found: string[];
-  /** Records des bacs à sable. */ best: Record<string, number>;
+  /** Manches réussies, par découverte. */ done: Record<string, number>;
+  /** Découvertes acquises. */ found: string[];
 }
-const KEY = 'mindtravel.v2',
+const KEY = 'mindtravel.v3',
   KS = 'mindtravel.settings',
   nav = typeof navigator === 'undefined' ? 'fr' : navigator.language;
 export const DEFAULTS: Settings = { lang: /^(fr|ar|es|it|pt)/i.test(nav) ? 'fr' : 'en', music: 0.7, sfx: 0.8 };
-export const blank = (): Save => ({ v: 2, done: {}, found: [], best: {} });
+export const blank = (): Save => ({ v: 3, done: {}, found: [] });
 
 const read = <T>(k: string): T | null => {
   try {
@@ -45,10 +44,9 @@ export function sane(s: unknown): Save {
         ),
       );
   return {
-    v: 2,
+    v: 3,
     done: num(o.done),
     found: Array.isArray(o.found) ? o.found.filter((x) => typeof x === 'string') : [],
-    best: num(o.best),
   };
 }
 const pickSettings = (s: Partial<Settings> | null): Settings => ({

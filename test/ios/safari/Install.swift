@@ -67,8 +67,11 @@ final class Install: XCTestCase {
     return goal.exists
   }
   func closeTip() {
+    // l'astuce de Safari qui couvre parfois la page ; la refermer n'est pas l'objet de l'essai, donc un échec ici ne compte pas
     let x = safari.buttons["xmark.circle.fill"].firstMatch
-    if x.waitForExistence(timeout: 3), x.isHittable { x.tap(); rest(1) }
+    guard x.waitForExistence(timeout: 3), let f = place(x) else { return }
+    safari.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: f.midX, dy: f.midY)).tap()
+    rest(1)
   }
   func open(_ query: String) { safari.launch(); safari.open(URL(string: page + query)!) }
   func openIcon() -> Bool {
@@ -94,7 +97,7 @@ final class Install: XCTestCase {
       c.draw(img, in: CGRect(x: 0, y: 0, width: w, height: h))
       return true
     }
-    let bare = (0..<w).filter { x in zip([51, 32, 79], 0..<3).allSatisfy { abs(Int(px[(y * w + x) * 4 + $1]) - $0) < 16 } }.count
+    let bare = (0..<w).filter { x in zip([15, 34, 48], 0..<3).allSatisfy { abs(Int(px[(y * w + x) * 4 + $1]) - $0) < 16 } }.count
     say("bas de l'écran : \(bare) points sur \(w) sans décor")
     return drawn && bare < w / 2
   }
@@ -186,10 +189,10 @@ final class Install: XCTestCase {
 
   // MARK: essais
 
-  /// Touche la première pièce de la boîte, jusqu'à ce que le premier niveau donne sa consigne.
+  /// Touche le grand bouton de l'accueil, jusqu'à ce que la première expérience donne sa consigne.
   func play(_ tip: String) -> Bool {
     for _ in 0..<4 {
-      web.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.83)).tap()
+      touch(web, button(web, "Commencer"), 20)
       if text(web, tip).waitForExistence(timeout: 60) { return true }
     }
     return false
@@ -211,18 +214,18 @@ final class Install: XCTestCase {
     shot("installe")
     XCTAssertFalse(button(web, en.install).exists, "la version installée propose encore de s'installer")
     say("ouvert depuis son icône, page \(web.webViews.firstMatch.frame), écran \(web.frame)")
-    XCTAssertTrue(fillsScreen(), "le jeu s'arrête avant le bas de l'écran")
-
     XCTAssertTrue(reach(web, "Settings", button(web, "Français")), "les réglages ne s'ouvrent pas")
     XCTAssertTrue(reach(web, "Français", button(web, "Fermer")), "la langue ne change pas")
     rest(1)
     shot("reglages")
     touch(web, button(web, "Fermer"))
     rest(2)
-    XCTAssertTrue(play("Glisse la pierre"), "toucher la boîte ne lance pas le jeu")
+    XCTAssertTrue(play("Mouille le sable"), "toucher « Commencer » ne lance pas le jeu")
     rest(2)
     shot("jeu")
-    say("un doigt sur la boîte, et le premier niveau commence")
+    // ici le bas de l'écran est de sable : la couleur nue de la page y trahirait une bande vide
+    XCTAssertTrue(fillsScreen(), "le jeu s'arrête avant le bas de l'écran")
+    say("un doigt sur « Commencer », et la première expérience est là")
     rest(25) // le temps que la copie hors ligne soit complète
 
     // fermer, rouvrir
@@ -241,7 +244,7 @@ final class Install: XCTestCase {
     XCTAssertTrue(button(web, "Réglages").waitForExistence(timeout: 120), "le jeu ne s'ouvre pas sans réseau")
     rest(2)
     shot("sans-reseau")
-    XCTAssertTrue(play("Glisse la pierre"), "le jeu ne se lance pas sans réseau")
+    XCTAssertTrue(play("Mouille le sable"), "le jeu ne se lance pas sans réseau")
     rest(2)
     shot("sans-reseau-partie")
     say("sans réseau, le jeu s'ouvre et se joue")

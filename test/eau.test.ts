@@ -1,7 +1,7 @@
 /* L'eau du Nil obéit à la terre : elle suit ce qui est creusé, ne traverse rien, ne disparaît pas. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { Eau, GH, GW, Terre } from '../src/worlds/egypt/eau.ts';
+import { Eau, GH, GW, Terre } from '../src/experiences/egypte/eau.ts';
 
 /** Verse n billes en haut à x, puis laisse couler. */
 function pour(t: Terre, x: number, n: number, s: number, y = GH - 0.6) {

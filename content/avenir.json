@@ -1,0 +1,510 @@
+[
+ {
+  "id": "argile",
+  "civ": "mesopotamie",
+  "domaine": "ecrire",
+  "annee": -3300,
+  "date": {
+   "fr": "vers 3300 av. J.-C.",
+   "en": "about 3300 BC"
+  },
+  "titre": {
+   "fr": "Écrire dans l’argile",
+   "en": "Writing in clay"
+  },
+  "gens": [],
+  "usage": "ecrire"
+ },
+ {
+  "id": "soixante",
+  "civ": "mesopotamie",
+  "domaine": "mesurer",
+  "annee": -1800,
+  "date": {
+   "fr": "vers 1800 av. J.-C.",
+   "en": "about 1800 BC"
+  },
+  "titre": {
+   "fr": "Compter en base soixante",
+   "en": "Counting in sixties"
+  },
+  "gens": [],
+  "usage": "mesurer"
+ },
+ {
+  "id": "alphabet",
+  "civ": "carthage",
+  "domaine": "ecrire",
+  "annee": -1000,
+  "date": {
+   "fr": "vers 1000 av. J.-C.",
+   "en": "about 1000 BC"
+  },
+  "titre": {
+   "fr": "Vingt-deux lettres pour commercer",
+   "en": "Twenty-two letters for trade"
+  },
+  "gens": [],
+  "usage": "ecrire"
+ },
+ {
+  "id": "galere",
+  "civ": "carthage",
+  "domaine": "naviguer",
+  "annee": -250,
+  "date": {
+   "fr": "IIIe siècle av. J.-C.",
+   "en": "3rd century BC"
+  },
+  "titre": {
+   "fr": "Le navire en pièces numérotées",
+   "en": "The ship with marked timbers"
+  },
+  "gens": [],
+  "usage": "orienter"
+ },
+ {
+  "id": "port",
+  "civ": "carthage",
+  "domaine": "naviguer",
+  "annee": -150,
+  "date": {
+   "fr": "IIe siècle av. J.-C.",
+   "en": "2nd century BC"
+  },
+  "titre": {
+   "fr": "Le port circulaire de Carthage",
+   "en": "The circular harbour of Carthage"
+  },
+  "gens": [],
+  "usage": null
+ },
+ {
+  "id": "voie",
+  "civ": "perse",
+  "domaine": "echanger",
+  "annee": -500,
+  "date": {
+   "fr": "vers 500 av. J.-C.",
+   "en": "about 500 BC"
+  },
+  "titre": {
+   "fr": "Les relais de la Voie royale",
+   "en": "Relays on the Royal Road"
+  },
+  "gens": [
+   "darius"
+  ],
+  "usage": null
+ },
+ {
+  "id": "qanat",
+  "civ": "perse",
+  "domaine": "eau",
+  "annee": -700,
+  "date": {
+   "fr": "Ier millénaire av. J.-C., origine débattue",
+   "en": "1st millennium BC, origin debated"
+  },
+  "titre": {
+   "fr": "Le qanat, rivière souterraine",
+   "en": "The qanat, an underground river"
+  },
+  "gens": [],
+  "usage": "eau"
+ },
+ {
+  "id": "papier",
+  "civ": "chine",
+  "domaine": "ecrire",
+  "annee": 105,
+  "date": {
+   "fr": "Ier et IIe siècles",
+   "en": "1st and 2nd centuries"
+  },
+  "titre": {
+   "fr": "Le papier",
+   "en": "Paper"
+  },
+  "gens": [
+   "cailun"
+  ],
+  "usage": "ecrire"
+ },
+ {
+  "id": "impression",
+  "civ": "chine",
+  "domaine": "ecrire",
+  "annee": 868,
+  "date": {
+   "fr": "avant 868",
+   "en": "before 868"
+  },
+  "titre": {
+   "fr": "Imprimer avec le bois",
+   "en": "Printing from wood"
+  },
+  "gens": [],
+  "usage": "ecrire"
+ },
+ {
+  "id": "boussole",
+  "civ": "chine",
+  "domaine": "naviguer",
+  "annee": 1100,
+  "date": {
+   "fr": "XIe et XIIe siècles",
+   "en": "11th and 12th centuries"
+  },
+  "titre": {
+   "fr": "L’aiguille qui montre le sud",
+   "en": "The south-pointing needle"
+  },
+  "gens": [],
+  "usage": "orienter"
+ },
+ {
+  "id": "zero",
+  "civ": "inde",
+  "domaine": "mesurer",
+  "annee": 628,
+  "date": {
+   "fr": "628",
+   "en": "628"
+  },
+  "titre": {
+   "fr": "Le zéro devient un nombre",
+   "en": "Zero becomes a number"
+  },
+  "gens": [
+   "brahmagupta"
+  ],
+  "usage": "mesurer"
+ },
+ {
+  "id": "algebre",
+  "civ": "arabe",
+  "domaine": "mesurer",
+  "annee": 820,
+  "date": {
+   "fr": "vers 820",
+   "en": "about 820"
+  },
+  "titre": {
+   "fr": "L’équilibre d’une équation",
+   "en": "The balance of an equation"
+  },
+  "gens": [
+   "khwarizmi"
+  ],
+  "usage": "mesurer"
+ },
+ {
+  "id": "optique",
+  "civ": "arabe",
+  "domaine": "penser",
+  "annee": 1020,
+  "date": {
+   "fr": "vers 1020",
+   "en": "about 1020"
+  },
+  "titre": {
+   "fr": "La lumière dans la chambre noire",
+   "en": "Light in the dark chamber"
+  },
+  "gens": [
+   "haytham"
+  ],
+  "usage": null
+ },
+ {
+  "id": "astrolabe",
+  "civ": "arabe",
+  "domaine": "ciel",
+  "annee": 900,
+  "date": {
+   "fr": "IXe et Xe siècles, d’origine grecque",
+   "en": "9th and 10th centuries, of Greek origin"
+  },
+  "titre": {
+   "fr": "L’astrolabe",
+   "en": "The astrolabe"
+  },
+  "gens": [],
+  "usage": "orienter"
+ },
+ {
+  "id": "canon",
+  "civ": "arabe",
+  "domaine": "soigner",
+  "annee": 1025,
+  "date": {
+   "fr": "vers 1025",
+   "en": "about 1025"
+  },
+  "titre": {
+   "fr": "Le Canon de la médecine",
+   "en": "The Canon of Medicine"
+  },
+  "gens": [
+   "sina"
+  ],
+  "usage": null
+ },
+ {
+  "id": "chirurgie",
+  "civ": "andalus",
+  "domaine": "soigner",
+  "annee": 1000,
+  "date": {
+   "fr": "vers 1000",
+   "en": "about 1000"
+  },
+  "titre": {
+   "fr": "Les instruments du chirurgien",
+   "en": "The surgeon’s instruments"
+  },
+  "gens": [
+   "zahrawi"
+  ],
+  "usage": "soigner"
+ },
+ {
+  "id": "alhambra",
+  "civ": "andalus",
+  "domaine": "eau",
+  "annee": 1350,
+  "date": {
+   "fr": "XIIIe et XIVe siècles",
+   "en": "13th and 14th centuries"
+  },
+  "titre": {
+   "fr": "L’eau de l’Alhambra",
+   "en": "The waters of the Alhambra"
+  },
+  "gens": [],
+  "usage": "eau"
+ },
+ {
+  "id": "piri",
+  "civ": "ottoman",
+  "domaine": "naviguer",
+  "annee": 1513,
+  "date": {
+   "fr": "1513",
+   "en": "1513"
+  },
+  "titre": {
+   "fr": "La carte de Piri Reis",
+   "en": "The map of Piri Reis"
+  },
+  "gens": [
+   "piri"
+  ],
+  "usage": "orienter"
+ },
+ {
+  "id": "sinan",
+  "civ": "ottoman",
+  "domaine": "batir",
+  "annee": 1557,
+  "date": {
+   "fr": "1557",
+   "en": "1557"
+  },
+  "titre": {
+   "fr": "La coupole de Soliman",
+   "en": "Süleyman’s dome"
+  },
+  "gens": [
+   "sinan"
+  ],
+  "usage": "batir"
+ },
+ {
+  "id": "gutenberg",
+  "civ": "europe",
+  "domaine": "ecrire",
+  "annee": 1450,
+  "date": {
+   "fr": "vers 1450",
+   "en": "about 1450"
+  },
+  "titre": {
+   "fr": "Les lettres de plomb",
+   "en": "Letters of lead"
+  },
+  "gens": [
+   "gutenberg"
+  ],
+  "usage": "ecrire"
+ },
+ {
+  "id": "oceans",
+  "civ": "europe",
+  "domaine": "echanger",
+  "annee": 1492,
+  "date": {
+   "fr": "après 1492",
+   "en": "after 1492"
+  },
+  "titre": {
+   "fr": "Deux mondes face à face : échanges, conquêtes, ravages",
+   "en": "Two worlds meet: exchange, conquest, devastation"
+  },
+  "gens": [],
+  "usage": null
+ },
+ {
+  "id": "galilee",
+  "civ": "europe",
+  "domaine": "ciel",
+  "annee": 1610,
+  "date": {
+   "fr": "1610",
+   "en": "1610"
+  },
+  "titre": {
+   "fr": "Les lunes de Jupiter",
+   "en": "The moons of Jupiter"
+  },
+  "gens": [
+   "galilee"
+  ],
+  "usage": "mesurer"
+ },
+ {
+  "id": "zimbabwe",
+  "civ": "afrique",
+  "domaine": "batir",
+  "annee": 1200,
+  "date": {
+   "fr": "XIe au XVe siècle",
+   "en": "11th to 15th centuries"
+  },
+  "titre": {
+   "fr": "Les murs de Grand Zimbabwe",
+   "en": "The walls of Great Zimbabwe"
+  },
+  "gens": [],
+  "usage": "batir"
+ },
+ {
+  "id": "tombouctou",
+  "civ": "afrique",
+  "domaine": "ecrire",
+  "annee": 1500,
+  "date": {
+   "fr": "XVe et XVIe siècles",
+   "en": "15th and 16th centuries"
+  },
+  "titre": {
+   "fr": "Les manuscrits de Tombouctou",
+   "en": "The manuscripts of Timbuktu"
+  },
+  "gens": [],
+  "usage": null
+ },
+ {
+  "id": "maya",
+  "civ": "ameriques",
+  "domaine": "mesurer",
+  "annee": 350,
+  "date": {
+   "fr": "IVe siècle",
+   "en": "4th century"
+  },
+  "titre": {
+   "fr": "Le zéro des Mayas",
+   "en": "The Maya zero"
+  },
+  "gens": [],
+  "usage": "mesurer"
+ },
+ {
+  "id": "quipu",
+  "civ": "ameriques",
+  "domaine": "ecrire",
+  "annee": 1450,
+  "date": {
+   "fr": "XVe siècle",
+   "en": "15th century"
+  },
+  "titre": {
+   "fr": "Des nombres dans des nœuds",
+   "en": "Numbers in knots"
+  },
+  "gens": [],
+  "usage": "ecrire"
+ },
+ {
+  "id": "pagode",
+  "civ": "japon",
+  "domaine": "batir",
+  "annee": 700,
+  "date": {
+   "fr": "VIIe et VIIIe siècles",
+   "en": "7th and 8th centuries"
+  },
+  "titre": {
+   "fr": "La pagode qui oscille",
+   "en": "The pagoda that sways"
+  },
+  "gens": [],
+  "usage": "batir"
+ },
+ {
+  "id": "vapeur",
+  "civ": "moderne",
+  "domaine": "echanger",
+  "annee": 1769,
+  "date": {
+   "fr": "1769",
+   "en": "1769"
+  },
+  "titre": {
+   "fr": "La vapeur domptée",
+   "en": "Steam under control"
+  },
+  "gens": [
+   "watt"
+  ],
+  "usage": null
+ },
+ {
+  "id": "radium",
+  "civ": "moderne",
+  "domaine": "penser",
+  "annee": 1898,
+  "date": {
+   "fr": "1898",
+   "en": "1898"
+  },
+  "titre": {
+   "fr": "La lumière du radium",
+   "en": "The glow of radium"
+  },
+  "gens": [
+   "curie"
+  ],
+  "usage": null
+ },
+ {
+  "id": "penicilline",
+  "civ": "moderne",
+  "domaine": "soigner",
+  "annee": 1928,
+  "date": {
+   "fr": "1928",
+   "en": "1928"
+  },
+  "titre": {
+   "fr": "La moisissure qui soigne",
+   "en": "The mould that heals"
+  },
+  "gens": [
+   "fleming"
+  ],
+  "usage": "soigner"
+ }
+]

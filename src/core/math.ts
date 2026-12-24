@@ -14,16 +14,8 @@ export const wrapPi = (a: number) => {
   a = (a + Math.PI) % TAU;
   return (a < 0 ? a + TAU : a) - Math.PI;
 };
-export const dampAngle = (a: number, b: number, k: number, dt: number) => a + wrapPi(b - a) * (1 - Math.exp(-k * dt));
 export const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
-export const easeOut = (t: number) => 1 - (1 - t) ** 3;
-/** Rebond léger, pour ce qui répond au doigt. */
-export const easeBack = (t: number) => {
-  const c = 1.70158;
-  return 1 + (c + 1) * (t - 1) ** 3 + c * (t - 1) ** 2;
-};
-
-/** Hasard reproductible : le monde est identique à chaque lancement, ce qui permet de précalculer son éclairage. */
+/** Hasard reproductible : le décor est identique à chaque lancement. */
 export function rng(seed: number) {
   let s = seed >>> 0 || 1;
   const next = () => {
@@ -41,7 +33,6 @@ export function rng(seed: number) {
     gauss: () => (next() + next() + next() + next() - 2) * 0.9,
   });
 }
-export type Rng = ReturnType<typeof rng>;
 
 /* Bruit de valeur lissé, 2D. */
 const hash = (x: number, y: number) => {
@@ -68,30 +59,4 @@ export function fbm(x: number, y: number, oct = 4) {
     f *= 2.03;
   }
   return s;
-}
-
-/** Interpolation périodique douce d'une table de clés [phase, valeur] sur [0, 1[. */
-export function cyclic(keys: readonly (readonly [number, number])[]) {
-  const n = keys.length;
-  return (p: number) => {
-    p -= Math.floor(p);
-    let i = n - 1;
-    for (let k = 0; k < n; k++) if (keys[k]![0] <= p) i = k;
-    if (p < keys[0]![0]) i = n - 1;
-    const at = (k: number) => {
-      const w = Math.floor(k / n);
-      return [keys[k - w * n]![0] + w, keys[k - w * n]![1]] as const;
-    };
-    const q = p < keys[0]![0] ? p + 1 : p,
-      [x0, y0] = at(i - 1),
-      [x1, y1] = at(i),
-      [x2, y2] = at(i + 1),
-      [x3, y3] = at(i + 2);
-    const t = (q - x1) / (x2 - x1),
-      m1 = ((y2 - y0) / (x2 - x0)) * (x2 - x1),
-      m2 = ((y3 - y1) / (x3 - x1)) * (x2 - x1),
-      t2 = t * t,
-      t3 = t2 * t;
-    return (2 * t3 - 3 * t2 + 1) * y1 + (t3 - 2 * t2 + t) * m1 + (-2 * t3 + 3 * t2) * y2 + (t3 - t2) * m2;
-  };
 }

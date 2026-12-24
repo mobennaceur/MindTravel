@@ -1,84 +1,118 @@
-"""Images de présentation, prises dans le jeu : docs/images/apercu.webp (README) et static/icons/apercu.jpg (aperçu d'un lien partagé).
-python3 test/e2e/apercu.py"""
+"""Images de présentation, prises dans le vrai jeu. Usage : python3 test/e2e/apercu.py  (après npm run build)"""
 
-import os, sys
+import json, os
+from PIL import Image
+from kit import ROOT, Game, browser, serve, sync_playwright
+from joueur import copie, finis, geste
 
-import cv2
-import numpy as np
-
-sys.path.insert(0, os.path.dirname(__file__))
-from kit import *
-from parcours import partie, TOUT
-from solutions import *
-
-OUT = '/tmp/apercu'
+OUT = os.environ.get('MT_OUT', '/tmp/mt')
 os.makedirs(OUT, exist_ok=True)
-with sync_playwright() as p:
-    s = serve()
-    b = browser(p)
-    U = 'http://127.0.0.1:%d/' % s.server_port
-    g = Game(b, U, dpr=2, out=OUT, init=partie({'levier': 3, 'signes': 3}))
-    L = []
 
-    def add(n):
-        L.append(cv2.imread(g.shot(n)))
 
+def pose(g):
+    g.js('document.getAnimations().forEach((a) => a.effect.getComputedTiming().endTime < 1e9 && a.finish()); void 0;')
+
+
+def prises(b, U):
+    g = Game(b, U, dpr=2, out=OUT)
+    vues = {}
+
+    def photo(n):
+        pose(g)
+        vues[n] = Image.open(g.shot('apercu-' + n)).convert('RGB')
+
+    photo('titre')
+    g.js('MT.V.atlas(); void 0;')
     g.run(1.2)
-    add('boite')
-    g.play('levier', 0)
-    consigne(g, 'l1_glisse')
-    g.drag(PIERRE, (2.6, 0.4, 0.8))
+    photo('atlas')
+    g.play('traineau', 1)
+    x, y = g.px((60, 210))
+    g.p.mouse.move(x, y)
+    g.p.mouse.down()
+    g.run(1.2)
+    photo('traineau')
+    g.p.mouse.up()
+    g.play('cartouche', 1)
+    g.run(3)
+    photo('cartouche')
+    g.play('canaux', 1)
+    for _ in range(2):
+        m = geste(g)
+        copie(g, m) if m else g.run(1)
+        g.run(1.6)
+    photo('canaux')
+    g.play('caverne', 1)
+    copie(g, geste(g))
+    g.run(2.6)
+    copie(g, geste(g))
+    g.run(0.2)
+    photo('caverne')
+    g.play('anticythere', 2)
+    for _ in range(3):
+        copie(g, geste(g))
+        g.run(0.4)
+    m = geste(g)
+    P = m['p']
+    g.p.mouse.move(P[0]['x'], P[0]['y'])
+    g.p.mouse.down()
+    for q in P[:14]:
+        g.p.mouse.move(q['x'], q['y'])
+        g.run(0.03)
+    photo('anticythere')
+    g.p.mouse.up()
+    g.play('eratosthene', 1)
+    copie(g, geste(g))
     g.run(0.3)
-    x, y = g.px(PASSAGER)
-    g.drag(PASSAGER, {'x': x, 'y': y + 160}, hold=0.75, up=False)
-    g.run(0.22)
-    add('levier')
-    g.lift()
-    g.play('signes', 0)
-    g.until("MT.dir.stage.sign.id==='kh'&&!!MT.dir.stage.found", 20)
-    ombre(g, 'kh')
-    g.until("MT.dir.stage.sign.id==='ou'&&!!MT.dir.stage.found", 20)
-    g.run(0.8)
-    tourner(g, 1.9, 0.2)
-    g.run(0.1)
-    add('signes')
-    g.play('nil', 1)
-    g.until('!!MT.dir.stage.demo', 25)
-    g.run(1)
-    g.drag(G(1, 13.4), G(1, 9), G(0.7, 5.6), G(-0.4, 4.6), G(-1.4, 3), steps=12)
-    g.run(3.4)
-    add('nil')
-    g.play('marche', 2)
-    consigne(g, 'l4_voleur')
-    g.until('MT.dir.stage.thief.root.visible&&MT.dir.stage.thief.root.scale.y>1.3', 12, 0.03)
-    g.tap('s.thief.root.position.clone().add({x:0,y:1.3,z:.6})', after=0.2)
-    add('marche')
-    g.play('pyramide', 0)
-    consigne(g, 'l5_empile')
-    g.run(1)
-    for i, y in ((1, 1.2), (3, 2.4), (2, 3.5)):
-        g.drag(bloc(i), (0.05, y, 0.8))
-        g.run(0.9)
-    g.drag(bloc(0), (0.05, 6.2, 0.8), up=False)
-    g.run(0.1)
-    add('pyramide')
-    h, w = 780, 360
-    pad, r = 34, 40
-    W = pad + len(L) * (w + pad)
-    im = np.full((h + 2 * pad, W, 3), (0x4F, 0x20, 0x33), np.uint8)
-    m = np.zeros((h, w), np.uint8)
-    cv2.rectangle(m, (r, 0), (w - r, h), 255, -1)
-    cv2.rectangle(m, (0, r), (w, h - r), 255, -1)
-    for q in ((r, r), (w - r - 1, r), (r, h - r - 1), (w - r - 1, h - r - 1)):
-        cv2.circle(m, q, r, 255, -1, cv2.LINE_AA)
-    a = m[..., None].astype(np.float32) / 255
-    for i, x in enumerate(L):
-        x = cv2.resize(x, (w, h), interpolation=cv2.INTER_AREA)
-        z = im[pad : pad + h, pad + i * (w + pad) : pad + i * (w + pad) + w]
-        z[:] = (x * a + z * (1 - a)).astype(np.uint8)
-    cv2.imwrite(os.path.join(ROOT, 'docs/images/apercu.webp'), im, [cv2.IMWRITE_WEBP_QUALITY, 82])
-    q = Game(b, U, w=1200, h=630, out=OUT, touch=False, init=partie(TOUT).replace('"best": {}', '"best": {"fete": 1}').replace('\\"best\\": {}', '\\"best\\": {\\"fete\\": 1}'))
-    q.js("document.querySelector('#ui').style.visibility = 'hidden'; void 0;")
-    q.run(2)
-    cv2.imwrite(os.path.join(ROOT, 'static/icons/apercu.jpg'), cv2.imread(q.shot('lien')), [cv2.IMWRITE_JPEG_QUALITY, 84])
-    b.close()
+    photo('eratosthene')
+    g.play('aqueduc', 2)
+    while not g.js('MT.moteur.scene.pause'):
+        m = geste(g)
+        copie(g, m) if m else g.run(0.3)
+    g.run(0.3)
+    photo('aqueduc')
+    g.play('voute', 1)
+    while g.js("MT.moteur.scene.phase !== 'essai'"):
+        copie(g, geste(g))
+    g.run(2.9)
+    photo('voute')
+    g.play('fontaines', 2)
+    for _ in range(3):
+        copie(g, geste(g))
+        g.run(1)
+    photo('fontaines')
+    g.js("MT.save.value = { v: 3, done: {}, found: %s }; MT.V.musee(); void 0;" % json.dumps([d['id'] for d in json.load(open(os.path.join(ROOT, 'content/decouvertes.json'), encoding='utf-8'))][:8]))
+    g.run(1.2)
+    photo('musee')
+    assert not g.errors, g.errors
+    g.ctx.close()
+    return vues
+
+
+def planche(l, w, bord, fond, par):
+    I = [i.resize((w, round(i.height * w / i.width)), Image.LANCZOS) for i in l]
+    h, n = I[0].height, -(-len(I) // par)
+    P = Image.new('RGB', (par * w + (par + 1) * bord, n * h + (n + 1) * bord), fond)
+    for k, i in enumerate(I):
+        P.paste(i, (bord + (k % par) * (w + bord), bord + (k // par) * (h + bord)))
+    return P
+
+
+if __name__ == '__main__':
+    with sync_playwright() as p:
+        s = serve()
+        b = browser(p)
+        v = prises(b, 'http://127.0.0.1:%d/' % s.server_port)
+        # lien partagé : quatre écrans côte à côte, au format des messageries
+        l = [v[n] for n in ('titre', 'caverne', 'voute', 'anticythere')]
+        A = Image.new('RGB', (1200, 630), '#0f2230')
+        for k, i in enumerate(l):
+            j = i.resize((290, round(i.height * 290 / i.width)), Image.LANCZOS)
+            y = min(j.height - 610, 26) if k else 0
+            A.paste(j.crop((0, y, 290, y + 610)), (8 + k * 298, 10))
+        A.save(os.path.join(ROOT, 'static/icons/apercu.jpg'), quality=86)
+        noms = ('titre', 'atlas', 'traineau', 'cartouche', 'canaux', 'eratosthene', 'caverne', 'anticythere', 'aqueduc', 'voute')
+        planche([v[n] for n in noms], 300, 10, '#0f2230', 5).save(os.path.join(ROOT, 'docs/images/apercu.webp'), quality=84)
+        envoi = os.environ.get('MT_ENVOI')
+        if envoi:
+            planche([v[n] for n in ('titre', 'atlas', 'traineau', 'cartouche', 'canaux', 'eratosthene', 'caverne', 'anticythere', 'aqueduc', 'voute', 'fontaines', 'musee')], 420, 14, '#0f2230', 4).save(envoi)
+        b.close()

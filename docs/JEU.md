@@ -1,41 +1,61 @@
 # Le jeu
 
-## Le principe
+## La vision
 
-Le joueur touche, quelque chose de drôle arrive, il recommence, il comprend. L'explication vient après, en une phrase.
+Voyager dans l'histoire de l'humanité, découvrir ses plus grandes réalisations et apprendre en jouant. Le public : adolescents, étudiants, adultes, curieux d'histoire. Le joueur n'est jamais en classe.
 
-Ces règles s'appliquent à tout ajout :
+Règles pour tout ajout :
 
-1. **Une idée par niveau**, celle que l'on veut faire découvrir. La mécanique et la découverte sont la même chose : on ne raconte pas le levier, on tire dessus.
-2. **Compris sans lire.** Une main montre le geste après une seconde et demie d'hésitation, puis à chaque fois que le joueur s'arrête. Le bouton « main » la rappelle. Elle montre toujours ce qui manque à cet instant, jamais un geste déjà fait : quelqu'un qui la copie sans rien comprendre finit le jeu.
-3. **Une consigne à la fois, cinq mots au plus.** `npm run content` refuse une consigne plus longue.
-4. **Rater est le meilleur gag du niveau.** Grelot s'envole, le crocodile vide le canal et rote, la tour s'écroule. Le tableau continue, sans écran d'échec ni étoile perdue.
-5. **Tout ce qui se touche répond** : par le son, par la forme, par une mimique.
-6. **Rien n'est présenté comme vrai sans source.** Une fantaisie est marquée « Inventé pour jouer ».
+1. **La découverte est l'expérience.** On ne raconte pas la poussée d'un arc : on oublie un contrefort et le pilier s'écarte.
+2. **Compris sans lire.** À la première manche, un cercle de lumière refait le geste utile et porte l'objet à sa place. Ensuite, chercher fait partie du plaisir : la solution ne se montre que si on la demande, et le bouton d'aide se signale après onze secondes d'hésitation.
+3. **Une consigne à la fois, six mots au plus.** `npm run content` refuse une consigne plus longue.
+4. **Aucune façon de jouer répétée** d'une expérience à l'autre.
+5. **Se tromper se voit et ne coûte rien.** L'arc tombe, l'eau déborde, la nuit arrive ; la manche reprend.
+6. **Rien n'est présenté comme vrai sans source.** La part inventée est dite dans chaque fiche.
+
+## Les neuf expériences
+
+| Découverte | Ce que fait le joueur | Ce qu'il comprend |
+|---|---|---|
+| Le colosse sur le sable | doser l'eau devant un traîneau en marche, avant la nuit | un sable juste humide porte, trop mouillé il colle |
+| Les noms des rois | rendre un son à chaque signe, d'un nom connu à un nom inconnu | comment Champollion a vérifié ses hypothèses |
+| Le partage de la crue | creuser des canaux où l'eau coule vraiment | l'eau suit la pente, le sable la perd |
+| La taille de la Terre | tourner la Terre, la courber, reporter un angle | une ombre et une distance suffisent |
+| La caverne | tourner un objet qui cache plusieurs ombres | une image ne dit pas tout de la chose |
+| Le ciel dans une boîte | choisir des roues dentées et tourner la manivelle | le nombre de dents fixe la vitesse |
+| La pente juste | régler la hauteur des piliers d'un aqueduc | une pente douce et continue, sans pompe |
+| L'arc sans mortier | poser les pierres, retirer le bois, regarder passer la charrette | les pierres se serrent, les piliers résistent |
+| L'eau à portée de cruche | placer peu de fontaines pour toute une ville | un service se pense à la distance d'une marche |
+
+S'y ajoute **Le fil du temps**, au musée : remettre ses propres découvertes dans l'ordre. C'est le rappel des connaissances, sans question ni note.
 
 ## Direction artistique
 
-Un petit théâtre de jouets en bois peint. L'idée vient des maquettes que des Égyptiens emportaient dans leur tombe ; le jeu le révèle à la fin. Chaque civilisation à venir aurait les jouets de son pays.
+**La lumière voyage.** Chaque monde a son heure et sa matière ; le jeu passe de l'un à l'autre comme on traverse une journée.
 
-- **Matière** : bois tourné, planches découpées, tranche claire, léger vernis. Les nuages et les blocs pendent à des ficelles, les vagues sont des planches qui coulissent, les consignes des pancartes suspendues.
-- **Palette** : turquoise, lapis, corail, soleil, malachite, plâtre. Le noir n'existe pas, il est prune. Les couleurs sont dans `src/toy/paint.ts` et `src/ui/styles.css`.
-- **Troupe** : Grelot le culbuto, qui se relève toujours ; un hippopotame de faïence bleue ; une oie sans gêne ; un babouin gardien ; des pierres qui dorment et qui ricanent.
-- **Mouvement** : tout s'écrase et s'étire, tout tient sur des ressorts. Les scènes changent par un volet rond de dessin animé.
-- **Son** : bruits de bois, de grelot et de bouche, un air par lieu qui s'étoffe à mesure que l'on réussit. Tout est produit par le code.
-- **Lettres** : Grandstander pour l'interface, Bagel Fat One découpée dans le bois pour le titre.
+- **Égypte**, l'aube : ocre, rose, turquoise du fleuve.
+- **Grèce**, la nuit bleue : Égée, marbre, or des lampes.
+- **Rome**, le soir : terre cuite, travertin, pins noirs.
+- **Interface** : encre `#0f2230`, parchemin `#f4ecdd`, une seule lumière dorée `#e0ab5b`. Les boutons sont discrets, les textes longs vivent dans les fiches.
+- **Lettres** : Marcellus, tirée des inscriptions romaines, pour les titres ; Instrument Sans pour le texte.
+- **Dessin** : silhouettes simples, dégradés, grain fin. Tout est peint par le code (`src/art`), sans image importée.
+- **Mouvement** : le regard avance dans l'image qui s'en va, puis recule à l'arrivée dans un monde. Le paysage répond au doigt : l'eau fait des cercles, le ciel lâche des oiseaux ou une étoile.
+- **Son** : une corde pincée lente dont l'échelle change avec le monde, des bruits d'eau, de sable et de pierre. Ces musiques sont des compositions libres.
 
-## Les niveaux
+## Explorer
 
-| Niveau | Le geste | L'erreur amusante | La découverte |
-|---|---|---|---|
-| Le bloc impossible | glisser la pierre, tirer Grelot vers le bas | trop loin, la planche plie et catapulte Grelot | près de la charge on est fort, loin on envoie haut |
-| Les hiéroglyphes mystérieux | tourner un jouet jusqu'à ce que son ombre remplisse le mur | les signes s'enfuient et crient leur son | un dessin peut noter un son |
-| Le Nil et ses secrets | creuser du doigt | le sable et le crocodile boivent l'eau | la terre noire garde l'eau, le sable la perd |
-| Le marché antique | donner à chacun ce qui lui manque, d'après ses mimes | grimace, objet rendu | échanger sans monnaie |
-| Le défi des bâtisseurs | empiler, couvrir, assembler | la tour tombe, la pointe glisse en toboggan | large en bas, chaque rang dépasse un peu le précédent |
+- **Lieux** : la carte, trois mondes ouverts reliés par une route, treize en préparation.
+- **Époques, Savoirs, Inventions, Personnes** : les mêmes points, rangés autrement.
+- **Fils** : un savoir suivi d'une civilisation à l'autre. « Suivre ce fil » enchaîne ses expériences : l'eau va du Nil à Pompéi.
+- **Musée** : les objets gagnés, leur fiche, les liens entre deux découvertes.
 
-Chaque niveau a trois tableaux : comprendre, compliquer, conclure. Un joueur qui sait finit le tout en moins de quatre minutes ; une première partie demande bien plus. La partie est enregistrée à chaque tableau.
+Ni points, ni monnaie, ni énergie, ni publicité. Tout est ouvert dès le départ : « Commencer » propose seulement un ordre.
 
-## Progression
+## Ordre conseillé pour la suite
 
-La boîte s'ouvre pièce par pièce, de bas en haut. Une natte claire qui remue : à toi de jouer. Une pièce ouverte : la découverte, le bac à sable et le niveau restent disponibles. Tout fini : la pointe dorée tombe du ciel. Ni points, ni monnaie, ni énergie, ni publicité.
+1. **Carthage et Phénicie** : l'alphabet (partir des hiéroglyphes déjà joués), le navire aux pièces marquées, le port circulaire.
+2. **Perse** : le qanat, dans la suite des canaux et de l'aqueduc ; les relais de la Voie royale.
+3. **Chine** : papier, impression, boussole, avec leurs origines débattues.
+4. **Monde arabe et islamique**, puis **Al-Andalus** : algèbre, chambre noire, astrolabe, chirurgie, eau de l'Alhambra.
+5. **Empire ottoman**, **Europe**, avec les conquêtes et leurs ravages autour de 1492.
+6. Mésopotamie, Inde, Afrique, Amériques, Japon, sciences modernes.

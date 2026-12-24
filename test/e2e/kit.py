@@ -107,7 +107,7 @@ class Game:
         self.clocked and getattr(self, '_paused', False) and p.clock.resume()
         p.goto(url or self.url)
         end = time.time() + 120
-        while not p.evaluate("() => !!globalThis.MT && MT.where.value !== ''"):
+        while not p.evaluate("() => !!globalThis.MT && !!MT.moteur"):
             if time.time() > end:
                 raise AssertionError('le jeu ne démarre pas : %s' % self.errors)
             time.sleep(0.1)
@@ -119,14 +119,14 @@ class Game:
 
     def _quiet(self):
         """Le jeu continue de tourner sans dessiner : une image n'est calculée que pour une photo."""
-        self.p.evaluate("() => { const g = MT.dir.g; g._draw = g.draw.bind(g); g.draw = () => {}; }")
+        self.p.evaluate("() => { const m = MT.moteur; m._draw = m.draw.bind(m); m.draw = () => {}; }")
 
     def reborn(self, limit=60):
         """Attend la page neuve, quand le jeu se recharge de lui-même. À préparer par js('window.AVANT = 1; void 0;')."""
         end = time.time() + limit
         while True:
             try:
-                if self.p.evaluate('() => !globalThis.AVANT && !!globalThis.MT && !!MT.dir'):
+                if self.p.evaluate('() => !globalThis.AVANT && !!globalThis.MT && !!MT.moteur'):
                     break
             except Exception:
                 pass  # la page est en train de changer
@@ -160,28 +160,26 @@ class Game:
 
     def state(self):
         return self.js(
-            "(() => JSON.stringify({ lieu: MT.where.value, niveau: MT.play.level.value, pas: MT.play.steps.value, consigne: MT.play.tip.value, trouve: MT.play.found.value, fait: MT.save.value.done }))()"
+            "(() => JSON.stringify({ lieu: MT.V.lieu.value, jeu: MT.V.jeu.value, manche: MT.moteur.scene?.manche, consigne: MT.consigne.value, finie: MT.finie.value, fait: MT.save.value.done }))()"
         )
 
     def shot(self, name, draw=True):
         if draw and self.clocked:
-            self.js("MT.dir.g._draw(); void 0;")
+            self.js("MT.moteur._draw(); void 0;")
         f = os.path.join(self.out, name + '.png')
         self.p.screenshot(path=f, animations='allow')
         return f
 
     # ---- le doigt ----
     def px(self, p):
-        """Un point de la scène (x, y, z), ou un point déjà en pixels {'x':..,'y':..}, ou une expression JS rendant un Vector3."""
+        """Un point de la boîte (x, y), ou un point déjà en pixels {'x':..,'y':..}, ou une expression JS rendant un point de la boîte."""
         if isinstance(p, dict):
             return p['x'], p['y']
-        if isinstance(p, str):
-            q = self.js('(() => { const s = MT.dir.stage; return s.px(%s); })()' % p)
-        else:
-            q = self.js(
-                '(([x, y, z]) => { const s = MT.dir.stage, v = s.camera.position.clone().set(x, y, z); return s.px(v); })',
-                list(p) + [0] * (3 - len(p)),
-            )
+        q = (
+            self.js('(() => { const s = MT.moteur.scene; return s.px(%s); })()' % p)
+            if isinstance(p, str)
+            else self.js('(([x, y]) => MT.moteur.scene.px({ x, y }))', list(p))
+        )
         return q['x'], q['y']
 
     def tap(self, p, after=0.1):
@@ -218,10 +216,10 @@ class Game:
         self.button(name).click(timeout=8000)
         self.run(after)
 
-    def play(self, id, stage=0, free=False):
-        """Entre directement dans un niveau, au tableau voulu."""
-        self.until('!MT.dir.busy', 15)
-        self.js("(([i, n, f]) => { MT.dir.play(i, n, f); })", [id, stage, free])
-        self.until("MT.play.level.value === '%s' && MT.where.value !== 'vitrine'" % id)
-        self.run(1.0)
+    def play(self, id, manche=None):
+        """Entre directement dans une expérience, à la manche voulue."""
+        self.until('!MT.moteur.occupe.value', 15)
+        self.js("(([i, n]) => { MT.V.joue(i, n ?? undefined); })", [id, manche])
+        self.until("MT.V.jeu.value === '%s' && MT.V.lieu.value === 'jeu' && !MT.moteur.occupe.value" % id)
+        self.run(0.4)
         return self

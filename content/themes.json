@@ -1,0 +1,153 @@
+{
+ "domaines": {
+  "batir": {
+   "fr": "Bâtir",
+   "en": "Building"
+  },
+  "ecrire": {
+   "fr": "Écrire",
+   "en": "Writing"
+  },
+  "eau": {
+   "fr": "Conduire l’eau",
+   "en": "Guiding water"
+  },
+  "mesurer": {
+   "fr": "Compter et mesurer",
+   "en": "Counting and measuring"
+  },
+  "ciel": {
+   "fr": "Lire le ciel",
+   "en": "Reading the sky"
+  },
+  "penser": {
+   "fr": "Penser et expérimenter",
+   "en": "Thinking and testing"
+  },
+  "naviguer": {
+   "fr": "Naviguer",
+   "en": "Sailing"
+  },
+  "soigner": {
+   "fr": "Soigner",
+   "en": "Healing"
+  },
+  "echanger": {
+   "fr": "Relier les peuples",
+   "en": "Connecting peoples"
+  }
+ },
+ "usages": {
+  "ecrire": {
+   "fr": "Pour garder une trace",
+   "en": "To keep a record"
+  },
+  "eau": {
+   "fr": "Pour amener l’eau",
+   "en": "To bring water"
+  },
+  "batir": {
+   "fr": "Pour tenir debout",
+   "en": "To stand up"
+  },
+  "mesurer": {
+   "fr": "Pour compter",
+   "en": "To count"
+  },
+  "orienter": {
+   "fr": "Pour trouver sa route",
+   "en": "To find the way"
+  },
+  "soigner": {
+   "fr": "Pour guérir",
+   "en": "To heal"
+  }
+ },
+ "epoques": [
+  {
+   "avant": -1000,
+   "nom": {
+    "fr": "Avant 1000 av. J.-C.",
+    "en": "Before 1000 BC"
+   }
+  },
+  {
+   "avant": 1,
+   "nom": {
+    "fr": "De 1000 av. J.-C. à l’an 1",
+    "en": "1000 BC to AD 1"
+   }
+  },
+  {
+   "avant": 1000,
+   "nom": {
+    "fr": "De l’an 1 à 1000",
+    "en": "AD 1 to 1000"
+   }
+  },
+  {
+   "avant": 1500,
+   "nom": {
+    "fr": "De 1000 à 1500",
+    "en": "1000 to 1500"
+   }
+  },
+  {
+   "avant": 9999,
+   "nom": {
+    "fr": "Après 1500",
+    "en": "After 1500"
+   }
+  }
+ ],
+ "liens": [
+  {
+   "a": "canaux",
+   "b": "aqueduc",
+   "t": {
+    "fr": "Le Nil venait seul. Rome est allée chercher l’eau à cinquante kilomètres.",
+    "en": "The Nile came by itself. Rome fetched water from fifty kilometres away."
+   }
+  },
+  {
+   "a": "traineau",
+   "b": "voute",
+   "t": {
+    "fr": "L’Égypte réduit le frottement. Rome s’en sert pour que les pierres tiennent.",
+    "en": "Egypt reduces friction. Rome uses it to make stones hold."
+   }
+  },
+  {
+   "a": "cartouche",
+   "b": "eratosthene",
+   "t": {
+    "fr": "Une Alexandrie grecque et égyptienne relie ces deux histoires.",
+    "en": "A Greek and Egyptian Alexandria links these two stories."
+   }
+  },
+  {
+   "a": "eratosthene",
+   "b": "anticythere",
+   "t": {
+    "fr": "L’un mesure la Terre avec une ombre, l’autre calcule la Lune avec des dents.",
+    "en": "One measures the Earth with a shadow, the other computes the Moon with teeth."
+   }
+  },
+  {
+   "a": "aqueduc",
+   "b": "fontaines",
+   "t": {
+    "fr": "L’aqueduc amène l’eau à la ville. La fontaine la met dans la cruche.",
+    "en": "The aqueduct brings water to town. The fountain puts it in the jug."
+   }
+  },
+  {
+   "a": "caverne",
+   "b": "cartouche",
+   "t": {
+    "fr": "Dans les deux cas, un signe isolé trompe. C’est la comparaison qui éclaire.",
+    "en": "In both, a single sign misleads. Comparing is what sheds light."
+   }
+  }
+ ]
+}

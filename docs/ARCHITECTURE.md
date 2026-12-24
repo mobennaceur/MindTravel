@@ -6,54 +6,51 @@ Une page web en TypeScript, sans serveur. La même page est publiée sur GitHub 
 
 | Paquet | Rôle | Pourquoi |
 |---|---|---|
-| three | image 3D | jouets sculptés par le code, ombres, un seul rendu pour tous les écrans |
-| planck | corps rigides | seul le niveau 5 s'en sert : empilement et équilibre |
-| preact, @preact/signals | interface | boutons, pancarte, fiches |
+| planck | corps rigides | l'arc de pierre : frottement, poussée, effondrement |
+| preact, @preact/signals | interface | atlas, musée, fiches, boutons |
 | esbuild, typescript, prettier | construction | rien de tout cela n'est livré au joueur |
 | Capacitor | projet Xcode | facultatif : seulement pour une application iOS native |
 
-Le reste est écrit ici : temps et ressorts, sons et musique, eau, particules.
+Le dessin, l'eau, les sons, la musique et le temps sont écrits ici.
+
+**Pourquoi le moteur 3D a disparu.** Les scènes de cette version sont des tableaux : elles se dessinent mieux et plus vite en deux dimensions (Canvas 2D). Le code livré passe de 1 037 à 402 Ko, le jeu démarre sur des appareils sans WebGL, et les pannes de mémoire graphique de la version 2 n'existent plus.
 
 ## Le code
 
 ```
-src/core      boucle, doigt, temps (Flow), ressorts, résolution adaptée à l'appareil
-src/toy       matières, formes, visages, personnages, accessoires, particules
-src/sound     bruits, airs, voix
-src/game      sauvegarde, langue, théâtre (cadre, prises, main qui montre), niveau, directeur
-src/home      la boîte
-src/worlds    une civilisation par dossier
-src/ui        interface et pictogrammes
-content       textes, sources, contours du titre
-tools         construction, contrôle du contenu, fabrication des images et des voix
-test          règles (node), parties complètes (Playwright), iPhone simulé (Xcode)
+content           tout ce que le jeu dit : civilisations, découvertes, sources, points à venir, textes
+src/core          boucle et toile (moteur), scène et manches (scene), temps (flow), finesse adaptée à l'appareil
+src/art           ciels, reliefs, figures, paysages des mondes, objets du musée
+src/experiences   une scène par découverte, un dossier par monde, et registre.ts qui les relie au contenu
+src/atlas         les six rangements de l'atlas, calculés sans dessin
+src/game          contenu typé, langue, sauvegarde, navigation (voyage)
+src/sound         instruments, bruits, musique
+src/ui            écrans et feuilles
+tools             construction, contrôle du contenu, sources, icônes
+test              calculs (node), parties complètes (Playwright), iPhone simulé (Xcode)
 ```
 
-**Theatre** cadre la scène pour toute taille d'écran, attrape ce que le doigt touche (`grabs`) et rejoue la démonstration (`demo`) quand le joueur hésite. **Level** ajoute les tableaux, l'enregistrement et la fête. **Director** ouvre et ferme le volet, et sait ce qui vient après. **Flow** fait avancer attentes et animations avec le temps du jeu : tout s'arrête net quand on quitte une scène, et les essais peuvent accélérer une partie entière.
+Le contenu ne connaît pas les scènes, les scènes ne connaissent pas l'interface. Elles ne partagent que quelques signaux : la consigne, la manche, la fin.
 
-L'interface ne lit que des signaux (`src/game/play.ts`) et n'appelle que `cmd`. Les niveaux ne connaissent pas Preact.
+**Scene** convertit l'écran en une boîte de 390 × 620 unités, reçoit le doigt et rejoue le geste utile. **Experience** ajoute les manches, la réussite et la reprise. **Flow** fait avancer attentes et animations avec le temps du jeu : tout s'arrête net quand on quitte une scène, et les essais peuvent accélérer une partie entière.
 
-## Ajouter un niveau
+## Ajouter une découverte
 
-1. Écrire une classe qui prolonge `Level` dans `src/worlds/<monde>/`, avec `tableau(i)` pour chaque tableau et `libre()` pour le bac à sable.
-2. L'inscrire dans `src/worlds/<monde>/index.ts`.
-3. Ajouter sa découverte animée dans `vitrine.ts` et ses textes dans `content/`.
-4. Ajouter sa solution dans `test/e2e/solutions.py` : le joueur automatique doit rater, puis réussir.
+1. **Le contenu**, dans `content/decouvertes.json` : civilisation, date, lieu, phrase de vingt mots au plus, contexte, principe, importance, affirmations avec leur degré et leurs sources. Retirer le point correspondant de `content/avenir.json`.
+2. **La scène** : une classe qui prolonge `Experience`, avec `de` (nombre de manches), `manche_(n)`, `update`, `draw`, `down/move/up`, et `montre()`, qui rend le geste utile à cet instant.
+3. **L'objet de musée**, dans `src/art/objets.ts`.
+4. **Une ligne** dans `src/experiences/registre.ts`.
 
-`npm run content` signale ce qui manque : une langue, une source, une voix.
+`npm run content` refuse ce qui manque : une langue, une source, une scène, un objet, l'aveu de la part inventée. Le joueur automatique (`test/e2e/joueur.py`) joue la nouvelle expérience sans code supplémentaire, à partir de `montre()`.
 
-## Ajouter une civilisation
+## Ouvrir une civilisation
 
-Un dossier dans `src/worlds/`, une ligne dans `src/worlds/index.ts`. La boîte affiche aujourd'hui le premier monde de la liste. Avec un deuxième, il faudra écrire l'écran qui permet de choisir : il n'existe pas encore.
+Elle existe déjà dans `content/civilisations.json`, avec sa place sur la carte. Il faut trois découvertes jouables, un paysage dans `src/art/paysages.ts`, une échelle musicale dans `src/sound/audio.ts`, puis `"pret": true`. L'atlas, le musée, les fils et la page du monde se remplissent seuls. Aucune autre partie du jeu ne change.
 
 ## Sauvegarde
 
-`localStorage`, clé `mindtravel.v2`, avec une copie dans IndexedDB si la première disparaît. Contenu : tableaux finis, découvertes vues, records. Le prénom écrit en hiéroglyphes n'est jamais gardé. La version 1 n'avait rien de commun avec celle-ci : sa sauvegarde est laissée en place, sans être lue.
+`localStorage`, clé `mindtravel.v3`, avec une copie dans IndexedDB si la première disparaît. Contenu : manches réussies et découvertes acquises. Les réglages de la version 2 sont repris ; sa progression, sans rapport avec ces expériences, est laissée en place sans être lue.
 
 ## Hors ligne et mises à jour
 
-`sw.js` est produit par `tools/build.mjs` avec la liste exacte des fichiers. Une nouvelle version se télécharge en silence et se propose sur l'accueil.
-
-## Quand la 3D disparaît
-
-Un téléphone peut reprendre la mémoire graphique. Le jeu attend quatre secondes, puis se recharge au même tableau, en version allégée. Après trois essais, il explique quoi faire.
+`sw.js` est produit par `tools/build.mjs` avec la liste exacte des fichiers. Une nouvelle version se télécharge en silence et se propose hors des parties.

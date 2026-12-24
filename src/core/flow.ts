@@ -54,28 +54,3 @@ export class Flow {
     this.always.clear();
   }
 }
-
-/** Un ressort : ce qui donne du vivant à tout ce qui bouge. k : raideur, d : amortissement. */
-export class Spring {
-  x: number;
-  to: number;
-  v = 0;
-  k: number;
-  d: number;
-  constructor(x = 0, k = 180, d = 14) {
-    this.x = this.to = x;
-    this.k = k;
-    this.d = d;
-  }
-  set(x: number) {
-    this.x = this.to = x;
-    this.v = 0;
-  }
-  tick(dt: number) {
-    for (let n = Math.max(1, Math.ceil(dt * 120)), h = dt / n; n > 0; n--) {
-      this.v += ((this.to - this.x) * this.k - this.v * this.d) * h;
-      this.x += this.v * h;
-    }
-    return this.x;
-  }
-}

@@ -1,8 +1,8 @@
 # Mind Travel
 
-![Six écrans du jeu : la boîte à jouets, Grelot catapulté par un levier, l'ombre d'un poussin, un canal qui serpente, un babouin qui attrape un voleur, une tour de pierres](docs/images/apercu.webp)
+![Dix écrans du jeu : l'ouverture, l'atlas, puis huit expériences d'Égypte, de Grèce et de Rome](docs/images/apercu.webp)
 
-Une boîte toque. On l'ouvre, un culbuto nommé Grelot en jaillit, et l'on joue : soulever un bloc impossible, faire parler les murs, creuser le Nil, troquer au marché, empiler des pierres. Cinq petits niveaux sur l'Égypte des pyramides, une idée par niveau, 157 mots à lire en tout.
+Un voyage dans les grandes découvertes de l'humanité, à jouer au doigt. Chaque découverte est une expérience de deux à cinq minutes : on tire un colosse sur le sable, on mesure la Terre avec une ombre, on remonte un arc de pierre et on retire le bois.
 
 **Jouer : <https://mobennaceur.github.io/MindTravel/>**
 
@@ -14,25 +14,24 @@ Une boîte toque. On l'ouvre, un culbuto nommé Grelot en jaillit, et l'on joue 
 
 Le jeu s'ouvre en plein écran et marche sans connexion. Il fonctionne aussi sur iPad, Android et ordinateur.
 
-## Ce que contient la version 2
+## Ce que contient la version 3
 
-- Cinq niveaux de trois tableaux chacun, sans temps limité ni perte de partie : le levier, les hiéroglyphes, le Nil, le marché, les bâtisseurs.
-- Une découverte animée après chaque niveau, que l'on peut manipuler.
-- « Jouer avec » : un bac à sable par niveau, quatre avec un record, le cinquième pour écrire son prénom en hiéroglyphes.
-- « En savoir plus », facultatif : trois ou quatre phrases, chacune marquée vraie, probable, débattue ou inventée, avec sa source.
-- Une pyramide qui sert de menu, de progression et de musée.
-- Le français et l'anglais, texte et voix.
+- **Trois mondes jouables** : l'Égypte, la Grèce et Rome, avec neuf expériences, trois manches chacune, neuf façons différentes de jouer.
+- **Un atlas des savoirs** : les mêmes découvertes rangées par lieu, époque, savoir, invention, personne, ou le long d'un fil qui traverse les civilisations. Treize autres mondes et trente découvertes y figurent, marqués « En préparation ».
+- **Un musée personnel** : les objets gagnés, leur fiche documentaire, les liens entre eux, et « Le fil du temps », qui les remet en jeu.
+- **Des fiches sourcées** : chaque affirmation est dite établie, probable, débattue ou inventée pour le jeu.
+- Le français et l'anglais.
 
-Un seul monde est livré. Le code en accueille d'autres : voir [l'architecture](docs/ARCHITECTURE.md). La première version du jeu reste consultable dans la branche [`version-1`](../../tree/version-1).
+Les versions précédentes restent consultables dans les branches [`version-1`](../../tree/version-1) et [`version-2`](../../tree/version-2).
 
 ## Documents
 
-- [Le jeu](docs/JEU.md) : règles de conception, direction artistique, niveaux
-- [Architecture](docs/ARCHITECTURE.md) : code, dépendances, ajouter un niveau ou une civilisation
+- [Le jeu](docs/JEU.md) : vision, direction artistique, expériences
+- [Architecture](docs/ARCHITECTURE.md) : code, dépendances, ajouter une découverte ou une civilisation
 - [Essais](docs/ESSAIS.md) : ce qui est vérifié, ce qui ne l'est pas
 - [Sources](docs/SOURCES.md) : ce que le jeu affirme et d'après quoi
 - [Installation](docs/INSTALLATION.md) : iPhone, publication, Xcode, TestFlight, dépannage
-- [Ressources](docs/RESSOURCES.md) : ce qui vient d'ailleurs, ce qu'un artiste améliorerait
+- [Ressources](docs/RESSOURCES.md) : ce qui vient d'ailleurs, ce que des professionnels amélioreraient
 
 ## Développer
 
@@ -41,7 +40,7 @@ Node 22.18 ou plus récent.
 ```
 npm ci
 npm run build && npm run serve    http://localhost:4173
-npm run typecheck && npm test
+npm run content && npm test
 npm run e2e                       parties complètes (Python et Playwright)
 ```
 

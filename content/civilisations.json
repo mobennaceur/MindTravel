@@ -1,0 +1,322 @@
+[
+ {
+  "id": "egypte",
+  "nom": {
+   "fr": "Égypte",
+   "en": "Egypt"
+  },
+  "lat": 26.6,
+  "lon": 31.6,
+  "dates": {
+   "fr": "L’eau, la pierre et les signes",
+   "en": "Water, stone and signs"
+  },
+  "pret": true,
+  "teinte": "#2d4a63",
+  "court": {
+   "fr": "Égypte",
+   "en": "Egypt"
+  },
+  "etiquette": "bas"
+ },
+ {
+  "id": "grece",
+  "nom": {
+   "fr": "Grèce",
+   "en": "Greece"
+  },
+  "lat": 38,
+  "lon": 23.7,
+  "dates": {
+   "fr": "Mesurer le monde par la pensée",
+   "en": "Measuring the world by thought"
+  },
+  "pret": true,
+  "teinte": "#0d1c3a",
+  "court": {
+   "fr": "Grèce",
+   "en": "Greece"
+  },
+  "etiquette": "droite"
+ },
+ {
+  "id": "rome",
+  "nom": {
+   "fr": "Rome",
+   "en": "Rome"
+  },
+  "lat": 41.9,
+  "lon": 12.5,
+  "dates": {
+   "fr": "Bâtir pour toute une ville",
+   "en": "Building for a whole city"
+  },
+  "pret": true,
+  "teinte": "#54394f",
+  "court": {
+   "fr": "Rome",
+   "en": "Rome"
+  },
+  "etiquette": "gauche"
+ },
+ {
+  "id": "mesopotamie",
+  "nom": {
+   "fr": "Mésopotamie",
+   "en": "Mesopotamia"
+  },
+  "lat": 33,
+  "lon": 44.5,
+  "dates": {
+   "fr": "L’argile et les nombres",
+   "en": "Clay and numbers"
+  },
+  "pret": false,
+  "teinte": "#0f2230",
+  "court": {
+   "fr": "Mésopotamie",
+   "en": "Mesopotamia"
+  },
+  "etiquette": "droite"
+ },
+ {
+  "id": "carthage",
+  "nom": {
+   "fr": "Carthage et Phénicie",
+   "en": "Carthage and Phoenicia"
+  },
+  "lat": 36.9,
+  "lon": 10.3,
+  "dates": {
+   "fr": "Les routes de la mer",
+   "en": "Sea routes"
+  },
+  "pret": false,
+  "teinte": "#0f2230",
+  "court": {
+   "fr": "Carthage",
+   "en": "Carthage"
+  },
+  "etiquette": "gauche"
+ },
+ {
+  "id": "perse",
+  "nom": {
+   "fr": "Perse",
+   "en": "Persia"
+  },
+  "lat": 30,
+  "lon": 54,
+  "dates": {
+   "fr": "Les distances et l’eau cachée",
+   "en": "Distance and hidden water"
+  },
+  "pret": false,
+  "teinte": "#0f2230",
+  "court": {
+   "fr": "Perse",
+   "en": "Persia"
+  },
+  "etiquette": "bas"
+ },
+ {
+  "id": "chine",
+  "nom": {
+   "fr": "Chine",
+   "en": "China"
+  },
+  "lat": 34.3,
+  "lon": 109,
+  "dates": {
+   "fr": "Le papier, l’aiguille, l’encre",
+   "en": "Paper, needle and ink"
+  },
+  "pret": false,
+  "teinte": "#0f2230",
+  "court": {
+   "fr": "Chine",
+   "en": "China"
+  },
+  "etiquette": "bas"
+ },
+ {
+  "id": "inde",
+  "nom": {
+   "fr": "Inde",
+   "en": "India"
+  },
+  "lat": 25,
+  "lon": 79,
+  "dates": {
+   "fr": "Les chiffres et le ciel",
+   "en": "Numerals and the sky"
+  },
+  "pret": false,
+  "teinte": "#0f2230",
+  "court": {
+   "fr": "Inde",
+   "en": "India"
+  },
+  "etiquette": "bas"
+ },
+ {
+  "id": "arabe",
+  "nom": {
+   "fr": "Monde arabe et islamique",
+   "en": "Arab and Islamic world"
+  },
+  "lat": 23.5,
+  "lon": 45,
+  "dates": {
+   "fr": "Traduire, vérifier, inventer",
+   "en": "Translate, test, invent"
+  },
+  "pret": false,
+  "teinte": "#0f2230",
+  "court": {
+   "fr": "Monde arabe",
+   "en": "Arab world"
+  },
+  "etiquette": "bas"
+ },
+ {
+  "id": "andalus",
+  "nom": {
+   "fr": "Al-Andalus",
+   "en": "Al-Andalus"
+  },
+  "lat": 37.9,
+  "lon": -4.8,
+  "dates": {
+   "fr": "Jardins, scalpels et livres",
+   "en": "Gardens, scalpels and books"
+  },
+  "pret": false,
+  "teinte": "#0f2230",
+  "court": {
+   "fr": "Al-Andalus",
+   "en": "Al-Andalus"
+  },
+  "etiquette": "bas"
+ },
+ {
+  "id": "ottoman",
+  "nom": {
+   "fr": "Empire ottoman",
+   "en": "Ottoman Empire"
+  },
+  "lat": 41,
+  "lon": 29,
+  "dates": {
+   "fr": "Les cartes et les coupoles",
+   "en": "Maps and domes"
+  },
+  "pret": false,
+  "teinte": "#0f2230",
+  "court": {
+   "fr": "Ottomans",
+   "en": "Ottomans"
+  },
+  "etiquette": "droite"
+ },
+ {
+  "id": "europe",
+  "nom": {
+   "fr": "Europe médiévale et moderne",
+   "en": "Medieval and modern Europe"
+  },
+  "lat": 50,
+  "lon": 8.3,
+  "dates": {
+   "fr": "Imprimer, observer, naviguer",
+   "en": "Print, observe, sail"
+  },
+  "pret": false,
+  "teinte": "#0f2230",
+  "court": {
+   "fr": "Europe",
+   "en": "Europe"
+  },
+  "etiquette": "droite"
+ },
+ {
+  "id": "afrique",
+  "nom": {
+   "fr": "Royaumes d’Afrique",
+   "en": "African kingdoms"
+  },
+  "lat": 16.8,
+  "lon": -3,
+  "dates": {
+   "fr": "Manuscrits, murailles, métaux",
+   "en": "Manuscripts, walls, metals"
+  },
+  "pret": false,
+  "teinte": "#0f2230",
+  "court": {
+   "fr": "Afrique",
+   "en": "Africa"
+  },
+  "etiquette": "bas"
+ },
+ {
+  "id": "ameriques",
+  "nom": {
+   "fr": "Mayas, Aztèques, Incas",
+   "en": "Maya, Aztec, Inca"
+  },
+  "lat": 17,
+  "lon": -89.6,
+  "dates": {
+   "fr": "Compter le temps, nouer les nombres",
+   "en": "Counting time, knotting numbers"
+  },
+  "pret": false,
+  "teinte": "#0f2230",
+  "court": {
+   "fr": "Amériques",
+   "en": "Americas"
+  },
+  "etiquette": "bas"
+ },
+ {
+  "id": "japon",
+  "nom": {
+   "fr": "Japon",
+   "en": "Japan"
+  },
+  "lat": 34.7,
+  "lon": 135.8,
+  "dates": {
+   "fr": "Le bois qui résiste aux séismes",
+   "en": "Timber that rides earthquakes"
+  },
+  "pret": false,
+  "teinte": "#0f2230",
+  "court": {
+   "fr": "Japon",
+   "en": "Japan"
+  },
+  "etiquette": "bas"
+ },
+ {
+  "id": "moderne",
+  "nom": {
+   "fr": "Sciences modernes",
+   "en": "Modern science"
+  },
+  "lat": 52.5,
+  "lon": -1.9,
+  "dates": {
+   "fr": "La vapeur, l’atome, le vivant",
+   "en": "Steam, atom and life"
+  },
+  "pret": false,
+  "teinte": "#0f2230",
+  "court": {
+   "fr": "Sciences modernes",
+   "en": "Modern science"
+  },
+  "etiquette": "haut"
+ }
+]

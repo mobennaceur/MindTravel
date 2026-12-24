@@ -1,7 +1,7 @@
 /* La résolution s'adapte à l'appareil, sans jamais rendre l'image floue pour rien. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { Quality } from '../src/core/quality.ts';
+import { Quality } from '../src/core/cadence.ts';
 
 /** Appareil simulé : coût fixe, coût par pixel, plafond imposé. Rend l'historique de la résolution, seconde par seconde. */
 function play(sec: number, fixed: number, pixels: number, cap = 60) {

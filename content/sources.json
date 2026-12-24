@@ -1,144 +1,100 @@
 {
- "levier": {
-  "ref": {
-   "fr": "EBSCO, Simple Machines: Lever",
-   "en": "EBSCO, Simple Machines: Lever"
-  },
-  "url": "https://ebsco.com/research-starters/physics/simple-machines-lever"
- },
- "blocs": {
-  "ref": {
-   "fr": "Wikipédia, Egyptian pyramid construction techniques",
-   "en": "Wikipedia, Egyptian pyramid construction techniques"
-  },
-  "url": "https://en.wikipedia.org/wiki/Egyptian_pyramid_construction_techniques"
- },
- "hippo": {
-  "ref": {
-   "fr": "Metropolitan Museum of Art, hippopotame de faïence dit « William », vers 1961-1878 av. J.-C.",
-   "en": "Metropolitan Museum of Art, faience hippopotamus known as “William”, ca. 1961 to 1878 BC"
-  },
-  "url": "https://www.metmuseum.org/art/collection/search/544227"
- },
- "poids": {
-  "ref": {
-   "fr": "San Diego Zoo Wildlife Alliance, fiche Hippopotame",
-   "en": "San Diego Zoo Wildlife Alliance, Hippopotamus fact sheet"
-  },
-  "url": "https://ielc.libguides.com/sdzg/factsheets/hippopotamus"
- },
- "statuette": {
-  "ref": {
-   "fr": "Campbell Price, Statuette of Khufu, Ancient Egypt no 143, The Past",
-   "en": "Campbell Price, Statuette of Khufu, Ancient Egypt 143, The Past"
-  },
-  "url": "https://the-past.com/shorts/objects/statuette-of-khufu/"
- },
- "pyramide": {
-  "ref": {
-   "fr": "Wikipédia, Great Pyramid of Giza",
-   "en": "Wikipedia, Great Pyramid of Giza"
-  },
-  "url": "https://en.wikipedia.org/wiki/Great_Pyramid_of_Giza"
- },
- "maison": {
-  "ref": {
-   "fr": "Wikipédia, Pr (hieroglyph)",
-   "en": "Wikipedia, Pr (hieroglyph)"
-  },
-  "url": "https://en.wikipedia.org/wiki/Pr_(hieroglyph)"
- },
- "kh": {
-  "ref": {
-   "fr": "Thot Sign List, université de Liège et Académie des sciences de Berlin, signe Aa1",
-   "en": "Thot Sign List, University of Liège and Berlin Academy of Sciences, sign Aa1"
-  },
-  "url": "https://thotsignlist.org/mysign?id=931"
- },
- "sens": {
-  "ref": {
-   "fr": "University College London, Digital Egypt : écriture et art",
-   "en": "University College London, Digital Egypt: art and script"
-  },
-  "url": "https://www.ucl.ac.uk/museums-static/digitalegypt/art/artscript.html"
- },
- "signes": {
-  "ref": {
-   "fr": "James P. Allen, Middle Egyptian, Cambridge University Press",
-   "en": "James P. Allen, Middle Egyptian, Cambridge University Press"
-  },
-  "url": "https://assets.cambridge.org/97805215/17966/excerpt/9780521517966_excerpt.pdf",
-  "kind": "etude"
- },
- "crue": {
-  "ref": {
-   "fr": "Smarthistory, Ancient Egypt, an introduction",
-   "en": "Smarthistory, Ancient Egypt, an introduction"
-  },
-  "url": "https://smarthistory.org/?p=1055"
- },
- "kemet": {
-  "ref": {
-   "fr": "Musée royal de l'Ontario, Environnement : Terre noire et Terre rouge",
-   "en": "Royal Ontario Museum, Environment: Black Land and Red Land"
-  },
-  "url": "https://rom.on.ca/fr/node/8986"
- },
- "canaux": {
-  "ref": {
-   "fr": "History, How the Nile River shaped ancient Egypt",
-   "en": "History, How the Nile River shaped ancient Egypt"
-  },
-  "url": "https://www.history.com/articles/ancient-egypt-nile-river"
- },
  "sable": {
   "ref": {
-   "fr": "Programme COMET et Luther College, Soil properties",
-   "en": "COMET Program and Luther College, Soil properties"
+   "fr": "Fall et coll., « Sliding Friction on Wet and Dry Sand », Physical Review Letters, 2014",
+   "en": "Fall et al., “Sliding Friction on Wet and Dry Sand”, Physical Review Letters, 2014"
   },
-  "url": "https://www.faculty.luther.edu/~bernatzr/RainfallRunoff/comet/hydro/basic/Runoff/print_version/04-soilproperties.htm"
+  "url": "https://doi.org/10.1103/PhysRevLett.112.175502"
  },
- "babouin": {
+ "uva": {
   "ref": {
-   "fr": "Egypt Museum, relief du mastaba de Tepemankh à Saqqara, 5e dynastie, musée du Caire JE 37101",
-   "en": "Egypt Museum, relief from the mastaba of Tepemankh at Saqqara, 5th Dynasty, Cairo Museum JE 37101"
+   "fr": "Université d’Amsterdam, présentation de l’étude sur le sable mouillé",
+   "en": "University of Amsterdam, summary of the wet sand study"
   },
-  "url": "https://egypt-museum.com/relief-of-baboon-catch-criminals/"
+  "url": "https://iop.uva.nl/content/news/2014/00/prl-egyptian-pyramids.html"
  },
- "monnaie": {
+ "dacier": {
   "ref": {
-   "fr": "Wikipédia, Ptolemaic coinage : premières pièces frappées en Égypte vers 360 av. J.-C.",
-   "en": "Wikipedia, Ptolemaic coinage: first coins struck in Egypt about 360 BC"
+   "fr": "J.-F. Champollion, Lettre à M. Dacier, 1822 (texte intégral)",
+   "en": "J.-F. Champollion, Lettre à M. Dacier, 1822 (full text, in French)"
   },
-  "url": "https://en.wikipedia.org/wiki/Ptolemaic_coinage"
+  "url": "https://fr.wikisource.org/wiki/Lettre_%C3%A0_M._Dacier_relative_%C3%A0_l%E2%80%99alphabet_des_hi%C3%A9roglyphes_phon%C3%A9tiques"
  },
- "chat": {
+ "larousse": {
   "ref": {
-   "fr": "Brian Muhs, The Ancient Egyptian Economy, Cambridge, 2016 : contrat Caire JE 42787",
-   "en": "Brian Muhs, The Ancient Egyptian Economy, Cambridge, 2016: contract Cairo JE 42787"
+   "fr": "Encyclopédie Larousse, article Champollion",
+   "en": "Larousse encyclopaedia, Champollion entry (in French)"
   },
-  "url": "https://giza.fas.harvard.edu/objects/55155/full/",
-  "kind": "inscription"
+  "url": "https://www.larousse.fr/encyclopedie/personnage/Jean-Fran%C3%A7ois_Champollion/112654"
  },
- "galerie": {
+ "butzer": {
   "ref": {
-   "fr": "Madain Project, Grand Gallery (Pyramid of Khufu)",
-   "en": "Madain Project, Grand Gallery (Pyramid of Khufu)"
+   "fr": "K. W. Butzer, Early Hydraulic Civilization in Egypt, 1976",
+   "en": "K. W. Butzer, Early Hydraulic Civilization in Egypt, 1976"
   },
-  "url": "https://madainproject.com/grand_gallery_%28pyramid_of_khufu%29"
+  "url": "https://isac.uchicago.edu/sites/default/files/uploads/shared/docs/early_hydraulic.pdf"
  },
- "volume": {
+ "carman": {
   "ref": {
-   "fr": "Calcul du jeu : volume d'une pyramide, 1 − 0,8³ = 48,8 % en bas, 0,2³ = 0,8 % en haut",
-   "en": "The game's own sum: volume of a pyramid, 1 − 0.8³ = 48.8% at the bottom, 0.2³ = 0.8% at the top"
+   "fr": "C. C. Carman et J. Evans, « The Two Earths of Eratosthenes », Isis, 2015",
+   "en": "C. C. Carman and J. Evans, “The Two Earths of Eratosthenes”, Isis, 2015"
   },
-  "url": "https://en.wikipedia.org/wiki/Pyramid_(geometry)"
+  "url": "https://soundideas.pugetsound.edu/faculty_pubs/3348"
  },
- "maquettes": {
+ "aps": {
   "ref": {
-   "fr": "Metropolitan Museum of Art, maquettes de la tombe de Méketrê, vers 1981-1975 av. J.-C.",
-   "en": "Metropolitan Museum of Art, models from the tomb of Meketre, ca. 1981 to 1975 BC"
+   "fr": "American Physical Society, Ératosthène mesure la Terre",
+   "en": "American Physical Society, Eratosthenes measures the Earth"
   },
-  "url": "https://www.metmuseum.org/art/collection/search/544214"
+  "url": "https://www.aps.org/apsnews/2006/06/eratosthenes-measures-earth"
+ },
+ "platon": {
+  "ref": {
+   "fr": "Platon, La République, début du livre VII, texte et commentaire, Open Book Publishers",
+   "en": "Plato, Republic, opening of Book VII, text and commentary, Open Book Publishers"
+  },
+  "url": "https://books.openedition.org/obp/15939"
+ },
+ "freeth": {
+  "ref": {
+   "fr": "T. Freeth et coll., Nature 454, 2008",
+   "en": "T. Freeth et al., Nature 454, 2008"
+  },
+  "url": "https://doi.org/10.1038/nature07130"
+ },
+ "gard": {
+  "ref": {
+   "fr": "Structurae, notice de l’aqueduc de Nîmes",
+   "en": "Structurae, Nîmes aqueduct entry"
+  },
+  "url": "https://structurae.net/structures/10000191"
+ },
+ "france": {
+  "ref": {
+   "fr": "France.fr, notice du pont du Gard",
+   "en": "France.fr, Pont du Gard entry"
+  },
+  "url": "https://www.france.fr/fr/article/site-du-pont-du-gard/"
+ },
+ "agrippa": {
+  "ref": {
+   "fr": "Taylor & Francis, chapitre sur l’aqueduc de Nîmes, ancienne datation",
+   "en": "Taylor & Francis, chapter on the Nîmes aqueduct, older dating"
+  },
+  "url": "https://www.taylorfrancis.com/books/9780203019153/chapters/10.4324/9780203019153-16"
+ },
+ "arcs": {
+  "ref": {
+   "fr": "Oxford University Press, histoire des arcs et des voûtes antiques",
+   "en": "Oxford University Press, history of ancient arches and vaults"
+  },
+  "url": "https://academic.oup.com/book/61689"
+ },
+ "pompei": {
+  "ref": {
+   "fr": "Étude de l’accès à l’eau à Pompéi, Water History, 2021",
+   "en": "Study of access to water in Pompeii, Water History, 2021"
+  },
+  "url": "https://link.springer.com/article/10.1007/s12685-021-00281-9"
  }
 }

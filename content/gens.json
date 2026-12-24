@@ -1,0 +1,78 @@
+{
+ "djehoutihotep": {
+  "fr": "Djéhoutihotep",
+  "en": "Djehutihotep"
+ },
+ "champollion": {
+  "fr": "Champollion",
+  "en": "Champollion"
+ },
+ "cleopatre": {
+  "fr": "Cléopâtre",
+  "en": "Cleopatra"
+ },
+ "eratosthene": {
+  "fr": "Ératosthène",
+  "en": "Eratosthenes"
+ },
+ "platon": {
+  "fr": "Platon",
+  "en": "Plato"
+ },
+ "darius": {
+  "fr": "Darius Ier",
+  "en": "Darius I"
+ },
+ "cailun": {
+  "fr": "Cai Lun",
+  "en": "Cai Lun"
+ },
+ "brahmagupta": {
+  "fr": "Brahmagupta",
+  "en": "Brahmagupta"
+ },
+ "khwarizmi": {
+  "fr": "al-Khwarizmi",
+  "en": "al-Khwarizmi"
+ },
+ "haytham": {
+  "fr": "Ibn al-Haytham",
+  "en": "Ibn al-Haytham"
+ },
+ "sina": {
+  "fr": "Ibn Sina",
+  "en": "Ibn Sina"
+ },
+ "zahrawi": {
+  "fr": "al-Zahrawi",
+  "en": "al-Zahrawi"
+ },
+ "piri": {
+  "fr": "Piri Reis",
+  "en": "Piri Reis"
+ },
+ "sinan": {
+  "fr": "Sinan",
+  "en": "Sinan"
+ },
+ "gutenberg": {
+  "fr": "Gutenberg",
+  "en": "Gutenberg"
+ },
+ "galilee": {
+  "fr": "Galilée",
+  "en": "Galileo"
+ },
+ "watt": {
+  "fr": "James Watt",
+  "en": "James Watt"
+ },
+ "curie": {
+  "fr": "Marie Curie",
+  "en": "Marie Curie"
+ },
+ "fleming": {
+  "fr": "Alexander Fleming",
+  "en": "Alexander Fleming"
+ }
+}

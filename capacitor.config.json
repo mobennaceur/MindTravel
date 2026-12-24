@@ -2,7 +2,7 @@
   "appId": "fr.mindtravel.app",
   "appName": "Mind Travel",
   "webDir": "dist/ios",
-  "backgroundColor": "#33204F",
-  "ios": { "contentInset": "never", "scrollEnabled": false, "backgroundColor": "#33204F", "preferredContentMode": "mobile" },
+  "backgroundColor": "#0F2230",
+  "ios": { "contentInset": "never", "scrollEnabled": false, "backgroundColor": "#0F2230", "preferredContentMode": "mobile" },
   "server": { "iosScheme": "capacitor" }
 }

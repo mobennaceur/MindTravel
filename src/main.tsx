@@ -1,19 +1,20 @@
-/* Démarrage : interface, jeu, installation, mode hors ligne. */
-import { mount } from './ui/app.tsx';
-import { Director } from './game/director.ts';
-import { install, offline, update } from './game/bus.ts';
-import { save, settings, set } from './game/state.ts';
+/* Démarrage : interface, moteur, installation, mode hors ligne. */
+import { effect } from '@preact/signals';
+import { mount, _vue as vue } from './ui/app.tsx';
+import { Moteur } from './core/moteur.ts';
+import { consigne, finie, manches } from './core/scene.ts';
+import { recover, save, set, settings } from './game/state.ts';
 import { t } from './game/i18n.ts';
-import * as play from './game/play.ts';
-import { cmd, level, where } from './game/play.ts';
+import * as V from './game/voyage.ts';
+import { install, offline, update } from './game/voyage.ts';
 import { _test as audio } from './sound/audio.ts';
-import { ombres, regler } from './core/ombres.ts';
 
 declare const __KIND__: string;
 const ua = navigator.userAgent,
   ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1),
   standalone =
     matchMedia('(display-mode: standalone)').matches ||
+    matchMedia('(display-mode: fullscreen)').matches ||
     (navigator as { standalone?: boolean }).standalone === true ||
     __KIND__ === 'ios';
 install.value = { ios, standalone, prompt: null };
@@ -28,79 +29,41 @@ addEventListener('beforeinstallprompt', (e) => {
     },
   };
 });
-
-mount(document.getElementById('ui')!);
-/** L'écran de panne : ce qui se passe, la raison exacte en petit, et un bouton pour relancer, que l'application installée n'a pas d'elle-même. */
-const panne = (text: string, why = '') => {
-  const b = document.getElementById('panne')!;
-  b.querySelector('p')!.textContent = text;
-  b.querySelector('small')!.textContent = why;
+const panne = (e: unknown) => {
+  const why = String((e as Error)?.message ?? e),
+    b = document.getElementById('panne')!;
+  console.error('MT::panne::' + JSON.stringify(why.slice(0, 300)));
+  b.querySelector('p')!.textContent = t('panne');
+  b.querySelector('small')!.textContent = why.slice(0, 200);
   b.querySelector('button')!.textContent = t('relancer');
   b.hidden = false;
 };
-const broken = (e: unknown) => {
-  const why = String((e as Error)?.message ?? e);
-  console.error('MT::panne::' + JSON.stringify(why.slice(0, 300)));
-  panne(t('panne'), why.slice(0, 200));
-};
-
-/* Le téléphone peut reprendre la mémoire graphique sans jamais la rendre. Le jeu se relance alors seul, allégé, là où il en était. */
-const RELANCE = 'mindtravel.relance',
-  LEGER = 'mindtravel.leger';
-interface Relance {
-  n: number;
-  t: number;
-  /** Niveau en cours, à rouvrir. */ at: string | null;
-  /** La 3D n'avait pas encore démarré : inutile d'alléger le jeu. */ debut?: boolean;
+let moteur: Moteur | undefined;
+async function demarre() {
+  // les signes et les titres se dessinent sur la toile : les polices doivent être là avant
+  await Promise.race([
+    Promise.all([
+      document.fonts.load('20px Hiero', '𓊪'),
+      document.fonts.load('20px Grec', 'Π'),
+      document.fonts.load('20px Marcellus'),
+      document.fonts.load('600 20px Instrument'),
+      document.fonts.load('20px Instrument'),
+      recover(),
+    ]),
+    new Promise((ok) => setTimeout(ok, 3000)),
+  ]);
+  moteur = new Moteur(document.getElementById('jeu') as HTMLCanvasElement);
+  V.brancher(moteur);
+  effect(() => {
+    // l'atlas et le musée couvrent la toile, une feuille met la partie en attente
+    moteur!.paused = !!V.feuille.value || V.lieu.value === 'atlas' || V.lieu.value === 'musee';
+  });
+  mount(document.getElementById('ui')!);
+  Object.assign(globalThis, {
+    MT: { moteur, V, save, settings, set, consigne, manches, finie, audio, vue, offline, update },
+  });
 }
-const last = (() => {
-  try {
-    const r = JSON.parse(sessionStorage.getItem(RELANCE) ?? 'null') as Relance | null;
-    return r && Date.now() - r.t < 600000 ? r : null;
-  } catch {
-    return null;
-  }
-})();
-const keep = (r: Relance) => {
-  try {
-    sessionStorage.setItem(RELANCE, JSON.stringify(r));
-    return true;
-  } catch {
-    return false;
-  }
-};
-/** Relances déjà faites sur cet appareil : à la deuxième, il démarre allégé d'office. */
-const relances = () => {
-  try {
-    return Number(localStorage.getItem(LEGER)) || 0;
-  } catch {
-    return 0;
-  }
-};
-let dir!: Director;
-const canvas = document.getElementById('jeu') as HTMLCanvasElement;
-try {
-  dir = new Director(canvas, (!!last && !last.debut) || relances() > 1);
-  dir.g.stuck = () => {
-    const n = (last?.n ?? 0) + 1;
-    try {
-      localStorage.setItem(LEGER, String(relances() + 1));
-    } catch {
-      /* stockage fermé : le choix ne sera pas retenu */
-    }
-    if (n <= 3 && keep({ n, t: Date.now(), at: where.value === 'niveau' ? level.value : null })) location.reload();
-    else panne(t('perte_3d'));
-  };
-  const at = last?.at ?? undefined;
-  if (last) keep({ ...last, at: null });
-  void dir.boot(at).catch(broken);
-} catch (e) {
-  // la 3D perdue pendant qu'elle se prépare : le téléphone est occupé, on réessaie un instant plus tard
-  const n = (last?.n ?? 0) + 1;
-  if (canvas.getContext('webgl2')?.isContextLost() && n <= 3 && keep({ n, t: Date.now(), at: null, debut: true }))
-    setTimeout(() => location.reload(), 900 * n);
-  else broken(e);
-}
+demarre().catch(panne);
 
 /* Copie hors ligne : le navigateur garde tout le jeu, puis signale les nouvelles versions. */
 if (__KIND__ === 'pwa' && 'serviceWorker' in navigator && location.protocol !== 'file:') {
@@ -143,18 +106,3 @@ if (__KIND__ === 'pwa' && 'serviceWorker' in navigator && location.protocol !== 
     if (reload) location.reload();
   });
 }
-/** Accès pour les essais automatiques. */
-(globalThis as unknown as Record<string, unknown>).MT = {
-  dir,
-  cmd,
-  where,
-  save,
-  settings,
-  set,
-  play,
-  install,
-  offline,
-  audio,
-  ombres,
-  regler,
-};
