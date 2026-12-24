@@ -78,6 +78,15 @@ export class Guide {
     this.repos = 2.4;
     return true;
   }
+  /** Le geste se voit-il bien d'ici : assez près, et du bon côté ? Sinon l'aide y ramène d'abord la caméra. */
+  get place() {
+    const v = this.aide?.vue?.(),
+      c = this.vue;
+    // dans la vue elle-même, tout angle permis convient
+    return (
+      !v || (c.cadre.l <= v.l * 1.3 && Math.abs(wrapPi(c.azimut - v.az)) < (c.cadre === v ? 0.1 + (v.daz ?? 3) : 0.5))
+    );
+  }
   private cache() {
     this.el.style.opacity = '0';
   }
@@ -102,15 +111,8 @@ export class Guide {
         const g = a.geste(),
           e = g && this.vue.ecran(g.p[0]!),
           v = a.vue?.(),
-          // le geste se montre toujours sous le bon angle, jamais à travers la machine
           dedans =
-            !!e &&
-            e.z < 1 &&
-            e.x > 12 &&
-            e.x < this.vue.w - 12 &&
-            e.y > 30 &&
-            e.y < this.vue.h - 30 &&
-            (!v || Math.abs(wrapPi(this.vue.azimut - v.az)) < 0.5);
+            !!e && e.z < 1 && e.x > 12 && e.x < this.vue.w - 12 && e.y > 30 && e.y < this.vue.h - 30 && this.place;
         if (!dedans && v) {
           this.vue.va(v, 0.8);
           this.repos = 1.4;
@@ -122,7 +124,12 @@ export class Guide {
       return;
     }
     const g = this.g;
-    if (!g) return;
+    if (!g) {
+      // rien à montrer pour l'instant (une pièce est en l'air) : on repassera
+      this.contact();
+      this.repos = 2.2;
+      return;
+    }
     this.t += dt;
     const d = g.d ?? 0.9,
       tient = g.tient ?? 0.12,

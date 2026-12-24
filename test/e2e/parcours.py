@@ -162,7 +162,7 @@ def reprise(b, url):
 @essai
 def hasard(b, url):
     """Des doigts au hasard ne cassent rien : chaque étape peut encore se finir."""
-    r = random.Random(11)
+    r = random.Random(int(os.environ.get("MT_GRAINE", "11")))
     l = []
     for e in ('verrous', 'volet', 'eau', 'cadran', 'chaine'):
         g = ouvre(b, url, e)

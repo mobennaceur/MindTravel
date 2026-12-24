@@ -8,7 +8,6 @@ import { interface_, type Etat, type Interface } from './ui/interface.ts';
 import { partie, reglages } from './jeu/memoire.ts';
 import { mot } from './jeu/textes.ts';
 import * as son from './son/son.ts';
-import { wrapPi } from './moteur/calcul.ts';
 
 declare const __KIND__: string;
 const pose =
@@ -105,12 +104,11 @@ async function demarre() {
     geste() {
       const a = g.guide.aide?.geste();
       if (!a) return null;
-      const v = g.guide.aide?.vue?.();
       return {
         p: a.p.map((p) => vue.ecran(p)),
         tient: a.tient ?? 0.1,
-        d: a.d ?? 0.8, // vu sous le bon angle ; sinon l'aide y ramène d'abord la caméra
-        pres: !v || (v === vue.cadre && Math.abs(wrapPi(vue.azimut - v.az)) < 0.5),
+        d: a.d ?? 0.8,
+        pres: g.guide.place && vue.arrive,
       };
     },
   };
