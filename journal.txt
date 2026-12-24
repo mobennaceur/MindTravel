@@ -1,0 +1,10 @@
+MINDTRAVEL ouverture 1, 8 s : journal | 3.2 contexte
+MINDTRAVEL ouverture 1, 44 s : journal | 3.2 contexte | 35.3 images | 35.9 machine | 38.6 23 images sur la puce
+MINDTRAVEL ouverture 1, 92 s : journal | 3.2 contexte | 35.3 images | 35.9 machine | 38.6 23 images sur la puce | 82.1 14 programmes | 86.1 13 premiers dessins | 88.7 image entière en 17 ms | 88.8 60 images/s, finesse 0.91, 16 programmes, geste 355,449
+MINDTRAVEL un doigt en [355.0, 449.0], page (0.0, 0.0, 402.0, 874.0)
+MINDTRAVEL ouverture 1, en jeu : ,449 | 288.9 42 images/s, finesse 0.30, 24 programmes, geste 355,449 | 291.9 39 images/s, finesse 0.30, 24 programmes, geste 355,449 | 294.9 38 images/s, finesse 0.30, 24 programmes, geste 355,449 | 298.5 28 images/s, finesse 0.30, 24 programmes, geste 355,449
+MINDTRAVEL ouverture 2, 6 s : journal | 2.0 contexte | 2.3 images | 3.5 machine | 6.9 23 images sur la puce
+MINDTRAVEL ouverture 2, 12 s : journal | 2.0 contexte | 2.3 images | 3.5 machine | 6.9 23 images sur la puce | 7.7 14 programmes | 8.5 13 premiers dessins | 8.7 image entière en 44 ms | 8.9 60 images/s, finesse 0.56, 16 programmes, geste 355,449 | 11.9 26 images/s, finesse 0.39, 16 programmes, geste 355,449
+MINDTRAVEL un doigt en [355.0, 449.0], page (0.0, 0.0, 402.0, 874.0)
+MINDTRAVEL ouverture 2, en jeu : ,449 | 216.5 38 images/s, finesse 0.28, 24 programmes, geste 355,449 | 219.5 37 images/s, finesse 0.28, 24 programmes, geste 355,449 | 222.6 31 images/s, finesse 0.28, 24 programmes, geste 355,449 | 225.7 38 images/s, finesse 0.28, 24 programmes, geste 355,449
+Test Case '-[SafariTests.Install testDemarrage]' passed (590.325 seconds).
