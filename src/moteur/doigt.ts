@@ -80,6 +80,14 @@ export class Glissiere extends Piece {
     const l = this.ligne();
     this.veut = this.x0 + (surAxe(t.r, l.a, l.d) - this.s0) / this.k.course;
   }
+  /** Un geste très vif peut finir entre deux images : la pièce rattrape le doigt avant de décider où aller. */
+  override lache() {
+    const x = clamp(this.x + (this.veut - this.x) * 0.85, 0, this.k.libre?.() ?? 1);
+    if (x === this.x) return;
+    this.x = x;
+    this.pose();
+    this.k.bouge?.(x, this.v);
+  }
   met(x: number) {
     this.x = this.veut = x;
     this.v = 0;
@@ -197,7 +205,7 @@ export class Rotor extends Piece {
       this.v = (this.x - x0) / Math.max(dt, 1e-3);
     } else if (this.k.cliquet) this.v = 0;
     else if (cran || this.k.proche) {
-      const but = cran ? Math.round(this.veut / cran) * cran : this.x > (min + max) / 2 ? max : min;
+      const but = cran ? Math.round(this.veut / cran) * cran : this.veut > (min + max) / 2 ? max : min;
       this.v += ((but - this.x) * 240 - this.v * 20) * dt;
       this.x = clamp(this.x + this.v * dt, min - 0.03, max + 0.03);
       if (!this.calme && Math.abs(but - this.x) < 0.012 && Math.abs(this.v) < 0.25) {
@@ -207,6 +215,11 @@ export class Rotor extends Piece {
         this.pose();
         this.k.pose?.(this.x);
       }
+    } else {
+      // roue libre : elle finit le chemin que le doigt a tracé
+      this.x = damp(this.x, this.veut, 30, dt);
+      if (Math.abs(this.veut - this.x) < 1e-3) this.x = this.veut;
+      this.v = (this.x - x0) / Math.max(dt, 1e-3);
     }
     if (cran) {
       const n = Math.round(this.x / cran);

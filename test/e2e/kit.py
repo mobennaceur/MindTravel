@@ -118,8 +118,8 @@ class Game:
             self.run(1.5)
 
     def _quiet(self):
-        """Le jeu continue de tourner sans dessiner : une image n'est calculée que pour une photo."""
-        self.p.evaluate("() => { MT.dessine = () => {}; }")
+        """Le jeu continue de tourner sans dessiner : une image n'est calculée que pour une photo. Les positions, elles, restent à jour, car le doigt s'en sert."""
+        self.p.evaluate("() => { MT.dessine = () => MT.vue.scene.updateMatrixWorld(); }")
 
     def reborn(self, limit=60):
         """Attend la page neuve, quand le jeu se recharge de lui-même. À préparer par js('window.AVANT = 1; void 0;')."""

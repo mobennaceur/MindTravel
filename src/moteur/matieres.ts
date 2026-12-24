@@ -72,7 +72,7 @@ export async function charge() {
       roughness: 0.06,
       metalness: 0.1,
       transparent: true,
-      opacity: 0.24,
+      opacity: 0.17,
       envMapIntensity: 2.2,
       depthWrite: false,
       side: T.DoubleSide,

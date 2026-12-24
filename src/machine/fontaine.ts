@@ -1,7 +1,7 @@
 /* La machine à eau d'Héron : une pièce tombe sur un plateau, le fléau bascule, une soupape s'ouvre, l'eau coule.
    La pièce glisse, l'eau s'arrête. Le bassin fuit : une pièce ne suffit jamais à le remplir. */
 import * as T from 'three';
-import { anneau, Bati, boite, cylindre, place, prise, projette, repete, tour } from '../moteur/formes.ts';
+import { anneau, Bati, boite, cylindre, hublot, place, prise, projette, repete, tour } from '../moteur/formes.ts';
 import type { Matieres } from '../moteur/matieres.ts';
 import { clamp, damp, lerp, smooth } from '../moteur/calcul.ts';
 import { boule } from './coffre.ts';
@@ -66,11 +66,14 @@ export function fontaine(m: Matieres) {
   b.mets(m.bronze, place(metal(boite(0.32, 0.05, 0.06, 0.015)), -0.28, 1.53, -0.17));
   b.mets(m.bronze, place(metal(boite(0.05, 0.05, 0.3, 0.015)), -0.16, 1.53, -0.05));
   for (const z of [-0.03, 0.15]) b.mets(m.bronze, place(metal(boite(0.05, 0.13, 0.02, 0.008)), pivot.x, 1.55, z));
-  // fente et goulotte, en haut à gauche
-  b.mets(m.bronzeClair, place(metal(boite(0.4, 0.05, 0.36, 0.015)), -0.68, 2.0, 0.1));
-  b.mets(m.vide, place(new T.PlaneGeometry(0.26, 0.05), -0.68, 2.027, 0.18, -PI / 2));
-  b.mets(m.or, place(new T.TorusGeometry(0.13, 0.014, 6, 24), -0.68, 1.93, 0.27, 0, 0, 0));
-  b.mets(m.bronzeClair, place(metal(boite(0.3, 0.2, 0.02, 0.006)), -0.68, 1.9, 0.02));
+  // le logement de la pièce : un trou rond, à sa taille exacte, cerclé d'or
+  const px = -0.68,
+    py = 1.865;
+  b.mets(m.bronzeClair, place(metal(hublot(0.42, 0.36, 0.09, 0.118)), px, py, 0.16));
+  b.mets(m.vide, place(new T.CircleGeometry(0.125, 28), px, py, 0.118));
+  b.mets(m.or, place(new T.TorusGeometry(0.128, 0.015, 8, 34), px, py, 0.207));
+  for (const u of [-1, 1])
+    for (const v of [-1, 1]) b.mets(m.or, place(boule(0.016, 8), px + u * 0.178, py + v * 0.148, 0.205));
   // réservoir : bronze ajouré et verre
   const rx = 0.32;
   b.mets(
@@ -406,7 +409,7 @@ export function fontaine(m: Matieres) {
     /** Le bassin se vide tout seul. */
     fuite: 0.075,
     coule: 0,
-    fente: new T.Vector3(-0.68, 2.12, 0.18),
+    fente: new T.Vector3(px, py, 0.24),
     rebord: new T.Vector3(-0.72, 0.68, 0.22),
     monde: (v: T.Vector3) => g.localToWorld(v.clone()),
     /** Centre du plateau, dans le repère de la machine. */

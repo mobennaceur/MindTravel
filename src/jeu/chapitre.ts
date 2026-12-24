@@ -68,7 +68,8 @@ export function chapitre(vue: Vue, m: Matieres, passage: T.Texture[], main: HTML
     musique = 0,
     gronde = 0,
     vFrotte = 0,
-    vRoue = 0;
+    vRoue = 0,
+    rouage = 0;
   const doigt = new Doigt(vue, {
     contact() {
       son.debloque();
@@ -234,7 +235,9 @@ export function chapitre(vue: Vue, m: Matieres, passage: T.Texture[], main: HTML
         piece.actif = false;
         await arc(F.piece, F.fente, 0.12, 0);
         son.joue('piece', 0.35, 1.2);
-        await arc(F.piece, V(-0.68, 1.9, 0.12), 0.12, 0);
+        await arc(F.piece, F.fente.clone().setZ(0.13), 0.16, 0);
+        son.joue('bute', 0.4, 1.5);
+        F.piece.position.set(F.fente.x, 1.72, 0.06);
         const c = F.centre();
         await arc(F.piece, V(c.x - 0.03, c.y + 0.1, c.z + 0.05), 0.2, 0, 1);
         await surPlateau();
@@ -406,6 +409,22 @@ export function chapitre(vue: Vue, m: Matieres, passage: T.Texture[], main: HTML
     son.joue('flamme', 0.3, 1.6);
     void flux.tween(0.8, (k) => (D.flamme.force = 1 + 0.6 * Math.sin(k * PI)));
   });
+  // les rouages de la niche tournent sous le doigt
+  let elan = 0;
+  curieux(new T.BoxGeometry(1.6, 1.1, 0.2), -0.1, 1.3, 0.32, () => {
+    elan += 1.3;
+    for (let i = 0; i < 5; i++) son.joue('cran', 0.35 - i * 0.05, 1.2 - i * 0.06, i * (0.05 + i * 0.02));
+  });
+  // les colonnes du temple sonnent comme une lyre
+  [-0.9, -0.42, 0.42, 0.9].forEach((x, i) => {
+    const o = prise(new T.CylinderGeometry(0.13, 0.13, 1.1, 8), x, 1.3, 0.34);
+    o.userData.f = (p: T.Vector3) => {
+      son.lyre([0, 3, 7, 12][i]!, 0.6);
+      D.etincelles.jette(p, 6, 0.3, 0.6, 0.08);
+    };
+    Q.g.add(o);
+    doigt.curieux.push(o);
+  });
   doigt.curieux.push(H.cible);
   let parle = false;
   const caresse = async () => {
@@ -483,8 +502,10 @@ export function chapitre(vue: Vue, m: Matieres, passage: T.Texture[], main: HTML
         D.clarte = 1.6;
         vue.pose(VUES.nuit);
         ui.dit('lieu', 4.5);
+        let eveillee = false;
+        pLampe.touchee = () => (eveillee = true); // retenu même si le doigt repart avant l'image suivante
         actives(pLampe);
-        await attends(() => pLampe.tenue, {
+        await attends(() => eveillee, {
           tot: 3.2,
           geste: () => ({ p: [D.flamme.getWorldPosition(V()).add(V(0, 0.12, 0))], tient: 0.25 }),
         });
@@ -575,13 +596,9 @@ export function chapitre(vue: Vue, m: Matieres, passage: T.Texture[], main: HTML
         actives(cordon);
         let n = 0,
           arme = true,
-          ang = 0,
           x0 = 0;
         surCordon = (x) => {
-          if (x > x0) {
-            ang += (x - x0) * 1.9;
-            C.engrene(ang);
-          }
+          if (x > x0) rouage += (x - x0) * 1.9;
           x0 = x;
           C.poids.position.y = 0.58 + 0.25 * (n + (arme ? clamp(x) : 0));
           if (arme && x > 0.86) {
@@ -985,6 +1002,11 @@ export function chapitre(vue: Vue, m: Matieres, passage: T.Texture[], main: HTML
     if (doigt.pose) touche = 0;
     vFrotte = damp(vFrotte, 0, 14, dt);
     vRoue = damp(vRoue, 0, 10, dt);
+    if (elan > 0.001) {
+      rouage += elan * 3 * dt;
+      elan = damp(elan, 0, 3, dt);
+    }
+    C.engrene(rouage);
     doigt.avance(dt);
     if (hoquet > 0) {
       hoquet = Math.max(0, hoquet - dt * 3);

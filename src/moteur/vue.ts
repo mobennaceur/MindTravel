@@ -73,8 +73,9 @@ export class Vue {
     this.taille();
   }
   taille() {
-    this.w = innerWidth;
-    this.h = innerHeight;
+    // la taille réelle de la toile : au lancement depuis l'icône, iPhone annonce parfois une fenêtre plus courte
+    this.w = this.canvas.clientWidth || innerWidth;
+    this.h = this.canvas.clientHeight || innerHeight;
     this.rendu.setPixelRatio(Math.min(devicePixelRatio || 1, 2) * this.finesse);
     this.rendu.setSize(this.w, this.h, false);
     this.camera.aspect = this.w / this.h;

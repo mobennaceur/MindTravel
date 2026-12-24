@@ -42,7 +42,7 @@ const panne = (e: unknown) => {
   const why = String((e as Error)?.message ?? e),
     b = document.getElementById('panne')!;
   console.error('MT::panne::' + JSON.stringify(why.slice(0, 300)));
-  b.querySelector('p')!.textContent = mot('panne');
+  b.querySelector('p')!.textContent = mot(/webgl/i.test(why) ? 'sans3d' : 'panne');
   b.querySelector('small')!.textContent = why.slice(0, 200);
   b.querySelector('button')!.textContent = mot('relancer');
   b.hidden = false;
@@ -64,8 +64,15 @@ async function demarre() {
   vue.scene.environmentIntensity = 0.9;
   vue.rendu.localClippingEnabled = true;
   jeu = chapitre(vue, m, passage, ui.main, ui.scene);
-  addEventListener('resize', () => vue.taille());
-  screen.orientation?.addEventListener?.('change', () => setTimeout(() => vue.taille(), 250));
+  let tw = vue.w,
+    th = vue.h;
+  new ResizeObserver(() => {
+    if (toile.clientWidth === tw && toile.clientHeight === th) return;
+    tw = toile.clientWidth;
+    th = toile.clientHeight;
+    vue.taille();
+    vue.dessine();
+  }).observe(toile);
   // tout préparer avant la première image : aucun arrêt quand une pièce apparaît
   await vue.rendu.compileAsync(vue.scene, vue.camera).catch(() => {});
   const g = jeu,

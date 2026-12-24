@@ -47,6 +47,10 @@ const M = {
   ips: ['images par seconde', 'frames per second'],
   neuve: ['Une nouvelle version est prête.', 'A new version is ready.'],
   charger: ['La charger', 'Load it'],
+  sans3d: [
+    'Ce navigateur n’affiche pas la 3D. Sur iPhone, le mode Isolement la coupe : exclus ce site ou désactive-le.',
+    'This browser does not show 3D. On iPhone, Lockdown Mode turns it off: exclude this site or disable it.',
+  ],
   panne: ['Le jeu n’a pas pu démarrer.', 'The game could not start.'],
   relancer: ['Relancer', 'Restart'],
 } as const;

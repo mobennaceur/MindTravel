@@ -10,6 +10,17 @@ let ac: AudioContext | null = null,
   mus: GainNode,
   coupe = false;
 const T: Record<string, AudioBuffer> = {};
+/** Équilibre entre les sons : un sifflet tenu s'entend bien plus qu'un choc de même hauteur d'onde. */
+const DOSE: Record<string, number> = {
+    hou: 0.42,
+    piece: 0.6,
+    anneau: 0.75,
+    tic: 0.8,
+    clac: 1.15,
+    bute: 1.1,
+    bois: 1.1,
+  },
+  VIBRE: Record<string, number> = { cran: 4, bute: 7, clac: 12, lourd: 28 };
 /** Ce qui a été joué : les essais automatiques le lisent. */
 export const entendu: Record<string, number> = {};
 
@@ -392,7 +403,15 @@ export function debloque() {
 function fait(k: string) {
   if (!T[k]) {
     T[k] = RECETTES[k]!();
-    norme(T[k].getChannelData(0));
+    const x = T[k].getChannelData(0);
+    // retire la composante continue, qui ferait claquer le haut-parleur
+    for (let i = 0, a = 0, b = 0; i < x.length; i++) {
+      const v = x[i]!;
+      b = v - a + 0.996 * b;
+      a = v;
+      x[i] = b;
+    }
+    norme(x);
   }
   return T[k];
 }
@@ -402,17 +421,20 @@ export function regle(silence: boolean) {
   sec.gain.setTargetAtTime(silence ? 0 : 0.9, ac.currentTime, 0.04);
   mus.gain.setTargetAtTime(silence ? 0 : 0.55, ac.currentTime, 0.1);
 }
-if (typeof document !== 'undefined')
-  document.addEventListener('visibilitychange', () => {
-    if (!ac) return;
-    if (document.hidden) void ac.suspend();
-    else void ac.resume().catch(() => {});
-  });
+let enPause = false;
+const reveille = () => {
+  if (ac && !enPause && !document.hidden && ac.state !== 'running') void ac.resume().catch(() => {});
+};
+if (typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', () => (document.hidden ? void ac?.suspend() : reveille()));
+  // iPhone n'accorde le son qu'à la fin d'un toucher, et le coupe après un appel : on redemande à chaque doigt levé
+  for (const n of ['pointerup', 'touchend', 'click', 'keydown']) document.addEventListener(n, reveille, true);
+}
 /** Jeu en pause : tout se tait, et reprend au même endroit. */
 export function pause(oui: boolean) {
-  if (!ac) return;
-  if (oui) void ac.suspend();
-  else void ac.resume().catch(() => {});
+  enPause = oui;
+  if (oui) void ac?.suspend();
+  else reveille();
 }
 /** Fin du chapitre : les bruits s'éteignent, le bourdon reste un moment. */
 export function apaise() {
@@ -428,9 +450,12 @@ export function joue(n: string, v = 1, h = 1, dans = 0, vers: 'sec' | 'mus' = 's
     g = ac.createGain();
   s.buffer = fait(n);
   s.playbackRate.value = h * (vers === 'mus' ? 1 : 0.97 + R() * 0.06);
-  g.gain.value = v;
+  g.gain.value = v * (DOSE[n] ?? 1);
   s.connect(g).connect(vers === 'mus' ? mus : sec);
   s.start(ac.currentTime + dans);
+  // sur Android, le choc se sent aussi dans la main ; l'iPhone ne le permet pas à une page
+  const ms = VIBRE[n];
+  if (ms && !coupe && 'vibrate' in navigator) navigator.vibrate(ms);
 }
 const flots = new Map<string, { g: GainNode; f: BiquadFilterNode; s: AudioBufferSourceNode; v: number }>();
 /** Un son qui dure : on règle sa force et sa hauteur à chaque image. */

@@ -58,6 +58,7 @@
   const avance = async (s) => {
     for (let i = 0; i < s * 60; i++) {
       jeu.avance(1 / 60);
+      MT.vue.scene.updateMatrixWorld(); // le doigt vise des positions à jour, comme quand l'image est dessinée
       await 0;
       if (i % 20 === 19) await wait(0);
     }
