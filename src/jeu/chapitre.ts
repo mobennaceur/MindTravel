@@ -35,7 +35,7 @@ export const VUES = {
   monte: { c: [0.05, 2.75, 0.2], l: 4.6, h: 5.3, az: 0.26, el: 0.24, daz: 0.8 },
   temple: { c: [0.1, 2.85, 0.2], l: 4.9, h: 5.7, az: 0.3, el: 0.2 },
   feu: { c: [1.05, 2.3, 0.9], l: 5.3, h: 6, az: 0.14, el: 0.24 },
-  arriere: { c: [0.04, 2.93, -0.6], l: 2.0, h: 1.75, az: PI, el: 0.09, daz: 0.6, el1: 0.6 },
+  arriere: { c: [0.04, 2.9, -0.6], l: 1.74, h: 1.5, az: PI, el: 0.09, daz: 0.6, el1: 0.6 },
   portes: { c: [0, 3.55, 0.3], l: 2.9, h: 3.4, az: 0, el: 0.1, daz: 0.6 },
   seuil: { c: [0, 3.68, 0.1], l: 0.36, h: 0.5, az: 0, el: 0.02 },
 } satisfies Record<string, Cadre>;
@@ -351,6 +351,22 @@ export function chapitre(vue: Vue, m: Matieres, passage: T.Texture[], main: HTML
       },
     },
   ];
+  // le robinet du siphon : un quart de tour
+  const robinet = new Rotor(
+    Q.robinet,
+    {
+      axe: [0, 0, 1],
+      min: 0,
+      max: PI / 2,
+      proche: true,
+      bouge: (x, v) => {
+        vFrotte = Math.max(vFrotte, Math.abs(v) * 0.03);
+        Q.ouvert = x > 1.1;
+      },
+      pose: (x) => son.joue(x > 1 ? 'clac' : 'bute', 0.5, 1.5),
+    },
+    Q.robinet.children.at(-1)!,
+  );
   // les roues de la table
   const axeMonde = (i: number) => C.train.localToWorld(V(0, E.axes[i]!, 0.03));
   const surAxe = (r: Roue, i: number) => {
@@ -418,18 +434,25 @@ export function chapitre(vue: Vue, m: Matieres, passage: T.Texture[], main: HTML
     }));
     return o;
   });
-  // la feuille que l'on pousse
-  const feuille = new Glissiere(
+  // la feuille se pousse où l'on veut, sans quitter la table ni passer sur la roue qui reste
+  const feuille0 = D.feuille.position.clone(),
+    feuilleA = D.feuille.rotation.y;
+  const feuille = new Visee(
     D.feuille,
     {
-      axe: [-0.52, 0, 0.854],
-      course: 1.15,
-      seuil: 0.4,
-      vif: 26,
-      bouge: (_x, v) => {
-        vFrotte = Math.max(vFrotte, Math.abs(v) * 0.05);
+      p: feuille0,
+      u: V(0, 0, 1),
+      v: V(-1, 0, 0),
+      bornes: [-0.62, 1.15, -0.5, 1.1],
+      bouge(p) {
+        const o = D.feuille,
+          r = Math.hypot(p.x, p.z);
+        if (r > 4.3) p.multiplyScalar(4.3 / r);
+        p.y = feuille0.y;
+        vFrotte = Math.max(vFrotte, o.position.distanceTo(p) * 2.6);
+        o.position.copy(p);
+        o.rotation.y = feuilleA + (p.z - feuille0.z) * 0.16;
       },
-      butee: (b) => b && son.joue('aile', 0.5, 1.6),
     },
     D.feuille.children.at(-1)!,
   );
@@ -507,6 +530,7 @@ export function chapitre(vue: Vue, m: Matieres, passage: T.Texture[], main: HTML
     ...bagues,
     flamme,
     lien,
+    robinet,
     feuille,
     miroir,
     ...demis,
@@ -819,7 +843,7 @@ export function chapitre(vue: Vue, m: Matieres, passage: T.Texture[], main: HTML
         F.piece.position.copy(F.rebord);
         F.piece.rotation.set(0, 0, 0);
         pieceEn = 'rebord';
-        feuille.met(1);
+        feuille.met(-0.5, 0.95);
         C.retourne(1);
       },
       async joue() {
@@ -839,7 +863,9 @@ export function chapitre(vue: Vue, m: Matieres, passage: T.Texture[], main: HTML
           if (ou() === 'cachee') await H.picore(flux, 3);
         });
         const trouve = flux.every(() => {
-          if (pieceEn === 'cachee' && feuille.x > 0.34 && !piece.actif) {
+          if (pieceEn !== 'cachee' || piece.actif) return;
+          const q = D.feuille.worldToLocal(cachette.clone());
+          if (Math.max(Math.abs(q.x) / 0.71, Math.abs(q.z) / 0.51) > 1.12) {
             piece.actif = true;
             son.joue('piece', 0.35, 1.3);
             D.etincelles.jette(cachette, 12, 0.3, 0.8, 0.12);
@@ -851,7 +877,7 @@ export function chapitre(vue: Vue, m: Matieres, passage: T.Texture[], main: HTML
           geste: () =>
             piece.actif
               ? { p: [F.monde(F.piece.position), F.monde(V(0.5, 1.5, 1)), F.monde(F.fente)], d: 1.1 }
-              : surGlissiere(feuille, [-0.52, 0, 0.854], 1.15),
+              : { p: [feuille.centre(), feuille.centre().add(V(-0.88, 0, -0.52))], d: 0.7 },
         });
         trouve();
         feuille.actif = false;
@@ -1011,6 +1037,7 @@ export function chapitre(vue: Vue, m: Matieres, passage: T.Texture[], main: HTML
         large = VUES.temple;
         vue.va(VUES.dessus, 1);
         void vole(V(2.05, 0.02, 2.75), -0.5, 0.5);
+        void flux.wait(4).then(() => cogne(2, 0.2)); // quelqu'un, au loin
         H.vise = V(0, 2.6, 0);
         await flux.wait(0.5);
         // les deux moitiés se décollent, une lueur passe entre elles : au doigt de les écarter
@@ -1067,7 +1094,7 @@ export function chapitre(vue: Vue, m: Matieres, passage: T.Texture[], main: HTML
     {
       id: 'feu',
       pose() {
-        Q.etat({ allume: true, eau: 1 });
+        Q.etat({ allume: true });
         perche(V(-1.25, C.noir.position.y + 0.05, -1.24), PI - 0.3);
       },
       async joue() {
@@ -1117,18 +1144,27 @@ export function chapitre(vue: Vue, m: Matieres, passage: T.Texture[], main: HTML
     {
       id: 'chaine',
       pose() {
-        Q.etat({ allume: true, eau: 1, lie: true, porte: 1 });
+        Q.etat({ allume: true, ouvert: true, eau: 1, lie: true, porte: 1 });
+        robinet.met(PI / 2);
       },
       async joue() {
         large = { ...VUES.temple, az: PI - 0.5 };
         vue.va(VUES.arriere, 1);
-        actives(lien);
-        H.vise = Q.crochet.getWorldPosition(V());
-        await attends(() => Q.lie, {
+        // deux gestes, dans l'ordre qu'on veut : l'eau dans le seau, le seau au bout de la chaîne
+        actives(lien, robinet);
+        const suit = flux.every(() => {
+          if (Q.ouvert) robinet.actif = false;
+          H.vise = (Q.ouvert ? Q.crochet : Q.robinet).getWorldPosition(V());
+        });
+        await attends(() => Q.lie && Q.ouvert && !robinet.tenue, {
           tot: 6,
           vue: () => VUES.arriere,
-          geste: () => ({ p: [Q.crochet.getWorldPosition(V()), Q.anneau()], d: 0.9 }),
+          geste: () =>
+            Q.ouvert
+              ? { p: [Q.crochet.getWorldPosition(V()), Q.anneau()], d: 0.9 }
+              : surArc(Q.robinet.parent!, 0.12, 0, PI / 2, 0, Q.robinet.position),
         });
+        suit();
         actives();
         son.phrase.bien();
         H.vise = null;
@@ -1267,7 +1303,31 @@ export function chapitre(vue: Vue, m: Matieres, passage: T.Texture[], main: HTML
     depart,
     avance,
     /** Pour les essais. */
-    _: { D, C, H, F, K, Q, bagues, piece, plateau, volant, cordon, verrouG, verrouD, crochet, flamme, lien, easeInOut },
+    _: {
+      D,
+      C,
+      H,
+      F,
+      K,
+      Q,
+      bagues,
+      piece,
+      plateau,
+      volant,
+      cordon,
+      verrouG,
+      verrouD,
+      crochet,
+      flamme,
+      lien,
+      feuille,
+      miroir,
+      robinet,
+      demis,
+      temple_,
+      posees,
+      easeInOut,
+    },
   };
 }
 export type Chapitre = ReturnType<typeof chapitre>;

@@ -424,6 +424,16 @@ export function temple(
       zm,
     ),
   );
+  // le robinet du siphon : tant qu'il est fermé, l'eau reste dans la boule
+  const robinet = new T.Group(),
+    rb = new Bati();
+  b.mets(bronze, place(cylindre(0.045, 0.13, 16), 0.385, 0.385, zm - 0.09, PI / 2));
+  rb.mets(or, place(metal(boite(0.24, 0.04, 0.026, 0.01, 1)), 0, 0, -0.03));
+  for (const s of [-1, 1]) rb.mets(or, place(boule(0.03, 10), s * 0.12, 0, -0.03));
+  rb.mets(or, place(cylindre(0.03, 0.07, 12), 0, 0, -0.01, PI / 2));
+  robinet.add(rb.groupe(), prise(new T.SphereGeometry(0.17, 10, 8), 0, 0, -0.04));
+  robinet.position.set(0.385, 0.385, zm - 0.15);
+  g.add(robinet);
   // poulies
   const poulie = (r: number) => {
     const o = new T.Mesh(metal(engrenage(r, 18, 0.05, 0.3, 4)), clair);
@@ -611,6 +621,7 @@ export function temple(
     g,
     feu,
     crochet,
+    robinet,
     seau,
     lueur,
     vue,
@@ -625,6 +636,8 @@ export function temple(
     eau: 0,
     /** Le feu brûle. */
     allume: false,
+    /** Le robinet du siphon est ouvert. */
+    ouvert: false,
     /** Le crochet est pris dans l'anneau du seau. */
     lie: false,
     porte: 0,
@@ -645,8 +658,8 @@ export function temple(
       feu.avance(dt);
       const brule = 2.6 * feu.force * (1 + 0.12 * Math.sin(t * 13) + 0.08 * Math.sin(t * 21));
       // l'air chaud pousse l'eau hors de la boule
-      const passe = o.allume && feu.force > 0.6 && o.eau < 1;
-      if (passe) o.eau = Math.min(1, o.eau + dt / 6);
+      const passe = o.allume && o.ouvert && feu.force > 0.6 && o.eau < 1;
+      if (passe) o.eau = Math.min(1, o.eau + dt / 3.6);
       jet.visible = passe && g.position.y > 2;
       const y = 0.03 + o.eau * 0.17;
       eauS.visible = o.eau > 0.02 && eauB.visible;
@@ -700,8 +713,9 @@ export function temple(
       fremi = 1;
     },
     /** Remet la machinerie dans un état donné, sans mouvement. */
-    etat(e: { allume?: boolean; eau?: number; lie?: boolean; porte?: number }) {
+    etat(e: { allume?: boolean; ouvert?: boolean; eau?: number; lie?: boolean; porte?: number }) {
       o.allume = !!e.allume;
+      o.ouvert = !!e.ouvert;
       feu.force = e.allume ? 1 : 0;
       o.eau = clamp(e.eau ?? 0);
       o.lie = !!e.lie;
