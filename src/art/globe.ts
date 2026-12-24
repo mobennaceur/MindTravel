@@ -192,7 +192,10 @@ export class Mappemonde {
     g.beginPath();
     g.arc(0, 0, r, 0, 7);
     g.clip();
-    g.drawImage(t.c, -d - (lon - t.lon) * RAD * r * 0.9, -d, d * 2, d * 2);
+    // dessous, le tirage à sa place : le décalage n'ouvre pas de jour au bord du disque
+    const x = (lon - t.lon) * RAD * r * 0.9;
+    if (Math.abs(x) * e > 0.3) g.drawImage(t.c, -d, -d, d * 2, d * 2);
+    g.drawImage(t.c, -d - x, -d, d * 2, d * 2);
     g.restore();
   }
   /** Entre deux colonnes du planisphère, les deux vues se mêlent : la couleur glisse sans à-coup. */
