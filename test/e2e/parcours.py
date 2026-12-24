@@ -465,7 +465,6 @@ def pannes(b, U):
     h.p.goto(U)
     h.p.locator('#panne button').wait_for(timeout=20000)
     assert 'Relancer' in h.p.locator('#panne button').inner_text()
-    h.p.screenshot(path=os.path.join(OUT, 'panne.png'))
     h.ctx.close()
     assert not [x for x in e1 if 'Context Lost' not in x and 'CONTEXT_LOST' not in x], e1
     return None, ''
@@ -534,23 +533,23 @@ def aides(b, U):
     return g, ''
 
 
-def imitateur(b, U):
-    """Un joueur qui ne sait ni lire ni deviner. Il attend la main, copie son geste au pixel près, et touche le plus gros bouton des fiches.
-    S'il finit le jeu depuis la première ouverture, les démonstrations suffisent."""
-    g = Game(b, U, out=OUT)
-    pas, t, gestes, trace, geste, montre, vu = 0.05, 0.0, {}, [], [], False, None
-    VOIR = "(() => { const h = MT.play.hand; return [h.x.value, h.y.value, h.a.value, h.press.value, MT.where.value, MT.play.level.value, (MT.play.steps.value || { n: -1 }).n, !!MT.play.found.value]; })()"
-    while True:
+VOIR = "(() => { const h = MT.play.hand; return [h.x.value, h.y.value, h.a.value, h.press.value, MT.where.value, MT.play.level.value, (MT.play.steps.value || { n: -1 }).n, !!MT.play.found.value]; })()"
+
+
+def copier(g, fin, gestes_max=70, temps_max=1500, note=None):
+    """Attend la main, copie son geste au pixel près, touche le plus gros bouton des fiches. Rend le temps passé et les gestes, par tableau."""
+    pas, t, gestes, geste, montre, vu, trace = 0.05, 0.0, {}, [], False, None, []
+    while not fin():
         x, y, a, p, lieu, niveau, n, fiche_ = g.js(VOIR)
         cle = (lieu, niveau, n)
         if cle != vu:
             trace.append('%s %s à %.0f s' % (niveau or lieu, n + 1, t))
             vu = cle
-        assert t < 1500 and gestes.get(cle, 0) < 70, 'perdu : %s ; %s' % (cle, trace[-6:])
+        assert t < temps_max and gestes.get(cle, 0) < gestes_max, 'perdu : %s ; %s' % (cle, trace[-6:])
         if fiche_ and lieu == 'vitrine':
             g.run(1.5)
             t += 1.5
-            if g.js("['levier', 'signes', 'nil', 'marche', 'pyramide'].every((k) => MT.save.value.done[k] >= 3) && MT.save.value.found.includes('boite')"):
+            if fin():
                 break
             g.p.locator('.trouve button.grand').first.click()
             g.run(1.2)
@@ -577,6 +576,16 @@ def imitateur(b, U):
             continue
         g.run(pas, pas)
         t += pas
+    return t, gestes
+
+
+def imitateur(b, U):
+    """Un joueur qui ne sait ni lire ni deviner : s'il finit le jeu depuis la première ouverture en copiant la main, les démonstrations suffisent."""
+    g = Game(b, U, out=OUT)
+    t, gestes = copier(
+        g,
+        lambda: g.js("MT.where.value === 'vitrine' && ['levier', 'signes', 'nil', 'marche', 'pyramide'].every((k) => MT.save.value.done[k] >= 3) && MT.save.value.found.includes('boite')"),
+    )
     pire = max(gestes, key=gestes.get)
     return g, 'jeu fini en %d s et %d gestes copiés ; le plus long : %s, tableau %d, %d gestes' % (t, sum(gestes.values()), pire[1], pire[2] + 1, gestes[pire])
 
@@ -588,7 +597,7 @@ def singe(b, U):
     R = random.Random(int(os.environ.get('MT_GRAINE', '7')))
     g = Game(b, U, out=OUT, init=partie(TOUT))
     W, H = 393, 852
-    n = fins = 0
+    n = fins = copies = 0
 
     def agite(s):
         nonlocal n
@@ -618,9 +627,9 @@ def singe(b, U):
             g.play(id, t)
             agite(12)
             sain('%s %d' % (id, t + 1))
-            # il ne touche plus à rien : la main doit revenir lui montrer quoi faire
-            g.until("MT.play.hand.a.value > .5 || MT.where.value === 'vitrine' || (MT.play.steps.value || { n: 9 }).n > %d" % t, 25, 0.1)
-            terminer(g, id, t)  # aucun geste ne doit mener à une impasse
+            # aucun geste ne mène à une impasse : du gâchis où il se trouve, copier la main suffit pour finir
+            _, l = copier(g, lambda: g.js("MT.where.value === 'vitrine' || (MT.play.steps.value || { n: 9 }).n > %d" % t), 60, 500)
+            copies += sum(l.values())
             fins += 1
         g.play(id, 0, True)
         agite(14)
@@ -641,7 +650,7 @@ def singe(b, U):
         sain('retour de ' + id)
     g.run(1)
     assert g.js("MT.where.value === 'boite'")
-    return g, '%d gestes au hasard, %d tableaux finis ensuite' % (n, fins)
+    return g, '%d gestes au hasard, puis %d tableaux finis en copiant %d gestes de la main' % (n, fins, copies)
 
 
 def budgets(b, U):

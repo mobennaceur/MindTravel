@@ -53,8 +53,9 @@ final class Install: XCTestCase {
   func text(_ app: XCUIApplication, _ s: String) -> XCUIElement {
     app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@ OR label CONTAINS %@", s, straight(s))).firstMatch
   }
+  /// Un bouton de la page, par son nom exact. Un bouton à deux états (« Français », « English ») n'est pas rangé par iOS parmi les boutons : on cherche partout.
   func button(_ app: XCUIApplication, _ s: String) -> XCUIElement {
-    app.webViews.buttons.matching(NSPredicate(format: "label == %@ OR label == %@", s, straight(s))).firstMatch
+    app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label == %@ OR label == %@", s, straight(s))).firstMatch
   }
   /// Touche un bouton jusqu'à ce que la suite apparaisse.
   @discardableResult func reach(_ app: XCUIApplication, _ b: String, _ goal: XCUIElement, _ seconds: Double = 25) -> Bool {

@@ -260,6 +260,32 @@ export class Pyramide extends Level {
     }
     return { y, b: T };
   }
+  /** Montre le premier bloc qui n'est pas à sa place, et où le poser. Si un autre occupe cette place, on l'enlève d'abord : il tombe, et sa corde le remonte. */
+  private guide(plan: { b: Bloc; x: number; y: number; /** écart toléré */ d: number }[], away: (b: Bloc) => number) {
+    const good: Bloc[] = [];
+    for (const { b, x, y, d } of plan) {
+      const p = b.body?.getPosition();
+      if (p && Math.abs(p.x - x) < d && Math.abs(p.y - y) < 0.3) {
+        good.push(b);
+        continue;
+      }
+      const taken = this.blocs
+          .filter((o) => {
+            const q = o.body?.getPosition();
+            return q && o !== b && !good.includes(o) && Math.abs(q.x - x) < (o.w + b.w) / 2 - 0.1 && q.y > y - b.h / 2;
+          })
+          .sort((m, n) => n.body!.getPosition().y - m.body!.getPosition().y)[0],
+        o = taken ?? b;
+      return this.gesture(
+        [
+          () => o.toy.root.position.clone().add(V(0, o.h / 2, 0.9)),
+          taken ? V(away(o), y + 1.4, 0.9) : V(x, y + 0.15, 0.9),
+        ],
+        1,
+      );
+    }
+    return Promise.resolve();
+  }
   private preview() {
     const b = this.blocs.find((q) => q.st === 'main');
     if (!b) {
@@ -340,19 +366,19 @@ export class Pyramide extends Level {
     void this.flow.tween(0.4, (k) => this.goal.scale.setScalar(Math.max(0.01, k)), easeBack);
     sfx('etoile', { v: 0.5 });
     this.say('l5_empile');
-    // toujours le plus large de ceux qui pendent, posé au sommet de ce qui tient déjà
     this.demo = () => {
-      const o = [...this.blocs].sort((a, b) => b.w - a.w).find((b) => b.st === 'pend'),
-        top = this.topOf();
-      return o
-        ? this.gesture(
-            [
-              () => o.toy.root.position.clone().add(V(0, 0.5, 0.9)),
-              V(top.b?.body?.getPosition().x ?? 0, Math.max(0, top.y) + o.h * 0.6 + 0.3, 0.9),
-            ],
-            1,
-          )
-        : Promise.resolve();
+      // du plus large au plus étroit, chacun au milieu du précédent
+      let x = 0;
+      return this.guide(
+        [...this.blocs]
+          .sort((a, b) => b.w - a.w)
+          .map((b, k) => {
+            const p = { b, x, y: H * (k + 0.5), d: k ? 1.2 : 1 };
+            if (b.body && Math.abs(b.body.getPosition().y - p.y) < 0.3) x = b.body.getPosition().x;
+            return p;
+          }),
+        (b) => (b.body!.getPosition().x < x ? -4.4 : 4.4),
+      );
     };
     this.fell = () => {
       if (this.falls >= 2) this.say('l5_large');
@@ -451,7 +477,8 @@ export class Pyramide extends Level {
   private async roof() {
     const W = 2.35,
       G = 3.05,
-      y = 2.6;
+      y = 2.6,
+      /** Une petite dalle posée là dépasse juste assez. */ X = 1.95;
     for (const s of [-1, 1]) {
       const g = group();
       for (let i = 0; i < 3; i++)
@@ -505,17 +532,20 @@ export class Pyramide extends Level {
       if (covered() && this.calm > 0.5) void walk();
     };
     this.say('l5_toit');
-    const need = () => this.blocs.filter((b) => b.w < 2.4 && b.st === 'pend');
     this.demo = () => {
-      const s = need()[0];
-      if (!s) {
-        const c = this.blocs[0]!;
-        return c.st === 'pend'
-          ? this.gesture([() => c.toy.root.position.clone().add(V(0, 0.3, 1)), V(0, y + 1.1, 1)], 0.9)
-          : Promise.resolve();
-      }
-      const d = Math.sign(s.home[0]);
-      return this.gesture([() => s.toy.root.position.clone().add(V(0, 0.3, 1)), V(d * 1.95, y + 0.5, 1)], 0.9);
+      // une petite de chaque côté, selon celles qui y sont déjà, puis la grande par-dessus
+      const [big, a, b] = this.blocs as [Bloc, Bloc, Bloc],
+        far = (o: Bloc, x: number) => (o.body ? Math.abs(o.body.getPosition().x - x) : 0),
+        s = far(a, X) + far(b, -X) < far(a, -X) + far(b, X) ? 1 : -1,
+        low = y + a.h / 2;
+      return this.guide(
+        [
+          { b: a, x: s * X, y: low, d: 0.3 },
+          { b, x: -s * X, y: low, d: 0.3 },
+          { b: big, x: 0, y: low + a.h, d: 0.5 },
+        ],
+        () => 0,
+      );
     };
     this.fell = () => {
       if (this.falls >= 1) this.say('l5_court');

@@ -697,11 +697,11 @@ export class Nil extends Level {
         if (b) return this.gesture([this.world(b.x + b.width / 2, b.y + b.height / 2)]);
       }
       if (i < 2) return this.gesture(path[i]!(), 1.8);
-      const [l, r] = this.fields as [Champ, Champ];
+      // l'eau d'abord, puis le côté où le tronc l'envoie ; ce champ-là servi, on touche le tronc
       if (this.eau.n < 20) return this.gesture([G(0.2, GH + 0.2, 0.2), G(0, 8, 0.2)], 1.1);
-      if (!l.done && l.got === 0 && this.tilt.to < 0) return this.gesture([G(-0.9, 5.7, 0.2), G(-2.5, 3, 0.2)], 1);
-      if (!r.done && l.done && this.tilt.to < 0) return this.gesture([G(0, this.ty, 0.4)]);
-      return this.gesture([G(0.9, 5.7, 0.2), G(2.5, 3, 0.2)], 1);
+      const side = this.tilt.to < 0 ? -1 : 1;
+      if (this.fields[side < 0 ? 0 : 1]!.done) return this.gesture([G(0, this.ty, 0.4)]);
+      return this.gesture([G(side * 0.9, 5.7, 0.2), G(side * 2.5, 3, 0.2)], 1);
     };
     if (i === 2)
       this.grabs = [

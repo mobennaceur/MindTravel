@@ -484,9 +484,11 @@ export class Signes extends Level {
     this.demo = () => {
       const r = this.runners.find((q) => q.st === 'sol'),
         s = r && this.slots.find((q) => !q.ok && q.id === r.s.id);
-      return r && s
-        ? this.gesture([() => r.t.root.position.clone().add(V(0, 0.6, 0)), V(s.x, this.frameY - 0.2, 1)], 1)
-        : Promise.resolve();
+      if (!r || !s) return Promise.resolve();
+      // montré du doigt, le signe se fige de peur : le temps de l'attraper
+      r.wait = 4.6;
+      r.t.squash(4);
+      return this.gesture([() => r.t.root.position.clone().add(V(0, 0.6, 0)), V(s.x, this.frameY - 0.2, 1)], 1);
     };
     this.patience = 5;
     await new Promise<void>((ok) => (this.found = ok));

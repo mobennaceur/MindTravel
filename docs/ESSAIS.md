@@ -9,7 +9,7 @@
 | premier lancement | aucun texte à lire, une main visible en moins de 2 s, on joue 7 s après le premier geste |
 | niveaux | les cinq niveaux à la suite : chaque tableau est raté, repris, puis réussi, jusqu'à la surprise finale |
 | imitateur | un joueur qui ne sait ni lire ni deviner attend la main, copie son geste au pixel près et touche le plus gros bouton : il doit finir tout le jeu |
-| singe | environ 800 gestes au hasard, bacs et découvertes compris : rien ne casse, la main revient toujours, chaque tableau saccagé reste faisable |
+| singe | environ 800 gestes au hasard, bacs et découvertes compris : rien ne casse, et après chaque gâchis, copier la main suffit pour finir le tableau |
 | consignes courtes | cinq mots au plus par consigne, vingt par découverte |
 | reprise | quitter au milieu, fermer la page, revenir au même tableau, tout effacer |
 | bacs à sable | chaque matière répond, les records se gardent |
