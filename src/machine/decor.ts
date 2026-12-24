@@ -310,7 +310,7 @@ export function decor(m: Matieres) {
     balaye: true,
     /** Secondes entre deux passages, et force de la lumière qui entre. */
     periode: 13,
-    clarte: 0.7,
+    clarte: 0.42,
     phase: 0,
     avance(dt: number, cam: T.Camera) {
       t += dt;

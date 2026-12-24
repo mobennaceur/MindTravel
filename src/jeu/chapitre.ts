@@ -25,7 +25,7 @@ export const VUES = {
   niche: { c: [0.03, 1.2, 1.1], l: 2.05, h: 2.1, az: 0.06, el: 0.16, daz: 0.6, el1: 0.8 },
   gauche: { c: [-1.95, 1.0, 0.24], l: 3, h: 3.7, az: -1.4, el: 0.27, daz: 0.7, el1: 0.9 },
   eau: { c: [-1.5, 1.48, -0.16], l: 2.0, h: 2.0, az: -1.5, el: 0.1, daz: 0.5, el1: 0.6 },
-  cote: { c: [0.45, 1.15, 0.85], l: 5.0, h: 4.4, az: 0.78, el: 0.36 },
+  cote: { c: [0.42, 1.18, 0.85], l: 4.8, h: 4.2, az: 0.78, el: 0.36 },
   cadran: { c: [0, 0.72, 1.95], l: 1.62, h: 1.9, az: 0, el: 0.98, daz: 0.6, el0: 0.6, el1: 1.3 },
   droite: { c: [1.7, 1.3, 0], l: 2.9, h: 2.5, az: 1.5, el: 0.14, daz: 0.7 },
   temple: { c: [0.1, 2.85, 0.2], l: 4.9, h: 5.7, az: 0.3, el: 0.2 },
@@ -514,7 +514,7 @@ export function chapitre(vue: Vue, m: Matieres, passage: T.Texture[], main: HTML
         son.joue('flamme');
         D.etincelles.jette(D.flamme.getWorldPosition(V()), 30, 0.8, 1.9, 0.15);
         large = VUES.tout;
-        D.clarte = 0.7;
+        D.clarte = 0.42;
         vue.va(VUES.tout, 1.2);
         ui.dit('heron', 3);
         await flux.tween(2.2, (k) => {
@@ -794,9 +794,10 @@ export function chapitre(vue: Vue, m: Matieres, passage: T.Texture[], main: HTML
           montre = 0;
         const rappel = flux.every((dt) => {
           t = touche < 1 ? 0 : t + dt;
-          if (t > 9 && montre < 2 && D.phase > 0.88 && vue.cadre === VUES.cadran) {
+          if (t > 9 && montre < 2 && !guide.montre && D.phase > 0.88 && vue.cadre === VUES.cadran) {
             montre++;
             t = 0;
+            guide.contact();
             vue.va(VUES.cote, 0.8);
             void flux
               .wait(4.6)
@@ -808,7 +809,7 @@ export function chapitre(vue: Vue, m: Matieres, passage: T.Texture[], main: HTML
         rappel();
         phare();
         D.periode = 13;
-        D.clarte = 0.7;
+        D.clarte = 0.42;
         guide.retire();
         actives();
         H.vise = null;

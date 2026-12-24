@@ -70,6 +70,10 @@ export class Guide {
     this.t = -1;
     this.cache();
   }
+  /** La main lumineuse est à l'écran. */
+  get montre() {
+    return this.t >= 0;
+  }
   /** Il a demandé : tout de suite. */
   demande() {
     if (!this.aide) return false;
