@@ -17,7 +17,7 @@ import {
   relief,
   rgba,
 } from '../../art/peinture.ts';
-import { pyramide } from '../../art/paysages.ts';
+import { falaise } from '../../art/paysages.ts';
 import { bruit, note, son } from '../../sound/audio.ts';
 
 const PAS = 5,
@@ -156,8 +156,8 @@ export class Traineau extends Experience {
       for (const i of [0, 1]) fond(g, key, L, H, (q) => f(q, L, H), i * L - d, hor - H + 2);
     };
     lo('tr-loin', 0.05, h * 0.3, (q, L, H) => {
-      pyramide(q, L * 0.33, H * 0.94, w * 0.42, '#e3bd8c', '#bd9478');
-      pyramide(q, L * 0.5, H * 0.94, w * 0.28, '#e6c391', '#c49b7c');
+      // Deir el-Bersha : la falaise et ses tombes, dont celle où le transport du colosse est peint
+      falaise(q, L, H);
       const per = relief(3, H * 0.9, 8, 120);
       colline(q, L, H, (x) => lerp(per(x), per(x - L), smooth(L * 0.8, L, x)), '#dcb27c');
     });

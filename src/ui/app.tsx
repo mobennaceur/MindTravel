@@ -11,7 +11,8 @@ import * as V from '../game/voyage.ts';
 import { acquis, feuille, install, jeu, lieu, monde, suivante } from '../game/voyage.ts';
 import { unlock } from '../sound/audio.ts';
 import { CARTE, VUES, carte, dispose, type Vue } from '../atlas/dispositions.ts';
-import terres from '../../content/terres.json' with { type: 'json' };
+import { depart } from '../core/moteur.ts';
+import { sec } from '../art/globe.ts';
 
 declare const __VERSION__: string;
 const tap = (f: () => void) => () => {
@@ -113,11 +114,6 @@ const Installer = () => {
 const vue = signal<Vue>('lieux');
 const taille = signal({ l: innerWidth, h: innerHeight });
 addEventListener('resize', () => (taille.value = { l: innerWidth, h: innerHeight }));
-const bits = Uint8Array.from(atob(terres.points), (c) => c.charCodeAt(0));
-const terre = (i: number, j: number) => {
-  const n = j * terres.l + i;
-  return i >= 0 && j >= 0 && i < terres.l && j < terres.h && (bits[n >> 3]! >> (n & 7)) & 1;
-};
 const Atlas = () => {
   const v = vue.value,
     { l, h } = taille.value,
@@ -135,12 +131,9 @@ const Atlas = () => {
     if (v === 'lieux') {
       // les terres, en points : la lumière est plus forte là où l'on peut jouer
       const clairs = CIVS.filter((c) => c.pret);
-      for (let y = 0; y < terres.h; y++)
-        for (let x = 0; x < terres.l; x++) {
-          if (!terre(x, y)) continue;
-          const lon = terres.ouest + x + 0.5,
-            lat = terres.nord - y - 0.5;
-          if (lon < CARTE.ouest || lon > CARTE.est || lat > CARTE.nord || lat < CARTE.sud) continue;
+      for (let lat = Math.floor(CARTE.nord) - 0.5; lat > CARTE.sud; lat--)
+        for (let lon = Math.ceil(CARTE.ouest) + 0.5; lon < CARTE.est; lon++) {
+          if (!sec(lat, lon)) continue;
           const m = Math.min(...clairs.map((c) => Math.hypot(c.lon - lon, c.lat - lat))),
             a = 0.2 + 0.62 * Math.max(0, 1 - m / 26);
           g.fillStyle = `rgba(${m < 20 ? '240,205,142' : '150,190,200'},${a})`;
@@ -695,7 +688,11 @@ const App = () => {
   }, [lang.value]);
   return (
     <>
-      <div class="lieu" key={l + (l === 'jeu' ? jeu.value : l === 'monde' ? monde.value : '')} inert={!!feuille.value}>
+      <div
+        class={'lieu' + (depart.value ? ' part' : '')}
+        key={l + (l === 'jeu' ? jeu.value : l === 'monde' ? monde.value : '')}
+        inert={!!feuille.value}
+      >
         {l === 'titre' && <Titre />}
         {l === 'atlas' && <Atlas />}
         {l === 'monde' && <Monde />}

@@ -13,6 +13,10 @@ ORDRE = [d['id'] for d in DECS]
 TOUT = {'done': {i: 3 for i in ORDRE}, 'found': ORDRE}
 
 
+ESPION = """(() => { globalThis.LU = new Set(); const f = CanvasRenderingContext2D.prototype.fillText;
+  CanvasRenderingContext2D.prototype.fillText = function (s, ...a) { LU.add(s); return f.call(this, s, ...a); }; })()"""
+
+
 def partie(done=None, found=None):
     """Une partie déjà commencée."""
     return "if (!localStorage.getItem('mindtravel.v3')) localStorage.setItem('mindtravel.v3', %s)" % json.dumps(
@@ -65,7 +69,7 @@ def parcours_complet(b, U):
         assert g.js('MT.V.acquis(%s)' % json.dumps(id)), id
         g.shot('fin-' + id)
         g.press('Continuer', 1.2)
-        g.until('!MT.moteur.occupe.value', 5)
+        g.until("MT.V.lieu.value !== 'voyage' && !MT.moteur.occupe.value", 8)
     lieu(g, 'musee')
     assert g.p.locator('.salle .verrou').count() == 0
     assert mondes == ['grece', 'rome'], mondes
@@ -76,6 +80,69 @@ def parcours_complet(b, U):
     s = sum(temps.values())
     assert max(temps.values()) < 180, temps
     return g, '%d min %02d s de gestes copiés ; %s' % (s // 60, s % 60, ', '.join('%s %d s' % x for x in temps.items()))
+
+
+def ouverture(b, U):
+    """La Terre tourne sous le doigt et revient d'elle-même ; chaque lumière mène à son monde ; de l'un à l'autre, on voit la route et les siècles."""
+    g = Game(b, U, out=OUT, init=ESPION)
+    pose(g)
+    lon = lambda: g.js('MT.moteur.scene.lon')
+    lumiere = lambda c: g.js("(() => { const p = MT.moteur.scene.lumiere('%s'); return [p.x, p.y]; })()" % c)
+    g.run(6)
+    assert abs(lon() - 21) < 8, lon()
+    m = g.p.mouse
+    m.move(150, 560)
+    m.down()
+    for x in range(160, 341, 20):
+        m.move(x, 560)
+        g.run(0.03, 0.03)
+    m.up()
+    assert lon() < 0, 'la Terre doit suivre le doigt : %.0f' % lon()
+    g.run(12)
+    assert abs(lon() - 21) < 8, 'la Terre doit revenir : %.0f' % lon()
+    assert g.js('MT.V.lieu.value') == 'titre', 'tourner la Terre ne doit rien ouvrir'
+    # une petite lumière : un monde en préparation, dit comme tel
+    m.click(*lumiere('perse'))
+    g.run(0.4)
+    assert g.js('MT.V.feuille.value.id') == 'perse' and g.p.get_by_text('En préparation').first.is_visible()
+    g.press('Fermer', 0.4)
+    m.click(*lumiere('rome'))
+    lieu(g, 'monde')
+    assert g.js('MT.V.monde.value') == 'rome'
+    # la traversée, avec les années qui défilent, puis la page du monde suivant
+    trouve = lambda n: g.js('MT.save.value = { v: 3, done: {}, found: %s }; void 0;' % json.dumps(ORDRE[:n]))
+    traverse = "MT.V.lieu.value === 'monde' && !MT.moteur.occupe.value"
+    trouve(3)
+    g.play('canaux', 2)
+    g.js('LU.clear(); MT.V.poursuit(); void 0;')
+    g.until("MT.V.lieu.value === 'voyage'", 3)
+    lente = 0
+    while not g.js(traverse):
+        g.js('MT.moteur._draw(); void 0;')
+        g.run(0.1, 0.05)
+        lente += 0.1
+        assert lente < 8, 'traversée sans fin'
+        if 1.15 < lente < 1.25:
+            g.shot('traversee')
+    ans = [int(s.split()[0]) for s in g.js('[...LU]') if s.endswith('av. J.-C.')]
+    assert g.js('MT.V.monde.value') == 'grece' and max(ans) == 3100 and min(ans) == 240 and len(ans) > 12, ans
+    # toucher l'écran presse le pas ; sans animation demandée, on arrive aussitôt
+    trouve(6)
+    g.play('anticythere', 2)
+    g.js('MT.V.poursuit(); void 0;')
+    g.until("MT.V.lieu.value === 'voyage'", 3)
+    g.run(0.5)
+    m.click(200, 400)
+    vite = 0.5 + g.until(traverse, 8)
+    assert vite < lente - 0.5 and g.js('MT.V.monde.value') == 'rome', (lente, vite)
+    g.p.emulate_media(reduced_motion='reduce')
+    g.play('anticythere', 2)
+    g.js("MT.V.poursuit(); globalThis.VOYAGE = 0; void 0;")
+    for _ in range(12):
+        g.run(0.2)
+        assert g.js('MT.V.lieu.value') != 'voyage'
+    lieu(g, 'monde')
+    return g, 'traversée de %.1f s, %.1f s en touchant l’écran' % (lente, vite)
 
 
 def echecs(b, U):
@@ -273,10 +340,6 @@ def reprise(b, U):
     assert g.js('Object.keys(MT.save.value.done).length') == 0
     lieu(g, 'titre')
     return g, ''
-
-
-ESPION = """(() => { globalThis.LU = new Set(); const f = CanvasRenderingContext2D.prototype.fillText;
-  CanvasRenderingContext2D.prototype.fillText = function (s, ...a) { LU.add(s); return f.call(this, s, ...a); }; })()"""
 
 
 def langues(b, U):
@@ -595,7 +658,7 @@ def budgets(b, U):
     return g, 'total %d Ko, code %d Ko, calcul au plus %.2f ms par image (%s)' % (poids, js, max(calc.values()), max(calc, key=calc.get))
 
 
-ESSAIS = [premier_lancement, parcours_complet, echecs, atlas, musee, reprise, langues, ecrans, aides, sons, hors_ligne, mise_a_jour, pannes, singe, budgets]
+ESSAIS = [premier_lancement, ouverture, parcours_complet, echecs, atlas, musee, reprise, langues, ecrans, aides, sons, hors_ligne, mise_a_jour, pannes, singe, budgets]
 if __name__ == '__main__':
     voulus = sys.argv[1:]
     ko = []

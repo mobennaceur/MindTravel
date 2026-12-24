@@ -1,5 +1,5 @@
 /* Les trois lieux de cette version, chacun avec son heure et sa matière : l'aube sur le Nil, la nuit bleue de l'Égée, le soir sur la campagne romaine. */
-import { rng } from '../core/math.ts';
+import { lerp, rng, smooth } from '../core/math.ts';
 import type { G } from '../core/scene.ts';
 import {
   ciel,
@@ -46,6 +46,74 @@ export function palmier(g: G, x: number, y: number, h: number, c: string, seed =
     g.quadraticCurveTo(tx + Math.cos(a) * l * 0.65, ty + Math.sin(a) * l * 0.68, ex, ey);
     g.stroke();
     g.globalAlpha /= 0.55;
+  }
+}
+/** Falaise calcaire de Moyenne-Égypte : un plateau coupé par des ravins, un éboulis, des portes de tombes. Le dessin se raccorde en L. */
+export function falaise(g: G, L: number, H: number) {
+  const per = relief(21, 0, 7, 46),
+    /** Ravins : place, demi-largeur. */ ravins = [
+      [0.02, 0.05],
+      [0.36, 0.035],
+      [0.7, 0.06],
+      [1.02, 0.05],
+    ] as const,
+    creux = (x: number, marge: number) => {
+      let k = 0;
+      for (const [a, b] of ravins) k = Math.max(k, smooth(b * L + marge, b * L * 0.45, Math.abs(x - a * L)));
+      return k;
+    },
+    raccord = (x: number) => lerp(per(x), per(x - L), smooth(L * 0.8, L, x)),
+    haut = (x: number) => lerp(H * 0.56 + raccord(x), H * 0.9, creux(x, 26)),
+    pied = (x: number) => lerp(H * 0.77 + raccord(x * 1.7) * 0.6, H * 0.9, creux(x, 52));
+  // le plateau, plus loin, dans la brume de chaleur
+  colline(
+    g,
+    L,
+    H,
+    (x) => H * 0.63 + lerp(per(x * 0.5 + 90), per((x - L) * 0.5 + 90), smooth(L * 0.8, L, x)) * 0.8,
+    degrade(g, H * 0.6, H * 0.95, [0, '#ecd2a2'], [1, '#e5c18d']),
+  );
+  colline(g, L, H, haut, degrade(g, H * 0.54, H * 0.95, [0, '#e9c594'], [0.35, '#dbae7e'], [1, '#c39468']));
+  // bancs de roche et coulées d'érosion
+  g.save();
+  g.beginPath();
+  g.moveTo(0, H);
+  for (let x = 0; x <= L; x += 3) g.lineTo(x, haut(x));
+  g.lineTo(L, H);
+  g.clip();
+  g.strokeStyle = 'rgba(128,78,52,.2)';
+  for (const [d, e] of [
+    [0.045, 2],
+    [0.095, 1.2],
+    [0.15, 1.6],
+  ] as const) {
+    g.lineWidth = e;
+    g.beginPath();
+    for (let x = 0; x <= L; x += 6) g.lineTo(x, H * (0.56 + d) + raccord(x) * 0.7);
+    g.stroke();
+  }
+  const r = rng(12);
+  for (let i = 0; i < 70; i++) {
+    const x = r() * L,
+      y = haut(x) + 3;
+    g.fillStyle = i % 3 ? 'rgba(122,74,52,.1)' : 'rgba(255,232,190,.16)';
+    g.fillRect(x, y, 1.5 + r() * 4, H * (0.05 + r() * 0.16));
+  }
+  g.restore();
+  colline(g, L, H, pied, degrade(g, H * 0.74, H * 0.95, [0, '#d5a674'], [1, '#c99a66']));
+  // les portes, alignées sur la même terrasse
+  const y = H * 0.745;
+  g.fillStyle = 'rgba(255,236,200,.4)';
+  g.fillRect(L * 0.43, y, L * 0.2, 1.6);
+  for (const [k, x] of [0.44, 0.475, 0.52, 0.57, 0.61].entries()) {
+    const l = k === 2 ? 15 : 6;
+    g.fillStyle = '#5a3a30';
+    g.fillRect(L * x, y - 10, l, 10);
+    if (k !== 2) continue;
+    // une façade à deux colonnes
+    g.fillStyle = '#e8c797';
+    g.fillRect(L * x + 4, y - 10, 1.8, 10);
+    g.fillRect(L * x + 9.2, y - 10, 1.8, 10);
   }
 }
 export function pyramide(g: G, x: number, y: number, b: number, a: string, o: string) {
@@ -201,9 +269,9 @@ export function egypte(g: G, w: number, h: number, t: number) {
     q.arc(w * 0.7, y - h * 0.075, w * 0.062, 0, 7);
     q.fill();
     const u = Math.min(w, h * 0.62);
-    pyramide(q, w * 0.2, y + 2, u * 0.4, '#e2ae86', '#a9786c');
-    pyramide(q, w * 0.47, y + 2, u * 0.31, '#e6b78c', '#b28473');
-    pyramide(q, w * 0.63, y + 2, u * 0.13, '#e8bd90', '#ba8d78');
+    pyramide(q, w * 0.2, y + 14, u * 0.4, '#e2ae86', '#a9786c');
+    pyramide(q, w * 0.47, y + 14, u * 0.31, '#e6b78c', '#b28473');
+    pyramide(q, w * 0.63, y + 14, u * 0.13, '#e8bd90', '#ba8d78');
     colline(q, w, h, relief(2, y - 2, 7, 90), '#c98d63');
     // le fleuve
     q.fillStyle = degrade(q, y + h * 0.05, h * 0.86, [0, '#efc08c'], [0.3, '#9fa39a'], [1, '#2c6470']);

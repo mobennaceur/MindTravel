@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { CIVS, DECOUVERTES, POINTS } from '../src/game/contenu.ts';
 import { VUES, carte, dispose, groupes } from '../src/atlas/dispositions.ts';
+import { lisTraits, sec } from '../src/art/globe.ts';
 
 test('époques et savoirs contiennent chaque découverte, une seule fois', () => {
   for (const v of ['epoques', 'savoirs'] as const) {
@@ -70,4 +71,41 @@ test('les fils qui traversent les civilisations relient au moins deux expérienc
   assert.ok(
     longs.some((g) => new Set(g.pts.filter((p) => DECOUVERTES.some((d) => d.id === p.id)).map((p) => p.civ)).size > 1),
   );
+});
+test('les terres et les mers sont à leur place', () => {
+  for (const [nom, lat, lon] of [
+    ['Le Caire', 29.5, 30.5],
+    ['Syène', 24.5, 32.5],
+    ['Rome', 42.5, 13.5],
+    ['Bagdad', 33.5, 44.5],
+    ['Xi’an', 34.5, 109.5],
+    ['Groenland', 72.5, -40.5],
+    ['Amazonie', -5.5, -60.5],
+    ['pôle Sud', -88.5, 10.5],
+  ] as const)
+    assert.ok(sec(lat, lon), `${nom} doit être sur la terre ferme`);
+  for (const [nom, lat, lon] of [
+    ['Méditerranée', 34.5, 20.5],
+    ['mer Caspienne', 42.5, 50.5],
+    ['mer Rouge', 20.5, 38.5],
+    ['Pacifique, latitude des Fidji', -16.5, -120.5],
+    ['Atlantique, latitude des Fidji', -16.5, -20.5],
+    ['Arctique, latitude de l’île Wrangel', 71.5, 10.5],
+    ['pôle Nord', 88.5, 10.5],
+  ] as const)
+    assert.ok(!sec(lat, lon), `${nom} doit être en mer`);
+});
+test('les côtes du globe sont des tracés continus, posés sur la sphère', () => {
+  const l = lisTraits();
+  assert.ok(l.length > 100, `${l.length} tracés`);
+  for (const t of l) {
+    assert.ok(t.length >= 9 && t.length % 3 === 0);
+    for (let i = 0; i < t.length; i += 3) {
+      const [x, y, z] = [t[i]!, t[i + 1]!, t[i + 2]!],
+        j = (i + 3) % t.length,
+        cos = x * t[j]! + y * t[j + 1]! + z * t[j + 2]!;
+      assert.ok(Math.abs(Math.hypot(x, y, z) - 1) < 1e-4);
+      assert.ok(cos > Math.cos(0.42), `saut de ${((Math.acos(cos) * 180) / Math.PI).toFixed(0)} degrés`);
+    }
+  }
 });

@@ -39,6 +39,8 @@ export abstract class Scene {
   private k = 0;
   private dur = 1;
   touching = false;
+  /** Point de l'écran vers lequel on plonge en quittant la scène, et combien on s'en approche. */
+  foyer: { x: number; y: number; k: number } | null = null;
   haut = 96;
   bas = 40;
   layout(w: number, h: number, sh = 0, sb = 0) {

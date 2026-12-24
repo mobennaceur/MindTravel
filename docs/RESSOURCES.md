@@ -5,7 +5,7 @@
 Les décors, les personnages, les objets, les bruits et la musique sont fabriqués par le code du dépôt. Trois éléments ont une autre origine, sous licence libre :
 
 - **polices** : Marcellus, Instrument Sans, GFS Didot (capitales grecques) et Noto Sans Egyptian Hieroglyphs, licence OFL ;
-- **contours des terres** : Natural Earth, domaine public, réduits à une grille d'un degré dans `content/terres.json` ;
+- **contours des terres** : Natural Earth au 1:50 000 000, domaine public ; traits de côte simplifiés dans `content/cotes.json`, grille d'un degré dans `content/terres.json` ;
 - **bibliothèques** : planck, preact, licence MIT.
 
 Les textes complets des licences sont dans `static/licenses/` et dans le jeu, sous Réglages, Crédits.
@@ -25,4 +25,5 @@ Le jeu est complet sans eux. Par ordre d'effet sur le joueur :
 python3 tools/art/icones.py       icônes et écran de démarrage
 python3 test/e2e/apercu.py        images de présentation
 npm run sources                   docs/SOURCES.md
+node tools/art/terres.mjs …       côtes et terres du globe (mode d'emploi en tête du fichier)
 ```

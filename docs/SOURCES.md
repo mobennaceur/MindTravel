@@ -23,7 +23,7 @@ Une image vieille de près de quatre mille ans a trouvé une explication en labo
 
 - **Établi.** En laboratoire, la bonne humidité réduit environ de moitié la force de traction. Source : [Fall et coll., « Sliding Friction on Wet and Dry Sand », Physical Review Letters, 2014](https://doi.org/10.1103/PhysRevLett.112.175502) ; [Université d’Amsterdam, présentation de l’étude sur le sable mouillé](https://iop.uva.nl/content/news/2014/00/prl-egyptian-pyramids.html).
 - **Probable.** L’homme à l’avant mouillait le sable pour aider la glisse. Une lecture rituelle a aussi été proposée. Source : [Université d’Amsterdam, présentation de l’étude sur le sable mouillé](https://iop.uva.nl/content/news/2014/00/prl-egyptian-pyramids.html).
-- **Inventé pour le jeu.** La jauge, les pyramides au loin et la course contre la nuit sont inventées.
+- **Inventé pour le jeu.** La jauge et la course contre la nuit sont inventées. Au loin, la falaise où la tombe est creusée.
 
 ### Les noms des rois
 
@@ -66,7 +66,7 @@ Au même midi, l’ombre d’Alexandrie donne l’angle entre les deux villes : 
 La géométrie mesurait ce que personne ne pouvait parcourir.
 
 - **Établi.** La méthode nous vient de Cléomède. Le traité d’Ératosthène est perdu. Source : [C. C. Carman et J. Evans, « The Two Earths of Eratosthenes », Isis, 2015](https://soundideas.pugetsound.edu/faculty_pubs/3348).
-- **Débattu.** La précision du résultat dépend de la longueur du stade, qui n’est pas connue avec certitude. Source : [American Physical Society, Ératosthène mesure la Terre](https://www.aps.org/apsnews/2006/06/eratosthenes-measures-earth) ; [C. C. Carman et J. Evans, « The Two Earths of Eratosthenes », Isis, 2015](https://soundideas.pugetsound.edu/faculty_pubs/3348).
+- **Débattu.** La précision du résultat dépend de la longueur du stade, qui n’est pas connue avec certitude. Selon la valeur retenue, il tombe juste ou un peu trop grand. Source : [American Physical Society, Ératosthène mesure la Terre](https://www.aps.org/apsnews/2006/06/eratosthenes-measures-earth) ; [C. C. Carman et J. Evans, « The Two Earths of Eratosthenes », Isis, 2015](https://soundideas.pugetsound.edu/faculty_pubs/3348).
 - **Inventé pour le jeu.** Le puits et le bâton sont dessinés bien plus grands que la réalité.
 
 ### La caverne

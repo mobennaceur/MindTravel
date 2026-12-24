@@ -36,8 +36,8 @@
   "en": "Avoid the sand, it drinks"
  },
  "terre_1": {
-  "fr": "Amène le puits face au Soleil",
-  "en": "Turn the well to the Sun"
+  "fr": "Tourne la Terre jusqu’à midi",
+  "en": "Turn the Earth until noon"
  },
  "terre_2": {
   "fr": "Courbe la Terre, accorde l’ombre",
@@ -46,6 +46,10 @@
  "terre_3": {
   "fr": "Reporte l’angle, fais le tour",
   "en": "Repeat the angle, go round"
+ },
+ "terre_4": {
+  "fr": "Quel stade donne la vraie Terre ?",
+  "en": "Which stadion gives the real Earth?"
  },
  "caverne_1": {
   "fr": "Tourne l’objet, regarde son ombre",

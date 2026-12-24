@@ -14,3 +14,6 @@ export const t = (k: string) => {
   }
   return tx(o);
 };
+/** Une année, dans la langue du joueur ; négative avant notre ère. */
+export const an = (n: number) =>
+  tx({ fr: n < 0 ? `${-n} av. J.-C.` : `${n} apr. J.-C.`, en: n < 0 ? `${-n} BC` : `AD ${n}` });

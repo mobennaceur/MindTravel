@@ -1,10 +1,12 @@
 /* La boucle : une toile, une scène, un doigt. Entre deux scènes, l'image se fond dans la lumière du monde suivant. */
 import { signal } from '@preact/signals';
 import type { Scene } from './scene.ts';
-import { clamp } from './math.ts';
+import { clamp, smooth } from './math.ts';
 import { Quality } from './cadence.ts';
 import { finesse } from '../art/peinture.ts';
 
+/** On quitte la scène : les textes et les boutons s'effacent avec elle. */
+export const depart = signal(false);
 export class Moteur {
   c: HTMLCanvasElement;
   g: CanvasRenderingContext2D;
@@ -93,8 +95,9 @@ export class Moteur {
   }
   step(dt: number) {
     if (this.sens) {
-      this.voile = clamp(this.voile + (dt * this.sens) / 0.34);
+      this.voile = clamp(this.voile + (dt * this.sens) / (this.plonge ? 0.8 : 0.34));
       if (this.voile >= 1 && this.sens > 0) {
+        depart.value = false;
         this.suite?.();
         this.suite = null;
         this.sens = -1;
@@ -111,20 +114,26 @@ export class Moteur {
     g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     if (this.voile > 0) {
       // on avance dans l'image qui s'en va, et la suivante se pose
-      const k = this.sens > 0 ? 1 + this.voile * 0.16 : 1 + this.voile * 0.07;
-      g.translate(this.w / 2, this.h / 2);
+      const f = this.plonge,
+        x = f?.x ?? this.w / 2,
+        y = f?.y ?? this.h / 2,
+        k = f ? 1 + this.voile ** 2 * f.k : 1 + this.voile * (this.sens > 0 ? 0.16 : 0.07);
+      g.translate(x, y);
       g.scale(k, k);
-      g.translate(-this.w / 2, -this.h / 2);
+      g.translate(-x, -y);
     }
     this.scene?.draw(g);
     this.scene?.drawGeste(g);
     if (this.voile > 0) {
       g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-      g.globalAlpha = this.voile;
+      g.globalAlpha = this.plonge ? smooth(0.45, 1, this.voile) : this.voile;
       g.fillStyle = this.teinte;
       g.fillRect(0, 0, this.w, this.h);
       g.globalAlpha = 1;
     }
+  }
+  private get plonge() {
+    return this.sens > 0 ? (this.scene?.foyer ?? null) : null;
   }
   pose(s: Scene) {
     this.scene?.leave();
@@ -136,6 +145,7 @@ export class Moteur {
     if (this.sens > 0) return;
     this.teinte = teinte;
     this.occupe.value = true;
+    depart.value = true;
     this.sens = 1;
     this.suite = () => {
       this.pose(f());

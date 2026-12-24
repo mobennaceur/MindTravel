@@ -21,6 +21,7 @@ def prises(b, U):
         pose(g)
         vues[n] = Image.open(g.shot('apercu-' + n)).convert('RGB')
 
+    g.run(6)  # la Terre s'arrête sur les mondes ouverts
     photo('titre')
     g.js('MT.V.atlas(); void 0;')
     g.run(1.2)
@@ -60,10 +61,17 @@ def prises(b, U):
         g.run(0.03)
     photo('anticythere')
     g.p.mouse.up()
-    g.play('eratosthene', 1)
-    copie(g, geste(g))
-    g.run(0.3)
+    # dix heures à Syène : la lumière descend dans le puits
+    g.play('eratosthene', 0)
+    P = geste(g)['p']
+    x0, x1, y = P[0]['x'], P[-1]['x'], P[0]['y']
+    g.p.mouse.move(x0, y)
+    g.p.mouse.down()
+    for k in range(1, 13):
+        g.p.mouse.move(x0 + (x1 - x0) * 0.76 * k / 12, y)
+        g.run(0.03)
     photo('eratosthene')
+    g.p.mouse.up()
     g.play('aqueduc', 2)
     while not g.js('MT.moteur.scene.pause'):
         m = geste(g)

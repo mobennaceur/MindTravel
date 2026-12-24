@@ -88,6 +88,10 @@ body {
 .lieu {
   animation: parait 0.45s ease-out;
 }
+.lieu.part {
+  opacity: 0;
+  transition: opacity 0.28s;
+}
 button,
 a,
 .plan,

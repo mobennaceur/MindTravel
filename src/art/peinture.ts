@@ -108,13 +108,23 @@ export function grain(g: G, w: number, h: number, a = 0.06) {
   g.fillRect(0, 0, w, h);
   g.restore();
 }
-export function etoiles(g: G, w: number, h: number, n: number, seed = 3, t = 0) {
+export function etoiles(
+  g: G,
+  w: number,
+  h: number,
+  n: number,
+  seed = 3,
+  t = 0,
+  ou?: (x: number, y: number) => boolean,
+) {
   const r = rng(seed);
   for (let i = 0; i < n; i++) {
     const x = r() * w,
       y = r() * h,
-      m = r() ** 3;
-    g.fillStyle = `rgba(255,244,222,${(0.18 + m * 0.7) * (0.75 + 0.25 * Math.sin(t * (0.6 + r()) + i))})`;
+      m = r() ** 3,
+      b = r();
+    if (ou && !ou(x, y)) continue;
+    g.fillStyle = `rgba(255,244,222,${(0.18 + m * 0.7) * (0.75 + 0.25 * Math.sin(t * (0.6 + b) + i))})`;
     g.beginPath();
     g.arc(x, y, 0.5 + m * 1.1, 0, 7);
     g.fill();

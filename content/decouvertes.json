@@ -57,8 +57,8 @@
    {
     "c": "jeu",
     "t": {
-     "fr": "La jauge, les pyramides au loin et la course contre la nuit sont inventées.",
-     "en": "The gauge, the distant pyramids and the race against nightfall are invented."
+     "fr": "La jauge et la course contre la nuit sont inventées. Au loin, la falaise où la tombe est creusée.",
+     "en": "The gauge and the race against nightfall are invented. In the distance stands the cliff where the tomb is cut."
     },
     "s": []
    }
@@ -260,8 +260,8 @@
    {
     "c": "debat",
     "t": {
-     "fr": "La précision du résultat dépend de la longueur du stade, qui n’est pas connue avec certitude.",
-     "en": "How close he came depends on the length of the stadion, which is not known for certain."
+     "fr": "La précision du résultat dépend de la longueur du stade, qui n’est pas connue avec certitude. Selon la valeur retenue, il tombe juste ou un peu trop grand.",
+     "en": "How close he came depends on the length of the stadion, which is not known for certain. By the value chosen, he was right or slightly too large."
     },
     "s": [
      "aps",

@@ -16,7 +16,8 @@ Le jeu s'ouvre en plein écran et marche sans connexion. Il fonctionne aussi sur
 
 ## Ce que contient la version 3
 
-- **Trois mondes jouables** : l'Égypte, la Grèce et Rome, avec neuf expériences, trois manches chacune, neuf façons différentes de jouer.
+- **Trois mondes jouables** : l'Égypte, la Grèce et Rome, avec neuf expériences de trois ou quatre manches, et neuf façons différentes de jouer.
+- **Une Terre à faire tourner**, dès l'ouverture : on plonge vers un monde, puis on traverse la mer et les siècles jusqu'au suivant.
 - **Un atlas des savoirs** : les mêmes découvertes rangées par lieu, époque, savoir, invention, personne, ou le long d'un fil qui traverse les civilisations. Treize autres mondes et trente découvertes y figurent, marqués « En préparation ».
 - **Un musée personnel** : les objets gagnés, leur fiche documentaire, les liens entre eux, et « Le fil du temps », qui les remet en jeu.
 - **Des fiches sourcées** : chaque affirmation est dite établie, probable, débattue ou inventée pour le jeu.

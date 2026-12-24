@@ -80,7 +80,10 @@ final class Install: XCTestCase {
       XCUIDevice.shared.press(.home)
       rest(1.5)
       if k > 1 { home.swipeLeft(); rest(1.5) }
-      if i.exists && i.isHittable { i.tap(); return true }
+      // par sa place : l'icône peut quitter l'écran entre le regard et le toucher, ce qui n'est pas une panne du jeu
+      guard let f = place(i), home.frame.contains(CGPoint(x: f.midX, y: f.midY)) else { continue }
+      home.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: f.midX, dy: f.midY)).tap()
+      if web.wait(for: .runningForeground, timeout: 40) { return true }
     }
     tree(home, "sans-icone")
     return false

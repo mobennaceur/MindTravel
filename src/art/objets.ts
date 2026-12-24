@@ -1,6 +1,7 @@
 /* Les objets du musée, dessinés dans un carré de 100 × 100. Ils servent aussi de repères sur l'atlas et sur les pages des mondes. */
 import type { G } from '../core/scene.ts';
 import { TAU } from '../core/math.ts';
+import { globe } from './globe.ts';
 import { boite, colosse, halo, ligne, mix, passant, texte } from './peinture.ts';
 
 const OBJETS: Record<string, (g: G) => void> = {
@@ -69,13 +70,10 @@ const OBJETS: Record<string, (g: G) => void> = {
     g.beginPath();
     g.arc(82, 18, 8, 0, 7);
     g.fill();
-    const c = g.createRadialGradient(64, 40, 4, 48, 54, 40);
-    c.addColorStop(0, '#6fb0d0');
-    c.addColorStop(1, '#1b4a72');
-    g.fillStyle = c;
-    g.beginPath();
-    g.arc(48, 54, 38, 0, 7);
-    g.fill();
+    g.save();
+    g.translate(48, 54);
+    globe(g, 38, 27, 27);
+    g.restore();
     g.fillStyle = '#f0c273';
     g.beginPath();
     g.moveTo(48, 54);

@@ -7,6 +7,7 @@
 | Essai | Ce qu'il exige |
 |---|---|
 | premier lancement | un titre, un bouton, et la première expérience commence ; le geste se montre en moins de deux secondes |
+| ouverture | la Terre tourne sous le doigt et revient d'elle-même ; une lumière ouvre son monde, une petite dit « En préparation » ; la traversée se presse d'un doigt et disparaît si l'on demande moins d'animations |
 | parcours complet | un joueur qui ne fait que recopier les gestes montrés va de « Commencer » au musée plein, par les seuls boutons du jeu |
 | échecs | dix fautes volontaires : nuit tombée, sable noyé, mauvaise lettre, canal perdu, roue trop grande, eau qui déborde, arc effondré, maisons à sec ; la partie se finit toujours ensuite |
 | atlas | les six rangements, les points jouables, les fiches « En préparation », un fil suivi de l'Égypte à Rome |
@@ -18,7 +19,7 @@
 | sons, hors ligne, mise à jour, pannes, budgets | le son démarre et se coupe, le jeu tient sans réseau, propose la nouvelle version, survit à un stockage fermé, reste autour de 1 Mo |
 | singe | des centaines de gestes au hasard dans chaque expérience : rien ne casse, et la partie se finit ensuite |
 
-S'y ajoutent 30 essais de calcul (`npm test`) : un arc de pierres en coin tient et un bloc droit le fait tomber, chaque pilier mince réclame son contrefort, chaque train d'engrenages n'a qu'une bonne réponse, aucune ville ne se contente de moins de fontaines, chaque aqueduc a une pente possible, un signe garde le même son d'un nom à l'autre.
+S'y ajoutent 32 essais de calcul (`npm test`) : un arc de pierres en coin tient et un bloc droit le fait tomber, chaque pilier mince réclame son contrefort, chaque train d'engrenages n'a qu'une bonne réponse, aucune ville ne se contente de moins de fontaines, chaque aqueduc a une pente possible, un signe garde le même son d'un nom à l'autre.
 
 Les mêmes parties sont jouées dans Chromium et dans WebKit, le moteur de Safari. Le projet iOS est compilé, puis essayé sur un iPhone simulé. La page publiée est ouverte dans Safari, ajoutée à l'écran d'accueil et rouverte sans réseau.
 

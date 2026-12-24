@@ -13,26 +13,28 @@ Une page web en TypeScript, sans serveur. La même page est publiée sur GitHub 
 
 Le dessin, l'eau, les sons, la musique et le temps sont écrits ici.
 
-**Pourquoi le moteur 3D a disparu.** Les scènes de cette version sont des tableaux : elles se dessinent mieux et plus vite en deux dimensions (Canvas 2D). Le code livré passe de 1 037 à 402 Ko, le jeu démarre sur des appareils sans WebGL, et les pannes de mémoire graphique de la version 2 n'existent plus.
+**Pourquoi le moteur 3D a disparu.** Les scènes de cette version sont des tableaux : elles se dessinent mieux et plus vite en deux dimensions (Canvas 2D). Le code livré passe de 1 037 à 435 Ko, le jeu démarre sur des appareils sans WebGL, et les pannes de mémoire graphique de la version 2 n'existent plus.
 
 ## Le code
 
 ```
-content           tout ce que le jeu dit : civilisations, découvertes, sources, points à venir, textes
+content           tout ce que le jeu dit : civilisations, découvertes, sources, points à venir, textes ; côtes et terres du globe
 src/core          boucle et toile (moteur), scène et manches (scene), temps (flow), finesse adaptée à l'appareil
-src/art           ciels, reliefs, figures, paysages des mondes, objets du musée
+src/art           ciels, reliefs, figures, paysages des mondes, globe terrestre, objets du musée
 src/experiences   une scène par découverte, un dossier par monde, et registre.ts qui les relie au contenu
 src/atlas         les six rangements de l'atlas, calculés sans dessin
-src/game          contenu typé, langue, sauvegarde, navigation (voyage)
+src/game          contenu typé, langue, sauvegarde, navigation (voyage), décors derrière les pages (decors)
 src/sound         instruments, bruits, musique
 src/ui            écrans et feuilles
-tools             construction, contrôle du contenu, sources, icônes
+tools             construction, contrôle du contenu, sources, icônes, géographie
 test              calculs (node), parties complètes (Playwright), iPhone simulé (Xcode)
 ```
 
 Le contenu ne connaît pas les scènes, les scènes ne connaissent pas l'interface. Elles ne partagent que quelques signaux : la consigne, la manche, la fin.
 
 **Scene** convertit l'écran en une boîte de 390 × 620 unités, reçoit le doigt et rejoue le geste utile. **Experience** ajoute les manches, la réussite et la reprise. **Flow** fait avancer attentes et animations avec le temps du jeu : tout s'arrête net quand on quitte une scène, et les essais peuvent accélérer une partie entière.
+
+**Le globe** (`src/art/globe.ts`) sert à l'ouverture, à la traversée d'un monde à l'autre et à la mesure d'Ératosthène. Les côtes sont des traits projetés sur la sphère à chaque mouvement, donc nettes à toute échelle ; la couleur des terres vient d'un planisphère peint une fois. Tant que la Terre bouge de moins d'un point de l'écran, le même tirage ressert.
 
 ## Ajouter une découverte
 

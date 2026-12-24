@@ -20,7 +20,7 @@ Règles pour tout ajout :
 | Le colosse sur le sable | doser l'eau devant un traîneau en marche, avant la nuit | un sable juste humide porte, trop mouillé il colle |
 | Les noms des rois | rendre un son à chaque signe, d'un nom connu à un nom inconnu | comment Champollion a vérifié ses hypothèses |
 | Le partage de la crue | creuser des canaux où l'eau coule vraiment | l'eau suit la pente, le sable la perd |
-| La taille de la Terre | tourner la Terre, la courber, reporter un angle | une ombre et une distance suffisent |
+| La taille de la Terre | tourner la Terre jusqu'à midi, la courber, reporter un angle, chercher la longueur du stade | une ombre et une distance suffisent ; ce qu'on ignore encore change le résultat |
 | La caverne | tourner un objet qui cache plusieurs ombres | une image ne dit pas tout de la chose |
 | Le ciel dans une boîte | choisir des roues dentées et tourner la manivelle | le nombre de dents fixe la vitesse |
 | La pente juste | régler la hauteur des piliers d'un aqueduc | une pente douce et continue, sans pompe |
@@ -33,6 +33,8 @@ S'y ajoute **Le fil du temps**, au musée : remettre ses propres découvertes da
 
 **La lumière voyage.** Chaque monde a son heure et sa matière ; le jeu passe de l'un à l'autre comme on traverse une journée.
 
+- **La Terre d'abord.** Le jeu s'ouvre sur le globe, pas sur une civilisation : il tourne sous le doigt et s'arrête sur les mondes ouverts. Les autres sont de petites lumières, dites « En préparation ».
+- **La traversée.** D'un monde au suivant, une lumière suit la route et les siècles défilent.
 - **Égypte**, l'aube : ocre, rose, turquoise du fleuve.
 - **Grèce**, la nuit bleue : Égée, marbre, or des lampes.
 - **Rome**, le soir : terre cuite, travertin, pins noirs.
@@ -44,7 +46,7 @@ S'y ajoute **Le fil du temps**, au musée : remettre ses propres découvertes da
 
 ## Explorer
 
-- **Lieux** : la carte, trois mondes ouverts reliés par une route, treize en préparation.
+- **Lieux** : la carte en points, trois mondes ouverts reliés par une route, treize en préparation.
 - **Époques, Savoirs, Inventions, Personnes** : les mêmes points, rangés autrement.
 - **Fils** : un savoir suivi d'une civilisation à l'autre. « Suivre ce fil » enchaîne ses expériences : l'eau va du Nil à Pompéi.
 - **Musée** : les objets gagnés, leur fiche, les liens entre deux découvertes.
