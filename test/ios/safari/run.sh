@@ -39,9 +39,19 @@ for t in json.load(open(m)) if os.path.exists(m) else []:
             os.replace(f, os.path.join(to, tag + '-' + n))
 PY
 }
+# Les images partent dès la fin de chaque essai, avec ce que l'essai a dit : la tâche dure plus d'une heure.
+garder() {
+  [ -n "$GARDER" ] || return 0
+  local d="$OUT/images"
+  rm -rf "$d" && mkdir -p "$d" && cp "$OUT"/safari/*.png "$d/" 2>/dev/null || return 0
+  cat "$OUT"/safari/*.log | grep -E "error: |^MINDTRAVEL|Test Case.*(passed|failed)" | sed -E 's#^/[^ ]*/##' > "$d/journal.txt" || true
+  (cd "$d" && for f in *.png; do sips -Z 1000 "$f" > /dev/null; done
+   git init -q -b captures-installation && git add . && git -c user.name=build -c user.email=build@users.noreply.github.com commit -q -m "Images de l'installation, $GITHUB_SHA" && git push -q -f "$GARDER" captures-installation) || true
+}
 dns() { sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder || true; sleep 3; }
 
 un_essai installation testInstall
+garder
 
 # Sans réseau : le nom du site ne mène plus nulle part, pour la machine comme pour le téléphone simulé.
 HOST=$(echo "$PAGE" | sed -E 's#https?://([^/]+)/.*#\1#')
@@ -55,6 +65,7 @@ else
 fi
 sudo sed -i '' "/127.0.0.1 $HOST/d" /etc/hosts
 dns
+garder
 
 # Le même téléphone en français : les mots de la page doivent être ceux de ses menus.
 xcrun simctl spawn "$ID" defaults write -g AppleLanguages -array fr
@@ -63,6 +74,7 @@ xcrun simctl shutdown "$ID"
 xcrun simctl boot "$ID"
 xcrun simctl bootstatus "$ID" -b | tail -1
 un_essai francais testWords
+garder
 
 ls "$OUT/safari"
 exit $rc

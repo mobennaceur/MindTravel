@@ -20,14 +20,8 @@ jobs:
         run: brew install --cask blackhole-2ch && sudo killall coreaudiod && sleep 8 && system_profiler SPAudioDataType | grep -iE "blackhole|default"
       - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_[0-9]*.app | grep -vi beta | sort -V | tail -1)" && xcodebuild -version
       - name: Installer depuis Safari sur un iPhone simulé
+        env: { GARDER: "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" } # les images vont dans la branche « captures-installation »
         run: test/ios/safari/run.sh build
-      - name: Garder les images dans la branche « captures-installation »
-        if: always()
-        run: |
-          mkdir -p build/images && cp build/safari/*.png build/images/ 2>/dev/null || exit 0
-          cd build/images && for f in *.png; do sips -Z 1000 "$f" > /dev/null; done
-          git init -q -b captures-installation && git add -- *.png && git -c user.name=build -c user.email=build@users.noreply.github.com commit -q -m "Images de l'installation, ${{ github.sha }}"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" captures-installation
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: installation, path: build/safari }
