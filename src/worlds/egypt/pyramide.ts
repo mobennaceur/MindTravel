@@ -162,7 +162,6 @@ export class Pyramide extends Level {
     B.createFixture({ shape: new Box(b.w / 2 - 0.01, b.h / 2 - 0.01), density: 1, friction: 0.85, restitution: 0.02 });
     b.toy.feel('peur');
     this.calm = 0;
-    this.demo = null;
   }
   private physics(dt: number) {
     this.acc = Math.min(0.1, this.acc + dt);
@@ -341,24 +340,22 @@ export class Pyramide extends Level {
     void this.flow.tween(0.4, (k) => this.goal.scale.setScalar(Math.max(0.01, k)), easeBack);
     sfx('etoile', { v: 0.5 });
     this.say('l5_empile');
-    const big = this.blocs[1]!;
-    this.demo = () => this.gesture([() => big.toy.root.position.clone().add(V(0, 0.5, 0.9)), V(0, 0.9, 0.9)], 1);
+    // toujours le plus large de ceux qui pendent, posé au sommet de ce qui tient déjà
+    this.demo = () => {
+      const o = [...this.blocs].sort((a, b) => b.w - a.w).find((b) => b.st === 'pend'),
+        top = this.topOf();
+      return o
+        ? this.gesture(
+            [
+              () => o.toy.root.position.clone().add(V(0, 0.5, 0.9)),
+              V(top.b?.body?.getPosition().x ?? 0, Math.max(0, top.y) + o.h * 0.6 + 0.3, 0.9),
+            ],
+            1,
+          )
+        : Promise.resolve();
+    };
     this.fell = () => {
-      if (this.falls >= 2) {
-        this.say('l5_large');
-        this.demo = () => {
-          const o = [...this.blocs].sort((a, b) => b.w - a.w).find((b) => b.st === 'pend');
-          return o
-            ? this.gesture(
-                [
-                  () => o.toy.root.position.clone().add(V(0, 0.5, 0.9)),
-                  () => V(0, Math.max(0, this.topOf().y) + 0.6, 0.9),
-                ],
-                1,
-              )
-            : Promise.resolve();
-        };
-      }
+      if (this.falls >= 2) this.say('l5_large');
     };
     let seen = 0;
     this.each = (dt) => {
@@ -374,11 +371,13 @@ export class Pyramide extends Level {
       if (y > this.goalY - 0.3 && b && this.calm > 0.55) void this.inspect(b);
     };
     await new Promise<void>((ok) => (this.ok = ok));
+    this.each = () => {}; // une seule visite de l'oie
     await this.cheers(this.goalY);
   }
   /** L'oie se pose tout en haut, sans douceur. */
   private async inspect(b: Bloc) {
     this.testing = true;
+    const again = this.demo;
     this.demo = null;
     const g = this.goose,
       B = b.body!,
@@ -424,6 +423,7 @@ export class Pyramide extends Level {
     g.flap = 1;
     void g.hop(this.flow, 8, this.goalY + 6, 1, 0.9);
     this.calm = 0;
+    this.demo = again;
   }
   private async cheers(y: number) {
     this.ok = null;
@@ -529,6 +529,7 @@ export class Pyramide extends Level {
     };
     const walk = async () => {
       this.testing = true;
+      const again = this.demo;
       this.demo = null;
       this.say(null);
       g.feel('oh');
@@ -569,6 +570,7 @@ export class Pyramide extends Level {
         await h.hop(this.flow, 8, PIT, 2, 0.7);
         h.put(20);
         this.calm = -1;
+        this.demo = again;
         this.say('l5_court');
         return;
       }

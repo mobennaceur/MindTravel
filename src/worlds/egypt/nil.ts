@@ -265,8 +265,9 @@ export class Nil extends Level {
       }
       for (const w of this.weeds) for (const p of w.l) if (Math.hypot(p.x - x, p.y - y) < 0.55) p.s.to = 0;
     }
+    if (this.worked <= 12 && this.worked + q > 12) this.since = this.flow.time;
     this.worked += q;
-    if (this.worked > 12 && this.won && !tools.value.length) this.offer();
+    this.dugAt = this.flow.time;
     if (q < 0.5) return;
     this.dug += q;
     if (this.dug > 9) {
@@ -282,9 +283,12 @@ export class Nil extends Level {
       });
     }
   }
-  /** Terre remuée dans ce tableau, et dernier instant où un champ a reçu de l'eau. */ private worked = 0;
-  private gain = 0;
-  /** Une fois la terre remuée, on peut la remettre à neuf : un canal raté ne doit jamais bloquer le joueur. */
+  /** Terre remuée dans ce tableau. */ private worked = 0;
+  /** Point le plus bas atteint par l'eau, et dernier instant où elle a avancé ou nourri un champ. */ private front =
+    GH;
+  private since = 0;
+  /** Dernier coup de pelle. */ private dugAt = 0;
+  /** La terre se remet à neuf : un canal raté ne doit jamais bloquer le joueur. */
   private offer() {
     tools.value = [{ k: 'encore', icon: 'encore' }];
     cmd.tool = () => void this.redo();
@@ -294,17 +298,22 @@ export class Nil extends Level {
     tools.value = [];
     this.release();
     this.last = null;
-    this.worked = 0;
+    this.fresh();
     sfx('glisse', { v: 0.4 });
     sfx('coin', { v: 0.3, r: 1.3 });
     this.fx.dust(0, 0.3, -GH / 2, 14, 0.5, [C.limon, '#7a4c55']);
     this.build(this.stage);
-    this.gain = this.flow.time;
     await this.pop();
+    this.since = this.flow.time;
   }
-  /** L'eau coule depuis un moment et aucun champ n'en voit la couleur. */
-  private astray() {
-    return tools.value.length > 0 && this.worked > 60 && this.flow.time - this.gain > 12 && this.eau.n > 0;
+  private fresh() {
+    this.worked = 0;
+    this.front = GH;
+    this.since = this.flow.time;
+  }
+  /** Depuis combien de temps l'eau n'avance plus. */
+  private still() {
+    return this.worked > 12 ? this.flow.time - this.since : 0;
   }
   private clinked = 0;
   private clink(x: number, y: number) {
@@ -347,11 +356,13 @@ export class Nil extends Level {
     }
     e.step(dt / 2);
     e.step(dt / 2);
-    let v = 0;
+    let v = 0,
+      low = this.front;
     for (let i = e.n - 1; i >= 0; i--) {
       const x = e.x[i]!,
         y = e.y[i]!;
       v += Math.abs(e.vy[i]!);
+      low = Math.min(low, y);
       if (y < -0.5) {
         e.kill(i);
         continue;
@@ -373,6 +384,15 @@ export class Nil extends Level {
           this.soak(f);
           break;
         }
+    }
+    if (low < this.front - 0.05) {
+      this.front = low;
+      this.since = t;
+    }
+    // l'eau s'est perdue : le bouton pour recommencer se montre, et repart si elle retrouve son chemin
+    if (this.won && this.still() > 8 !== tools.value.length > 0) {
+      if (tools.value.length) tools.value = [];
+      else this.offer();
     }
     this.flowing += (clamp(v / 420) - this.flowing) * Math.min(1, dt * 3);
     this.river?.set(this.flowing * 0.5, 0.9 + this.flowing * 0.4);
@@ -459,7 +479,7 @@ export class Nil extends Level {
   /** Une goutte de plus dans un champ. */
   private soak(f: Champ) {
     f.got++;
-    this.gain = this.flow.time;
+    this.since = this.flow.time;
     if (f.got === 1) {
       this.say(null);
       f.man.feel('oh').reach(1.2);
@@ -668,10 +688,11 @@ export class Nil extends Level {
       0: () => [G(0.6, GH + 0.2, 0.2), G(-0.6, 9, 0.2), G(0.7, 6.4, 0.2), G(0.2, 3.8, 0.2)],
       1: () => [G(1, GH + 0.2, 0.2), G(1.05, 9, 0.2), G(0.95, 5.4, 0.2), G(0, 4.3, 0.2), G(-1.2, 3.2, 0.2)],
     };
-    this.worked = 0;
-    this.gain = this.flow.time;
+    this.fresh();
     this.demo = async () => {
-      if (this.astray()) {
+      // l'eau est en chemin : on la regarde arriver, mais pas éternellement si elle n'arrive qu'au goutte à goutte
+      if (this.worked > 12 && this.still() < 1.6 && this.flow.time - this.dugAt < 8) return;
+      if (this.still() > 11) {
         const b = document.querySelector('.outils button')?.getBoundingClientRect();
         if (b) return this.gesture([this.world(b.x + b.width / 2, b.y + b.height / 2)]);
       }

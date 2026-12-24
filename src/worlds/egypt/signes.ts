@@ -85,7 +85,9 @@ const q = new Quaternion(),
   q2 = new Quaternion(),
   e = new Euler(),
   m4 = new Matrix4(),
-  WALL = -1.2;
+  WALL = -1.2,
+  /** Ce que tourne le jouet pour un pas du doigt, à plat puis en hauteur. */ TURN = 0.62,
+  TIP = 0.55;
 const orient = (o: Quaternion, p: number, y: number) => o.setFromEuler(e.set(p, y, 0, 'XYZ'));
 /** Le même jouet, aplati contre le mur. depth : 0 pour une ombre, davantage pour un bas-relief. */
 class Print {
@@ -204,8 +206,8 @@ export class Signes extends Level {
         const dx = p.x - this.last.x,
           dy = p.y - this.last.y;
         this.last = p;
-        this.yaw.to += dx * 0.62;
-        this.pitch.to = clamp(this.pitch.to - dy * 0.55, -1.75, 1.75);
+        this.yaw.to += dx * TURN;
+        this.pitch.to = clamp(this.pitch.to - dy * TIP, -1.75, 1.75);
         this.spun += Math.abs(dx) + Math.abs(dy);
         if (this.spun > 0.55) {
           this.spun = 0;
@@ -306,22 +308,37 @@ export class Signes extends Level {
     const s = SIGNS[id];
     await this.reveal(id);
     this.near = 0;
-    // la main tourne vraiment le jouet : l'ombre bouge, et l'on comprend
+    // la main tourne vraiment le jouet, et du bon côté : un bout du chemin d'abord, tout le chemin si le joueur hésite encore.
+    // Elle le remet ensuite où il était : à lui de finir.
+    let seen = 0;
     this.demo = async () => {
-      const flip = id === 'per',
-        a = flip ? this.pitch : this.yaw,
-        from = a.to,
+      const [p, y] = this.best(),
+        p0 = this.pitch.to,
+        y0 = this.yaw.to,
+        part = seen++ ? 1 : 0.6,
+        dp = (p - p0) * part,
+        dy = (y + Math.round((y0 - y) / (Math.PI * 2)) * Math.PI * 2 - y0) * part,
+        half = V(dy / TURN / 2, -dp / TIP / 2, 0),
+        s = clamp(half.length() * 0.45, 0.7, 1.4),
+        mid = V(0, 2.7, 0),
         grip = this.grips,
-        hand = this.gesture(flip ? [V(0.4, 3.9, 3.4), V(0.4, 1.4, 3.4)] : [V(-1.5, 2.6, 3.4), V(1.5, 2.6, 3.4)], 1);
-      await this.flow.wait(0.55);
-      if (this.grips === grip) {
-        this.shown = true;
-        a.to = from + (flip ? 0.55 : 0.8);
+        mine = () => this.grips === grip && !!this.found,
+        hand = this.gesture([mid.clone().sub(half), mid.clone().add(half)], s);
+      await this.flow.wait(0.5);
+      this.shown = mine();
+      await this.flow.tween(s, (k) => {
+        if (!mine()) return;
+        this.pitch.to = p0 + dp * k;
+        this.yaw.to = y0 + dy * k;
+      });
+      await this.flow.wait(0.5);
+      if (mine()) {
+        this.pitch.to = p0;
+        this.yaw.to = y0;
       }
-      await this.flow.wait(1.15);
-      if (this.grips === grip) a.to = from;
       await hand;
-      this.shown = false;
+      await this.flow.wait(0.35);
+      if (mine()) this.shown = false;
     };
     await new Promise<void>((ok) => (this.found = ok));
     this.found = null;

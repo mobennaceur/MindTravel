@@ -23,7 +23,7 @@ Le jeu s'ouvre en plein écran et marche sans connexion. Il fonctionne aussi sur
 - Une pyramide qui sert de menu, de progression et de musée.
 - Le français et l'anglais, texte et voix.
 
-Un seul monde est livré. Le code en accueille d'autres : voir [l'architecture](docs/ARCHITECTURE.md).
+Un seul monde est livré. Le code en accueille d'autres : voir [l'architecture](docs/ARCHITECTURE.md). La première version du jeu reste consultable dans la branche [`version-1`](../../tree/version-1).
 
 ## Documents
 

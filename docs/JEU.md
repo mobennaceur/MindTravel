@@ -7,7 +7,7 @@ Le joueur touche, quelque chose de drôle arrive, il recommence, il comprend. L'
 Ces règles s'appliquent à tout ajout :
 
 1. **Une idée par niveau**, celle que l'on veut faire découvrir. La mécanique et la découverte sont la même chose : on ne raconte pas le levier, on tire dessus.
-2. **Compris sans lire.** Une main montre le geste après une seconde et demie d'hésitation, puis à chaque fois que le joueur s'arrête. Le bouton « main » la rappelle.
+2. **Compris sans lire.** Une main montre le geste après une seconde et demie d'hésitation, puis à chaque fois que le joueur s'arrête. Le bouton « main » la rappelle. Elle montre toujours ce qui manque à cet instant, jamais un geste déjà fait : quelqu'un qui la copie sans rien comprendre finit le jeu.
 3. **Une consigne à la fois, cinq mots au plus.** `npm run content` refuse une consigne plus longue.
 4. **Rater est le meilleur gag du niveau.** Grelot s'envole, le crocodile vide le canal et rote, la tour s'écroule. Le tableau continue, sans écran d'échec ni étoile perdue.
 5. **Tout ce qui se touche répond** : par le son, par la forme, par une mimique.

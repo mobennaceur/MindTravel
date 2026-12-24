@@ -8,14 +8,17 @@
 |---|---|
 | premier lancement | aucun texte à lire, une main visible en moins de 2 s, on joue 7 s après le premier geste |
 | niveaux | les cinq niveaux à la suite : chaque tableau est raté, repris, puis réussi, jusqu'à la surprise finale |
+| imitateur | un joueur qui ne sait ni lire ni deviner attend la main, copie son geste au pixel près et touche le plus gros bouton : il doit finir tout le jeu |
+| singe | environ 800 gestes au hasard, bacs et découvertes compris : rien ne casse, la main revient toujours, chaque tableau saccagé reste faisable |
 | consignes courtes | cinq mots au plus par consigne, vingt par découverte |
 | reprise | quitter au milieu, fermer la page, revenir au même tableau, tout effacer |
 | bacs à sable | chaque matière répond, les records se gardent |
 | découvertes | chaque scène réagit au doigt ; « En savoir plus » affiche les bons degrés et les bonnes sources |
 | langues | le français et l'anglais, avec changement en route |
-| écrans | cinq tailles, de 320 × 568 à la tablette, debout et couché : rien ne sort, rien ne se chevauche, tout reste à portée du doigt |
+| écrans | sept écrans, de 320 × 568 à la tablette, debout et couché, avec et sans encoche : rien ne sort, rien ne se chevauche, tout reste à portée du doigt |
+| ombres | le soleil éclaire le décor même sur un appareil qui compare mal les profondeurs |
 | aides | la main revient quand on hésite, mouvements réduits, clavier, noms lus par VoiceOver |
-| sons, hors ligne, pannes, budgets | le son démarre et se coupe, le jeu tient sans réseau, survit à une perte de la 3D, reste sous 2 Mo |
+| sons, hors ligne, mise à jour, pannes, budgets | le son démarre et se coupe, le jeu tient sans réseau, propose la nouvelle version, survit à une perte de la 3D, reste autour de 2 Mo |
 
 S'y ajoutent 24 essais de règles (`npm test`) : l'eau ne traverse pas la terre, un ressort s'arrête, une sauvegarde abîmée n'empêche pas de jouer, les chiffres affirmés par le jeu se recalculent.
 

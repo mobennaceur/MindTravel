@@ -177,9 +177,13 @@ export class Levier extends Level {
     return (HF * L) / (L - a);
   }
   /** Force du bras de levier : longueur côté Grelot sur longueur côté bloc. */
-  private power() {
-    const a = this.along();
-    return this.flat() ? 0 : Math.max(0, (L - a) / a);
+  private power(dx = this.dx) {
+    const a = Math.hypot(dx, HF);
+    return dx > L + 0.4 ? 0 : Math.max(0, (L - a) / a);
+  }
+  /** La pierre est assez près du bloc : il ne reste qu'à appuyer. */
+  private ready() {
+    return this.power(this.dxTo) >= this.weight * 1.02;
   }
   private pose(dt: number) {
     const phi0 = this.slope(),
@@ -271,14 +275,7 @@ export class Levier extends Level {
       this.block?.feel('dodo');
       r.feel('calme');
     }
-    if (this.fails >= 1) {
-      this.say('l1_pres');
-      this.demo = () =>
-        this.gesture(
-          [() => this.stone.position.clone().add(V(0, 0.4, 0.8)), () => V(TIPX + NEAR + 0.1, this.base + 0.4, 0.8)],
-          1,
-        );
-    }
+    if (!this.ready()) this.say('l1_pres');
   }
   /** Le bloc repose sur ses planches ; la pierre monte à son tour, prête pour un nouveau coup. */
   private async settle() {
@@ -473,28 +470,23 @@ export class Levier extends Level {
     this.fails = 0;
     const done = new Promise<void>((ok) => (this.solved = ok));
     this.say(i ? 'l1_appuie' : 'l1_glisse');
-    this.demo = i
-      ? () =>
-          this.gesture(
-            [() => this.rider!.root.position.clone().add(V(0, 0.8, 0.8)), () => V(this.end(0).x, this.base + 0.5, 0.8)],
+    // la main montre ce qui manque : la pierre plus près, ou le poids de Grelot. Le deuxième bloc laisse d'abord essayer pour rien.
+    const pull = () => (i > 0 && !this.fails) || this.ready();
+    this.demo = () =>
+      pull()
+        ? this.gesture(
+            [() => this.rider!.root.position.clone().add(V(0, 0.8, 0.8)), () => V(this.end(0).x, this.base + 0.4, 0.8)],
             0.8,
           )
-      : () =>
-          this.dxTo > 4.4
-            ? this.gesture([() => this.stone.position.clone().add(V(0, 0.4, 0.8)), V(TIPX + 2.2, 0.4, 0.8)])
-            : this.gesture(
-                [() => this.rider!.root.position.clone().add(V(0, 0.8, 0.8)), () => V(this.end(0).x, 0.5, 0.8)],
-                0.8,
-              );
-    if (!i) {
-      const s = this.flow.every(() => {
-        if (this.dxTo < 3.6 && !this.held && !this.fails) {
-          s();
-          this.say('l1_appuie');
-        }
-      });
-    }
+        : this.gesture([
+            () => this.stone.position.clone().add(V(0, 0.4, 0.8)),
+            () => V(TIPX + (i ? NEAR + 0.1 : 2.2), this.base + 0.4, 0.8),
+          ]);
+    const watch = this.flow.every(() => {
+      if (!this.held && !this.busy && !this.aloft && pull()) this.say('l1_appuie');
+    });
     await done;
+    watch();
     this.solved = null;
     this.busy = true;
     this.release();
@@ -602,14 +594,20 @@ export class Levier extends Level {
     h.jaw.v = 9;
     this.busy = false;
     this.say('l1_saute');
+    this.aimAt = this.dxTo;
     this.demo = () =>
-      this.tries
+      this.tries && Math.abs(this.dxTo - this.aimAt) < 0.35
         ? this.gesture([() => this.stone.position.clone().add(V(0, 0.4, 0.8)), () => V(TIPX + 3.9, 0.4, 0.8)], 1)
         : this.gesture([() => h.root.position.clone().add(V(0, 1, 1.2))]);
+    const watch = this.flow.every(() => {
+      if (!this.held && !this.busy && this.tries && Math.abs(this.dxTo - this.aimAt) >= 0.35) this.say('l1_saute');
+    });
     await new Promise<void>((ok) => (this.solved = ok));
+    watch();
     this.solved = null;
   }
   private tries = 0;
+  /** Place de la pierre au dernier saut manqué : il faut en changer avant de ressayer. */ private aimAt = 0;
   /** Planche penchée du côté du projectile, qui pèse dessus. */
   private tilt() {
     return Math.asin(clamp(HF / this.along(), 0, 0.9));
@@ -653,6 +651,7 @@ export class Levier extends Level {
   private async dive() {
     if (this.busy) return;
     this.busy = true;
+    const again = this.demo;
     this.demo = null;
     this.say(null);
     this.release();
@@ -705,9 +704,9 @@ export class Levier extends Level {
         t.feel('calme');
         this.busy = false;
         if (!this.o.free) {
+          this.aimAt = this.dxTo;
+          this.demo = again;
           this.say(H < 2.2 ? 'l1_loin' : 'l1_encore');
-          this.demo = () =>
-            this.gesture([() => this.stone.position.clone().add(V(0, 0.4, 0.8)), () => V(TIPX + 3.9, 0.4, 0.8)], 1);
         }
       }
     }

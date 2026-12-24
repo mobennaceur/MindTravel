@@ -51,6 +51,7 @@ interface Relance {
   n: number;
   t: number;
   /** Niveau en cours, à rouvrir. */ at: string | null;
+  /** La 3D n'avait pas encore démarré : inutile d'alléger le jeu. */ debut?: boolean;
 }
 const last = (() => {
   try {
@@ -77,8 +78,9 @@ const relances = () => {
   }
 };
 let dir!: Director;
+const canvas = document.getElementById('jeu') as HTMLCanvasElement;
 try {
-  dir = new Director(document.getElementById('jeu') as HTMLCanvasElement, !!last || relances() > 1);
+  dir = new Director(canvas, (!!last && !last.debut) || relances() > 1);
   dir.g.stuck = () => {
     const n = (last?.n ?? 0) + 1;
     try {
@@ -93,7 +95,11 @@ try {
   if (last) keep({ ...last, at: null });
   void dir.boot(at).catch(broken);
 } catch (e) {
-  broken(e);
+  // la 3D perdue pendant qu'elle se prépare : le téléphone est occupé, on réessaie un instant plus tard
+  const n = (last?.n ?? 0) + 1;
+  if (canvas.getContext('webgl2')?.isContextLost() && n <= 3 && keep({ n, t: Date.now(), at: null, debut: true }))
+    setTimeout(() => location.reload(), 900 * n);
+  else broken(e);
 }
 
 /* Copie hors ligne : le navigateur garde tout le jeu, puis signale les nouvelles versions. */

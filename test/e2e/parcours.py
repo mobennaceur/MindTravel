@@ -387,7 +387,8 @@ def hors_ligne(b, U):
         time.sleep(0.2)
     r = g.js("async () => (await Promise.all(['voix/fr/levier.m4a', 'voix/en/levier.m4a', 'fonts/hiero.woff2', 'icons/icon-180.png'].map((f) => fetch(f)))).every((r) => r.ok)")
     assert r, 'fichiers absents de la copie'
-    g.errors[:] = [e for e in g.errors if 'ERR_INTERNET_DISCONNECTED' not in e]
+    # sans réseau, la demande d'une nouvelle version échoue sans bruit : c'est attendu
+    g.errors[:] = [e for e in g.errors if 'ERR_INTERNET_DISCONNECTED' not in e and not e.endswith('/sw.js')]
     return g, ''
 
 
@@ -444,6 +445,18 @@ def pannes(b, U):
     assert g.js('MT.save.value.done.levier') == 1
     e1 = list(g.errors)
     g.ctx.close()
+    # la 3D perdue pendant qu'elle se prépare (vu sur un iPhone simulé) : le jeu réessaie seul, sans rien montrer, et reste en pleine qualité
+    k = Game(
+        b,
+        U,
+        clock=False,
+        init="""(() => { const n = Number(sessionStorage.getItem('perdue') || 0); if (n > 1) return; sessionStorage.setItem('perdue', n + 1);
+          const f = HTMLCanvasElement.prototype.getContext;
+          HTMLCanvasElement.prototype.getContext = function (t, ...a) { const c = f.call(this, t, ...a); if (t === 'webgl2' && c && !c.isContextLost()) c.getExtension('WEBGL_lose_context').loseContext(); return c; }; })()""",
+    )
+    assert k.js("sessionStorage.getItem('perdue')") == '2' and k.js("document.getElementById('panne').hidden") and not k.js('MT.dir.g.light'), k.errors[:3]
+    e1 += [x for x in k.errors if 'precision' not in x.lower() and 'lost' not in x.lower()]
+    k.ctx.close()
     h = Game.__new__(Game)
     h.out, h.url, h.errors, h.missing, h.clocked, h.lang = OUT, U, [], [], False, 'fr'
     h.ctx = b.new_context(viewport={'width': 393, 'height': 852}, locale='fr-FR', service_workers='block')
@@ -521,6 +534,53 @@ def aides(b, U):
     return g, ''
 
 
+def imitateur(b, U):
+    """Un joueur qui ne sait ni lire ni deviner. Il attend la main, copie son geste au pixel près, et touche le plus gros bouton des fiches.
+    S'il finit le jeu depuis la première ouverture, les démonstrations suffisent."""
+    g = Game(b, U, out=OUT)
+    pas, t, gestes, trace, geste, montre, vu = 0.05, 0.0, {}, [], [], False, None
+    VOIR = "(() => { const h = MT.play.hand; return [h.x.value, h.y.value, h.a.value, h.press.value, MT.where.value, MT.play.level.value, (MT.play.steps.value || { n: -1 }).n, !!MT.play.found.value]; })()"
+    while True:
+        x, y, a, p, lieu, niveau, n, fiche_ = g.js(VOIR)
+        cle = (lieu, niveau, n)
+        if cle != vu:
+            trace.append('%s %s à %.0f s' % (niveau or lieu, n + 1, t))
+            vu = cle
+        assert t < 1500 and gestes.get(cle, 0) < 70, 'perdu : %s ; %s' % (cle, trace[-6:])
+        if fiche_ and lieu == 'vitrine':
+            g.run(1.5)
+            t += 1.5
+            if g.js("['levier', 'signes', 'nil', 'marche', 'pyramide'].every((k) => MT.save.value.done[k] >= 3) && MT.save.value.found.includes('boite')"):
+                break
+            g.p.locator('.trouve button.grand').first.click()
+            g.run(1.2)
+            t += 1.2
+            continue
+        if a > 0.4:
+            montre = True
+            if p > 0.5:
+                geste.append((x, y))
+        elif montre:
+            montre = False
+            if geste:
+                gestes[cle] = gestes.get(cle, 0) + 1
+                g.p.mouse.move(*geste[0])
+                g.p.mouse.down()
+                for q in geste:
+                    g.p.mouse.move(*q)
+                    g.run(pas)
+                    t += pas
+                g.p.mouse.up()
+                g.run(pas)
+                t += pas
+            geste = []
+            continue
+        g.run(pas, pas)
+        t += pas
+    pire = max(gestes, key=gestes.get)
+    return g, 'jeu fini en %d s et %d gestes copiés ; le plus long : %s, tableau %d, %d gestes' % (t, sum(gestes.values()), pire[1], pire[2] + 1, gestes[pire])
+
+
 def singe(b, U):
     """Un enfant de trois ans tape partout : rien ne casse, rien ne se bloque."""
     import random
@@ -558,6 +618,8 @@ def singe(b, U):
             g.play(id, t)
             agite(12)
             sain('%s %d' % (id, t + 1))
+            # il ne touche plus à rien : la main doit revenir lui montrer quoi faire
+            g.until("MT.play.hand.a.value > .5 || MT.where.value === 'vitrine' || (MT.play.steps.value || { n: 9 }).n > %d" % t, 25, 0.1)
             terminer(g, id, t)  # aucun geste ne doit mener à une impasse
             fins += 1
         g.play(id, 0, True)
@@ -612,7 +674,7 @@ def budgets(b, U):
     return g, 'total %d Ko, code %d Ko, au plus %d dessins et %d triangles' % (poids, js, max(c for c, _ in dessin.values()), max(t for _, t in dessin.values()))
 
 
-ESSAIS = [premier_lancement, consignes_courtes, niveaux, reprise, bacs, decouvertes, langues, ecrans, ombres, aides, sons, hors_ligne, mise_a_jour, pannes, singe, budgets]
+ESSAIS = [premier_lancement, consignes_courtes, niveaux, reprise, bacs, decouvertes, langues, ecrans, ombres, aides, sons, hors_ligne, mise_a_jour, pannes, imitateur, singe, budgets]
 if __name__ == '__main__':
     voulus = sys.argv[1:]
     ko = []
