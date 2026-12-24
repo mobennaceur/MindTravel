@@ -267,25 +267,39 @@ def langues(b, U):
     return g, ''
 
 
-ECRANS = {'petit': (320, 568), 'courant': (393, 852), 'grand': (440, 956), 'couché': (844, 390), 'tablette': (768, 1024)}
-DEBORDE = """(() => { const W = innerWidth, H = innerHeight, bad = [];
+# largeur, hauteur, puis les bords pris par l'encoche et la barre du bas : haut, droite, bas, gauche
+ECRANS = {
+    'petit': (320, 568, None),
+    'courant': (393, 852, None),
+    'grand': (440, 956, None),
+    'installé': (402, 874, (62, 0, 34, 0)),
+    'couché': (844, 390, None),
+    'installé couché': (874, 402, (0, 62, 21, 62)),
+    'tablette': (768, 1024, None),
+}
+ENCOCHE = """(() => { const V = %s, poser = () => { const e = document.documentElement; if (e) ['--sh', '--sd', '--sb', '--sg'].forEach((k, i) => e.style.setProperty(k, V[i] + 'px')); return !!e; };
+  if (!poser()) new MutationObserver((_, o) => poser() && o.disconnect()).observe(document, { childList: true }); })();"""
+BORDS = "const [h, d, b0, g] = ['--sh', '--sd', '--sb', '--sg'].map((k) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(k)) || 0);"
+DEBORDE = """(() => { """ + BORDS + """ const W = innerWidth, H = innerHeight, bad = [];
   const l = [...document.querySelectorAll('#ui button, #ui p, #ui h2, .perles, .feuille')].filter((e) => !e.closest('.cache') && e.getClientRects().length && !e.closest('.bulle'));
   for (const e of l) { const r = e.getBoundingClientRect(), inS = e.closest('.feuille') && !e.matches('.feuille');
-    if (r.left < -1 || r.right > W + 1 || (!inS && (r.top < -1 || r.bottom > H + 1))) bad.push(['dehors', e.className || e.tagName, Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)]);
+    if (r.left < g - 1 || r.right > W - d + 1 || (!inS && (r.top < h - 1 || r.bottom > H - b0 + 1))) bad.push(['dehors', e.className || e.tagName, Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)]);
     if (e.scrollWidth > e.clientWidth + 2 && e.tagName !== 'SECTION') bad.push(['coupé', e.textContent.slice(0, 30)]);
     if (e.tagName === 'BUTTON' && (r.width < 43 || r.height < 43)) bad.push(['petit', e.textContent.slice(0, 20) || e.ariaLabel, Math.round(r.width), Math.round(r.height)]); }
   const b = l.filter((e) => e.matches('button, .pancarte p, .perles') && !e.closest('.feuille'));
   for (let i = 0; i < b.length; i++) for (let j = i + 1; j < b.length; j++) { if (b[i].contains(b[j]) || b[j].contains(b[i])) continue; const p = b[i].getBoundingClientRect(), q = b[j].getBoundingClientRect();
     if (Math.min(p.right, q.right) - Math.max(p.left, q.left) > 2 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 2) bad.push(['chevauche', b[i].textContent.slice(0, 20) || b[i].ariaLabel || b[i].className, b[j].textContent.slice(0, 20) || b[j].ariaLabel || b[j].className]); }
+  const s = [...document.querySelectorAll('.bulle.son span')].map((e) => e.getBoundingClientRect()).sort((p, q) => p.left - q.left);
+  for (let i = 1; i < s.length; i++) if (s[i - 1].right > s[i].left + 1 && Math.abs(s[i].top - s[i - 1].top) < 9) bad.push(['étiquettes', Math.round(s[i - 1].right), Math.round(s[i].left)]);
   return bad; })()"""
-PRISES = """(() => { const s = MT.dir.stage; return s.grabs.filter((g) => !g.on || g.on()).map((g) => { const q = s.px(g.at()); return [Math.round(q.x), Math.round(q.y)]; }).filter(([x, y]) => x < 6 || y < 50 || x > innerWidth - 6 || y > innerHeight - 6); })()"""
+PRISES = """(() => { """ + BORDS + """ const s = MT.dir.stage; return s.grabs.filter((k) => !k.on || k.on()).map((k) => { const q = s.px(k.at()); return [Math.round(q.x), Math.round(q.y)]; }).filter(([x, y]) => x < g + 6 || y < h + 50 || x > innerWidth - d - 6 || y > innerHeight - b0 - 6); })()"""
 
 
 def ecrans(b, U):
     """Du plus petit iPhone à la tablette, debout ou couché : rien ne sort, rien ne se chevauche, tout reste à portée du doigt."""
     bad = {}
-    for nom, (w, h) in ECRANS.items():
-        g = Game(b, U, w=w, h=h, out=OUT, init=partie({'levier': 3, 'signes': 1}))
+    for nom, (w, h, bords) in ECRANS.items():
+        g = Game(b, U, w=w, h=h, out=OUT, init=partie({'levier': 3, 'signes': 1}) + ';' + (ENCOCHE % list(bords) if bords else ''))
 
         def voir(lieu, prises=True):
             # les animations de l'interface suivent la vraie montre : on les termine avant de mesurer

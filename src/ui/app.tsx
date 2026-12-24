@@ -171,7 +171,7 @@ function BubbleView({ b }: { b: play.Bubble }) {
   const r = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const f = () => r.current && (r.current.style.transform = `translate(${b.x.value}px,${b.y.value}px)`),
-      l = [b.x.subscribe(f), b.y.subscribe(f)];
+      l = [b.x.subscribe(f), b.y.subscribe(f), b.z.subscribe((z) => r.current?.style.setProperty('--z', String(z)))];
     return () => l.forEach((x) => x());
   }, []);
   return (

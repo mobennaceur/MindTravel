@@ -23,6 +23,8 @@ export class Engine {
   stage: Stage | null = null;
   time = 0;
   lost = false;
+  /** Une fiche est ouverte par-dessus : le jeu attend, l'image reste. */ paused = false;
+  private stale = false;
   onFrame: ((dt: number) => void)[] = [];
   /** Version allégée, sans anticrénelage ni pleine densité : pour un appareil qui vient de perdre la 3D. */
   readonly light: boolean;
@@ -101,6 +103,7 @@ export class Engine {
     this.r.setPixelRatio(this.dpr);
     this.r.setSize(this.w, this.h, false);
     this.stage?.resize(this.w, this.h);
+    this.stale = true;
   }
   show(s: Stage) {
     const old = this.stage;
@@ -117,6 +120,11 @@ export class Engine {
       const dt = Math.min(0.066, (now - this.last) / 1000);
       this.last = now;
       if (this.lost || document.hidden) return;
+      if (this.paused) {
+        if (this.stale) this.draw(); // changer de taille efface l'image
+        this.stale = false;
+        return;
+      }
       this.step(dt);
       this.draw();
       if (this.quality.tick(dt)) this.fit();

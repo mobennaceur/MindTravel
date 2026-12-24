@@ -4,6 +4,7 @@
 import { Group, type Object3D, Vector3 } from 'three';
 import { damp, easeBack, easeOut, rng } from '../../core/math.ts';
 import { Level, type LevelStart } from '../../game/level.ts';
+import { lang } from '../../game/state.ts';
 import { sfx, tone, warm } from '../../sound/audio.ts';
 import { Baboon, Grelot, Peg, type PegSpec } from '../../toy/cast.ts';
 import { at, bake, ball, box, cut, cyl, group, grow, pill, type Pt, rope, turn } from '../../toy/forms.ts';
@@ -857,7 +858,12 @@ export class Marche extends Level {
         p.feel('oh').reach(0.2);
         await this.flow.wait(0.3);
         sfx('rot', { v: 0.6, r: 1.3 });
-        this.bubble('Burp !', () => p.root.position.clone().add(V(0.4, 3.1, 0.6)), 0.9, 'gros');
+        this.bubble(
+          lang.value === 'fr' ? 'Burp !' : 'Burp!',
+          () => p.root.position.clone().add(V(0.4, 3.1, 0.6)),
+          0.9,
+          'gros',
+        );
         p.feel('rire');
         p.squash(5);
       },

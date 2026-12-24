@@ -5,6 +5,7 @@ import { Spring } from '../../core/flow.ts';
 import { clamp, easeBack, rng } from '../../core/math.ts';
 import { Level, type LevelStart } from '../../game/level.ts';
 import { cmd, tools } from '../../game/play.ts';
+import { lang } from '../../game/state.ts';
 import { loop, sfx, tone } from '../../sound/audio.ts';
 import { Croc, Goose, Grelot, Hippo, Peg } from '../../toy/cast.ts';
 import { at, bake, ball, blob, box, cut, cyl, group, type Pt, rope, turn } from '../../toy/forms.ts';
@@ -439,7 +440,12 @@ export class Nil extends Level {
       c.squash(6);
       sfx('rot', { v: 0.8 });
       this.shake(5);
-      this.bubble('Burp !', () => c.root.position.clone().add(V(-0.9, 1.3, 0)), 1.1, 'gros');
+      this.bubble(
+        lang.value === 'fr' ? 'Burp !' : 'Burp!',
+        () => c.root.position.clone().add(V(-0.9, 1.3, 0)),
+        1.1,
+        'gros',
+      );
       this.fx.burst('drop', 26, c.root.position.x - 1, 0.6, c.root.position.z, {
         v: 3.5,
         up: 6,

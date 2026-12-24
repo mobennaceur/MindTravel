@@ -82,6 +82,22 @@ final class Install: XCTestCase {
     return false
   }
 
+  /// Le jeu va-t-il jusqu'au bas de l'écran ? Une bande de la couleur de la page, à cet endroit, montre une page trop courte.
+  func fillsScreen() -> Bool {
+    guard let img = XCUIScreen.main.screenshot().image.cgImage else { return false }
+    let w = 60, h = 400, y = h - 14
+    var px = [UInt8](repeating: 0, count: w * h * 4)
+    let drawn = px.withUnsafeMutableBytes { b -> Bool in
+      guard let c = CGContext(data: b.baseAddress, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4,
+                              space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
+      c.draw(img, in: CGRect(x: 0, y: 0, width: w, height: h))
+      return true
+    }
+    let bare = (0..<w).filter { x in zip([51, 32, 79], 0..<3).allSatisfy { abs(Int(px[(y * w + x) * 4 + $1]) - $0) < 16 } }.count
+    say("bas de l'écran : \(bare) points sur \(w) sans décor")
+    return drawn && bare < w / 2
+  }
+
   // MARK: de Safari à l'écran d'accueil
 
   /// Les trois points, près de l'adresse. Leur nom change avec la langue : on les reconnaît à leur place, dernier bouton rond du bas.
@@ -185,6 +201,7 @@ final class Install: XCTestCase {
     shot("installe")
     XCTAssertFalse(button(web, en.install).exists, "la version installée propose encore de s'installer")
     say("ouvert depuis son icône, page \(web.webViews.firstMatch.frame), écran \(web.frame)")
+    XCTAssertTrue(fillsScreen(), "le jeu s'arrête avant le bas de l'écran")
 
     XCTAssertTrue(reach(web, "Settings", button(web, "Français")), "les réglages ne s'ouvrent pas")
     XCTAssertTrue(reach(web, "Français", button(web, "Fermer")), "la langue ne change pas")

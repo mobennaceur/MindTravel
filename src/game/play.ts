@@ -20,6 +20,7 @@ export interface Bubble {
   kind: 'mot' | 'son' | 'gros';
   x: Signal<number>;
   y: Signal<number>;
+  /** Échelle : une étiquette rétrécit avec la scène. */ z: Signal<number>;
   gone: Signal<boolean>;
 }
 export const bubbles = signal<Bubble[]>([]);

@@ -4,7 +4,7 @@ import { type Object3D, Path, Shape, Vector3 } from 'three';
 import { Spring } from '../core/flow.ts';
 import { easeBack, easeOut } from '../core/math.ts';
 import { world } from '../worlds/index.ts';
-import { edit, save } from '../game/state.ts';
+import { edit, lang, save } from '../game/state.ts';
 import { Theatre } from '../game/theatre.ts';
 import { music, sfx, tone, warm } from '../sound/audio.ts';
 import { Baboon, Chick, Goose, Grelot, Hippo, type Toy } from '../toy/cast.ts';
@@ -514,7 +514,12 @@ export class Home extends Theatre {
     }
   }
   private async rap(r: Room) {
-    this.bubble('TOC TOC', () => V(r.x + r.w * 0.18, r.y + r.h * 0.98, D + 0.3), 1.25, 'gros');
+    this.bubble(
+      lang.value === 'fr' ? 'TOC TOC' : 'KNOCK KNOCK',
+      () => V(r.x + r.w * 0.18, r.y + r.h * 0.98, D + 0.3),
+      1.25,
+      'gros',
+    );
     for (const w of [0, 0.17, 0.2]) {
       await this.flow.wait(w);
       if (this.going) return;

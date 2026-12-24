@@ -278,7 +278,7 @@ export abstract class Theatre implements Stage {
   private notes: { b: Bubble; at: () => Vector3 }[] = [];
   /** Une bulle au-dessus de quelqu'un : un son, un ronflement. Rend de quoi la retirer. */
   bubble(text: string, at: () => Vector3, s = 1.2, kind: Bubble['kind'] = 'mot') {
-    const b: Bubble = { id: ++ids, text, kind, x: signal(-99), y: signal(-99), gone: signal(false) },
+    const b: Bubble = { id: ++ids, text, kind, x: signal(-99), y: signal(-99), z: signal(1), gone: signal(false) },
       n = { b, at },
       end = () => {
         if (b.gone.value) return;
@@ -298,6 +298,7 @@ export abstract class Theatre implements Stage {
     const q = this.px(n.at());
     n.b.x.value = clamp(q.x, 34, this.w - 34);
     n.b.y.value = Math.max(q.y, 60);
+    if (n.b.kind === 'son') n.b.z.value = clamp(this.k / 40, 0.55, 1);
   }
   say(k: string | null) {
     if (tip.value !== k) {

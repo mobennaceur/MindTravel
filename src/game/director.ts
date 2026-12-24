@@ -1,4 +1,5 @@
 /* Le directeur : il ouvre et ferme le volet, change de scène, et sait ce qui vient après. */
+import { effect } from '@preact/signals';
 import { Engine } from '../core/engine.ts';
 import { Flow } from '../core/flow.ts';
 import { easeInOut } from '../core/math.ts';
@@ -29,11 +30,14 @@ export class Director {
     const margins = () => {
       const c = getComputedStyle(document.documentElement),
         n = (k: string) => parseFloat(c.getPropertyValue(k)) || 0;
-      inset.top = 92 + n('--marge-haut');
-      inset.bottom = 22 + n('--marge-bas');
+      inset.top = 92 + n('--sh');
+      inset.bottom = 22 + n('--sb');
     };
     margins();
     addEventListener('resize', margins);
+    effect(() => {
+      this.g.paused = !!sheet.value;
+    });
   }
   get stage() {
     return this.g.stage as Theatre;

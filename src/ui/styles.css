@@ -67,6 +67,12 @@ body {
   -webkit-text-size-adjust: 100%;
   touch-action: none;
 }
+/* iOS 26 ampute de la barre d'état une application installée dont la page est plus courte que l'écran (WebKit 301108) : la page est donc aussi haute que lui. */
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  html {
+    min-height: min(100lvh, calc(100% + env(safe-area-inset-top, 0px)));
+  }
+}
 #jeu {
   position: fixed;
   inset: 0;
@@ -387,9 +393,10 @@ svg {
     transform 0.2s;
 }
 .bulle.son span {
-  padding: 8px 16px 4px;
+  padding: calc(8px * var(--z)) calc(16px * var(--z) * var(--z)) calc(4px * var(--z));
+  border-radius: calc(18px * var(--z));
   background: var(--soleil);
-  font-size: var(--f-xl);
+  font-size: calc(var(--f-xl) * var(--z));
 }
 .bulle.gros span {
   background: none;
