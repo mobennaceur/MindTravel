@@ -4,13 +4,14 @@ TypeScript, three.js pour l'image, Web Audio pour le son. Aucune autre biblioth�
 
 ```
 src/main.ts            démarrage, boucle d'images, copie hors ligne
-src/moteur/            vue (rendu, caméra, finesse), doigt (toucher et pièces), formes, matieres, flux (temps du jeu), calcul
+src/moteur/            vue (rendu, caméra), depart (démarrage par petits morceaux), lumiere (éclairage), cadence (finesse selon le téléphone),
+                       doigt (toucher et pièces), formes, matieres, flux (temps du jeu), calcul
 src/machine/           decor (table, lampe, phare), coffre, chouette, fontaine et cadran, temple, chaine
 src/jeu/               chapitre (les étapes), guide (l'aide), textes, memoire
 src/son/son.ts         tous les sons, calculés au premier toucher
 src/ui/                bouton de réglages, phrases, fin du chapitre
 src/essai.ts           banc de montage : regarder la machine sans jouer (jamais livré)
-tools/art/             matières, passage vers Bagdad, icônes
+tools/art/             matières, reflets, passage vers Bagdad, icônes
 tools/build.mjs        dist/pwa (site) et dist/ios (copie embarquée)
 ```
 
@@ -53,9 +54,19 @@ Chaque étape de `src/jeu/chapitre.ts` a trois choses : un nom, `joue()` qui la 
 | esbuild, typescript, prettier | construction et vérifications | non |
 | Playwright, Pillow, NumPy, OpenCV (Python) | essais et fabrication des images | non |
 
+## Démarrage
+
+Un navigateur ferme la 3D d'une page qui occupe trop longtemps la puce graphique. Le démarrage lui donne donc son travail par petits morceaux et attend entre chacun : les images trois par trois, puis les programmes, puis un premier dessin par programme (`depart.ts`). Le nom du jeu s'éclaire à mesure.
+
+- Les reflets sont calculés à l'avance (`tools/art/reflets.ts`, 128 Ko) au lieu de l'être à chaque lancement.
+- L'éclairage a son propre programme (`lumiere.ts`, 7 000 caractères). Celui de three.js en fait 87 000 par variante, et il en fallait seize.
+- Le temple se prépare pendant la partie, un petit travail toutes les six images.
+- Si la 3D est perdue quand même, la page se relance seule à la même étape, sans lissage et avec moins de pixels. Au quatrième échec en trois minutes, elle l'écrit.
+- Avec `?journal` à la fin de l'adresse, la durée de chaque étape du démarrage s'affiche à l'écran.
+
 ## Fluidité
 
 - Les parties fixes d'une même matière sont soudées : environ 130 objets à dessiner, 100 000 triangles au plus.
 - Une seule lumière porte des ombres, recalculées une image sur deux.
-- Tous les programmes graphiques sont préparés avant la première image.
-- `Vue.mesure` surveille la cadence réelle et baisse la finesse si le téléphone ne suit pas. La cadence s'affiche en bas des réglages.
+- Une lumière éteinte ne coûte rien : le programme la saute.
+- `Cadence` mesure le temps réel entre deux images et règle la finesse. Elle part d'une image d'essai, baisse sous 45 images par seconde, remonte si le téléphone suit, et cesse d'essayer plus haut quand cela échoue. En mode économie d'énergie, l'iPhone se limite à 30 images par seconde : le jeu le détecte pendant le chargement et garde une image nette. Cadence et netteté s'affichent en bas des réglages.

@@ -15,6 +15,7 @@ import {
   repete,
   tour,
 } from '../moteur/formes.ts';
+import { habille, repetee } from '../moteur/lumiere.ts';
 import type { Matieres } from '../moteur/matieres.ts';
 import { clamp, smooth, TAU } from '../moteur/calcul.ts';
 import { Chaine } from './chaine.ts';
@@ -125,7 +126,7 @@ export function coffre(m: Matieres) {
   b.mets(m.bronze, place(metal(cadre(l + 0.02, p + 0.02, 0.05, 2.86, 2.16)), 0, haut - 0.01, 0, -PI / 2));
 
   // ——— niche de devant
-  const dedans = m.boisSombre.clone();
+  const dedans = habille(m.boisSombre.clone());
   dedans.side = T.BackSide;
   const niche = new T.Mesh(projette(new T.BoxGeometry(1.9, 1.35, 1.05), 0.36, 'x', 0.2), dedans);
   niche.position.set(0, 1.225, p / 2 - 0.14 - 0.525);
@@ -177,7 +178,7 @@ export function coffre(m: Matieres) {
   g.add(b.groupe());
 
   // clous
-  const tete = new T.InstancedMesh(new T.IcosahedronGeometry(0.03, 1), m.bronzeClair, clou.length + 24);
+  const tete = new T.InstancedMesh(new T.IcosahedronGeometry(0.03, 1), repetee(m.bronzeClair), clou.length + 24);
   const M = new T.Matrix4();
   for (let i = 0; i < 12; i++) {
     clou.push([-0.96 + (i % 6) * 0.384, i < 6 ? 0.5 : 1.95, p / 2 + 0.042]);

@@ -1,5 +1,6 @@
-/* Les matières du jeu, calculées à l'avance par tools/art/matieres.py. */
+/* Les matières du jeu, calculées à l'avance par tools/art/matieres.py, et leurs reflets par tools/art/reflets.ts. */
 import * as T from 'three';
+import { matiere } from './lumiere.ts';
 
 const R = 'matieres/';
 let reste = 0,
@@ -19,21 +20,38 @@ async function image(nom: string, srgb: boolean, rep = true) {
 const trio = (n: string, rep = true) =>
   Promise.all([image(n + '-c', true, rep), image(n + '-n', false, rep), image(n + '-o', false, rep)]);
 type P = T.MeshStandardMaterialParameters;
-const std = (p: P) => new T.MeshStandardMaterial(p);
+const std = (p: P) => matiere(p);
 const avec = ([map, normalMap, o]: T.Texture[], p: P = {}) =>
-  std({
-    map: map!,
-    normalMap: normalMap!,
-    aoMap: o!,
-    roughnessMap: o!,
-    metalnessMap: o!,
-    roughness: 1,
-    metalness: 1,
-    ...p,
-  });
+  matiere({ map: map!, normalMap: normalMap!, roughnessMap: o!, roughness: 1, metalness: 1, ...p });
+
+/** Ce que la pièce renvoie : un cube et ses versions floues, quatre octets par point. */
+async function reflets() {
+  const o = new Uint8Array(await (await fetch(R + 'reflets.bin')).arrayBuffer()),
+    faces = Array.from({ length: 6 }, () => ({
+      width: 64,
+      height: 64,
+      mipmaps: [] as { data: Uint16Array; width: number; height: number }[],
+    }));
+  let p = 0;
+  for (let n = 64; n >= 8; n >>= 1)
+    for (const f of faces) {
+      const data = new Uint16Array(n * n * 4);
+      for (let i = 0; i < data.length; i += 4, p += 4) {
+        const k = 2 ** (o[p + 3]! - 136);
+        for (let c = 0; c < 3; c++) data[i + c] = T.DataUtils.toHalfFloat((o[p + c]! + 0.5) * k);
+        data[i + 3] = 0x3c00; // un, en demi-précision
+      }
+      f.mipmaps.push({ data, width: n, height: n });
+    }
+  const t = new T.CompressedCubeTexture(faces as never, T.RGBAFormat as never, T.HalfFloatType);
+  Object.assign(t, { isPMREMTexture: true, generateMipmaps: false, needsUpdate: true });
+  t.minFilter = T.LinearMipmapLinearFilter;
+  t.magFilter = T.LinearFilter;
+  return t;
+}
 
 export async function charge() {
-  const [bois, bronze, plumes, plaque, cadran, frise, marbre, marques, decor] = await Promise.all([
+  const [bois, bronze, plumes, plaque, cadran, frise, marbre, marques, decor, ciel] = await Promise.all([
     trio('bois'),
     trio('bronze'),
     trio('plumes'),
@@ -43,6 +61,7 @@ export async function charge() {
     image('marbre-c', true),
     image('marques', false, false),
     image('decor', true),
+    reflets(),
   ]);
   return {
     bois: avec(bois, { color: 0xffffff, metalness: 0, envMapIntensity: 0.55 }),
@@ -89,6 +108,7 @@ export async function charge() {
     vide: new T.MeshBasicMaterial({ color: 0x050302 }),
     marques,
     decor,
+    reflets: ciel,
   };
 }
 export type Matieres = Awaited<ReturnType<typeof charge>>;

@@ -2,6 +2,7 @@
    le seau tire les chaînes : les portes s'ouvrent. C'est la machine décrite par Héron, réduite et montrée. */
 import * as T from 'three';
 import { Bati, boite, cadre, cylindre, engrenage, place, prise, projette, repete, tour } from '../moteur/formes.ts';
+import { coupee, matiere } from '../moteur/lumiere.ts';
 import type { Matieres } from '../moteur/matieres.ts';
 import { clamp, damp, lerp, smooth, TAU } from '../moteur/calcul.ts';
 import { Chaine } from './chaine.ts';
@@ -39,8 +40,8 @@ export function temple(
   const g = new T.Group(),
     /** Copie d'une matière qui n'existe qu'au-dessus du couvercle : le temple sort du noir. Fait à la main plutôt qu'avec les
         plans de coupe de three.js, qui obligeraient la puce graphique à tout recompiler au moment où il apparaît. */
-    clip = <K extends T.Material>(x: K) => {
-      const c = x.clone() as K;
+    clip = (x: T.MeshBasicMaterial) => {
+      const c = x.clone();
       c.onBeforeCompile = (q) => {
         q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nvarying float vHaut;').replace(
           '#include <project_vertex>',
@@ -58,15 +59,15 @@ export function temple(
       c.customProgramCacheKey = () => 'coupe';
       return c;
     },
-    marbre = clip(m.marbre),
-    bronze = clip(m.bronze),
-    clair = clip(m.bronzeClair),
-    or = clip(m.or),
-    frise = clip(m.frise),
-    fer = clip(m.fer),
-    corde = clip(m.corde),
-    verre = clip(m.verre),
-    tuile = clip(m.terre),
+    marbre = coupee(m.marbre, COTE.haut),
+    bronze = coupee(m.bronze, COTE.haut),
+    clair = coupee(m.bronzeClair, COTE.haut),
+    or = coupee(m.or, COTE.haut),
+    frise = coupee(m.frise, COTE.haut),
+    fer = coupee(m.fer, COTE.haut),
+    corde = coupee(m.corde, COTE.haut),
+    verre = coupee(m.verre, COTE.haut),
+    tuile = coupee(m.terre, COTE.haut),
     vide = clip(m.vide),
     b = new Bati(),
     pierre = (q: T.BufferGeometry, k = 0.5, d = 0) => projette(q, k, 'x', d, d * 0.6),
@@ -140,7 +141,7 @@ export function temple(
   x2.fillText('ΗΡΩΝ', 512, 160);
   x2.font = '112px Grec, serif';
   x2.fillText('ΕΠΟΙΕΙ', 512, 310);
-  const lettres = new T.Mesh(new T.PlaneGeometry(1.24, 0.465), clip(m.or));
+  const lettres = new T.Mesh(new T.PlaneGeometry(1.24, 0.465), coupee(m.or, COTE.haut));
   lettres.material.alphaMap = new T.CanvasTexture(ecrit);
   lettres.material.alphaTest = 0.45;
   lettres.material.side = T.DoubleSide;
@@ -510,7 +511,7 @@ export function temple(
   // filet d'eau du siphon
   const jet = new T.Mesh(
     new T.CylinderGeometry(0.014, 0.017, 1, 8).translate(0, -0.5, 0),
-    new T.MeshStandardMaterial({
+    matiere({
       color: 0x7fd8d6,
       emissive: 0x1c6a6c,
       transparent: true,

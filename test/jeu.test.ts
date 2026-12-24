@@ -17,6 +17,7 @@ const { _tous, mot } = await import('../src/jeu/textes.ts');
 const { partie, reglages } = await import('../src/jeu/memoire.ts');
 const { Flow } = await import('../src/moteur/flux.ts');
 const { damp, wrapPi } = await import('../src/moteur/calcul.ts');
+const { Cadence } = await import('../src/moteur/cadence.ts');
 const { anneau, Bati, boite: bloc, engrenage, projette, tour } = await import('../src/moteur/formes.ts');
 
 test('chaque texte existe dans les deux langues, sans tiret long ni apostrophe droite', () => {
@@ -99,6 +100,45 @@ const volume = (g: T.BufferGeometry) => {
   }
   return v;
 };
+/** Un téléphone simulé pendant deux minutes. `f` rend la durée de l'image selon la finesse, le rang et l'heure. */
+const telephone = (f: (finesse: number, i: number, t: number) => number, repos?: number[]) => {
+  const k = new Cadence();
+  if (repos) k.repos(repos);
+  let t = 0,
+    floue = 0;
+  for (let i = 0; t < 120000; i++) {
+    const ms = f(k.finesse, i, t);
+    t += ms;
+    k.note(ms);
+    if (k.finesse < 0.95) floue += ms / 1000;
+  }
+  return { finesse: k.finesse, images: k.images, floue };
+};
+const V = 1000 / 60;
+/** L'écran n'affiche qu'à ses propres battements. */
+const cran = (ms: number, mini = V) => Math.max(mini, Math.ceil((ms - 0.2) / V) * V);
+test('la finesse baisse quand le dessin freine, et trouve la cadence', () => {
+  const lent = telephone((f) => cran(30 * f * f + 2));
+  assert.equal(lent.images, 60);
+  assert.ok(lent.finesse > 0.5 && lent.finesse < 0.75, String(lent.finesse));
+  const paquets = telephone((f, i) => (i % 6 === 5 ? 180 * f * f + 5 : 4));
+  assert.ok(paquets.images > 45, String(paquets.images));
+});
+test('l’image reste nette quand le dessin n’y est pour rien', () => {
+  const bride = (f: number) => cran(9 * f * f + 2, 2 * V);
+  // mode économie d'énergie : 30 images par seconde quoi qu'on dessine
+  assert.deepEqual(telephone(bride, Array(20).fill(2 * V)), { finesse: 1, images: 30, floue: 0 });
+  const surprise = telephone((f, _, t) => (t < 30000 ? V : bride(f)));
+  assert.equal(surprise.finesse, 1);
+  assert.ok(surprise.floue < 10, String(surprise.floue));
+  // un accroc de temps en temps, un retour d'arrière-plan
+  assert.equal(telephone((_, i) => (i % 60 === 7 ? 900 : i === 200 ? 20000 : V)).floue, 0);
+});
+test('un démarrage chargé ne laisse pas une image floue', () => {
+  const r = telephone((_, __, t) => (t < 6000 ? 40 : V));
+  assert.equal(r.finesse, 1);
+  assert.ok(r.floue < 35, String(r.floue));
+});
 test('les pièces tournées montrent leur face extérieure, quel que soit le sens du profil', () => {
   const l: [number, number][] = [
     [0, 0],

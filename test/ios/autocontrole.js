@@ -137,11 +137,16 @@
     note(
       'images par seconde, sans carte graphique',
       true,
-      Math.round((n / 6) * 10) / 10 + ', finesse ' + MT.vue.finesse.toFixed(2),
+      Math.round((n / 6) * 10) / 10 +
+        ', finesse ' +
+        MT.vue.cadence.finesse.toFixed(2) +
+        ', image la plus courte ' +
+        MT.vue.cadence.base.toFixed(1) +
+        ' ms',
     );
     // la suite va à son propre rythme : la boucle d'images s'arrête, le temps du jeu avance à la main
     MT.etat.pause(true);
-    MT.vue.finesse = 0.7;
+    MT.vue.cadence.finesse = 0.7;
     MT.vue.taille();
     note('la nuit est peinte', relief() > 40, 'relief ' + relief());
     await vue('nuit');

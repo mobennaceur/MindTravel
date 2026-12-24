@@ -34,6 +34,8 @@ export interface Etat {
   invite: (() => void) | null;
   horsLigne: boolean;
   images: () => number;
+  /** Part des pixels dessinés, de 0 à 1. */
+  finesse: () => number;
   recule: () => void;
   /** fin : le chapitre est terminé, la musique s'éteint doucement au lieu de s'arrêter. */
   pause: (oui: boolean, fin?: boolean) => void;
@@ -162,7 +164,8 @@ export function interface_(etat: Etat) {
       el(
         'p',
         { class: 'petit' },
-        `Mind Travel ${__VERSION__}${etat.horsLigne ? ', ' + mot('pret') : ''}. ${etat.images()} ${mot('ips')}.`,
+        `Mind Travel ${__VERSION__}${etat.horsLigne ? ', ' + mot('pret') : ''}. ` +
+          `${etat.images()} ${mot('ips')}, ${mot('nettete')} ${Math.round(etat.finesse() * 100)}${reglages.langue === 'fr' ? '\u202f%' : '%'}.`,
       ),
     );
     ui.append(f);

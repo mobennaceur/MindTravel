@@ -349,29 +349,4 @@ export function decor(m: Matieres) {
 }
 export type Decor = ReturnType<typeof decor>;
 
-/** Reflets : une petite pièce lumineuse, chaude d'un côté et froide de l'autre, que les métaux renvoient. */
-export function reflets(r: T.WebGLRenderer) {
-  const s = new T.Scene(),
-    p = new T.PMREMGenerator(r),
-    mur = new T.Mesh(new T.BoxGeometry(20, 12, 20), new T.MeshBasicMaterial({ color: 0x1c120c, side: T.BackSide }));
-  s.add(mur);
-  const l = (c: number, k: number, w: number, h: number, x: number, y: number, z: number) => {
-    const m = new T.Mesh(
-      new T.PlaneGeometry(w, h),
-      new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(k), side: T.DoubleSide }),
-    );
-    m.position.set(x, y, z);
-    m.lookAt(0, 0, 0);
-    s.add(m);
-  };
-  l(0xffb066, 9, 5, 4, 6, 4.5, 7);
-  l(0xffa050, 3.2, 9, 2, 0, 5.6, 2);
-  l(0xffc890, 1.6, 3, 7, -7, 0, 7);
-  l(0x6f9cff, 3.4, 5, 5, -8, 2, -5);
-  l(0x86a8ff, 2, 3, 6, 9, 1, -4);
-  l(0x3a2415, 1, 20, 20, 0, -5.8, 0);
-  const t = p.fromScene(s, 0.035).texture;
-  p.dispose();
-  return t;
-}
 export { boite };

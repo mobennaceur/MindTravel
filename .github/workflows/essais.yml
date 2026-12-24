@@ -2,7 +2,7 @@ name: Essais
 # Joue le jeu entier dans deux navigateurs : Chromium (Android, ordinateur) et WebKit (le moteur de Safari).
 on:
   push:
-    branches: [main]
+    branches: [main, essai]
     paths-ignore: ['**.md']
   workflow_dispatch:
 permissions: { contents: read }

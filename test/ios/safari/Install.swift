@@ -255,5 +255,136 @@ final class Install: XCTestCase {
     say("sans réseau, le jeu s'ouvre et se joue")
   }
 
+  /// Ce que le jeu attend d'un doigt, avec « ?journal » : l'étape, la durée d'appui, et le chemin en points de l'écran.
+  struct Consigne { let etape: String; let tient: Double; let pres: Bool; let p: [CGPoint] }
+  var decalage: CGFloat?
+  func consigne(_ app: XCUIApplication) -> Consigne? {
+    let e = app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "geste |")).firstMatch
+    guard let s = try? e.snapshot() else { return nil }
+    let f = s.label.components(separatedBy: "|")
+    guard f.count >= 6 else { return nil }
+    if decalage == nil, let y = Double(f[5]), let b = place(button(app, en.settings)) { decalage = b.midY - y } // la page ne commence pas en haut de l'écran
+    let p = f[4].split(separator: " ").compactMap { c -> CGPoint? in
+      let q = c.split(separator: ",").compactMap { Double($0) }
+      return q.count == 2 ? CGPoint(x: q[0], y: q[1] + (decalage ?? 0)) : nil
+    }
+    return Consigne(etape: f[1], tient: Double(f[2]) ?? 0, pres: f[3] == "1", p: p)
+  }
+  /// Un vrai doigt : il se pose, glisse en ligne droite, tient, se lève. Un cercle se fait en plusieurs cordes.
+  func doigt(_ app: XCUIApplication, _ c: Consigne) {
+    let o = app.coordinate(withNormalizedOffset: .zero)
+    func en(_ p: CGPoint) -> XCUICoordinate { o.withOffset(CGVector(dx: p.x, dy: p.y)) }
+    guard let a = c.p.first, let z = c.p.last else { return }
+    let but = c.p.count > 3 ? c.p[min(6, c.p.count - 1)] : z
+    if hypot(but.x - a.x, but.y - a.y) < 4 { c.tient > 0.2 ? en(a).press(forDuration: c.tient * 1.3) : en(a).tap(); return }
+    en(a).press(forDuration: 0.06, thenDragTo: en(but), withVelocity: XCUIGestureVelocity(rawValue: 420), thenHoldForDuration: c.tient * 1.3)
+  }
+  func journal(_ app: XCUIApplication) -> String {
+    let e = app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "journal |")).firstMatch
+    return (try? e.snapshot())?.label ?? ""
+  }
+
+  /// Relève le journal du démarrage dans Safari, deux ouvertures de suite.
+  func testDemarrage() throws {
+    continueAfterFailure = true
+    for passe in 1...2 {
+      open("?journal")
+      let debut = Date()
+      var dernier = "", joue = false
+      while Date().timeIntervalSince(debut) < (passe == 1 ? 300 : 200), !joue {
+        rest(5)
+        let s = journal(safari)
+        if s == dernier || s.isEmpty { continue }
+        dernier = s
+        say("ouverture \(passe), \(Int(Date().timeIntervalSince(debut))) s : \(dernier.suffix(700))")
+        joue = dernier.contains("images/s")
+      }
+      closeTip()
+      shot("demarrage-\(passe)")
+      XCTAssertTrue(joue, "ouverture \(passe) : le jeu ne démarre pas dans Safari")
+      if let c = consigne(safari) {
+        doigt(safari, c)
+        say("ouverture \(passe) : la lampe s'allume : \(text(safari, "last machine is still").waitForExistence(timeout: 60))")
+        rest(8)
+        shot("lampe-\(passe)")
+      }
+      say("ouverture \(passe), en jeu : \(journal(safari).suffix(330))")
+      safari.terminate()
+      rest(4)
+    }
+  }
+
+  /// Le chapitre entier dans Safari, avec de vrais doigts : chaque geste est celui que la main lumineuse montrerait.
+  func testChapitre() throws {
+    continueAfterFailure = true
+    open("?journal")
+    var c = consigne(safari)
+    let ouvert = within(300) { c = consigne(safari); return c != nil }
+    XCTAssertTrue(ouvert, "le jeu ne démarre pas dans Safari : \(journal(safari).suffix(500))")
+    guard ouvert else { shot("bloque"); return }
+    rest(3)
+    closeTip()
+    say("journal : \(journal(safari).suffix(600))")
+    var etape = c!.etape, gestes = 0, depuis = Date()
+    let debut = Date(), fin = text(safari, "End of chapter one")
+    shot(etape)
+    while Date().timeIntervalSince(debut) < 1500 {
+      guard let c = consigne(safari) else { if fin.exists { break }; rest(0.5); continue }
+      if c.etape != etape {
+        say("\(etape) : \(gestes) gestes, \(Int(Date().timeIntervalSince(depuis))) s ; \(journal(safari).components(separatedBy: " | ").last ?? "")")
+        etape = c.etape
+        gestes = 0
+        depuis = Date()
+        if etape == "fin" { break }
+        rest(1)
+        shot(etape)
+        continue
+      }
+      if c.p.isEmpty || !(c.pres || (etape == "cadran" && gestes == 0)) { rest(0.5); continue }
+      doigt(safari, c)
+      gestes += 1
+      rest(0.5)
+      if gestes == 40 { shot("\(etape)-coince"); XCTFail("\(etape) ne se termine pas"); break }
+    }
+    let arrive = fin.waitForExistence(timeout: 90)
+    rest(3)
+    shot("fin")
+    XCTAssertTrue(arrive, "le chapitre ne va pas au bout")
+    say("chapitre joué en \(Int(Date().timeIntervalSince(debut))) s, arrivé au bout : \(arrive)")
+  }
+
+  /// Un téléphone qui a l'ancien jeu : le nouveau doit le remplacer sans que personne ne vide quoi que ce soit.
+  func testMiseAJour() throws {
+    continueAfterFailure = true
+    open("")
+    rest(50) // le temps que l'ancienne version garde sa copie
+    shot("ancienne")
+    let vieux = text(safari, "Greece")
+    say("ancienne version affichée : \(vieux.exists)")
+    safari.open(URL(string: page.replacingOccurrences(of: "MindTravel/", with: "bascule"))!)
+    rest(5)
+    safari.open(URL(string: page + "?journal")!)
+    let debut = Date(), e = safari.webViews.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "journal |")).firstMatch
+    var venu = false
+    for k in 0..<30 where !venu {
+      rest(4)
+      venu = e.exists
+      if k == 0 || venu { shot("apres-\(Int(Date().timeIntervalSince(debut)))s") }
+    }
+    say("nouvelle version au bout de \(Int(Date().timeIntervalSince(debut))) s : \(venu)")
+    XCTAssertTrue(venu, "l'ancien jeu reste affiché")
+    if !venu {
+      // fermer Safari et rouvrir la page suffit-il ?
+      safari.terminate()
+      rest(3)
+      open("?journal")
+      say("après fermeture : \(e.waitForExistence(timeout: 60))")
+      shot("rouvert")
+    }
+    rest(30)
+    shot("nouvelle")
+    if let s = try? e.snapshot() { say("journal : \(s.label.suffix(500))") }
+  }
+
   func testWords() throws { open("?mots"); _ = follow(fr, "fr", "?mots") }
 }

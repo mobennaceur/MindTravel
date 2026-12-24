@@ -26,6 +26,19 @@ def ouvre(b, url, etape='lampe', **k):
     return kit.Game(b, url, out=OUT, init=depuis(etape), **k)
 
 
+def attends(p, x, limite=60):
+    """Attend qu'une page neuve réponde oui. La page interdit l'évaluation de texte : on l'interroge de dehors."""
+    fin_ = time.time() + limite
+    while True:
+        try:
+            if p.evaluate('() => !!(%s)' % x):
+                return
+        except Exception:
+            pass  # la page est en train de changer
+        assert time.time() < fin_, 'attendu : ' + x
+        time.sleep(0.2)
+
+
 def propre(g):
     assert not g.errors, g.errors
 
@@ -235,6 +248,44 @@ def fin(b, url):
     return 'rejoué'
 
 
+PERD = """(() => { const n = +(sessionStorage.getItem('pannes') || 0); if (n >= %d) return;
+  const P = WebGL2RenderingContext.prototype, f = P.drawElements; let k = 0;
+  P.drawElements = function (...a) { if (++k === 5) { sessionStorage.setItem('pannes', n + 1); this.getExtension('WEBGL_lose_context').loseContext(); } return f.apply(this, a); };
+})()"""
+
+
+@essai
+def perte(b, url):
+    """Le navigateur retire la 3D : pendant la partie, puis deux fois au lancement, puis à chaque lancement."""
+    g = ouvre(b, url, 'volet')
+    g.js("window.AVANT = 1; MT.vue.rendu.getContext().getExtension('WEBGL_lose_context').loseContext(); void 0;")
+    g.reborn()
+    g.run(1)
+    assert g.js('MT.jeu.etape') == 'volet', g.state()
+    assert g.js("MT.journal.some((x) => x.includes('léger 1'))"), g.js('MT.journal')
+    g.ctx.close()
+    # deux lancements coupés en plein travail : le troisième, plus léger, aboutit sans que personne ne touche à rien
+    g = kit.Game(b, url, out=OUT, init=PERD % 2)
+    assert g.js("sessionStorage.getItem('pannes')") == '2' and g.js("MT.journal.some((x) => x.includes('léger 2'))"), g.js('MT.journal')
+    joueur.etape(g, 'lampe')
+    assert g.js('MT.jeu.etape') == 'verrous', g.state()
+    g.ctx.close()
+    # toujours refusée : le jeu le dit, et « Relancer » marche dès que la 3D revient
+    c = b.new_context(viewport={'width': 393, 'height': 852}, locale='fr-FR', service_workers='block')
+    p = c.new_page()
+    p.add_init_script(PERD % 99)
+    p.goto(url)
+    p.wait_for_selector('#panne:not([hidden])', timeout=90000)
+    p.screenshot(path=os.path.join(OUT, 'perte.png'))
+    assert 'Relancer' in p.inner_text('#panne'), p.inner_text('#panne')
+    p.evaluate("sessionStorage.setItem('pannes', 99)")
+    p.click('#panne button')
+    attends(p, 'globalThis.MT && MT.jeu')
+    assert p.is_hidden('#panne')
+    c.close()
+    return 'repart seul, à la même étape'
+
+
 @essai
 def horsligne(b, url):
     """Une fois ouvert, le jeu se relance sans réseau ; une ancienne version est remplacée d'elle-même."""
@@ -247,7 +298,7 @@ def horsligne(b, url):
     p.goto(u + 'manifest.webmanifest')
     p.evaluate("caches.open('mind-travel-3.2.1-ancienne').then((c) => c.put('/vieux', new Response('x')))")
     p.goto(u)
-    p.wait_for_function('!!globalThis.MT', timeout=60000)
+    attends(p, 'globalThis.MT && MT.jeu')
     t = time.time()
     while time.time() - t < 40:
         try:
@@ -263,7 +314,7 @@ def horsligne(b, url):
     s.server_close()
     c.set_offline(True)
     p.goto(u)
-    p.wait_for_function('!!globalThis.MT && !!MT.jeu', timeout=60000)
+    attends(p, 'globalThis.MT && MT.jeu')
     n = p.evaluate("MT.vue.scene.children.length")
     assert n > 5
     c.close()

@@ -1,6 +1,7 @@
 /* L'image : rendu WebGL, caméra qui se pose toute seule au bon endroit, et réglage automatique de la finesse. */
 import * as T from 'three';
 import { clamp, damp, wrapPi } from './calcul.ts';
+import { Cadence } from './cadence.ts';
 
 /** Un point de vue : ce qu'on regarde, la taille à faire tenir dans l'écran, et d'où. Angles en radians. */
 export interface Cadre {
@@ -17,23 +18,6 @@ export interface Cadre {
   el1?: number;
 }
 const FOV = 30;
-/* Ombres douces comparées à la main. La comparaison câblée de three.js rend toute la scène noire sur certaines puces :
-   vu sur l'iPhone simulé, où tout ce que la lampe éclaire disparaissait. Seize lectures, un fondu régulier, aucun grain. */
-{
-  const n = 'shadowmap_pars_fragment',
-    dur = /float depth = textureLod\( shadowMap, shadowCoord\.xy, 0\.0 \)\.r;[\s\S]*?#endif/;
-  if (!dur.test(T.ShaderChunk[n])) throw Error('three.js a changé ses ombres');
-  T.ShaderChunk[n] = T.ShaderChunk[n].replace(
-    dur,
-    `vec2 q = shadowCoord.xy * shadowMapSize - 0.5, f = fract( q );
-				ivec2 b = ivec2( floor( q ) ), m = ivec2( shadowMapSize ) - 1;
-				vec4 wx = vec4( 1.0 - f.x, 1.0, 1.0, f.x ), wy = vec4( 1.0 - f.y, 1.0, 1.0, f.y );
-				shadow = 0.0;
-				for ( int j = 0; j < 4; j ++ ) for ( int i = 0; i < 4; i ++ )
-					shadow += wx[ i ] * wy[ j ] * step( shadowCoord.z, texelFetch( shadowMap, clamp( b + ivec2( i - 1, j - 1 ), ivec2( 0 ), m ), 0 ).r );
-				shadow /= 9.0;`,
-  );
-}
 /** Ressort amorti : la vitesse reste continue, même si la cible change en route. */
 class Ressort {
   v = 0;
@@ -75,17 +59,22 @@ export class Vue {
   t = 0;
   w = 1;
   h = 1;
-  /** Finesse de l'image : baisse d'un cran quand le téléphone ne suit pas. */
-  finesse = 1;
-  private durees: number[] = [];
+  readonly cadence: Cadence;
   private canvas: HTMLCanvasElement;
-  constructor(canvas: HTMLCanvasElement) {
+  /** `leger` : 0 d'ordinaire ; 1 puis 2 quand la 3D vient d'être perdue, sans lissage et avec moins de pixels. */
+  constructor(canvas: HTMLCanvasElement, leger = 0) {
     this.canvas = canvas;
-    this.rendu = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', alpha: false });
+    this.cadence = new Cadence([1, 0.7, 0.45][leger]);
+    this.rendu = new T.WebGLRenderer({
+      canvas,
+      antialias: !leger,
+      powerPreference: 'high-performance',
+      alpha: false,
+    });
     this.rendu.toneMapping = T.ACESFilmicToneMapping;
     this.rendu.toneMappingExposure = 1.15;
     this.rendu.shadowMap.enabled = true;
-    this.rendu.shadowMap.type = T.BasicShadowMap; // adoucies plus haut
+    this.rendu.shadowMap.type = T.BasicShadowMap; // adoucies dans lumiere.ts
     this.rendu.setClearColor(0x0a0605);
     this.taille();
   }
@@ -93,7 +82,7 @@ export class Vue {
     // la taille réelle de la toile : au lancement depuis l'icône, iPhone annonce parfois une fenêtre plus courte
     this.w = this.canvas.clientWidth || innerWidth;
     this.h = this.canvas.clientHeight || innerHeight;
-    this.rendu.setPixelRatio(Math.min(devicePixelRatio || 1, 2) * this.finesse);
+    this.rendu.setPixelRatio(Math.min(devicePixelRatio || 1, 2) * this.cadence.finesse);
     this.rendu.setSize(this.w, this.h, false);
     this.camera.aspect = this.w / this.h;
     this.camera.updateProjectionMatrix();
@@ -195,24 +184,30 @@ export class Vue {
   dessine() {
     this.rendu.render(this.scene, this.camera);
   }
-  /** Surveille la cadence réelle : sous 45 images par seconde, l'image perd un peu de finesse. À appeler avant de dessiner. */
-  mesure(ms: number) {
-    if (ms > 1500) return; // retour d'arrière-plan, pas une lenteur
-    this.durees.push(ms);
-    this.duree += ms;
-    if (this.durees.length < 60 && (this.duree < 4000 || this.durees.length < 6)) return;
-    const l = this.durees.sort((a, b) => a - b),
-      m = l[l.length >> 1]!;
-    this.durees = [];
-    this.duree = 0;
-    this.images = Math.max(1, Math.round(1000 / m));
-    if (m > 22 && this.finesse > 0.3) {
-      this.finesse *= m > 34 ? 0.7 : 0.84;
-      this.taille();
-    }
+  private pixel = new Uint8Array(4);
+  /** Attend que la puce ait fini tout ce qu'on lui a donné. */
+  vide() {
+    const gl = this.rendu.getContext();
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, this.pixel);
+    if (gl.isContextLost()) throw Error('webgl : contexte perdu');
   }
-  private duree = 0;
-  images = 60;
+  /** Mesure une image entière et choisit la finesse de départ : mieux vaut commencer fluide et s'affiner ensuite. */
+  etalonne() {
+    let d = 0;
+    for (let i = 0; i < 2; i++) {
+      const t = performance.now();
+      this.dessine();
+      this.vide();
+      d = performance.now() - t;
+    }
+    this.cadence.commence(d);
+    this.taille();
+    return d;
+  }
+  /** Une image de plus : la finesse suit ce que le téléphone peut faire. À appeler avant de dessiner. */
+  mesure(ms: number) {
+    if (this.cadence.note(ms)) this.taille();
+  }
   /** Point du monde → pixels de l'écran. */
   ecran(p: T.Vector3) {
     const q = p.clone().project(this.camera);

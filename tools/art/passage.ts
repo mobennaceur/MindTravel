@@ -46,7 +46,15 @@ s.add(ciel);
 for (let i = 0; i < 90; i++) {
   const a = R.range(-1, 1) * 0.6,
     e = R.range(0.5, 1),
-    o = new T.Mesh(new T.CircleGeometry(R.range(0.35, 0.95), 8), new T.MeshBasicMaterial({ color: 0xfff2d8, transparent: true, opacity: R.range(0.3, 0.95) * (e - 0.35), fog: false }));
+    o = new T.Mesh(
+      new T.CircleGeometry(R.range(0.35, 0.95), 8),
+      new T.MeshBasicMaterial({
+        color: 0xfff2d8,
+        transparent: true,
+        opacity: R.range(0.3, 0.95) * (e - 0.35),
+        fog: false,
+      }),
+    );
   o.position.set(Math.sin(a) * 500 * Math.cos(e), 500 * Math.sin(e), -500 * Math.cos(a) * Math.cos(e));
   o.lookAt(0, 0, 0);
   s.add(o);
@@ -58,7 +66,10 @@ env.add(ciel.clone());
 s.environment = pm.fromScene(env, 0.02).texture;
 s.environmentIntensity = 0.85;
 const sol = new T.DirectionalLight(0xffb070, 4.2);
-sol.position.copy(SOLEIL).multiplyScalar(160).add(new T.Vector3(-40, 26, 0));
+sol.position
+  .copy(SOLEIL)
+  .multiplyScalar(160)
+  .add(new T.Vector3(-40, 26, 0));
 sol.castShadow = true;
 sol.shadow.mapSize.set(4096, 4096);
 Object.assign(sol.shadow.camera, { left: -90, right: 90, top: 90, bottom: -40, near: 1, far: 420 });
@@ -67,7 +78,14 @@ sol.target.position.set(0, 0, -90);
 const dos = new T.DirectionalLight(0x7f9ae0, 0.75);
 dos.position.set(30, 50, 60);
 s.add(sol, sol.target, dos, new T.HemisphereLight(0x7e8ec4, 0x5a3420, 0.75));
-const std = (color: number, p = {}) => new T.MeshStandardMaterial({ color, roughness: 0.9, normalMap: m.bronze.normalMap, normalScale: new T.Vector2(1.6, 1.6), ...p });
+const std = (color: number, p = {}) =>
+  new T.MeshStandardMaterial({
+    color,
+    roughness: 0.9,
+    normalMap: m.bronze.normalMap,
+    normalScale: new T.Vector2(1.6, 1.6),
+    ...p,
+  });
 const brique = std(0xc58a5e),
   clair = std(0xe0b487),
   sombre = std(0x8c5238),
@@ -94,11 +112,34 @@ const b = new Bati(),
     }
     g.computeVertexNormals();
     b.mets(mat, place(g, x, y, z));
-    b.mets(or, place(tour([[0, 0], [R0 * 0.05, 0], [R0 * 0.02, R0 * 0.08], [R0 * 0.045, R0 * 0.14], [R0 * 0.02, R0 * 0.2], [0, R0 * 0.36]], 12), x, y + R0 * p - 0.02 * R0, z));
+    b.mets(
+      or,
+      place(
+        tour(
+          [
+            [0, 0],
+            [R0 * 0.05, 0],
+            [R0 * 0.02, R0 * 0.08],
+            [R0 * 0.045, R0 * 0.14],
+            [R0 * 0.02, R0 * 0.2],
+            [0, R0 * 0.36],
+          ],
+          12,
+        ),
+        x,
+        y + R0 * p - 0.02 * R0,
+        z,
+      ),
+    );
   },
   arc = (l: number, h: number) => {
     const a = new T.Shape();
-    a.moveTo(-l / 2, 0).lineTo(l / 2, 0).lineTo(l / 2, h * 0.55).quadraticCurveTo(l / 2, h * 0.85, 0, h).quadraticCurveTo(-l / 2, h * 0.85, -l / 2, h * 0.55).closePath();
+    a.moveTo(-l / 2, 0)
+      .lineTo(l / 2, 0)
+      .lineTo(l / 2, h * 0.55)
+      .quadraticCurveTo(l / 2, h * 0.85, 0, h)
+      .quadraticCurveTo(-l / 2, h * 0.85, -l / 2, h * 0.55)
+      .closePath();
     return a;
   },
   baie = (x: number, y: number, z: number, l: number, h: number, on = true) => {
@@ -106,7 +147,8 @@ const b = new Bati(),
     b.mets(clair, place(extrude(arc(l * 1.22, h * 1.12), 0.3, 0.05), x, y - 0.02, z - 0.2));
   },
   creneaux = (x0: number, x1: number, y: number, z: number, e = 1) => {
-    for (let x = x0; x < x1; x += e * 1.9) b.mets(brique, place(projette(new T.BoxGeometry(e, e * 1.1, e * 0.8), 0.1), x + e / 2, y + e * 0.5, z));
+    for (let x = x0; x < x1; x += e * 1.9)
+      b.mets(brique, place(projette(new T.BoxGeometry(e, e * 1.1, e * 0.8), 0.1), x + e / 2, y + e * 0.5, z));
   };
 // le palais et son dôme vert
 b.mets(brique, place(projette(new T.BoxGeometry(34, 16, 30), 0.05), 0, 8, -118));
@@ -115,7 +157,29 @@ b.mets(clair, place(projette(new T.BoxGeometry(15, 21, 3), 0.05), 0, 10.5, -102.
 b.mets(lueur, place(new T.ShapeGeometry(arc(7.4, 14), 14), 0, 1, -101));
 b.mets(bleu, place(extrude(arc(9, 15.6), 0.5, 0.1), 0, 1, -101.2));
 for (const x of [-13.5, -10.2, 10.2, 13.5]) for (const y of [3, 9.4]) baie(x, y, -102.9, 1.7, 4.2, R() < 0.75);
-b.mets(clair, place(repete(tour([[0, 0], [11.4, 0], [11.4, 6], [11.8, 6.4], [11.2, 7], [0, 7]], 48), 6, 1), 0, 16, -118));
+b.mets(
+  clair,
+  place(
+    repete(
+      tour(
+        [
+          [0, 0],
+          [11.4, 0],
+          [11.4, 6],
+          [11.8, 6.4],
+          [11.2, 7],
+          [0, 7],
+        ],
+        48,
+      ),
+      6,
+      1,
+    ),
+    0,
+    16,
+    -118,
+  ),
+);
 for (let i = 0; i < 14; i++) {
   const a = -1.35 + (i / 13) * 2.7;
   b.mets(lueur, place(new T.ShapeGeometry(arc(1.1, 3), 6), Math.sin(a) * 11.5, 17.6, -118 + Math.cos(a) * 11.5, 0, a));
@@ -127,8 +191,36 @@ for (let i = -9; i <= 9; i++) {
     x = Math.sin(a) * 82,
     z = -150 + Math.cos(a) * 74;
   b.mets(brique, place(projette(new T.BoxGeometry(9, 9.5, 2.4), 0.07), x, 4.75, z, 0, a));
-  b.mets(sombre, place(repete(tour([[0, 0], [2.3, 0], [2.05, 11.6], [2.4, 12], [2.4, 13.2], [0, 13.2]], 18), 2, 1), x + 4.4 * Math.cos(a), 0, z - 4.4 * Math.sin(a) + 0.6, 0, a));
-  for (let k = -2; k <= 2; k++) b.mets(brique, place(new T.BoxGeometry(0.9, 1, 0.9), x + k * 1.75 * Math.cos(a), 10, z - k * 1.75 * Math.sin(a) + 0.7, 0, a));
+  b.mets(
+    sombre,
+    place(
+      repete(
+        tour(
+          [
+            [0, 0],
+            [2.3, 0],
+            [2.05, 11.6],
+            [2.4, 12],
+            [2.4, 13.2],
+            [0, 13.2],
+          ],
+          18,
+        ),
+        2,
+        1,
+      ),
+      x + 4.4 * Math.cos(a),
+      0,
+      z - 4.4 * Math.sin(a) + 0.6,
+      0,
+      a,
+    ),
+  );
+  for (let k = -2; k <= 2; k++)
+    b.mets(
+      brique,
+      place(new T.BoxGeometry(0.9, 1, 0.9), x + k * 1.75 * Math.cos(a), 10, z - k * 1.75 * Math.sin(a) + 0.7, 0, a),
+    );
 }
 b.mets(clair, place(projette(new T.BoxGeometry(13, 15, 6), 0.06), 0, 7.5, -74.6));
 b.mets(sombre, place(new T.ShapeGeometry(arc(5.4, 9.6), 12), 0, 0.4, -71.4));
@@ -142,20 +234,63 @@ for (let i = 0; i < 190; i++) {
     e = R.range(2.6, 6.4),
     h = R.range(3, 9.5) + (Math.abs(x) > 40 ? 2 : 0);
   if (Math.abs(x) < 20 && z < -98) continue;
-  b.mets(R.pick([brique, clair, brique, sombre]), place(projette(new T.BoxGeometry(e, h, R.range(3, 6)), 0.09, 'x', R(), R()), x, h / 2 + 3, z, 0, R.range(-0.2, 0.2)));
+  b.mets(
+    R.pick([brique, clair, brique, sombre]),
+    place(
+      projette(new T.BoxGeometry(e, h, R.range(3, 6)), 0.09, 'x', R(), R()),
+      x,
+      h / 2 + 3,
+      z,
+      0,
+      R.range(-0.2, 0.2),
+    ),
+  );
   if (R() < 0.17) dome(e * 0.36, x, h + 3, z, R() < 0.5 ? emaille : clair, 1);
-  for (let k = 0; k < 2; k++) if (R() < 0.45) b.mets(lueur, place(new T.PlaneGeometry(0.42, 0.75), x + R.range(-0.3, 0.3) * e, 3 + h * R.range(0.4, 0.85), z + 3.05));
+  for (let k = 0; k < 2; k++)
+    if (R() < 0.45)
+      b.mets(
+        lueur,
+        place(new T.PlaneGeometry(0.42, 0.75), x + R.range(-0.3, 0.3) * e, 3 + h * R.range(0.4, 0.85), z + 3.05),
+      );
 }
 // deux tours élancées
 for (const [x, z, h] of [
   [-31, -96, 33],
   [36, -104, 29],
 ] as const) {
-  b.mets(clair, place(repete(tour([[0, 0], [2.4, 0], [1.75, h * 0.72], [2.5, h * 0.74], [2.5, h * 0.78], [1.4, h * 0.79], [1.25, h * 0.95], [1.6, h * 0.96], [0, h * 0.97]], 24), 2, 4), x, 0, z));
+  b.mets(
+    clair,
+    place(
+      repete(
+        tour(
+          [
+            [0, 0],
+            [2.4, 0],
+            [1.75, h * 0.72],
+            [2.5, h * 0.74],
+            [2.5, h * 0.78],
+            [1.4, h * 0.79],
+            [1.25, h * 0.95],
+            [1.6, h * 0.96],
+            [0, h * 0.97],
+          ],
+          24,
+        ),
+        2,
+        4,
+      ),
+      x,
+      0,
+      z,
+    ),
+  );
   dome(1.35, x, h * 0.965, z, emaille, 1.2);
 }
 // le fleuve et sa rive
-const eau = new T.Mesh(new T.PlaneGeometry(400, 90, 1, 1), new T.MeshStandardMaterial({ color: 0x24465c, roughness: 0.16, metalness: 0.35 }));
+const eau = new T.Mesh(
+  new T.PlaneGeometry(400, 90, 1, 1),
+  new T.MeshStandardMaterial({ color: 0x24465c, roughness: 0.16, metalness: 0.35 }),
+);
 eau.rotation.x = -Math.PI / 2;
 eau.position.set(0, -0.6, -34);
 const vagues = new T.DataTexture(
@@ -207,7 +342,11 @@ b.mets(sombre, place(projette(new T.BoxGeometry(400, 3, 12), 0.08), 0, -0.4, -73
 // palmiers
 const palme = std(0x35422a, { side: T.DoubleSide, map: null }),
   palmier = (x: number, y: number, z: number, h: number, a = 0) => {
-    const q = new T.CatmullRomCurve3([new T.Vector3(0, 0, 0), new T.Vector3(h * 0.05, h * 0.5, 0), new T.Vector3(h * 0.12, h, 0)]);
+    const q = new T.CatmullRomCurve3([
+      new T.Vector3(0, 0, 0),
+      new T.Vector3(h * 0.05, h * 0.5, 0),
+      new T.Vector3(h * 0.12, h, 0),
+    ]);
     b.mets(sombre, place(new T.TubeGeometry(q, 10, h * 0.024, 7), x, y, z, 0, a));
     for (let i = 0; i < 15; i++) {
       const t = (i / 15) * TAU + R(),
@@ -218,7 +357,12 @@ const palme = std(0x35422a, { side: T.DoubleSide, map: null }),
       for (let j = 0; j < P.count; j++) {
         const u = P.getX(j) / l + 0.5,
           v = P.getY(j);
-        P.setXYZ(j, u * l * Math.cos(up * 0.6), l * (up * u - (0.55 + up * 0.55) * u * u) - Math.abs(v) * 0.7, v * (1 - u * u) * 1.2);
+        P.setXYZ(
+          j,
+          u * l * Math.cos(up * 0.6),
+          l * (up * u - (0.55 + up * 0.55) * u * u) - Math.abs(v) * 0.7,
+          v * (1 - u * u) * 1.2,
+        );
       }
       g.computeVertexNormals();
       const o = place(g, 0, 0, 0, 0, t);
@@ -241,7 +385,12 @@ for (const [x, z, e] of [
   [12, -52, 0.8],
   [4.5, -31, 1.1],
 ] as const) {
-  const q = new T.CatmullRomCurve3([new T.Vector3(-3, 0.9, 0), new T.Vector3(-1.6, 0, 0), new T.Vector3(1.6, 0, 0), new T.Vector3(3, 0.9, 0)]),
+  const q = new T.CatmullRomCurve3([
+      new T.Vector3(-3, 0.9, 0),
+      new T.Vector3(-1.6, 0, 0),
+      new T.Vector3(1.6, 0, 0),
+      new T.Vector3(3, 0.9, 0),
+    ]),
     g = new T.TubeGeometry(q, 18, 0.55, 8);
   g.scale(1, 0.62, 1.2);
   b.mets(sombre, place(g, x, -0.42, z, 0, 0.3, 0, e));
@@ -256,8 +405,65 @@ const pierre = m.marbre.clone();
 pierre.color.set(0xb58f6c);
 b.mets(pierre, place(projette(boite(14, 0.34, 1.0, 0.05), 0.4), 0, Y + 2.2, -4.4));
 b.mets(pierre, place(projette(boite(14, 0.24, 0.9, 0.05), 0.4), 0, Y + 0.3, -4.4));
-for (let i = -9; i <= 9; i++) b.mets(pierre, place(repete(tour([[0, 0], [0.17, 0], [0.17, 0.12], [0.08, 0.22], [0.16, 0.62], [0.18, 0.84], [0.09, 1.2], [0.08, 1.34], [0.16, 1.46], [0.16, 1.62], [0, 1.62]], 20), 1, 1), i * 0.55, Y + 0.42, -4.4));
-b.mets(m.bronzeClair, place(repete(tour([[0, 0], [0.3, 0], [0.32, 0.05], [0.12, 0.14], [0.1, 0.3], [0.34, 0.5], [0.44, 0.72], [0.36, 0.78], [0.42, 0.84], [0.3, 1.1], [0.1, 1.28], [0.06, 1.42], [0, 1.44]], 30), 4, 2), -1.45, Y + 2.37, -4.4));
+for (let i = -9; i <= 9; i++)
+  b.mets(
+    pierre,
+    place(
+      repete(
+        tour(
+          [
+            [0, 0],
+            [0.17, 0],
+            [0.17, 0.12],
+            [0.08, 0.22],
+            [0.16, 0.62],
+            [0.18, 0.84],
+            [0.09, 1.2],
+            [0.08, 1.34],
+            [0.16, 1.46],
+            [0.16, 1.62],
+            [0, 1.62],
+          ],
+          20,
+        ),
+        1,
+        1,
+      ),
+      i * 0.55,
+      Y + 0.42,
+      -4.4,
+    ),
+  );
+b.mets(
+  m.bronzeClair,
+  place(
+    repete(
+      tour(
+        [
+          [0, 0],
+          [0.3, 0],
+          [0.32, 0.05],
+          [0.12, 0.14],
+          [0.1, 0.3],
+          [0.34, 0.5],
+          [0.44, 0.72],
+          [0.36, 0.78],
+          [0.42, 0.84],
+          [0.3, 1.1],
+          [0.1, 1.28],
+          [0.06, 1.42],
+          [0, 1.44],
+        ],
+        30,
+      ),
+      4,
+      2,
+    ),
+    -1.45,
+    Y + 2.37,
+    -4.4,
+  ),
+);
 s.add(b.groupe());
 const o = chouette(m);
 o.eveil = 1;

@@ -46,9 +46,16 @@ garder() {
   rm -rf "$d" && mkdir -p "$d" && cp "$OUT"/safari/*.png "$d/" 2>/dev/null || return 0
   cat "$OUT"/safari/*.log | grep -E "error: |^MINDTRAVEL|Test Case.*(passed|failed)" | sed -E 's#^/[^ ]*/##' > "$d/journal.txt" || true
   (cd "$d" && for f in *.png; do sips -Z 1000 "$f" > /dev/null; done
-   git init -q -b captures-installation && git add . && git -c user.name=build -c user.email=build@users.noreply.github.com commit -q -m "Images de l'installation, $GITHUB_SHA" && git push -q -f "$GARDER" captures-installation) || true
+   git init -q -b "${BRANCHE:-captures-installation}" && git add . && git -c user.name=build -c user.email=build@users.noreply.github.com commit -q -m "Images de l'installation, $GITHUB_SHA" && git push -q -f "$GARDER" "${BRANCHE:-captures-installation}") || true
 }
 dns() { sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder || true; sleep 3; }
+
+# SEUL=testDemarrage : un seul essai, pour aller vite sur une branche d'essai
+if [ -n "$SEUL" ]; then
+  un_essai seul "$SEUL"
+  garder
+  exit $rc
+fi
 
 un_essai installation testInstall
 garder

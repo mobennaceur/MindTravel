@@ -1,5 +1,6 @@
 /* Chaînes et cordes : des maillons tendus entre deux points, ou qui pendent et se balancent. */
 import * as T from 'three';
+import { repetee } from '../moteur/lumiere.ts';
 
 const M = new T.Matrix4(),
   Q = new T.Quaternion(),
@@ -11,9 +12,9 @@ export class Chaine extends T.InstancedMesh {
   /** Position de chaque nœud, dans le repère du parent. */
   readonly p: T.Vector3[];
   private q: T.Vector3[];
-  constructor(n: number, L: number, m: T.Material, e = 0.034) {
+  constructor(n: number, L: number, m: T.MeshStandardMaterial, e = 0.034) {
     const g = new T.TorusGeometry(e, e * 0.3, 5, 9).scale(1, (L / n / (e * 2)) * 1.32, 1);
-    super(g, m, n);
+    super(g, repetee(m), n);
     this.n = n;
     this.L = L;
     this.p = Array.from({ length: n + 1 }, () => new T.Vector3());

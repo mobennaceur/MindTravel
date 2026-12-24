@@ -1,0 +1,36 @@
+"""Sert le jeu comme le fait GitHub Pages (dix minutes de cache). Une visite de /bascule remplace la première version par la seconde.
+Usage : serveur.py port dossier [dossier suivant]"""
+
+import http.server, os, sys
+
+port, versions = int(sys.argv[1]), sys.argv[2:]
+TYPES = {'.webmanifest': 'application/manifest+json', '.js': 'text/javascript', '.woff2': 'font/woff2', '.webp': 'image/webp'}
+
+
+class Page(http.server.SimpleHTTPRequestHandler):
+    extensions_map = {**http.server.SimpleHTTPRequestHandler.extensions_map, **TYPES}
+    rang = 0
+
+    def translate_path(self, path):
+        p = path.split('?')[0].split('#')[0]
+        return os.path.join(os.path.abspath(versions[Page.rang]), p.removeprefix('/MindTravel/').lstrip('/'))
+
+    def send_head(self):
+        if self.path.startswith('/bascule'):
+            Page.rang = min(Page.rang + 1, len(versions) - 1)
+            self.log_message('version %d', Page.rang + 1)
+        elif self.path.startswith('/MindTravel/'):
+            del self.headers['If-Modified-Since']
+            return super().send_head()
+        self.send_response(200)
+        self.send_header('Content-Type', 'text/plain')
+        self.send_header('Content-Length', '2')
+        self.end_headers()
+        self.wfile.write(b'ok')
+
+    def end_headers(self):
+        self.send_header('Cache-Control', 'max-age=600')
+        super().end_headers()
+
+
+http.server.ThreadingHTTPServer(('', port), Page).serve_forever()

@@ -45,6 +45,7 @@ const M = {
   retour: ['Reculer', 'Step back'],
   pret: ['jouable sans Internet', 'playable offline'],
   ips: ['images par seconde', 'frames per second'],
+  nettete: ['netteté', 'sharpness'],
   neuve: ['Une nouvelle version est prête.', 'A new version is ready.'],
   charger: ['La charger', 'Load it'],
   sans3d: [

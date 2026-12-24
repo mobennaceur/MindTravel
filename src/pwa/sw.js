@@ -1,8 +1,8 @@
 /* Garde tout le jeu sur l'appareil : il s'ouvre et se joue sans connexion. La progression n'est pas ici, elle est dans le stockage du navigateur. */
 const KEY = '__KEY__',
   FILES = __FILES__,
-  // les versions 1 à 3 étaient d'autres jeux : on les remplace sans attendre
-  ANCIEN = /^mind-travel-[123]\./;
+  // les versions 1 à 3 étaient d'autres jeux, les premières de la 4 pouvaient refuser de s'ouvrir : on les remplace sans attendre
+  ANCIEN = /^mind-travel-([123]\.|4\.0\.[0-4]-)/;
 const anciens = () => caches.keys().then((k) => k.some((x) => ANCIEN.test(x)));
 self.addEventListener('install', (e) =>
   e.waitUntil(

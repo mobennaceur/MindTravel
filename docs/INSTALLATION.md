@@ -62,10 +62,10 @@ npm run e2e                           parcours complets, environ 10 minutes
 
 ## Dépannage
 
-**« Le jeu n'a pas pu démarrer ».** La raison exacte s'affiche en petit sous le message. Toucher « Relancer ». Si cela recommence, mettre l'appareil à jour : iOS 16.4 au moins.
+**« Le jeu n'a pas pu démarrer ».** La raison exacte s'affiche en petit sous le message. Le jeu a déjà essayé quatre fois seul, en version plus légère. Toucher « Relancer ». Si cela recommence, mettre l'appareil à jour : iOS 16.4 au moins.
 
 **Aucun son.** Vérifier le bouton silence de l'iPhone, puis les réglages, sous les trois points en haut à droite. Après un appel, toucher l'écran relance le son.
 
-**Le jeu ralentit, ou l'image devient floue.** Le jeu baisse sa finesse quand le téléphone ne suit pas. La cadence mesurée s'affiche en bas des réglages : c'est le chiffre à relever.
+**Le jeu ralentit, ou l'image devient floue.** Le jeu baisse sa finesse quand le téléphone ne suit pas. La cadence et la netteté s'affichent en bas des réglages : ce sont les deux chiffres à relever.
 
 **L'icône ouvre une ancienne version.** L'ouvrir une fois avec une connexion, attendre une vingtaine de secondes, puis la fermer complètement et la rouvrir.

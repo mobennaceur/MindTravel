@@ -49,7 +49,7 @@ ${
 <body>
 <canvas id="jeu" aria-label="Mind Travel" tabindex="-1"></canvas>
 <div id="ui"></div>
-<div id="attente" aria-hidden="true"><i></i>Mind Travel</div>
+<div id="attente" aria-hidden="true"><i></i><b>Mind Travel</b></div>
 <div id="panne" role="alert" hidden><p>Le jeu n'a pas pu démarrer. Relance-le. Si cela recommence, mets ton appareil à jour.<br><span lang="en">The game could not start. Try again. If it keeps happening, update your device.</span></p><small></small><button class="bouton">Relancer / Restart</button></div>
 <noscript>Mind Travel a besoin de JavaScript. Mind Travel needs JavaScript.</noscript>
 <script src="secours.js"></script>

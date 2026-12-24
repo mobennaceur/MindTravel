@@ -1,7 +1,7 @@
 /* Banc de montage : regarder la machine sous tous les angles, sans jouer. Jamais livré. */
 import { charge } from './moteur/matieres.ts';
 import { Vue, type Cadre } from './moteur/vue.ts';
-import { decor, reflets } from './machine/decor.ts';
+import { decor } from './machine/decor.ts';
 import { coffre } from './machine/coffre.ts';
 import { chouette } from './machine/chouette.ts';
 import { fontaine, cadran } from './machine/fontaine.ts';
@@ -21,7 +21,7 @@ c.bascule.add(k.g);
 f.piece.visible = true;
 f.piece.position.copy(f.rebord);
 o.g.position.set(0, 0.7, 0.72);
-vue.scene.environment = reflets(vue.rendu);
+vue.scene.environment = m.reflets;
 vue.scene.environmentIntensity = 0.9;
 vue.scene.add(d.g, c.g, o.g, f.g, q.g);
 d.jour = 1;
