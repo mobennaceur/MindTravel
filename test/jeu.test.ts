@@ -106,13 +106,16 @@ const telephone = (f: (finesse: number, i: number, t: number) => number, repos?:
   if (repos) k.repos(repos);
   let t = 0,
     floue = 0;
+  const vues: number[] = [];
   for (let i = 0; t < 120000; i++) {
     const ms = f(k.finesse, i, t);
     t += ms;
     k.note(ms);
     if (k.finesse < 0.95) floue += ms / 1000;
+    if (t > 60000) vues.push(k.images);
   }
-  return { finesse: k.finesse, images: k.images, floue };
+  // la cadence habituelle de la seconde minute
+  return { finesse: k.finesse, images: vues.sort((a, b) => a - b)[vues.length >> 1]!, floue };
 };
 const V = 1000 / 60;
 /** L'écran n'affiche qu'à ses propres battements. */

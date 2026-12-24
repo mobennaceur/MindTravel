@@ -22,7 +22,7 @@ export class Cadence {
   /** Quand on a tenté mieux pour la dernière fois. */
   private tentee = -99;
   private suite = 0;
-  /** Secondes fluides avant de tenter mieux : peu au début, davantage après un échec. */
+  /** Secondes fluides avant de tenter mieux : peu d'abord, davantage après chaque échec. */
   private patience = 2;
 
   constructor(plafond = 1) {
@@ -64,10 +64,10 @@ export class Cadence {
     this.calme = 0;
     // un léger retard doit se répéter : le téléphone peut être occupé une seconde à autre chose
     if (++this.suite < 2 && m < this.base * 1.9) return false;
-    if (this.fenetre - this.tentee < 14) {
-      // la finesse d'au-dessus ne tient pas : on redescend, et on attend plus longtemps avant d'y revenir
+    if (this.fenetre - this.tentee < 5) {
+      // la finesse d'au-dessus ne tient pas : on redescend, et on attend de plus en plus avant d'y revenir
       this.tentee = -99;
-      this.patience *= 4;
+      this.patience = Math.min(60, this.patience * 2);
       this.finesse *= 0.84;
       return true;
     }
@@ -87,6 +87,7 @@ export class Cadence {
   private fluide() {
     this.avant = null;
     this.suite = 0;
+    if (this.fenetre - this.tentee === 5) this.patience = 2; // elle tient : la suite peut aller plus vite
     if (this.finesse >= this.plafond * 0.99 || ++this.calme < this.patience) return false;
     this.calme = 0;
     this.finesse = Math.min(this.plafond, this.finesse / 0.84);
