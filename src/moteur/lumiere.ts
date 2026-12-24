@@ -4,6 +4,34 @@
    que Safari l'arrêtait sur l'iPhone simulé. Celui-ci en fait 7 000 et rend la même image. */
 import * as T from 'three';
 
+/** Le rond de lumière que renvoie le miroir. Une seule pour tout le jeu : chaque matière la lit. */
+export const tache = {
+  /** D'où elle vient et vers où elle va, dans le monde. */
+  de: new T.Vector3(),
+  vers: new T.Vector3(1, 0, 0),
+  /** Force, de 0 à 1. */
+  k: 0,
+};
+const vu = {
+  tacheP: { value: new T.Vector3() },
+  tacheD: { value: new T.Vector3() },
+  tacheC: { value: new T.Vector3() },
+};
+/** À chaque image, avant de dessiner : les lumières se calculent vues de la caméra. */
+export function suisCamera(c: T.Camera) {
+  vu.tacheP.value.copy(tache.de).applyMatrix4(c.matrixWorldInverse);
+  vu.tacheD.value.copy(tache.vers).sub(tache.de).normalize().transformDirection(c.matrixWorldInverse);
+  vu.tacheC.value.set(1, 0.74, 0.42).multiplyScalar(34 * tache.k);
+}
+/** Part de la tache reçue en un point du monde : la même formule que dans le programme, pour les signes cachés et pour le jeu. */
+export const RECOIT = `float recoit( vec3 p, vec3 de, vec3 dir ) { return smoothstep( 0.984, 0.9935, dot( normalize( p - de ), dir ) ); }`;
+export function recoit(p: T.Vector3) {
+  const d = tache.vers.clone().sub(tache.de).normalize(),
+    c = p.clone().sub(tache.de).normalize().dot(d),
+    x = Math.min(1, Math.max(0, (c - 0.984) / 0.0095));
+  return tache.k * x * x * (3 - 2 * x);
+}
+
 const SOMMETS = `
 varying vec3 vN, vP;
 varying vec2 vU;
@@ -65,6 +93,8 @@ struct Loin { vec3 direction; vec3 color; };
 uniform Loin directionalLights[NUM_DIR_LIGHTS];
 struct Ciel { vec3 direction; vec3 skyColor; vec3 groundColor; };
 uniform Ciel hemisphereLights[1];
+uniform vec3 tacheP, tacheD, tacheC;
+${RECOIT}
 
 vec3 N, V, F0, mat_, brillant;
 float a2, k2, nv;
@@ -144,6 +174,15 @@ void main() {
 	for ( int i = 0; i < NUM_DIR_LIGHTS; i ++ )
 		if ( directionalLights[i].color.g > 0.0 ) eclaire( directionalLights[i].direction, directionalLights[i].color );
 
+	if ( tacheC.r > 0.0 ) {
+		float q = recoit( vP, tacheP, tacheD );
+		if ( q > 0.0 ) {
+			l = tacheP - vP;
+			dl = length( l );
+			eclaire( l / dl, tacheC * q * chute( dl, 3.6, 1.0 ) );
+		}
+	}
+
 	// ce que la pièce renvoie : la lumière douce, puis le reflet, plus ou moins net selon la matière
 	vec3 wn = envMapRotation * normalize( ( vec4( N, 0.0 ) * viewMatrix ).xyz ), rv = reflect( - V, N );
 	rv = envMapRotation * normalize( ( vec4( normalize( mix( rv, N, a2 ) ), 0.0 ) * viewMatrix ).xyz );
@@ -185,6 +224,7 @@ export function habille(m: T.MeshStandardMaterial, coupe?: number) {
   m.userData.coupe = coupe;
   m.onBeforeCompile = (q) => {
     const d = coupe === undefined ? '' : `#define COUPE ${coupe.toFixed(3)}\n`;
+    Object.assign(q.uniforms, vu);
     q.vertexShader = d + SOMMETS;
     q.fragmentShader = d + POINTS;
   };

@@ -295,6 +295,11 @@ export function temple(
     );
   }
   for (const s of [-1, 1]) b.mets(or, place(metal(boule(0.06, 14)), s * 1.08, y2 + 0.08, 0.5));
+  // au faîte, l'anneau par lequel on le tire du coffre
+  b.mets(or, place(new T.TorusGeometry(0.15, 0.028, 10, 28), 0, y2 + fr + 0.23, -0.35));
+  b.mets(or, place(cylindre(0.05, 0.05, 14), 0, y2 + fr + 0.09, -0.35));
+  const poignee = prise(new T.BoxGeometry(2.3, 0.95, 1.8), 0, y2 + 0.32, -0.2);
+  g.add(poignee);
   // autel, au pied des marches
   const az = 1.1;
   b.mets(
@@ -609,6 +614,11 @@ export function temple(
     seau,
     lueur,
     vue,
+    poignee,
+    /** Part de la montée où le faîte affleure le bord du coffre. */
+    affleure: 0.545,
+    /** Hauteur que gagne le temple entre cette part et sa place. */
+    course: (1 - 0.545) * (COTE.dessus - 0.02 + 2.75),
     ecrans: [ecran, ecran2],
     autel: new T.Vector3(0, COTE.dessus + 0.55, az),
     /** L'eau est passée dans le seau, de 0 à 1. */

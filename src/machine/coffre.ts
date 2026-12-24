@@ -15,13 +15,17 @@ import {
   repete,
   tour,
 } from '../moteur/formes.ts';
-import { habille, repetee } from '../moteur/lumiere.ts';
+import { habille, RECOIT, repetee, tache } from '../moteur/lumiere.ts';
 import type { Matieres } from '../moteur/matieres.ts';
 import { clamp, smooth, TAU } from '../moteur/calcul.ts';
 import { Chaine } from './chaine.ts';
 
 export const COTE = { l: 3.4, p: 2.7, bas: 0.2, haut: 2.35, dessus: 2.5 };
 const PI = Math.PI;
+/** Hauteurs, sur le côté gauche : pignon de la manivelle, axes nus, pignon du volet. Les écarts décident des roues qui vont. */
+const PIGNON = 1.68,
+  AXES = [1.212, 0.839] as const,
+  BAS = 0.605;
 const boule = (r: number, seg = 14): T.BufferGeometry => new T.SphereGeometry(r, seg, Math.round(seg * 0.7));
 /** Bande de bronze à grecques, face vers +z. */
 function bande(l: number, h: number) {
@@ -108,17 +112,33 @@ export function coffre(m: Matieres) {
     [0.285, 0.022],
   ] as const)
     b.mets(m.bronze, place(metal(anneau(r - e, r, 0.03, 1)), l / 2 + 0.004, yc, 0, 0, PI / 2));
+  // les signes cachés entre les cercles : ils ne se voient que dans la lumière, puis gardent une lueur
   const marques = new T.Mesh(
     new T.PlaneGeometry(1.62, 1.62),
-    new T.MeshBasicMaterial({
-      alphaMap: m.marques,
-      color: 0xdff0ff,
+    new T.ShaderMaterial({
       transparent: true,
       depthWrite: false,
-      opacity: 0,
-      toneMapped: false,
+      uniforms: {
+        map: { value: m.marques },
+        de: { value: tache.de },
+        dir: { value: new T.Vector3() },
+        k: { value: 0 },
+        phare: { value: 0 },
+        garde: { value: new T.Vector3() },
+      },
+      vertexShader: `varying vec2 u; varying vec3 w; void main(){ u = uv; vec4 p = modelMatrix * vec4(position, 1.); w = p.xyz; gl_Position = projectionMatrix * viewMatrix * p; }`,
+      fragmentShader: `varying vec2 u; varying vec3 w; uniform sampler2D map; uniform vec3 de, dir, garde; uniform float k, phare;
+        ${RECOIT}
+        void main(){
+          float r = length(u - .5) * 1.62, g = r > .55 ? garde.x : r > .27 ? garde.y : garde.z;
+          float a = texture2D(map, u).g, l = recoit(w, de, dir) * k;
+          if (a < .3) g = 0.; // les cercles ne gardent rien
+          a *= clamp(max(max(phare, g), l * 1.2), 0., 1.);
+          gl_FragColor = vec4(mix(vec3(.72, .86, 1.), vec3(1., .82, .45), clamp(max(g * 1.4, l) , 0., 1.)) * (1. + l * .6), a);
+        }`,
     }),
   );
+  marques.frustumCulled = false;
   marques.position.set(l / 2 + 0.024, yc, 0);
   marques.rotation.y = PI / 2;
   g.add(marques);
@@ -452,7 +472,7 @@ export function coffre(m: Matieres) {
   );
   volant.add(vq.groupe());
   const axeVolant = new T.Group();
-  axeVolant.position.set(-l / 2 - 0.13, 1.28, 1.0);
+  axeVolant.position.set(-l / 2 - 0.13, PIGNON, 1.0);
   axeVolant.rotation.y = -PI / 2;
   axeVolant.add(volant);
   const pignon = new T.Mesh(metal(engrenage(0.2, 16, 0.07, 0.4, 4)), m.bronze);
@@ -460,45 +480,47 @@ export function coffre(m: Matieres) {
   axeVolant.add(pignon);
   volant.add(prise(new T.CylinderGeometry(0.5, 0.5, 0.4, 20).rotateX(PI / 2), 0, 0, 0.06));
   g.add(axeVolant);
-  // sous la manivelle, un axe nu : il manque une roue entre les deux pignons
+  // sous la manivelle, deux axes nus : il manque deux roues entre le pignon du haut et celui du bas
   const train = new T.Group();
   train.position.set(-l / 2 - 0.055, 0, 1.0);
   train.rotation.y = -PI / 2;
   const entraine = new T.Mesh(metal(engrenage(0.15, 12, 0.07, 0.4, 4)), m.bronze);
-  entraine.position.set(0, 0.605, 0);
+  entraine.position.set(0, BAS, 0);
   entraine.castShadow = entraine.receiveShadow = true;
   const taxe = new Bati();
-  taxe.mets(m.argent, place(cylindre(0.026, 0.2, 14), 0, 0.92, 0.02, PI / 2));
-  taxe.mets(
-    m.argent,
-    place(
-      repete(
-        tour(
-          [
-            [0, 0],
-            [0.06, 0],
-            [0.06, 0.012],
-            [0.03, 0.018],
-          ],
-          20,
+  for (const y of AXES) {
+    taxe.mets(m.argent, place(cylindre(0.026, 0.2, 14), 0, y, 0.02, PI / 2));
+    taxe.mets(
+      m.argent,
+      place(
+        repete(
+          tour(
+            [
+              [0, 0],
+              [0.06, 0],
+              [0.06, 0.012],
+              [0.03, 0.018],
+            ],
+            20,
+          ),
+          1,
+          1,
         ),
-        1,
-        1,
+        0,
+        y,
+        -0.045,
+        PI / 2,
       ),
-      0,
-      0.92,
-      -0.045,
-      PI / 2,
-    ),
-  );
-  taxe.mets(m.fer, place(cylindre(0.022, 0.12, 10), 0, 0.605, 0.02, PI / 2));
+    );
+  }
+  taxe.mets(m.fer, place(cylindre(0.022, 0.12, 10), 0, BAS, 0.02, PI / 2));
   train.add(taxe.groupe(), entraine);
   g.add(train);
-  // trois roues traînent sur la table ; une seule a la bonne taille
+  // trois roues traînent sur la table ; deux ont leur place, et une seule façon de s'y mettre
   const ROUES = [
-    { r: 0.105, dents: 9, p: [-2.85, 0.045, 1.45], a: 0.4 },
-    { r: 0.185, dents: 15, p: [-3.05, 0.045, 0.92], a: 1.1 },
-    { r: 0.29, dents: 23, p: [-2.72, 0.045, 0.2], a: 0.2 },
+    { r: 0.105, dents: 9, p: [-2.8, 0.045, 1.12], a: 0.4 },
+    { r: 0.185, dents: 15, p: [-3.05, 0.045, 0.56], a: 1.1 },
+    { r: 0.29, dents: 23, p: [-2.75, 0.045, -0.2], a: 0.2 },
   ].map(({ r, dents, p: q, a }) => {
     const o = new T.Group(),
       x = new T.Mesh(metal(engrenage(r, dents, 0.07, 0.34, r < 0.12 ? 3 : 5)), m.bronzeClair);
@@ -532,14 +554,30 @@ export function coffre(m: Matieres) {
     for (let i = 0; i < mp.count; i++) mu.setXY(i, (s * mp.getX(i)) / 1.3 + 0.5, mp.getY(i) / 1.3 + 0.5);
     q.mets(m.cadran, place(md, 0, 0.132, 0, -PI / 2, 0, s > 0 ? 0 : PI));
     o.add(q.groupe());
+    o.add(prise(new T.BoxGeometry(lm, 0.3, p + 0.1), (s * lm) / 2, 0.16, 0));
     o.position.y = haut + 0.012;
     g.add(o);
     return o;
   };
   const couvercleG = moitie(-1),
     couvercleD = moitie(1);
-  // sous le couvercle : le noir
-  const noir = new T.Mesh(new T.PlaneGeometry(2.86, 2.16), m.vide);
+  // sous le couvercle : le noir, puis une lueur qui monte du fond, avec sa poussière
+  const fond = new T.ShaderMaterial({
+      uniforms: { k: { value: 0 }, t: { value: 0 } },
+      vertexShader: `varying vec2 u; void main(){ u = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
+      fragmentShader: `varying vec2 u; uniform float k, t;
+        float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5); }
+        float n(vec2 p){ vec2 i = floor(p), q = fract(p); q = q * q * (3. - 2. * q); return mix(mix(h(i), h(i + vec2(1, 0)), q.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), q.x), q.y); }
+        void main(){
+          vec2 p = u / vec2(1.43, 1.08);
+          float bord = (1. - smoothstep(.55, 1., abs(p.x))) * (1. - smoothstep(.5, 1., abs(p.y)));
+          float f = n(u * 2.6 + vec2(t * .25, -t * .4)) * .6 + n(u * 6.1 - vec2(t * .5, t * .3)) * .4;
+          float a = k * bord * (.45 + .8 * f) * exp(-dot(p, p) * .9);
+          gl_FragColor = vec4(vec3(.012, .008, .005) + vec3(.95, .27, .04) * a + vec3(.9, .5, .14) * a * a * .45, 1.);
+          #include <colorspace_fragment>
+        }`,
+    }),
+    noir = new T.Mesh(new T.PlaneGeometry(2.86, 2.16), fond);
   noir.rotation.x = -PI / 2;
   noir.position.y = haut - 0.02;
   g.add(noir);
@@ -582,6 +620,8 @@ export function coffre(m: Matieres) {
     train,
     entraine,
     roues: ROUES,
+    /** Rayons des pignons du haut et du bas, et hauteurs des deux axes nus entre eux. */
+    engrenages: { haut: { y: PIGNON, r: 0.2 }, axes: AXES, bas: { y: BAS, r: 0.15 } },
     couvercleG,
     couvercleD,
     noir,
@@ -597,6 +637,11 @@ export function coffre(m: Matieres) {
       bascule.rotation.x = k * PI;
     },
     volet: leve,
+    /** Lumière qui monte de l'intérieur du coffre. */
+    lueur(k: number, t: number) {
+      fond.uniforms.k!.value = k;
+      fond.uniforms.t!.value = t;
+    },
     couvercle(k: number) {
       couvercleG.position.x = -1.2 * k;
       couvercleD.position.x = 1.2 * k;
@@ -612,10 +657,15 @@ export function coffre(m: Matieres) {
       });
     },
     phare(f: number) {
-      const q = marques.material as T.MeshBasicMaterial;
-      q.opacity = smooth(0.25, 0.85, f);
-      marques.visible = q.opacity > 0.01;
+      const q = marques.material.uniforms;
+      q.phare!.value = smooth(0.25, 0.85, f);
+      q.k!.value = tache.k;
+      (q.dir!.value as T.Vector3).copy(tache.vers).sub(tache.de).normalize();
     },
+    /** Lueur que garde chaque signe une fois vu : flamme, vague, porte. */
+    garde: marques.material.uniforms.garde!.value as T.Vector3,
+    /** Le centre de chaque signe, dans le monde. */
+    signes: [0.63, 0.37, 0].map((y) => V(l / 2 + 0.02, yc + y, 0)),
   };
 }
 export type Coffre = ReturnType<typeof coffre>;

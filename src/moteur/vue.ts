@@ -2,6 +2,7 @@
 import * as T from 'three';
 import { clamp, damp, wrapPi } from './calcul.ts';
 import { Cadence } from './cadence.ts';
+import { suisCamera } from './lumiere.ts';
 
 /** Un point de vue : ce qu'on regarde, la taille à faire tenir dans l'écran, et d'où. Angles en radians. */
 export interface Cadre {
@@ -182,6 +183,7 @@ export class Vue {
     this.camera.updateMatrixWorld();
   }
   dessine() {
+    suisCamera(this.camera);
     this.rendu.render(this.scene, this.camera);
   }
   private pixel = new Uint8Array(4);

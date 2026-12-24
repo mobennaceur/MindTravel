@@ -207,6 +207,8 @@ export function chouette(m: Matieres) {
     vise: null as T.Vector3 | null,
     doigt: null as T.Vector3 | null,
     vole: false,
+    /** Où elle va, quand elle vole. */
+    but: null as T.Vector3 | null,
     bruit: null as ((n: 'aile' | 'pose' | 'tic' | 'bec') => void) | null,
     cligne() {
       clin = 1;
@@ -311,6 +313,7 @@ export function chouette(m: Matieres) {
         duree = 0.55 + d * 0.2,
         route = d > 0.8 ? Math.atan2(p.x - a.x, p.z - a.z) : cap;
       penche = 0.3;
+      o.but = p;
       await f.wait(0.09);
       o.vole = true;
       let n = 0;
@@ -333,11 +336,13 @@ export function chouette(m: Matieres) {
       );
       penche = 0;
       o.vole = false;
+      o.but = null;
       g.position.copy(p);
       g.rotation.y = cap;
       o.bruit?.('pose');
     },
     pose(p: T.Vector3, cap: number) {
+      if (o.but && o.but.distanceTo(p) < 0.05) return; // elle y va déjà
       g.position.copy(p);
       g.rotation.y = cap;
       o.vole = false;

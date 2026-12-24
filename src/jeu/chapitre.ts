@@ -2,7 +2,8 @@
 import * as T from 'three';
 import { clamp, damp, easeInOut, lerp, smooth, TAU, wrapPi } from '../moteur/calcul.ts';
 import { Flow } from '../moteur/flux.ts';
-import { Appui, Doigt, Glissiere, Objet, Rotor, type Piece } from '../moteur/doigt.ts';
+import { Appui, Doigt, Glissiere, Objet, Rotor, Visee, type Piece } from '../moteur/doigt.ts';
+import { recoit, tache } from '../moteur/lumiere.ts';
 import type { Matieres } from '../moteur/matieres.ts';
 import type { Cadre, Vue } from '../moteur/vue.ts';
 import { prise } from '../moteur/formes.ts';
@@ -23,11 +24,15 @@ export const VUES = {
   tout: { c: [0.15, 1.35, 0.3], l: 5.1, h: 4.6, az: 0.3, el: 0.3 },
   porte: { c: [0, 1.32, 1.35], l: 2.5, h: 2.2, az: 0.04, el: 0.13, daz: 0.75, el1: 0.8 },
   niche: { c: [0.03, 1.2, 1.1], l: 2.05, h: 2.1, az: 0.06, el: 0.16, daz: 0.6, el1: 0.8 },
-  gauche: { c: [-1.95, 1.0, 0.24], l: 3, h: 3.7, az: -1.4, el: 0.27, daz: 0.7, el1: 0.9 },
+  gauche: { c: [-1.95, 0.95, 0.58], l: 3.45, h: 3.7, az: -1.4, el: 0.31, daz: 0.7, el1: 1.1 },
+  fouille: { c: [-2.3, 0.72, 0.98], l: 3.95, h: 3.6, az: -1.22, el: 0.46, daz: 0.6, el1: 1.1 },
   eau: { c: [-1.5, 1.48, -0.16], l: 2.0, h: 2.0, az: -1.5, el: 0.1, daz: 0.5, el1: 0.6 },
   cote: { c: [0.42, 1.18, 0.85], l: 4.8, h: 4.2, az: 0.78, el: 0.36 },
   cadran: { c: [0, 0.72, 1.95], l: 1.62, h: 1.9, az: 0, el: 0.98, daz: 0.6, el0: 0.6, el1: 1.3 },
   droite: { c: [1.7, 1.3, 0], l: 2.9, h: 2.5, az: 1.5, el: 0.14, daz: 0.7 },
+  miroir: { c: [2.3, 1.08, 0.86], l: 3.75, h: 3.1, az: 1.2, el: 0.2, daz: 0.5, el1: 0.6 },
+  dessus: { c: [0, 2.35, 0.25], l: 4.3, h: 3.2, az: 0.16, el: 0.74, daz: 0.5, el0: 0.4, el1: 1.2 },
+  monte: { c: [0.05, 2.75, 0.2], l: 4.6, h: 5.3, az: 0.26, el: 0.24, daz: 0.8 },
   temple: { c: [0.1, 2.85, 0.2], l: 4.9, h: 5.7, az: 0.3, el: 0.2 },
   feu: { c: [1.05, 2.3, 0.9], l: 5.3, h: 6, az: 0.14, el: 0.24 },
   arriere: { c: [0.04, 2.93, -0.6], l: 2.0, h: 1.75, az: PI, el: 0.09, daz: 0.6, el1: 0.6 },
@@ -81,6 +86,7 @@ export function chapitre(vue: Vue, m: Matieres, passage: T.Texture[], main: HTML
   });
   doigt.ecrans.push(...C.ecrans, ...Q.ecrans);
   Q.ecrans.forEach((o) => (o.visible = false));
+  const HAUT = 2.515;
   const recule = () => {
     if (vue.cadre !== large) vue.va({ ...large, az: large.az + wrapPi(vue.azimut - large.az) });
   };
@@ -138,11 +144,32 @@ export function chapitre(vue: Vue, m: Matieres, passage: T.Texture[], main: HTML
     },
     C.cordon.children.at(-1)!,
   );
-  const TOURS = 1.5 * TAU;
+  const TOURS = 1.5 * TAU,
+    E = C.engrenages;
+  type Roue = (typeof C.roues)[number];
+  /** La roue posée sur chaque axe nu, en haut puis en bas. */
+  const posees: (Roue | null)[] = [null, null];
+  /** Deux roues s'engrènent si leurs dents se croisent ; plus près, elles se cognent. */
+  const engrene = (a: number, b: number, d: number) => a + b > d - 0.004 && a + b < d + 0.05,
+    cogneRoue = (a: number, b: number, d: number) => a + b >= d + 0.05;
   let monte = 0,
     cranV = 0,
-    montee: (typeof C.roues)[number] | null = null, // roue posée sur l'axe
     aVide = 0;
+  /** Ce que le tour de manivelle entraîne : pignon, roue du haut, roue du bas, volet. Rend vrai si le volet suit. */
+  const transmet = (d: number) => {
+    const [h, b] = posees,
+      [yh, yb] = E.axes;
+    C.pignon.rotation.z += d;
+    if (!h || !engrene(E.haut.r, h.r, E.haut.y - yh)) return false;
+    d *= -E.haut.r / h.r;
+    h.o.rotateZ(d);
+    if (!b || !engrene(h.r, b.r, yh - yb)) return false;
+    d *= -h.r / b.r;
+    b.o.rotateZ(d);
+    if (!engrene(b.r, E.bas.r, yb - E.bas.y)) return false;
+    C.entraine.rotation.z += (-d * b.r) / E.bas.r;
+    return true;
+  };
   const volant = new Rotor(
     C.volant,
     {
@@ -152,11 +179,8 @@ export function chapitre(vue: Vue, m: Matieres, passage: T.Texture[], main: HTML
         return (x: number, v: number) => {
           const d = x - x0;
           x0 = x;
-          C.pignon.rotation.z = x;
-          if (montee) {
-            // les dents s'engrènent : chacune tourne à l'envers de sa voisine
-            montee.o.rotateZ((-d * 16) / 15);
-            C.entraine.rotation.z += (d * 16) / 12;
+          const suit = transmet(d);
+          if (suit) {
             monte = Math.min(1, monte + Math.min(Math.abs(d), 0.6) / TOURS);
             C.volet(monte);
           } else aVide += Math.abs(d);
@@ -164,7 +188,7 @@ export function chapitre(vue: Vue, m: Matieres, passage: T.Texture[], main: HTML
           const n = Math.floor(x / 0.24);
           if (n !== cranV) {
             cranV = n;
-            son.joue('cran', montee ? 0.45 : 0.2, montee ? 0.8 + monte * 0.4 : 1.7);
+            son.joue('cran', suit ? 0.45 : 0.2, suit ? 0.8 + monte * 0.4 : 1.7);
           }
         };
       })(),
@@ -172,7 +196,8 @@ export function chapitre(vue: Vue, m: Matieres, passage: T.Texture[], main: HTML
     C.volant.children.at(-1)!,
   );
   // la pièce et le plateau
-  let pieceEn: 'nulle' | 'rebord' | 'main' | 'plateau' | 'vol' = 'nulle';
+  let pieceEn: 'nulle' | 'cachee' | 'rebord' | 'main' | 'plateau' | 'vol' = 'nulle';
+  const ou = () => pieceEn;
   const piece = new Objet(F.piece, F.piece.children.at(-1)!),
     plateau = new Appui(
       F.plateau,
@@ -181,6 +206,11 @@ export function chapitre(vue: Vue, m: Matieres, passage: T.Texture[], main: HTML
       },
       F.cibleplateau,
     );
+  piece.bouge = () => {
+    // à plat sur la table, elle se redresse dans les doigts
+    F.piece.rotation.x *= 0.8;
+    F.piece.rotation.z *= 0.8;
+  };
   piece.touchee = () => {
     pieceEn = 'main';
     son.joue('piece', 0.25, 1.1);
@@ -322,13 +352,12 @@ export function chapitre(vue: Vue, m: Matieres, passage: T.Texture[], main: HTML
     },
   ];
   // les roues de la table
-  const AXE = V(0, 0.92, 0.03),
-    axeMonde = () => C.train.localToWorld(AXE.clone());
-  const surAxe = (r: (typeof C.roues)[number]) => {
-    r.o.position.copy(C.g.worldToLocal(axeMonde()));
+  const axeMonde = (i: number) => C.train.localToWorld(V(0, E.axes[i]!, 0.03));
+  const surAxe = (r: Roue, i: number) => {
+    r.o.position.copy(C.g.worldToLocal(axeMonde(i)));
     r.o.quaternion.copy(C.train.quaternion);
   };
-  const auSol = async (r: (typeof C.roues)[number], d = 0.45) => {
+  const auSol = async (r: Roue, d = 0.45) => {
     const a = r.o.position.clone(),
       q = r.o.quaternion.clone();
     await flux.tween(
@@ -341,41 +370,130 @@ export function chapitre(vue: Vue, m: Matieres, passage: T.Texture[], main: HTML
     );
     son.joue('anneau', 0.35, 1.5 - r.r * 2);
   };
-  const roues = C.roues.map((r, i) => {
+  /** Ce qui touche une roue de ce rayon sur cet axe : rien, une voisine qui s'engrène, ou un choc. */
+  const voisines = (i: number) => {
+    const autre = posees[1 - i],
+      e = E.axes[0] - E.axes[1];
+    return [
+      { r: i ? E.bas.r : E.haut.r, d: i ? E.axes[1] - E.bas.y : E.haut.y - E.axes[0] },
+      ...(autre ? [{ r: autre.r, d: e }] : []),
+    ];
+  };
+  const roues = C.roues.map((r) => {
     const o = new Objet(r.o, r.o.children.at(-1)!);
     o.leve = 30;
-    o.touchee = () => son.joue('anneau', 0.2, 1.7 - r.r * 2);
+    o.touchee = () => {
+      const i = posees.indexOf(r);
+      if (i >= 0) posees[i] = null;
+      son.joue('anneau', 0.2, 1.7 - r.r * 2);
+    };
     o.bouge = () => r.o.quaternion.slerp(C.train.quaternion, 0.2);
     o.tombe = () => void auSol(r);
-    o.buts = [
-      {
-        p: axeMonde,
-        rayon: 60,
-        ok: () => !montee,
-        pose: async () => {
-          for (const x of roues) x.actif = false;
-          surAxe(r);
-          if (i === 1) {
-            montee = r;
-            son.joue('clac', 0.8);
-            son.phrase.pas();
-            D.etincelles.jette(axeMonde(), 14, 0.4, 0.7, 0.2);
-            return;
-          }
-          // trop petite, elle ne touche rien ; trop grande, elle cogne ses voisines
-          son.joue('bute', 0.7, i ? 0.8 : 1.4);
-          await flux.tween(0.5, (k) => {
-            surAxe(r);
-            r.o.position.y += (i ? 0.05 : 0.012) * Math.sin(k * PI * 5) * (1 - k);
+    o.buts = [0, 1].map((i) => ({
+      p: () => axeMonde(i),
+      rayon: 46,
+      ok: () => !posees[i],
+      pose: async () => {
+        surAxe(r, i);
+        const l = voisines(i);
+        if (l.some((v) => cogneRoue(r.r, v.r, v.d))) {
+          // trop grande : elle cogne sa voisine, et repart sur la table
+          o.actif = false;
+          son.joue('bute', 0.7, 0.8);
+          await flux.tween(0.4, (k) => {
+            surAxe(r, i);
+            r.o.position.y += 0.05 * Math.sin(k * PI * 5) * (1 - k);
           });
-          son.phrase.doute();
-          await auSol(r, 0.5);
-          for (const x of roues) x.actif = etape === 'volet' && !montee;
-        },
+          await auSol(r, 0.45);
+          o.actif = etape === 'volet';
+          return;
+        }
+        posees[i] = r;
+        // elle tient ; s'engrène-t-elle ? le son le dit, la manivelle le montre
+        const prise = l.filter((v) => engrene(r.r, v.r, v.d)).length;
+        son.joue('clac', 0.4 + 0.2 * prise, prise ? 1 : 1.5);
+        if (prise) D.etincelles.jette(axeMonde(i), 6 * prise, 0.4, 0.7, 0.2);
+        if (prise === 2) son.phrase.pas();
       },
-    ];
+    }));
     return o;
   });
+  // la feuille que l'on pousse
+  const feuille = new Glissiere(
+    D.feuille,
+    {
+      axe: [-0.52, 0, 0.854],
+      course: 1.15,
+      seuil: 0.4,
+      vif: 26,
+      bouge: (_x, v) => {
+        vFrotte = Math.max(vFrotte, Math.abs(v) * 0.05);
+      },
+      butee: (b) => b && son.joue('aile', 0.5, 1.6),
+    },
+    D.feuille.children.at(-1)!,
+  );
+  feuille.touchee = () => son.joue('aile', 0.3, 2);
+  // le miroir : la lumière suit le doigt sur le côté du coffre
+  const miroir = new Visee(
+    D.miroir,
+    {
+      p: V(1.73, 0.72, 0.62),
+      u: V(0, 0, -1),
+      v: V(0, 1, 0),
+      bornes: [-0.45, 1.6, -0.35, 1.5],
+      bouge: (p) => D.vise(p),
+    },
+    D.miroir.children.at(-1)!,
+    prise(new T.BoxGeometry(0.1, 2.1, 2.6), 1.76, 1.28, 0),
+  );
+  scene.add(miroir.cibles[1]!);
+  miroir.touchee = () => son.joue('anneau', 0.25, 1.5);
+  // le couvercle, en deux moitiés que l'on écarte
+  const demis = ([-1, 1] as const).map((s) => {
+    const o = s < 0 ? C.couvercleG : C.couvercleD;
+    return new Glissiere(
+      o,
+      {
+        axe: [s, 0, 0],
+        course: 1.2,
+        seuil: 0.32,
+        vif: 15,
+        bouge: (_x, v) => (vFrotte = Math.max(vFrotte, Math.abs(v) * 0.16)),
+        butee: (b, v) => {
+          if (!b) return;
+          son.joue('lourd', clamp(0.35 + v * 0.1, 0.35, 0.8), 1.1);
+          vue.tremble(0.3);
+        },
+      },
+      o.children.at(-1)!,
+    );
+  });
+  // le temple, que l'on tire hors du coffre
+  const tirant = new T.Object3D();
+  scene.add(tirant);
+  let cranT = 0;
+  const temple_ = new Glissiere(
+    tirant,
+    {
+      axe: [0, 1, 0],
+      course: Q.course,
+      cliquet: true,
+      apres: 'reste',
+      vif: 7,
+      bouge: (x) => {
+        Q.sort(lerp(Q.affleure, 1, x));
+        const n = Math.floor(x * 18);
+        if (n === cranT) return;
+        cranT = n;
+        son.joue('cran', 0.6, 0.55 + 0.35 * x);
+        if (n % 3 === 0) son.joue('lourd', 0.3, 1.5);
+        vue.tremble(0.16);
+        for (const q of [-1, 1]) D.etincelles.jette(V(q * (0.4 + Math.random() * 0.8), HAUT, 0.9), 3, 0.7, 0.9, 0.3);
+      },
+    },
+    Q.poignee,
+  );
   const toutes: Piece[] = [
     pLampe,
     crochet,
@@ -389,6 +507,10 @@ export function chapitre(vue: Vue, m: Matieres, passage: T.Texture[], main: HTML
     ...bagues,
     flamme,
     lien,
+    feuille,
+    miroir,
+    ...demis,
+    temple_,
   ];
   doigt.ajoute(...toutes);
   const actives = (...l: Piece[]) => {
@@ -474,6 +596,10 @@ export function chapitre(vue: Vue, m: Matieres, passage: T.Texture[], main: HTML
       { aile: 0.5, pose: 0.4, tic: 0.3, bec: 0.6 }[n],
     );
   /** On frappe à la porte de l'atelier : quelqu'un vient. */
+  let enJeu = false;
+  const perche = (p: T.Vector3, cap: number) => {
+    if (!enJeu) H.pose(p, cap);
+  };
   const cogne = async (n: number, v: number) => {
     for (let i = 0; i < n; i++) {
       son.joue('lourd', v, 1.35);
@@ -484,8 +610,9 @@ export function chapitre(vue: Vue, m: Matieres, passage: T.Texture[], main: HTML
       await flux.wait(i % 3 === 2 ? 0.55 : 0.24);
     }
   };
-  const HAUT = 2.515;
-  const vole = async (p: T.Vector3, cap: number, haut?: number) => H.va(flux, p, cap, haut);
+  /** Les vols se suivent : le jeu n'attend pas la chouette, elle rattrape. */
+  let vol: Promise<void> = Promise.resolve();
+  const vole = (p: T.Vector3, cap: number, haut?: number) => (vol = vol.then(() => H.va(flux, p, cap, haut)));
 
   // ————————————————————————————————————————————— les étapes
   const etapes: Etape[] = [
@@ -586,7 +713,7 @@ export function chapitre(vue: Vue, m: Matieres, passage: T.Texture[], main: HTML
       pose() {
         H.eveil = 1;
         C.poids.position.y = 1.33;
-        H.pose(V(-1.4, HAUT, 0.85), -0.95);
+        perche(V(-1.4, HAUT, 0.85), -0.95);
       },
       async joue() {
         large = VUES.tout;
@@ -616,63 +743,65 @@ export function chapitre(vue: Vue, m: Matieres, passage: T.Texture[], main: HTML
         });
         actives();
         surCordon = () => {};
-        await flux.wait(0.5);
-        await flux.tween(0.9, (k) => (H.eveil = lerp(0.9, 1, k)));
-        await flux.wait(0.35);
+        await flux.wait(0.25);
+        await flux.tween(0.5, (k) => (H.eveil = lerp(0.9, 1, k)));
         H.cligne();
-        await flux.wait(0.55);
-        await H.toupie(flux);
-        H.incline(0.4);
-        await flux.wait(0.55);
-        H.incline(-0.3);
-        await flux.wait(0.5);
-        H.incline(0);
         await H.ebroue(flux);
         son.joue('hou', 0.6);
         son.phrase.bien();
-        await flux.wait(0.8);
-        vue.va(VUES.tout, 0.9);
         musique = 0.7;
-        await vole(V(0, 0.64, 2.2), 0, 0.3);
-        await flux.wait(0.35);
-        await vole(V(0.1, HAUT, 0.9), 0.3, 1.1);
-        await H.saute(flux, 2);
-        await flux.wait(0.25);
+        vue.va(VUES.tout, 0.9);
+        void vole(V(0, 0.64, 2.2), 0, 0.3);
+        void vole(V(-1.4, HAUT, 0.85), -0.95, 1.1);
+        await flux.wait(1.3);
       },
     },
     {
       id: 'volet',
       pose() {
-        montee = C.roues[1]!;
-        surAxe(montee);
+        const [petite, , grande] = C.roues as [Roue, Roue, Roue];
+        posees[0] = grande;
+        posees[1] = petite;
+        surAxe(grande, 0);
+        surAxe(petite, 1);
         monte = 1;
         C.volet(1);
       },
       async joue() {
         large = { ...VUES.tout, az: -0.75 };
-        const vol = vole(V(-1.4, HAUT, 0.85), -0.95, 0.6);
         vue.va(VUES.gauche, 1);
-        await vol;
+        const [petite, , grande] = C.roues as [Roue, Roue, Roue],
+          bon = () => posees[0] === grande && posees[1] === petite,
+          tourne = (a: number) => surArc(C.volant.parent!, 0.3, C.volant.rotation.z + PI / 2, a, 0.1);
         actives(volant, ...roues);
         H.vise = C.volant.getWorldPosition(V());
-        await H.picore(flux, 3);
-        // la manivelle tourne dans le vide : il manque une roue
-        await attends(() => !!montee, {
-          tot: 6,
+        void vol.then(() => H.picore(flux, 2));
+        // la manivelle tourne dans le vide : il manque des roues
+        await attends(() => aVide > 1.2 || !!(posees[0] || posees[1]), {
+          tot: 4,
+          vue: () => VUES.gauche,
+          geste: () => tourne(-PI),
+        });
+        // la grande en haut, la petite en bas ; une roue mal mise s'enlève d'abord
+        await attends(bon, {
+          tot: 12,
           vue: () => VUES.gauche,
           geste: () => {
-            if (aVide < 1.2) return surArc(C.volant.parent!, 0.3, C.volant.rotation.z + PI / 2, -PI, 0.1);
-            const r = C.roues[1]!;
-            H.vise = guide.cible = r.o.getWorldPosition(V());
-            return { p: [guide.cible.clone(), axeMonde()], d: 1 };
+            const i = posees[0] === grande ? 1 : 0,
+              r = posees[i] ?? (i ? petite : grande),
+              a = r.o.getWorldPosition(V());
+            if (roues[C.roues.indexOf(r)]!.tenue) return null;
+            H.vise = guide.cible = a;
+            return { p: [a.clone(), posees[i] ? C.g.localToWorld(r.repos.p.clone()) : axeMonde(i)], d: 1 };
           },
         });
         actives(volant);
-        await flux.wait(0.3);
+        son.phrase.bien();
+        H.vise = C.volant.getWorldPosition(V());
         await attends(() => monte >= 1, {
-          tot: 5,
+          tot: 4,
           vue: () => VUES.gauche,
-          geste: () => surArc(C.volant.parent!, 0.3, C.volant.rotation.z + PI / 2, -PI * 1.6, 0.1),
+          geste: () => tourne(-PI * 1.6),
         });
         actives();
         H.vise = null;
@@ -688,22 +817,47 @@ export function chapitre(vue: Vue, m: Matieres, passage: T.Texture[], main: HTML
         F.fuite = 0;
         F.piece.visible = true;
         F.piece.position.copy(F.rebord);
+        F.piece.rotation.set(0, 0, 0);
         pieceEn = 'rebord';
+        feuille.met(1);
         C.retourne(1);
       },
       async joue() {
         large = { ...VUES.tout, az: -0.75 };
         F.niveau = 0;
         F.fuite = 0.16;
-        vue.va(VUES.eau, 0.8);
-        await flux.wait(0.3);
-        await vole(V(-1.42, HAUT, 0.12), -1.45, 0.35);
-        // elle lâche une pièce
-        await H.picore(flux, 1);
+        vue.va(VUES.fouille, 0.9);
+        // la pièce est sous le croquis : la chouette gratte la feuille
+        const cachette = V(-2.78, 0.035, 2.02);
         F.piece.visible = true;
-        F.piece.position.copy(F.g.worldToLocal(V(-1.8, 2.8, -0.1)));
-        actives(piece, plateau);
-        await auRebord(0.5, 0.05);
+        F.piece.position.copy(F.g.worldToLocal(cachette.clone()));
+        F.piece.rotation.set(-PI / 2, 0, 0.4);
+        pieceEn = 'cachee';
+        actives(feuille);
+        H.vise = cachette;
+        void vole(V(-2.1, 0.02, 2.45), -1.75, 0.5).then(async () => {
+          if (ou() === 'cachee') await H.picore(flux, 3);
+        });
+        const trouve = flux.every(() => {
+          if (pieceEn === 'cachee' && feuille.x > 0.34 && !piece.actif) {
+            piece.actif = true;
+            son.joue('piece', 0.35, 1.3);
+            D.etincelles.jette(cachette, 12, 0.3, 0.8, 0.12);
+          }
+        });
+        await attends(() => pieceEn !== 'cachee' && pieceEn !== 'main', {
+          tot: 7,
+          vue: () => VUES.fouille,
+          geste: () =>
+            piece.actif
+              ? { p: [F.monde(F.piece.position), F.monde(V(0.5, 1.5, 1)), F.monde(F.fente)], d: 1.1 }
+              : surGlissiere(feuille, [-0.52, 0, 0.854], 1.15),
+        });
+        trouve();
+        feuille.actif = false;
+        plateau.actif = true;
+        vue.va(VUES.eau, 0.9);
+        void vole(V(-1.42, HAUT, 0.12), -1.45, 0.5);
         let essaye = false;
         const surveille = flux.every(() => {
           if (pieceEn === 'plateau') essaye = true;
@@ -728,17 +882,16 @@ export function chapitre(vue: Vue, m: Matieres, passage: T.Texture[], main: HTML
         H.vise = null;
         son.joue('clac', 0.9);
         son.phrase.bien();
-        await flux.wait(0.5);
+        await flux.wait(0.45);
         F.poids = 0;
-        if (pieceEn !== 'rebord') void auRebord(0.3, 0.1);
-        await flux.wait(0.5);
+        if (ou() !== 'rebord') void auRebord(0.3, 0.1);
         // un ressort part vers l'avant : le dos de la porte se retourne
         large = VUES.cote;
         vue.va(VUES.cote, 1);
         void vole(V(1.35, HAUT, 0.95), 0.85, 0.7);
-        await flux.wait(1.5);
+        await flux.wait(0.9);
         son.joue('grince', 0.35, 1.2);
-        await flux.tween(1.3, (k) => {
+        await flux.tween(1.1, (k) => {
           C.retourne(k);
           vRoue = 0.5;
         });
@@ -750,33 +903,57 @@ export function chapitre(vue: Vue, m: Matieres, passage: T.Texture[], main: HTML
       id: 'cadran',
       pose() {
         bagues.forEach((b, i) => b.met(i * PAS));
+        C.garde.set(0.55, 0.55, 0.55);
       },
       async joue() {
         large = VUES.cote;
         musique = 0.55;
         bagues.forEach((b, i) => b.met([2, 4, 5][i]! * PAS));
-        if (H.g.position.x < 1) H.pose(V(1.35, HAUT, 0.95), 0.85);
-        vue.va(VUES.cote, 0.8);
-        // le faisceau du phare passe : les cercles du côté s'allument
-        D.periode = 7;
-        D.clarte = 1.25;
-        D.phase = 0.9;
-        let vus = 0,
-          avant = 0;
-        const phare = flux.every(() => {
-          if (D.faisceau > 0.5 && avant <= 0.5) {
-            vus++;
-            son.joue('tic', 0.2, 0.75);
-            son.lyre(12, 0.12);
-          }
-          avant = D.faisceau;
-          H.vise = D.faisceau > 0.12 ? V(3.2, 1.6, 0.6) : null;
+        perche(V(1.35, HAUT, 0.95), 0.85);
+        // le miroir renvoie la flamme sur le côté du coffre : des signes n'y paraissent que dans la lumière
+        vue.va(VUES.miroir, 1);
+        miroir.met(0, 0);
+        H.vise = D.miroir.getWorldPosition(V());
+        son.joue('flamme', 0.4, 1.3);
+        void flux.tween(0.9, (k) => {
+          tache.k = k;
+          D.flamme.force = 1 + 0.6 * Math.sin(k * PI);
         });
+        actives(miroir);
+        const vus = [false, false, false],
+          tenus = [0, 0, 0];
+        const lit = flux.every((dt) => {
+          C.signes.forEach((p, i) => {
+            if (!vus[i]) {
+              tenus[i] = recoit(p) > 0.55 ? tenus[i]! + dt : 0;
+              if (tenus[i]! > 0.3) {
+                vus[i] = true;
+                son.lyre([12, 7, 3][i]!, 0.5);
+                son.joue('tic', 0.4, 1.1);
+                D.etincelles.jette(p, 10, 0.3, 0.5, 0.16);
+              }
+            }
+            C.garde.setComponent(i, damp(C.garde.getComponent(i), vus[i] ? 0.55 : 0, 4, dt));
+          });
+          H.vise = tache.vers;
+        });
+        await attends(() => vus.every(Boolean), {
+          tot: 5,
+          vue: () => VUES.miroir,
+          geste: () => {
+            const i = vus.indexOf(false);
+            return i < 0 ? null : { p: [miroir.point, C.signes[i]!.clone()], d: 0.9, tient: 0.45 };
+          },
+        });
+        actives();
+        son.phrase.pas();
+        await flux.wait(0.5);
+        vue.va(VUES.cadran, 1);
         // de loin, le cadran appelle : le toucher rapproche ; de près, ses bagues tournent
         const pres = flux.every(() => bagues.forEach((b) => (b.actif = b.tenue || vue.cadre === VUES.cadran)));
         const fini = () => bagues.every((b, i) => !b.tenue && juste(i));
         guide.propose({
-          tot: 26,
+          tot: 22,
           vue: () => VUES.cadran,
           geste: () => {
             const i = bagues.findIndex((_, j) => !juste(j));
@@ -785,31 +962,26 @@ export function chapitre(vue: Vue, m: Matieres, passage: T.Texture[], main: HTML
             return surArc(K.g, K.bagues[i]!.r, PI / 2 - d, d, 0.1);
           },
         });
-        await flux.until(() => vus > 0 || fini());
-        await flux.wait(2.2);
-        await flux.until(() => !doigt.pose);
-        if (!fini()) vue.va(VUES.cadran, 0.9);
-        // sans progrès, la caméra recule d'elle-même pour remontrer le côté au passage de la lumière
+        // sans progrès, la caméra recule d'elle-même pour remontrer les signes, qui luisent encore
         let t = 0,
           montre = 0;
         const rappel = flux.every((dt) => {
+          H.vise = null;
           t = touche < 1 ? 0 : t + dt;
-          if (t > 9 && montre < 2 && !guide.montre && D.phase > 0.88 && vue.cadre === VUES.cadran) {
+          if (t > 8 && montre < 3 && !guide.montre && vue.cadre === VUES.cadran) {
             montre++;
             t = 0;
             guide.contact();
             vue.va(VUES.cote, 0.8);
             void flux
-              .wait(4.6)
+              .wait(3.4)
               .then(() => !fini() && vue.cadre === VUES.cote && touche > 3 && vue.va(VUES.cadran, 0.8));
           }
         });
         await flux.until(fini);
         pres();
         rappel();
-        phare();
-        D.periode = 13;
-        D.clarte = 0.42;
+        lit();
         guide.retire();
         actives();
         H.vise = null;
@@ -820,64 +992,83 @@ export function chapitre(vue: Vue, m: Matieres, passage: T.Texture[], main: HTML
         c.emissive.set(0xff9a30);
         c.emissiveMap = c.map;
         c.needsUpdate = true;
-        await flux.tween(0.9, (k) => (c.emissiveIntensity = 1.6 * Math.sin((k * PI) / 2)));
-        await flux.tween(0.8, (k) => (c.emissiveIntensity = 1.6 - 1.35 * k));
+        void flux.tween(1.6, (k) => (tache.k = 1 - k));
+        await flux.tween(0.7, (k) => (c.emissiveIntensity = 1.6 * Math.sin((k * PI) / 2)));
+        void flux.tween(0.8, (k) => (c.emissiveIntensity = 1.6 - 1.35 * k));
+        await flux.wait(0.3);
       },
     },
     {
       id: 'temple',
       pose() {
-        C.couvercle(1);
+        demis.forEach((d) => d.met(1));
+        temple_.met(1);
         Q.sort(1);
         Q.ecrans.forEach((o) => (o.visible = true));
-        H.pose(Q.faitage, 0);
+        perche(Q.faitage, 0);
       },
       async joue() {
         large = VUES.temple;
-        vue.va({ ...VUES.temple, c: [0.15, 2.3, 0.3] }, 1.3);
-        await vole(V(2.05, 0.02, 2.75), -0.5, 0.5);
-        H.vise = V(0, 3.2, 0);
-        gronde = 0.6;
-        vue.tremble(0.7);
-        son.joue('lourd', 0.8, 0.8);
+        vue.va(VUES.dessus, 1);
+        void vole(V(2.05, 0.02, 2.75), -0.5, 0.5);
+        H.vise = V(0, 2.6, 0);
         await flux.wait(0.5);
-        son.joue('grince', 0.5, 0.7);
-        const fumee = flux.every((dt) => {
-          vue.tremble(0.3);
-          if (Math.random() < dt * 26)
-            D.etincelles.jette(V((Math.random() - 0.5) * 2.4, HAUT, (Math.random() - 0.5) * 2), 1, 0.6, 1.1, 0.3);
+        // les deux moitiés se décollent, une lueur passe entre elles : au doigt de les écarter
+        son.joue('clac', 0.9, 0.7);
+        son.joue('lourd', 0.6, 0.8);
+        vue.tremble(0.5);
+        demis.forEach((d) => d.met(0.05));
+        const lueur = flux.every((_, t) => C.lueur(clamp(0.35 + demis[0]!.x + demis[1]!.x) * (1 - 0.8 * temple_.x), t));
+        actives(...demis);
+        await attends(() => demis.every((d) => d.x > 0.98 && !d.tenue), {
+          tot: 4,
+          vue: () => VUES.dessus,
+          geste: () => {
+            const i = demis[0]!.x > 0.98 ? 1 : 0,
+              e = i ? 1 : -1,
+              x = e * (0.4 + 1.2 * demis[i]!.x);
+            return { p: [V(x, HAUT + 0.1, 0.4), V(x + e * 1.3, HAUT + 0.1, 0.4)], d: 0.8 };
+          },
         });
-        await flux.tween(1.9, (k) => C.couvercle(k));
-        son.joue('bute', 0.9, 0.7);
-        gronde = 1;
+        actives();
+        // le faîte affleure : l'anneau d'or attend qu'on tire
+        vue.va(VUES.monte, 1);
         musique = 1;
-        son.phrase.grand();
-        void flux.wait(2).then(() => son.phrase.grand());
-        await flux.tween(
-          4.4,
-          (k) => Q.sort(k),
-          (k) => 1 - (1 - k) ** 2.2,
-        );
-        fumee();
+        son.joue('grince', 0.5, 0.7);
+        await flux.tween(0.9, (k) => Q.sort(lerp(0.36, Q.affleure, k)));
+        son.joue('bute', 0.7, 0.8);
+        vue.tremble(0.4);
+        actives(temple_);
+        const bruit = flux.every((dt) => (gronde = damp(gronde, clamp(Math.abs(temple_.v) * 2.4, 0, 1), 9, dt)));
+        await attends(() => temple_.x >= 1, {
+          tot: 3.5,
+          vue: () => VUES.monte,
+          geste: () => {
+            const a = Q.poignee.getWorldPosition(V()).add(V(0, 0.25, 0.9));
+            return { p: [a, a.clone().add(V(0, Q.course * (1 - temple_.x) * 1.15, 0))], d: 0.9 };
+          },
+        });
+        bruit();
+        lueur();
+        void flux.tween(1.2, (k) => C.lueur(0.2 * (1 - k), flux.time));
         gronde = 0;
-        Q.sort(1);
+        actives();
         Q.ecrans.forEach((o) => (o.visible = true));
         vue.tremble(1);
         son.joue('lourd', 1, 0.75);
         son.joue('gong', 0.6, 0.75);
+        son.phrase.grand();
         D.etincelles.jette(V(0, HAUT + 0.1, 1), 40, 1.6, 1.2, 1.4);
         H.vise = null;
-        await flux.wait(0.7);
-        await vole(Q.faitage, 0, 1.2);
-        await H.saute(flux, 1);
-        son.joue('hou', 0.5);
+        void vole(Q.faitage, 0, 1.2).then(() => son.joue('hou', 0.5));
+        await flux.wait(1.2);
       },
     },
     {
       id: 'feu',
       pose() {
         Q.etat({ allume: true, eau: 1 });
-        H.pose(V(-1.25, C.noir.position.y + 0.05, -1.24), PI - 0.3);
+        perche(V(-1.25, C.noir.position.y + 0.05, -1.24), PI - 0.3);
       },
       async joue() {
         large = VUES.temple;
@@ -906,25 +1097,21 @@ export function chapitre(vue: Vue, m: Matieres, passage: T.Texture[], main: HTML
         });
         actives();
         H.vise = null;
-        vue.va(VUES.portes, 1);
+        vue.va(VUES.portes, 0.8);
         son.phrase.pas();
-        await flux.wait(1.7);
-        // les portes frémissent, sans céder
+        await flux.wait(1.1);
+        // les portes frémissent, sans céder ; dehors, on frappe
         for (let i = 0; i < 2; i++) {
           Q.fremit();
           son.joue('bute', 0.9, 0.8);
           vue.tremble(0.35);
-          await flux.wait(0.55);
+          await flux.wait(0.45);
         }
         son.phrase.doute();
-        H.incline(0.45);
-        await cogne(3, 0.5);
-        await flux.wait(0.3);
-        H.incline(0);
-        const vol = vole(V(-1.25, C.noir.position.y + 0.05, -1.24), PI - 0.3, 0.7);
-        vue.va(VUES.arriere, 1.5);
-        await vol;
-        son.joue('hou', 0.45);
+        void cogne(3, 0.5);
+        void vole(V(-1.25, C.noir.position.y + 0.05, -1.24), PI - 0.3, 0.7).then(() => son.joue('hou', 0.45));
+        vue.va(VUES.arriere, 1.3);
+        await flux.wait(0.5);
       },
     },
     {
@@ -1055,6 +1242,8 @@ export function chapitre(vue: Vue, m: Matieres, passage: T.Texture[], main: HTML
     }
     for (let i = n; i < etapes.length; i++) {
       const e = etapes[i]!;
+      // la première étape jouée pose elle-même la chouette ; ensuite, elle vole d'un endroit à l'autre
+      enJeu = i > n;
       etape = e.id;
       if (e.id !== 'fin') partie.ecrit(e.id);
       await e.joue();
