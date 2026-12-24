@@ -147,7 +147,16 @@ final class Install: XCTestCase {
   /// La page nomme les mots du téléphone : on vérifie qu'elle les affiche, puis qu'ils existent vraiment dans les menus.
   func follow(_ w: Words, _ tag: String, _ query: String) -> XCUIElement? {
     for k in 0..<3 {
-      guard button(safari, w.install).waitForExistence(timeout: 180) else {
+      // la machine d'essai perd parfois le réseau : la page est alors redemandée
+      var here = button(safari, w.install).waitForExistence(timeout: 120)
+      for n in 1...3 where !here {
+        say("\(tag) : la page n'est pas là, demande numéro \(n + 1)")
+        safari.terminate()
+        rest(10)
+        open(query)
+        here = button(safari, w.install).waitForExistence(timeout: 120)
+      }
+      guard here else {
         shot("\(tag)-sans-titre")
         tree(safari, "titre")
         XCTFail("\(tag) : la page ne propose pas l'installation")
