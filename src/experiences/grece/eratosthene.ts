@@ -415,6 +415,8 @@ export class Eratosthene extends Experience {
       [0, -H],
     ]);
     g.stroke();
+    // celui qui mesure, tourné vers l'ombre
+    passant(g, 40, 2, 48, { sens: -1, c: '#7b4d33', robe: '#efe4cd', bras: [24, -60], barbe: '#4a3a30' });
     // le rayon qui frôle la pointe
     g.strokeStyle = 'rgba(255,214,122,.95)';
     g.lineWidth = 2;

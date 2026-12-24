@@ -19,6 +19,8 @@ export interface Geste {
 
 /** Ce que l'interface affiche par-dessus la scène. */
 export const consigne = signal<string | null>(null);
+/** Expérience qui s'ouvre : son lieu et son époque passent avant la première consigne. */
+export const carton = signal<string | null>(null);
 export const manches = signal<{ n: number; de: number } | null>(null);
 /** Le joueur réfléchit depuis un moment : le bouton d'aide se signale, sans rien dévoiler. */
 export const appel = signal(false);
@@ -163,6 +165,7 @@ export abstract class Scene {
   pointer(kind: 'down' | 'move' | 'up', x: number, y: number) {
     const p = this.pt(x, y);
     if (kind === 'down') {
+      carton.value = null;
       this.touching = true;
       this.geste = null;
       this.down(p);
@@ -211,6 +214,7 @@ export abstract class Experience extends Scene {
   }
   recommence() {
     if (this.pause) return;
+    carton.value = null;
     this.flow.clear();
     this.flow = new Flow();
     this.start(this.manche);

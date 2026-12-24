@@ -35,6 +35,7 @@ S'y ajoute **Le fil du temps**, au musée : remettre ses propres découvertes da
 
 - **La Terre d'abord.** Le jeu s'ouvre sur le globe, pas sur une civilisation : il tourne sous le doigt et s'arrête sur les mondes ouverts. Les autres sont de petites lumières, dites « En préparation ».
 - **La traversée.** D'un monde au suivant, une lumière suit la route et les siècles défilent.
+- **Le carton.** Comme au cinéma, chaque expérience s'ouvre sur son lieu et son époque, deux secondes, avant la consigne. Un doigt posé le fait disparaître.
 - **Égypte**, l'aube : ocre, rose, turquoise du fleuve.
 - **Grèce**, la nuit bleue : Égée, marbre, or des lampes.
 - **Rome**, le soir : terre cuite, travertin, pins noirs.

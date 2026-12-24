@@ -8,7 +8,7 @@ from joueur import copie, finis, geste
 OUT = os.environ.get('MT_OUT', '/tmp/mt')
 os.makedirs(OUT, exist_ok=True)
 J = lambda n: json.load(open(os.path.join(ROOT, 'content', n + '.json'), encoding='utf-8'))
-DECS, UI = J('decouvertes'), J('ui')
+DECS, UI, GENS = J('decouvertes'), J('ui'), J('gens')
 ORDRE = [d['id'] for d in DECS]
 TOUT = {'done': {i: 3 for i in ORDRE}, 'found': ORDRE}
 
@@ -44,8 +44,11 @@ def premier_lancement(b, U):
     g.press('Commencer', 1.2)
     lieu(g, 'jeu')
     assert g.js('MT.V.jeu.value') == ORDRE[0]
+    d = DECS[0]
+    assert g.p.locator('.carton').inner_text().split('\n')[0] == d['lieu']['fr'], 'le lieu et l’époque ouvrent l’expérience'
     t = g.until('!!MT.moteur.scene.doigt()', 4, 0.1)
     assert t < 2.2, 'le geste se montre trop tard : %.1f s' % t
+    g.until("document.querySelector('.consigne:not(.carton)')?.textContent === '%s'" % UI['traineau_1']['fr'], 3)
     return g, 'jeu ouvert en une touche, geste montré %.1f s après' % t
 
 
@@ -290,7 +293,9 @@ def musee(b, U):
             assert d[k]['fr'] in t, (d['id'], k)
         assert t.count('Inventé pour le jeu') >= 1
         l = g.p.locator('.feuille a')
-        assert l.count() == len({s for p in d['points'] for s in p['s']})
+        gens = [GENS[k] for k in d['gens']]
+        assert all(x['fr'] in t and x['qui']['fr'] in t for x in gens), (d['id'], 'portraits')
+        assert l.count() == len({s for p in d['points'] + gens for s in p['s']})
         assert all(l.nth(i).get_attribute('href').startswith('https://') for i in range(l.count()))
         g.press('Fermer', 0.2)
     # le fil du temps, joué en recopiant

@@ -1,23 +1,58 @@
 {
  "djehoutihotep": {
   "fr": "Djéhoutihotep",
-  "en": "Djehutihotep"
+  "en": "Djehutihotep",
+  "qui": {
+   "fr": "Gouverneur d’une province de Moyenne-Égypte et chef de ses prêtres. Sa statue dépassait six mètres.",
+   "en": "Governor of a province in Middle Egypt and head of its priests. His statue stood over six metres tall."
+  },
+  "s": [
+   "bersha"
+  ]
  },
  "champollion": {
   "fr": "Champollion",
-  "en": "Champollion"
+  "en": "Champollion",
+  "qui": {
+   "fr": "Linguiste français. Il connaît le copte, dernier état de la langue égyptienne, et s’en sert pour lire.",
+   "en": "French linguist. He knew Coptic, the last stage of the Egyptian language, and used it to read."
+  },
+  "s": [
+   "larousse"
+  ]
  },
  "cleopatre": {
   "fr": "Cléopâtre",
-  "en": "Cleopatra"
+  "en": "Cleopatra",
+  "qui": {
+   "fr": "Reine aux côtés de Ptolémée VIII, bien avant la plus célèbre. Son nom est gravé sur l’obélisque de Philae.",
+   "en": "Queen beside Ptolemy VIII, long before the most famous one. Her name is carved on the Philae obelisk."
+  },
+  "s": [
+   "philae"
+  ]
  },
  "eratosthene": {
   "fr": "Ératosthène",
-  "en": "Eratosthenes"
+  "en": "Eratosthenes",
+  "qui": {
+   "fr": "Né à Cyrène, il touche à toutes les sciences. On le surnomme Bêta : deuxième partout, premier nulle part.",
+   "en": "Born in Cyrene, he worked in every science. People nicknamed him Beta: second at everything, first at nothing."
+  },
+  "s": [
+   "mactutor"
+  ]
  },
  "platon": {
   "fr": "Platon",
-  "en": "Plato"
+  "en": "Plato",
+  "qui": {
+   "fr": "Philosophe athénien. Il écrit des dialogues où Socrate mène la discussion.",
+   "en": "Athenian philosopher. He wrote dialogues in which Socrates leads the discussion."
+  },
+  "s": [
+   "platon"
+  ]
  },
  "darius": {
   "fr": "Darius Ier",

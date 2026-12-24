@@ -154,9 +154,10 @@ export function passant(
     pagne?: string | null;
     robe?: string | null;
     bras?: [number, number] | null;
+    /** Cheveux et barbe, pour une figure en robe. */ barbe?: string | null;
   } = {},
 ) {
-  const { k = 0, sens = 1, tire = 0, c = '#5b3524', pagne = '#efe3cb', robe = null, bras = null } = o,
+  const { k = 0, sens = 1, tire = 0, c = '#5b3524', pagne = '#efe3cb', robe = null, bras = null, barbe = null } = o,
     u = h / 100,
     a = Math.sin(k) * 13,
     b = Math.sin(k + Math.PI) * 13;
@@ -229,6 +230,32 @@ export function passant(
   g.beginPath();
   g.ellipse(s[0] + tire * 5 + 1, s[1] - 13, 7, 8.6, 0.1, 0, TAU);
   g.fill();
+  if (robe && barbe) {
+    // un pli du manteau, les cheveux, la barbe
+    g.strokeStyle = 'rgba(96,70,48,.35)';
+    g.lineWidth = 2.6;
+    for (const [i, j] of [
+      [-6, -9],
+      [3, -1],
+      [8, 7],
+    ] as const) {
+      ligne(g, [
+        [i, -74],
+        [j, -5],
+      ]);
+      g.stroke();
+    }
+    g.fillStyle = barbe;
+    g.beginPath();
+    g.ellipse(-1, -96, 7.8, 7.4, 0.1, Math.PI * 0.7, Math.PI * 1.88);
+    g.fill();
+    g.beginPath();
+    g.moveTo(-1.5, -90);
+    g.quadraticCurveTo(1, -80.5, 7.5, -83);
+    g.lineTo(8, -89);
+    g.closePath();
+    g.fill();
+  }
   if (!robe) {
     // nez, puis coiffe courte et noire
     g.beginPath();
@@ -302,7 +329,7 @@ export function colosse(g: G, x: number, y: number, k = 1) {
   g.bezierCurveTo(62, -106, 56, -92, 56, -74);
   g.closePath();
   g.fill();
-  // coiffe à pans, visage, barbe
+  // perruque tombant aux épaules, visage, barbe courte : un gouverneur, sans la coiffe rayée des rois
   g.beginPath();
   g.moveTo(50, -159);
   g.bezierCurveTo(40, -168, 26, -164, 22, -150);
@@ -319,18 +346,18 @@ export function colosse(g: G, x: number, y: number, k = 1) {
   g.lineTo(60, -141);
   g.quadraticCurveTo(57, -139, 57.5, -136);
   g.quadraticCurveTo(58, -132, 54, -129.5);
-  g.lineTo(56, -115);
-  g.lineTo(51, -115);
+  g.lineTo(55.5, -120);
+  g.lineTo(51, -120);
   g.lineTo(49.5, -128);
   g.quadraticCurveTo(42, -132, 42, -141);
   g.closePath();
   g.fill();
   g.strokeStyle = om;
   g.lineWidth = 1.5;
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 6; i++) {
     g.beginPath();
-    g.moveTo(21.5 - i * 1.3, -144 + i * 7);
-    g.quadraticCurveTo(32, -146 + i * 7, 41 + i * 1.2, -141 + i * 7);
+    g.moveTo(26 + i * 3.1, -157 - Math.sin((i / 5) * Math.PI) * 3.2);
+    g.bezierCurveTo(22.5 + i * 3.5, -142, 19.5 + i * 4.2, -128, 18 + i * 4.9, -112 + i * 1.1);
     g.stroke();
   }
   g.fillStyle = 'rgba(70,44,32,.8)';

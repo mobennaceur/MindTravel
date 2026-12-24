@@ -67,6 +67,15 @@ for (const p of [...decs, ...avenir]) {
 }
 const cites = new Set();
 for (const d of decs) {
+  for (const g of d.gens) {
+    const p = gens[g];
+    if (!p?.qui || !p.s?.length) err(`gens.${g} : cité par « ${d.id} », mais sans portrait ou sans source`);
+    else if (Math.max(words(p.qui.fr), words(p.qui.en)) > 26) err(`gens.${g} : portrait trop long`);
+    for (const s of p?.s ?? []) {
+      cites.add(s);
+      if (!src[s]) err(`gens.${g} : source inconnue « ${s} »`);
+    }
+  }
   if (Math.max(words(d.phrase.fr), words(d.phrase.en)) > 20) err(`${d.id} : découverte de plus de vingt mots`);
   for (const k of ['lieu', 'contexte', 'principe', 'importance']) if (!d[k]) err(`${d.id} : fiche sans « ${k} »`);
   for (const k of ['contexte', 'principe', 'importance'])

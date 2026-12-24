@@ -1,6 +1,6 @@
 /* Le fil du jeu : où l'on est, où l'on peut aller, ce qui est acquis. */
 import { computed, signal } from '@preact/signals';
-import { Experience, consigne, finie, manches } from '../core/scene.ts';
+import { Experience, carton, consigne, finie, manches } from '../core/scene.ts';
 import type { Moteur } from '../core/moteur.ts';
 import { C } from '../art/peinture.ts';
 import { Decor, Nuit, Ouverture, Traversee } from './decors.ts';
@@ -44,6 +44,7 @@ let m!: Moteur;
 const quitte = () => {
   silence();
   consigne.value = null;
+  carton.value = null;
   manches.value = null;
   finie.value = null;
   jeu.value = null;
@@ -137,7 +138,11 @@ export function joue(id: string, manche?: number) {
     d ? civ(c).teinte : C.encre,
     () => {
       jeu.value = id;
-      if (d) monde.value = c;
+      if (d) {
+        monde.value = c;
+        carton.value = id;
+        void m.scene!.flow.wait(2).then(() => (carton.value = null));
+      }
       lieu.value = 'jeu';
       musique(c);
     },

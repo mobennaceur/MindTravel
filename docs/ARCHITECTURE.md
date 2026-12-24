@@ -38,7 +38,7 @@ Le contenu ne connaît pas les scènes, les scènes ne connaissent pas l'interfa
 
 ## Ajouter une découverte
 
-1. **Le contenu**, dans `content/decouvertes.json` : civilisation, date, lieu, phrase de vingt mots au plus, contexte, principe, importance, affirmations avec leur degré et leurs sources. Retirer le point correspondant de `content/avenir.json`.
+1. **Le contenu**, dans `content/decouvertes.json` : civilisation, date, lieu, phrase de vingt mots au plus, contexte, principe, importance, affirmations avec leur degré et leurs sources. Une personne citée a son portrait en deux phrases et ses sources dans `content/gens.json`. Retirer le point correspondant de `content/avenir.json`.
 2. **La scène** : une classe qui prolonge `Experience`, avec `de` (nombre de manches), `manche_(n)`, `update`, `draw`, `down/move/up`, et `montre()`, qui rend le geste utile à cet instant.
 3. **L'objet de musée**, dans `src/art/objets.ts`.
 4. **Une ligne** dans `src/experiences/registre.ts`.

@@ -21,8 +21,8 @@
    "en": "Damp sand, just damp enough, halves the effort."
   },
   "contexte": {
-   "fr": "La tombe de Djéhoutihotep montre une statue géante tirée sur un traîneau. À l’avant, un homme verse un liquide.",
-   "en": "The tomb of Djehutihotep shows a giant statue hauled on a sledge. At the front, a man pours a liquid."
+   "fr": "La tombe de Djéhoutihotep montre sa statue géante, tirée sur un traîneau. À l’avant, un homme verse un liquide.",
+   "en": "The tomb of Djehutihotep shows his own giant statue, hauled on a sledge. At the front, a man pours a liquid."
   },
   "principe": {
    "fr": "L’eau relie les grains entre eux et le sable durcit : le traîneau ne s’enfonce plus. Trop d’eau, et ces ponts se rompent.",
@@ -264,15 +264,15 @@
      "en": "How close he came depends on the length of the stadion, which is not known for certain. By the value chosen, he was right or slightly too large."
     },
     "s": [
-     "aps",
+     "mactutor",
      "carman"
     ]
    },
    {
     "c": "jeu",
     "t": {
-     "fr": "Le puits et le bâton sont dessinés bien plus grands que la réalité.",
-     "en": "The well and the stick are drawn far larger than life."
+     "fr": "Le puits, le bâton et celui qui mesure sont dessinés bien plus grands que la réalité.",
+     "en": "The well, the stick and the man measuring are drawn far larger than life."
     },
     "s": []
    }

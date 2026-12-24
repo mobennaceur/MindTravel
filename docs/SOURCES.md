@@ -15,12 +15,13 @@ Les textes ont été écrits à partir de ces références. Aucun historien ne l
 
 vers 1880 av. J.-C., Deir el-Bersha, Moyenne-Égypte. « Un sable humide, juste assez, divise l’effort par deux. »
 
-La tombe de Djéhoutihotep montre une statue géante tirée sur un traîneau. À l’avant, un homme verse un liquide.
+La tombe de Djéhoutihotep montre sa statue géante, tirée sur un traîneau. À l’avant, un homme verse un liquide.
 
 L’eau relie les grains entre eux et le sable durcit : le traîneau ne s’enfonce plus. Trop d’eau, et ces ponts se rompent.
 
 Une image vieille de près de quatre mille ans a trouvé une explication en laboratoire en 2014.
 
+- **Djéhoutihotep.** Gouverneur d’une province de Moyenne-Égypte et chef de ses prêtres. Sa statue dépassait six mètres. Source : [Projet Hermopolis, notice de Deir el-Bersha](https://www.hermopolis.gwi.uni-muenchen.de/deir-el-bershe/).
 - **Établi.** En laboratoire, la bonne humidité réduit environ de moitié la force de traction. Source : [Fall et coll., « Sliding Friction on Wet and Dry Sand », Physical Review Letters, 2014](https://doi.org/10.1103/PhysRevLett.112.175502) ; [Université d’Amsterdam, présentation de l’étude sur le sable mouillé](https://iop.uva.nl/content/news/2014/00/prl-egyptian-pyramids.html).
 - **Probable.** L’homme à l’avant mouillait le sable pour aider la glisse. Une lecture rituelle a aussi été proposée. Source : [Université d’Amsterdam, présentation de l’étude sur le sable mouillé](https://iop.uva.nl/content/news/2014/00/prl-egyptian-pyramids.html).
 - **Inventé pour le jeu.** La jauge et la course contre la nuit sont inventées. Au loin, la falaise où la tombe est creusée.
@@ -35,6 +36,8 @@ Un son trouvé dans Ptolémée se vérifie dans Cléopâtre, puis ouvre Alexandr
 
 Trois mille ans de textes sont redevenus lisibles.
 
+- **Champollion.** Linguiste français. Il connaît le copte, dernier état de la langue égyptienne, et s’en sert pour lire. Source : [Encyclopédie Larousse, article Champollion](https://www.larousse.fr/encyclopedie/personnage/Jean-Fran%C3%A7ois_Champollion/112654).
+- **Cléopâtre.** Reine aux côtés de Ptolémée VIII, bien avant la plus célèbre. Son nom est gravé sur l’obélisque de Philae. Source : [Université d’Oxford, étude de l’obélisque de Philae, 2014](https://phys.org/news/2014-11-oxford-team-ancient-egyptian-obelisk.pdf).
 - **Établi.** Champollion expose sa méthode en 1822 : Ptolémée et Cléopâtre lui donnent douze signes, qui ouvrent Alexandre. Source : [Encyclopédie Larousse, article Champollion](https://www.larousse.fr/encyclopedie/personnage/Jean-Fran%C3%A7ois_Champollion/112654) ; [J.-F. Champollion, Lettre à M. Dacier, 1822 (texte intégral)](https://fr.wikisource.org/wiki/Lettre_%C3%A0_M._Dacier_relative_%C3%A0_l%E2%80%99alphabet_des_hi%C3%A9roglyphes_phon%C3%A9tiques).
 - **Établi.** D’autres avaient ouvert la voie. Lui-même cite Silvestre de Sacy, Åkerblad et Young. Source : [J.-F. Champollion, Lettre à M. Dacier, 1822 (texte intégral)](https://fr.wikisource.org/wiki/Lettre_%C3%A0_M._Dacier_relative_%C3%A0_l%E2%80%99alphabet_des_hi%C3%A9roglyphes_phon%C3%A9tiques).
 - **Inventé pour le jeu.** Les signes sont alignés un par un. Sur la pierre, ils se groupent, et leur dessin varie.
@@ -65,9 +68,10 @@ Au même midi, l’ombre d’Alexandrie donne l’angle entre les deux villes : 
 
 La géométrie mesurait ce que personne ne pouvait parcourir.
 
+- **Ératosthène.** Né à Cyrène, il touche à toutes les sciences. On le surnomme Bêta : deuxième partout, premier nulle part. Source : [Université de St Andrews, biographie d’Ératosthène](https://mathshistory.st-andrews.ac.uk/Biographies/Eratosthenes/).
 - **Établi.** La méthode nous vient de Cléomède. Le traité d’Ératosthène est perdu. Source : [C. C. Carman et J. Evans, « The Two Earths of Eratosthenes », Isis, 2015](https://soundideas.pugetsound.edu/faculty_pubs/3348).
-- **Débattu.** La précision du résultat dépend de la longueur du stade, qui n’est pas connue avec certitude. Selon la valeur retenue, il tombe juste ou un peu trop grand. Source : [American Physical Society, Ératosthène mesure la Terre](https://www.aps.org/apsnews/2006/06/eratosthenes-measures-earth) ; [C. C. Carman et J. Evans, « The Two Earths of Eratosthenes », Isis, 2015](https://soundideas.pugetsound.edu/faculty_pubs/3348).
-- **Inventé pour le jeu.** Le puits et le bâton sont dessinés bien plus grands que la réalité.
+- **Débattu.** La précision du résultat dépend de la longueur du stade, qui n’est pas connue avec certitude. Selon la valeur retenue, il tombe juste ou un peu trop grand. Source : [Université de St Andrews, biographie d’Ératosthène](https://mathshistory.st-andrews.ac.uk/Biographies/Eratosthenes/) ; [C. C. Carman et J. Evans, « The Two Earths of Eratosthenes », Isis, 2015](https://soundideas.pugetsound.edu/faculty_pubs/3348).
+- **Inventé pour le jeu.** Le puits, le bâton et celui qui mesure sont dessinés bien plus grands que la réalité.
 
 ### La caverne
 
@@ -79,6 +83,7 @@ Une ombre garde le contour et perd le reste. Plusieurs points de vue rapprochent
 
 Le récit sert encore à parler d’images, de preuves et d’éducation.
 
+- **Platon.** Philosophe athénien. Il écrit des dialogues où Socrate mène la discussion. Source : [Platon, La République, début du livre VII, texte et commentaire, Open Book Publishers](https://books.openedition.org/obp/15939).
 - **Établi.** Le passage ouvre le livre VII de La République. Source : [Platon, La République, début du livre VII, texte et commentaire, Open Book Publishers](https://books.openedition.org/obp/15939).
 - **Débattu.** Socrate parle dans ce dialogue, mais c’est Platon qui écrit. La part de chacun reste discutée. Source : [Platon, La République, début du livre VII, texte et commentaire, Open Book Publishers](https://books.openedition.org/obp/15939).
 - **Inventé pour le jeu.** Les objets à plusieurs ombres sont une invention du jeu. Platon ne les décrit pas.

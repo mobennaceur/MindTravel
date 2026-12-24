@@ -2,7 +2,7 @@
 import { render, type ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'preact/hooks';
 import { effect, signal } from '@preact/signals';
-import { appel, consigne, finie, manches } from '../core/scene.ts';
+import { appel, consigne, finie, manches, carton } from '../core/scene.ts';
 import { objet } from '../art/objets.ts';
 import { AVENIR, CIVS, POINTS, SOURCES, THEMES, GENS, civ, dec, deCiv, type Decouverte } from '../game/contenu.ts';
 import { erase, lang, save, set, settings, storageOk } from '../game/state.ts';
@@ -345,16 +345,24 @@ const Jeu = () => {
           </span>
         )}
       </header>
-      {c && !finie.value && (
-        <p class="consigne" key={c} role="status">
-          {t(c)}
-        </p>
-      )}
+      {!finie.value && (carton.value ? <Carton id={carton.value} /> : c && <Consigne k={c} />)}
       {finie.value && <Trouvee id={finie.value} />}
       <p class="paysage">{t('tourne_tel')}</p>
     </div>
   );
 };
+const Consigne = ({ k }: { k: string }) => (
+  <p class="consigne" key={k} role="status">
+    {t(k)}
+  </p>
+);
+/** Comme au cinéma : le lieu et l'époque passent, puis laissent la place à la consigne. */
+const Carton = ({ id }: { id: string }) => (
+  <p class="consigne carton" role="status">
+    {tx(dec(id)!.lieu)}
+    <small>{tx(dec(id)!.date)}</small>
+  </p>
+);
 const Trouvee = ({ id }: { id: string }) => {
   const d = dec(id);
   return (
@@ -363,6 +371,7 @@ const Trouvee = ({ id }: { id: string }) => {
         {d && <Objet id={id} t={76} />}
         <div>
           <h2>{d ? tx(d.titre) : t('fil_fini')}</h2>
+          {d && <small>{tx(d.date)}</small>}
           {d && <p>{tx(d.phrase)}</p>}
         </div>
       </div>
@@ -463,6 +472,16 @@ const Fiche = ({ d }: { d: Decouverte }) => (
     <p class="phrase">{tx(d.phrase)}</p>
     <h3>{t('contexte')}</h3>
     <p>{tx(d.contexte)}</p>
+    {!!d.gens.length && (
+      <>
+        <h3>{t('qui')}</h3>
+        {d.gens.map((k) => (
+          <p key={k}>
+            <b>{tx(GENS[k]!)}.</b> {tx(GENS[k]!.qui!)}
+          </p>
+        ))}
+      </>
+    )}
     <h3>{t('principe')}</h3>
     <p>{tx(d.principe)}</p>
     <h3>{t('importance')}</h3>
@@ -478,7 +497,7 @@ const Fiche = ({ d }: { d: Decouverte }) => (
     </ul>
     <h3>{t('sources')}</h3>
     <ul class="refs">
-      {[...new Set(d.points.flatMap((p) => p.s))].map((k) => (
+      {[...new Set([...d.points.flatMap((p) => p.s), ...d.gens.flatMap((k) => GENS[k]!.s!)])].map((k) => (
         <li key={k}>
           <a href={SOURCES[k]!.url} target="_blank" rel="noreferrer">
             {tx(SOURCES[k]!.ref)}

@@ -41,12 +41,12 @@
   },
   "url": "https://soundideas.pugetsound.edu/faculty_pubs/3348"
  },
- "aps": {
+ "mactutor": {
   "ref": {
-   "fr": "American Physical Society, Ératosthène mesure la Terre",
-   "en": "American Physical Society, Eratosthenes measures the Earth"
+   "fr": "Université de St Andrews, biographie d’Ératosthène",
+   "en": "University of St Andrews, biography of Eratosthenes"
   },
-  "url": "https://www.aps.org/apsnews/2006/06/eratosthenes-measures-earth"
+  "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Eratosthenes/"
  },
  "platon": {
   "ref": {
@@ -96,5 +96,19 @@
    "en": "Study of access to water in Pompeii, Water History, 2021"
   },
   "url": "https://link.springer.com/article/10.1007/s12685-021-00281-9"
+ },
+ "bersha": {
+  "ref": {
+   "fr": "Projet Hermopolis, notice de Deir el-Bersha",
+   "en": "Hermopolis project, entry on Deir el-Bersha"
+  },
+  "url": "https://www.hermopolis.gwi.uni-muenchen.de/deir-el-bershe/"
+ },
+ "philae": {
+  "ref": {
+   "fr": "Université d’Oxford, étude de l’obélisque de Philae, 2014",
+   "en": "University of Oxford, study of the Philae obelisk, 2014"
+  },
+  "url": "https://phys.org/news/2014-11-oxford-team-ancient-egyptian-obelisk.pdf"
  }
 }

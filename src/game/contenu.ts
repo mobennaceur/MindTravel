@@ -44,7 +44,8 @@ export const DECOUVERTES = decs as Decouverte[];
 export const AVENIR = aven as Point[];
 export const POINTS: Point[] = [...DECOUVERTES, ...AVENIR];
 export const SOURCES = srcs as Record<string, { ref: Txt; url: string }>;
-export const GENS = gens as Record<string, Txt>;
+/** Une personne : son nom et, si l'on peut jouer une découverte qui la cite, son portrait en deux phrases et ses sources. */
+export const GENS = gens as Record<string, Txt & { qui?: Txt; s?: string[] }>;
 export const THEMES = themes as {
   domaines: Record<string, Txt>;
   usages: Record<string, Txt>;

@@ -2,7 +2,8 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 process.chdir(new URL('..', import.meta.url).pathname);
 const J = (n) => JSON.parse(readFileSync(`content/${n}.json`, 'utf8')),
-  [ui, src, civs, decs, avenir] = ['ui', 'sources', 'civilisations', 'decouvertes', 'avenir'].map(J),
+  [ui, src, civs, decs, avenir, gens] = ['ui', 'sources', 'civilisations', 'decouvertes', 'avenir', 'gens'].map(J),
+  lien = (k) => `[${src[k].ref.fr}](${src[k].url})`,
   out = [
     '# Sources',
     '',
@@ -31,8 +32,10 @@ for (const c of civs.filter((x) => x.pret)) {
       d.importance.fr,
       '',
     );
+    for (const g of d.gens.map((k) => gens[k]))
+      out.push(`- **${g.fr}.** ${g.qui.fr} Source : ${g.s.map(lien).join(' ; ')}.`);
     for (const p of d.points) {
-      const refs = p.s.map((k) => `[${src[k].ref.fr}](${src[k].url})`).join(' ; ');
+      const refs = p.s.map(lien).join(' ; ');
       out.push(`- **${ui[p.c].fr}.** ${p.t.fr}${refs ? ` Source : ${refs}.` : ''}`);
     }
   }

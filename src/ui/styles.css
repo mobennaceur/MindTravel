@@ -599,6 +599,27 @@ button {
     0 1px 4px rgb(8 18 28 / 0.85);
   animation: parait 0.6s ease-out;
 }
+.carton {
+  font-size: 23px;
+  animation: carton 2s ease-in-out both;
+}
+.carton small {
+  display: block;
+  margin-top: 5px;
+  font:
+    400 15.5px/1.3 Instrument,
+    sans-serif;
+}
+@keyframes carton {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  22%,
+  80% {
+    opacity: 1;
+  }
+}
 .trouvee {
   position: absolute;
   left: 0;
@@ -625,6 +646,12 @@ button {
     opacity: 0;
     transform: translateY(-34px) scale(1.5);
   }
+}
+.trouvee small {
+  display: block;
+  margin-top: 3px;
+  font-size: 14.5px;
+  color: #6d5a48;
 }
 .trouvee p {
   font-size: 18px;

@@ -20,7 +20,7 @@ Le jeu s'ouvre en plein écran et marche sans connexion. Il fonctionne aussi sur
 - **Une Terre à faire tourner**, dès l'ouverture : on plonge vers un monde, puis on traverse la mer et les siècles jusqu'au suivant.
 - **Un atlas des savoirs** : les mêmes découvertes rangées par lieu, époque, savoir, invention, personne, ou le long d'un fil qui traverse les civilisations. Treize autres mondes et trente découvertes y figurent, marqués « En préparation ».
 - **Un musée personnel** : les objets gagnés, leur fiche documentaire, les liens entre eux, et « Le fil du temps », qui les remet en jeu.
-- **Des fiches sourcées** : chaque affirmation est dite établie, probable, débattue ou inventée pour le jeu.
+- **Des fiches sourcées** : le moment, les personnes, le principe, et chaque affirmation dite établie, probable, débattue ou inventée pour le jeu.
 - Le français et l'anglais.
 
 Les versions précédentes restent consultables dans les branches [`version-1`](../../tree/version-1) et [`version-2`](../../tree/version-2).
