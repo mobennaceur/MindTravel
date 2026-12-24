@@ -4,7 +4,7 @@
 import { consigne, Experience, type G, type Pt } from '../../core/scene.ts';
 import { RAD, TAU, clamp, damp, rng, smooth, wrapPi } from '../../core/math.ts';
 import { C, ciel, degrade, etoiles, fond, grain, halo, ligne, passant, rgba, texte } from '../../art/peinture.ts';
-import { Mappemonde, globe, rondeur } from '../../art/globe.ts';
+import { globe, mappemonde, rondeur } from '../../art/globe.ts';
 import { tx } from '../../game/i18n.ts';
 import { note, son } from '../../sound/audio.ts';
 
@@ -29,7 +29,6 @@ export class Eratosthene extends Experience {
   /** Manche 2 : rayon de la Terre, l'arc entre les deux villes gardant sa longueur. */ r = 520;
   /** Manche 3 : parts reportées. */ parts = 0;
   /** Manche 4 : longueur supposée du stade. */ stade = 208;
-  private monde: Mappemonde | null = null;
   private tenu = 0;
   private prev: Pt | null = null;
   private av = 0;
@@ -212,7 +211,7 @@ export class Eratosthene extends Experience {
       [0, GR + 20],
     ]);
     g.stroke();
-    (this.monde ??= new Mappemonde()).dessine(g, GR, LON - this.rot / RAD - 90);
+    mappemonde().dessine(g, GR, LON - this.rot / RAD - 90);
     g.restore();
     rondeur(g, GR);
     // la nuit, du côté opposé au Soleil

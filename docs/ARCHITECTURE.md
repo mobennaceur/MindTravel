@@ -51,7 +51,7 @@ Elle existe déjà dans `content/civilisations.json`, avec sa place sur la carte
 
 ## Sauvegarde
 
-`localStorage`, clé `mindtravel.v3`, avec une copie dans IndexedDB si la première disparaît. Contenu : manches réussies et découvertes acquises. Les réglages de la version 2 sont repris ; sa progression, sans rapport avec ces expériences, est laissée en place sans être lue.
+`localStorage`, clé `mindtravel.v3`, avec une copie dans IndexedDB si la première disparaît. Contenu : manches réussies et découvertes acquises. Les réglages (`mindtravel.settings`) ne contiennent que ce que le joueur a choisi : sans choix, le jeu suit la langue du téléphone. Ceux de la version 2 sont repris ; sa progression, sans rapport avec ces expériences, est laissée en place sans être lue.
 
 ## Hors ligne et mises à jour
 

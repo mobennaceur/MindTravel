@@ -47,3 +47,10 @@ test('« Effacer ma progression » vide la partie et garde les réglages', () =>
   assert.deepEqual(S.save.value, S.blank());
   assert.equal(S.lang.value, 'en');
 });
+
+test('seuls les réglages valables et choisis par le joueur sont gardés', () => {
+  assert.deepEqual(S.choisis(null), {});
+  assert.deepEqual(S.choisis({ lang: 'xx', music: 'fort', sfx: 0.3 }), { sfx: 0.3 });
+  S.set({ music: 0.6 });
+  assert.deepEqual(JSON.parse(store.get('mindtravel.settings')!), { lang: 'en', music: 0.6, sfx: 0.5 });
+});

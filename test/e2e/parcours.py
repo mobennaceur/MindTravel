@@ -339,6 +339,20 @@ def reprise(b, U):
     g.run(1)
     assert g.js('Object.keys(MT.save.value.done).length') == 0
     lieu(g, 'titre')
+    # la langue suit celle du téléphone, même changée après coup, jusqu'au jour où le joueur en choisit une
+    reglages = lambda: g.js("localStorage.getItem('mindtravel.settings')")
+    assert reglages() is None, reglages()
+    g.p.add_init_script("Object.defineProperty(navigator, 'language', { get: () => localStorage.getItem('TELEPHONE') ?? 'fr-FR' })")
+    telephone = lambda l: (g.js("localStorage.setItem('TELEPHONE', '%s'); void 0;" % l), g.open())
+    telephone('en-GB')
+    assert g.button('Begin').is_visible()
+    telephone('fr-FR')
+    assert g.button('Commencer').is_visible()
+    g.press('Réglages', 0.3)
+    g.p.get_by_role('button', name='English').click()
+    assert json.loads(reglages()) == {'lang': 'en'}, reglages()
+    telephone('fr-FR')
+    assert g.button('Begin').is_visible(), 'le choix du joueur passe avant la langue du téléphone'
     return g, ''
 
 

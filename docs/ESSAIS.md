@@ -12,14 +12,14 @@
 | échecs | dix fautes volontaires : nuit tombée, sable noyé, mauvaise lettre, canal perdu, roue trop grande, eau qui déborde, arc effondré, maisons à sec ; la partie se finit toujours ensuite |
 | atlas | les six rangements, les points jouables, les fiches « En préparation », un fil suivi de l'Égypte à Rome |
 | musée | objets, neuf fiches complètes avec leurs sources, liens, fil du temps, partie rejouée |
-| reprise | fermer au milieu, retrouver la même manche, survivre à un stockage effacé, tout effacer après confirmation |
+| reprise | fermer au milieu, retrouver la même manche, survivre à un stockage effacé, tout effacer après confirmation ; suivre la langue du téléphone tant que le joueur n'en a pas choisi une |
 | langues | aucun mot français en anglais ni l'inverse, y compris dans ce que dessine la toile |
 | écrans | huit écrans, de 320 × 568 à 1440 × 900, debout et couché, avec encoche : rien ne sort, rien ne se couvre, aucun texte coupé, chaque geste à portée du doigt |
 | aides | la solution ne se montre pas sans être demandée après la première manche ; le bouton d'aide montre toujours un geste utile ; clavier et noms lus par VoiceOver |
 | sons, hors ligne, mise à jour, pannes, budgets | le son démarre et se coupe, le jeu tient sans réseau, propose la nouvelle version, survit à un stockage fermé, reste autour de 1 Mo |
 | singe | des centaines de gestes au hasard dans chaque expérience : rien ne casse, et la partie se finit ensuite |
 
-S'y ajoutent 32 essais de calcul (`npm test`) : un arc de pierres en coin tient et un bloc droit le fait tomber, chaque pilier mince réclame son contrefort, chaque train d'engrenages n'a qu'une bonne réponse, aucune ville ne se contente de moins de fontaines, chaque aqueduc a une pente possible, un signe garde le même son d'un nom à l'autre.
+S'y ajoutent 33 essais de calcul (`npm test`) : un arc de pierres en coin tient et un bloc droit le fait tomber, chaque pilier mince réclame son contrefort, chaque train d'engrenages n'a qu'une bonne réponse, aucune ville ne se contente de moins de fontaines, chaque aqueduc a une pente possible, un signe garde le même son d'un nom à l'autre.
 
 Les mêmes parties sont jouées dans Chromium et dans WebKit, le moteur de Safari. Le projet iOS est compilé, puis essayé sur un iPhone simulé. La page publiée est ouverte dans Safari, ajoutée à l'écran d'accueil et rouverte sans réseau.
 

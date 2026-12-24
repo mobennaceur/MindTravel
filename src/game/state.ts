@@ -1,5 +1,5 @@
 /* Ce que le jeu retient : les réglages et la progression. Tout reste sur l'appareil, rien n'est envoyé ailleurs. */
-import { computed, effect, signal } from '@preact/signals';
+import { computed, signal } from '@preact/signals';
 
 export type Lang = 'fr' | 'en';
 export interface Settings {
@@ -49,18 +49,22 @@ export function sane(s: unknown): Save {
     found: Array.isArray(o.found) ? o.found.filter((x) => typeof x === 'string') : [],
   };
 }
-const pickSettings = (s: Partial<Settings> | null): Settings => ({
-  lang: s?.lang === 'fr' || s?.lang === 'en' ? s.lang : DEFAULTS.lang,
-  music: typeof s?.music === 'number' ? s.music : DEFAULTS.music,
-  sfx: typeof s?.sfx === 'number' ? s.sfx : DEFAULTS.sfx,
-});
-export const settings = signal<Settings>(pickSettings(read<Partial<Settings>>(KS)));
+/** Seuls les réglages choisis par le joueur sont gardés : sans choix de sa part, le jeu suit la langue du téléphone, même si elle change. */
+export function choisis(s: unknown): Partial<Settings> {
+  const o = (s && typeof s === 'object' ? s : {}) as Partial<Settings>,
+    r: Partial<Settings> = {};
+  if (o.lang === 'fr' || o.lang === 'en') r.lang = o.lang;
+  if (typeof o.music === 'number') r.music = o.music;
+  if (typeof o.sfx === 'number') r.sfx = o.sfx;
+  return r;
+}
+let choix = choisis(read(KS));
+export const settings = signal<Settings>({ ...DEFAULTS, ...choix });
 export const set = (p: Partial<Settings>) => {
+  choix = { ...choix, ...p };
   settings.value = { ...settings.value, ...p };
+  write(KS, choix);
 };
-effect(() => {
-  write(KS, settings.value);
-});
 export const lang = computed(() => settings.value.lang);
 
 const stored = read<Save>(KEY);

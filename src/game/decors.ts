@@ -3,7 +3,7 @@ import { Scene, type G } from '../core/scene.ts';
 import { RAD, clamp, smooth } from '../core/math.ts';
 import { PAYSAGES, voile } from '../art/paysages.ts';
 import { C, ciel, degrade, etoiles, fond, grain, halo, oiseaux, rgba, texte } from '../art/peinture.ts';
-import { Mappemonde, planisphere, rondeur } from '../art/globe.ts';
+import { mappemonde, planisphere, rondeur, type Mappemonde } from '../art/globe.ts';
 import { CIVS, civ } from './contenu.ts';
 import { an, tx } from './i18n.ts';
 import { son } from '../sound/audio.ts';
@@ -108,10 +108,12 @@ export class Ouverture extends Paysage {
   protected paru = 0;
   private tient: { x: number; x0: number; y0: number; t: number; bouge: boolean } | null = null;
   private ouvre: (c: string) => unknown;
+  /** Moins d'animations demandées par l'appareil : la Terre ne bouge que sous le doigt. */
+  private calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
   constructor(ouvre: (c: string) => unknown) {
     super();
     this.ouvre = ouvre;
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) this.lon = CENTRE;
+    if (this.calme) this.lon = CENTRE;
   }
   ici() {
     return 'grece';
@@ -127,7 +129,7 @@ export class Ouverture extends Paysage {
     return { r, x: w / 2, y: h * 0.335 + r };
   }
   protected sphere() {
-    return new Mappemonde(VUE, clamp(Math.round(this.disque().r * 1.6), 360, 560));
+    return mappemonde(VUE, clamp(Math.round(this.disque().r * 0.16) * 10, 360, 560));
   }
   protected lumiere(id: string) {
     const c = civ(id),
@@ -191,7 +193,7 @@ export class Ouverture extends Paysage {
       return;
     }
     // revenir vers les mondes ouverts, puis respirer à peine
-    const but = CENTRE + 4 * Math.sin(this.t * 0.24);
+    const but = CENTRE + (this.calme ? 0 : 4 * Math.sin(this.t * 0.24));
     this.lon += (((((but - this.lon) % 360) + 540) % 360) - 180) * (1 - Math.exp(-1.15 * dt));
   }
   draw(g: G) {

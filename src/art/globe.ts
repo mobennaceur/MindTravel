@@ -89,7 +89,7 @@ export class Mappemonde {
   private col: Int32Array;
   private vues: { c: HTMLCanvasElement; i: number; n: number }[] = [];
   private n = 0;
-  constructor(lat = 0, taille = 420) {
+  constructor(lat: number, taille: number) {
     planisphere();
     const s = (this.s = Math.sin(lat * RAD)),
       c = (this.c = Math.cos(lat * RAD)),
@@ -161,32 +161,42 @@ export class Mappemonde {
     return p;
   }
   private echelle = 0;
+  private avant = 0;
   private tirage: { c: HTMLCanvasElement; e: number; r: number; lon: number } | null = null;
-  /** Le globe centré en (0, 0), la longitude donnée au milieu. Tant qu'il bouge de moins d'un point de l'écran, le même tirage resert. */
+  /** Le globe centré en (0, 0), la longitude donnée au milieu.
+      Projeter les côtes coûte cher : on garde un tirage, décalé tant que la Terre glisse à peine, agrandi pendant un zoom,
+      et refait deux fois moins fin quand elle tourne vite. */
   dessine(g: G, r: number, lon: number) {
     const m = g.getTransform(),
-      e = Math.hypot(m.a, m.b),
-      stable = Math.abs(e - this.echelle) < 1e-6;
+      borne = 1200 / r, // 2 400 points de côté au plus
+      e = Math.min(Math.hypot(m.a, m.b), borne),
+      fixe = !this.echelle || Math.abs(e - this.echelle) < 1e-6,
+      vite = !!this.echelle && Math.abs(lon - this.avant) * RAD * r * e > 5;
     this.echelle = e;
-    // le cadre change à chaque image : autant peindre directement
-    if (!stable) return this.peint(g, r, lon);
+    this.avant = lon;
     let t = this.tirage;
-    if (!t || t.e !== e || t.r !== r || Math.abs(t.lon - lon) * RAD * r * e > 0.8) {
+    if (!t || t.r !== r || Math.abs(lon - t.lon) * RAD * r * e > 4 || t.e < e * (vite ? 0.45 : fixe ? 0.99 : 0.75)) {
       const c = t?.c ?? document.createElement('canvas'),
-        n = Math.ceil(r * e * 2) + 2,
+        k = vite ? e * 0.5 : fixe ? e : Math.min(e * 1.6, borne),
+        n = Math.ceil(r * k * 2) + 2,
         q = c.getContext('2d')!;
       if (c.width !== n) c.width = c.height = n;
       q.setTransform(1, 0, 0, 1, 0, 0);
       q.clearRect(0, 0, n, n);
-      q.setTransform(e, 0, 0, e, n / 2, n / 2);
-      this.peint(q, r, lon);
-      this.tirage = t = { c, e, r, lon };
+      q.setTransform(k, 0, 0, k, n / 2, n / 2);
+      this.peint(q, r, lon, vite);
+      this.tirage = t = { c, e: k, r, lon };
     }
-    const d = t.c.width / e / 2;
-    g.drawImage(t.c, -d, -d, d * 2, d * 2);
+    const d = t.c.width / t.e / 2;
+    g.save();
+    g.beginPath();
+    g.arc(0, 0, r, 0, 7);
+    g.clip();
+    g.drawImage(t.c, -d - (lon - t.lon) * RAD * r * 0.9, -d, d * 2, d * 2);
+    g.restore();
   }
   /** Entre deux colonnes du planisphère, les deux vues se mêlent : la couleur glisse sans à-coup. */
-  private peint(g: G, r: number, lon: number) {
+  private peint(g: G, r: number, lon: number, vite: boolean) {
     const e = ((((lon / 360) * PL) % PL) + PL) % PL,
       i = Math.floor(e),
       f = e - i,
@@ -207,7 +217,7 @@ export class Mappemonde {
     g.save();
     g.clip(p, 'evenodd');
     g.drawImage(this.vue(i), -r, -r, r * 2, r * 2);
-    if (f > 0.02) {
+    if (f > 0.02 && !vite) {
       g.globalAlpha *= f;
       g.drawImage(this.vue((i + 1) % PL), -r, -r, r * 2, r * 2);
     }
@@ -240,11 +250,16 @@ export function rondeur(g: G, r: number) {
   g.arc(0, 0, r + 0.6, 0, 7);
   g.fill();
 }
-const faits = new Map<number, Mappemonde>();
+const faits = new Map<string, Mappemonde>();
+/** Le globe déjà préparé pour cette latitude et cette finesse, ou un nouveau. */
+export function mappemonde(lat = 0, taille = 420) {
+  const k = `${lat}|${taille}`;
+  let m = faits.get(k);
+  if (!m) faits.set(k, (m = new Mappemonde(lat, taille)));
+  return m;
+}
 /** Un globe immobile, vu d'une latitude et d'une longitude données, nord en haut. */
 export function globe(g: G, r: number, lat: number, lon: number) {
-  let m = faits.get(lat);
-  if (!m) faits.set(lat, (m = new Mappemonde(lat)));
-  m.dessine(g, r, lon);
+  mappemonde(lat).dessine(g, r, lon);
   rondeur(g, r);
 }
