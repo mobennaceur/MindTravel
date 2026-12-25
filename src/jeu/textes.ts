@@ -14,8 +14,8 @@ const M = {
     'True: the coin fountain, the doors opened by the altar fire, the mechanical owl and birds. Heron of Alexandria describes them in his Pneumatica, probably in the first century.',
   ],
   vrai2: [
-    'Inventé : sa disparition, ce coffre, ses verrous et son cadran.',
-    'Invented: his disappearance, this chest, its bolts and its dial.',
+    'Inventé : sa disparition, et ce coffre avec ses verrous, ses roues, son miroir et son cadran.',
+    'Invented: his disappearance, and this chest with its bolts, gears, mirror and dial.',
   ],
   vrai3: [
     'Bagdad, vers 850 : trois frères, les Banū Mūsā, publient le Livre des mécanismes ingénieux. Ils partent des auteurs grecs, dont Héron, et vont plus loin.',

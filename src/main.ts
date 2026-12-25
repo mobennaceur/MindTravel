@@ -147,9 +147,18 @@ async function demarre() {
     return;
   }
   attente.style.setProperty('--part', '1');
+  // pendant qu'il se prépare, la durée des images ne dit rien du dessin : la finesse ne bouge pas, huit secondes au plus
+  let prepare_ = false,
+    limite = 0;
   if (plusTard) {
     vue.scene.add(temple);
-    setTimeout(() => void prepareEnJeu(vue, temple, file).catch(() => {}), 4000);
+    setTimeout(() => {
+      prepare_ = true;
+      limite = performance.now() + 8000;
+      void prepareEnJeu(vue, temple, file)
+        .catch(() => {})
+        .then(() => (prepare_ = false));
+    }, 4000);
   }
   let tw = vue.w,
     th = vue.h;
@@ -174,7 +183,7 @@ async function demarre() {
     ui!.pres(g.vue.cadre !== g.large && g.vue.cadre.l < 3.2 && !g.doigt.bloque);
     // l'ombre se recalcule une image sur deux, moins souvent si le téléphone peine
     vue.rendu.shadowMap.needsUpdate = i++ % (vue.cadence.finesse < 0.7 ? 5 : 2) === 0;
-    vue.mesure(ms);
+    if (!(prepare_ || file.length) || t > limite) vue.mesure(ms);
     if (file.length && i % 6 === 0) file.shift()!();
     MT.dessine();
     if (voir && t - vu > 3000) {

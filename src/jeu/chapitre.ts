@@ -25,7 +25,7 @@ export const VUES = {
   porte: { c: [0, 1.32, 1.35], l: 2.5, h: 2.2, az: 0.04, el: 0.13, daz: 0.75, el1: 0.8 },
   niche: { c: [0.03, 1.2, 1.1], l: 2.05, h: 2.1, az: 0.06, el: 0.16, daz: 0.6, el1: 0.8 },
   gauche: { c: [-1.95, 0.95, 0.58], l: 3.45, h: 3.7, az: -1.4, el: 0.31, daz: 0.7, el1: 1.1 },
-  fouille: { c: [-2.3, 0.72, 0.98], l: 3.95, h: 3.6, az: -1.22, el: 0.46, daz: 0.6, el1: 1.1 },
+  fouille: { c: [-2.6, 0.6, 0.5], l: 3.8, h: 3.6, az: -1.36, el: 0.56, daz: 0.6, el1: 1.1 },
   eau: { c: [-1.5, 1.48, -0.16], l: 2.0, h: 2.0, az: -1.5, el: 0.1, daz: 0.5, el1: 0.6 },
   cote: { c: [0.42, 1.18, 0.85], l: 4.8, h: 4.2, az: 0.78, el: 0.36 },
   cadran: { c: [0, 0.72, 1.95], l: 1.62, h: 1.9, az: 0, el: 0.98, daz: 0.6, el0: 0.6, el1: 1.3 },
@@ -443,7 +443,7 @@ export function chapitre(vue: Vue, m: Matieres, passage: T.Texture[], main: HTML
       p: feuille0,
       u: V(0, 0, 1),
       v: V(-1, 0, 0),
-      bornes: [-0.62, 1.15, -0.5, 1.1],
+      bornes: [-1.5, 1.7, -1.1, 0.3],
       bouge(p) {
         const o = D.feuille,
           r = Math.hypot(p.x, p.z);
@@ -843,7 +843,7 @@ export function chapitre(vue: Vue, m: Matieres, passage: T.Texture[], main: HTML
         F.piece.position.copy(F.rebord);
         F.piece.rotation.set(0, 0, 0);
         pieceEn = 'rebord';
-        feuille.met(-0.5, 0.95);
+        feuille.met(1.2, -0.12);
         C.retourne(1);
       },
       async joue() {
@@ -852,14 +852,14 @@ export function chapitre(vue: Vue, m: Matieres, passage: T.Texture[], main: HTML
         F.fuite = 0.16;
         vue.va(VUES.fouille, 0.9);
         // la pièce est sous le croquis : la chouette gratte la feuille
-        const cachette = V(-2.78, 0.035, 2.02);
+        const cachette = V(-3.92, 0.035, 0.62);
         F.piece.visible = true;
         F.piece.position.copy(F.g.worldToLocal(cachette.clone()));
         F.piece.rotation.set(-PI / 2, 0, 0.4);
         pieceEn = 'cachee';
         actives(feuille);
         H.vise = cachette;
-        void vole(V(-2.1, 0.02, 2.45), -1.75, 0.5).then(async () => {
+        void vole(V(-3.5, 0.02, -0.62), -0.33, 0.5).then(async () => {
           if (ou() === 'cachee') await H.picore(flux, 3);
         });
         const trouve = flux.every(() => {
@@ -877,7 +877,7 @@ export function chapitre(vue: Vue, m: Matieres, passage: T.Texture[], main: HTML
           geste: () =>
             piece.actif
               ? { p: [F.monde(F.piece.position), F.monde(V(0.5, 1.5, 1)), F.monde(F.fente)], d: 1.1 }
-              : { p: [feuille.centre(), feuille.centre().add(V(-0.88, 0, -0.52))], d: 0.7 },
+              : { p: [feuille.centre(), feuille.centre().add(V(0.12, 0, 1.15))], d: 0.7 },
         });
         trouve();
         feuille.actif = false;

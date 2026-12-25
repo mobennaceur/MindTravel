@@ -36,7 +36,7 @@ Chaque étape de `src/jeu/chapitre.ts` a trois choses : un nom, `joue()` qui la 
 
 ## Les pièces
 
-`src/moteur/doigt.ts` : `Glissiere` (verrou, cordon), `Rotor` (manivelle, bague, crochet), `Appui` (plateau), `Objet` (pièce, roue, flamme, chaîne). Chacune a un volume de prise invisible, plus large que son dessin. Des volumes pleins empêchent de toucher une pièce à travers la machine.
+`src/moteur/doigt.ts` : `Glissiere` (verrou, cordon), `Rotor` (manivelle, bague, crochet, robinet), `Visee` (miroir, feuille : ce qui suit le doigt dans deux directions), `Appui` (plateau), `Objet` (pièce, roue, flamme, chaîne). Chacune a un volume de prise invisible, plus large que son dessin. Des volumes pleins empêchent de toucher une pièce à travers la machine.
 
 ## Ajouter un chapitre
 

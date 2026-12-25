@@ -340,7 +340,7 @@ final class Install: XCTestCase {
         shot(etape)
         continue
       }
-      if c.p.isEmpty || !(c.pres || (etape == "cadran" && gestes == 0)) { rest(0.5); continue }
+      if c.p.isEmpty || !c.pres { rest(0.5); continue }
       doigt(safari, c)
       gestes += 1
       rest(0.5)

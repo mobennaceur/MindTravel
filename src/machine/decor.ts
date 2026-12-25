@@ -212,8 +212,8 @@ export function decor(m: Matieres) {
     );
   fm.castShadow = fm.receiveShadow = true;
   feuille.add(fm, prise(new T.BoxGeometry(1.42, 0.2, 1.02), 0, 0.06, 0));
-  feuille.position.set(-2.95, 0, 2.2);
-  feuille.rotation.y = -Math.PI / 2 + 0.22; // on le lit depuis le côté gauche
+  feuille.position.set(-4.02, 0, 0.74);
+  feuille.rotation.y = -Math.PI / 2 - 0.1; // on le lit depuis le côté gauche, sous les roues
   g.add(feuille);
   // rouleaux, bol, roues, calame : ce qu'il a laissé
   for (const [x, z, a, l] of [
