@@ -1,7 +1,7 @@
 """Joue le vrai jeu, au doigt, de bout en bout.
 Usage : python3 test/e2e/parcours.py [nom…]   MT_BROWSER=chromium|webkit, MT_OUT=dossier des photos"""
 
-import json, math, os, random, sys, time, traceback
+import json, math, os, random, shutil, sys, tempfile, time, traceback
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import joueur, kit
@@ -405,6 +405,42 @@ def horsligne(b, url):
     assert n > 5
     c.close()
     return 'relancé sans réseau, ancienne version effacée'
+
+
+@essai
+def nouvelle(b, url):
+    """Une version de plus arrive pendant la partie : un bouton la propose, et quitter le jeu un instant suffit à l'installer."""
+    dossier = tempfile.mkdtemp()
+    for tour, par in enumerate(('bouton', 'absence')):
+        d = os.path.join(dossier, par)
+        shutil.copytree(kit.DIST, d)
+        s = kit.serve(d)
+        c = b.new_context(viewport={'width': 393, 'height': 852}, locale='fr-FR')
+        p = c.new_page()
+        p.goto('http://127.0.0.1:%d/' % s.server_address[1])
+        attends(p, 'globalThis.MT && MT.jeu')
+        attends(p, '!!navigator.serviceWorker.controller')
+        for f, a, z in (('sw.js', 'mind-travel-', 'mind-travel-9.'), ('index.html', '<head>', '<head><meta name="tour" content="neuf">')):
+            t = open(os.path.join(d, f)).read()
+            assert a in t
+            open(os.path.join(d, f), 'w').write(t.replace(a, z, 1))
+        p.evaluate('() => navigator.serviceWorker.getRegistration().then((r) => r.update()).then(() => 1)')
+        attends(p, "!!document.getElementById('neuve')")
+        assert not p.evaluate("!!document.querySelector('meta[name=tour]')"), 'la partie est coupée'
+        if par == 'bouton':
+            p.locator('#neuve button').click()
+        else:
+            cache = """(oui) => { Object.defineProperty(document, 'hidden', { value: oui, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); }"""
+            p.evaluate(cache, True)
+            time.sleep(2)
+            assert not p.evaluate("!!document.querySelector('meta[name=tour]')"), 'la page se recharge sans être vue'
+            p.evaluate(cache, False)
+        attends(p, "!!document.querySelector('meta[name=tour]') && globalThis.MT && MT.jeu")
+        c.close()
+        s.shutdown()
+        s.server_close()
+    shutil.rmtree(dossier)
+    return 'au bouton, puis en quittant le jeu un instant'
 
 
 def main():
