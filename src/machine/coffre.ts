@@ -478,7 +478,7 @@ export function coffre(m: Matieres) {
   const pignon = new T.Mesh(metal(engrenage(0.2, 16, 0.07, 0.4, 4)), m.bronze);
   pignon.position.z = -0.075;
   axeVolant.add(pignon);
-  volant.add(prise(new T.CylinderGeometry(0.4, 0.4, 0.3, 20).rotateX(PI / 2), 0, 0, 0.04)); // sans couvrir la roue du dessous
+  volant.add(prise(new T.CylinderGeometry(0.34, 0.34, 0.16, 20).rotateX(PI / 2), 0, 0, 0.04)); // sa taille dessinée : la roue du dessous doit pouvoir se reprendre
   g.add(axeVolant);
   // sous la manivelle, deux axes nus : il manque deux roues entre le pignon du haut et celui du bas
   const train = new T.Group();
