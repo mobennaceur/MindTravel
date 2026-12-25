@@ -66,11 +66,13 @@ Un navigateur ferme la 3D d'une page qui occupe trop longtemps la puce graphique
 
 ## Nouvelle version
 
-Le programme hors ligne (`src/pwa/sw.js`) garde les fichiers et prépare les nouvelles versions. Trois comportements de Safari ont dicté ses règles :
+Le programme hors ligne (`src/pwa/sw.js`) garde les fichiers et prépare les nouvelles versions. Neuf façons de remplacer une page ouverte ont été comparées dans Safari, sur un iPhone simulé (iOS 26.2). Les règles viennent de là :
 
-- Il vit dans l'onglet qui l'a demandé le premier. Recharger deux onglets ensemble endort cet onglet, et l'écran reste figé sur l'ancienne page : il ne recharge donc une page que si elle est seule.
-- Une version prête mais pas encore en place est oubliée quand on ferme l'application. Elle s'installe donc dès que le joueur quitte le jeu.
-- Le navigateur garde les pages dix minutes. Les fichiers sont donc redemandés au site pour chaque version, sans passer par cette réserve.
+- Une page seule à l'écran se recharge sans difficulté : l'ancien jeu est remplacé en une à deux secondes.
+- Avec deux onglets, la page rechargée de cette façon reprend l'ancien programme, resté en mémoire. Dans ce cas, rien n'est forcé : l'ancien jeu continue, et son bouton « Mettre à jour » marche.
+- Fermer et rouvrir donne toujours la nouvelle version, à condition qu'elle soit déjà en place. Elle s'installe donc dès que le joueur quitte le jeu.
+
+GitHub Pages fait garder les fichiers dix minutes par le navigateur. Chaque version les redemande donc au site, et la page appelle son programme par une adresse qui change avec lui (`app.js?v=…`).
 
 ## Fluidité
 
