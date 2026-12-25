@@ -52,6 +52,12 @@ body {
   -webkit-touch-callout: none;
   -webkit-text-size-adjust: 100%;
 }
+/* iOS 26 ampute de la barre d'état une application installée dont la page est plus courte que l'écran (WebKit 301108) : la page est donc aussi haute que lui. */
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  html {
+    min-height: min(100lvh, calc(100% + env(safe-area-inset-top, 0px)));
+  }
+}
 #jeu {
   position: fixed;
   inset: 0;

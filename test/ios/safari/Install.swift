@@ -388,5 +388,41 @@ final class Install: XCTestCase {
     say("journal : \(journal(safari).suffix(500))")
   }
 
+  /// Une icône posée avec l'ancien jeu, comme sur le téléphone d'un joueur de la première heure : que montre-t-elle quand le nouveau est en ligne ?
+  func testIcone() throws {
+    continueAfterFailure = true
+    open("")
+    rest(40)
+    closeTip()
+    shot("ancien-safari")
+    let (add, why) = steps(en.phone, "icone")
+    guard let add else { tree(safari, "icone"); XCTFail(why); return }
+    add.tap()
+    rest(6)
+    XCTAssertTrue(openIcon(), "l'icône ne se laisse pas toucher")
+    rest(60) // l'application garde sa propre copie, à part de celle de Safari
+    shot("ancien-installe")
+    say("installé : ancien jeu \(button(web, "Begin").exists)")
+    web.terminate()
+    safari.open(URL(string: page.replacingOccurrences(of: "MindTravel/", with: "bascule"))!)
+    rest(6)
+    var venu = 0
+    for passe in 1...3 where venu == 0 {
+      guard openIcon() else { XCTFail("l'icône ne se laisse pas toucher"); return }
+      let debut = Date()
+      for k in 0..<12 {
+        rest(5)
+        let vieux = button(web, "Begin").exists, neuf = !vieux && button(web, "Settings").exists, t = Int(Date().timeIntervalSince(debut))
+        say("ouverture \(passe), \(t) s : ancien \(vieux), nouveau \(neuf), bouton de mise à jour \(button(web, "Update").exists)")
+        if k == 0 || k == 5 || k == 11 || neuf { shot("ouverture-\(passe)-\(t)s") }
+        if neuf { venu = passe; break }
+      }
+      web.terminate()
+      rest(4)
+    }
+    say("le nouveau jeu vient à l'ouverture \(venu)")
+    XCTAssertTrue(venu > 0, "l'icône ouvre toujours l'ancien jeu")
+  }
+
   func testWords() throws { open("?mots"); _ = follow(fr, "fr", "?mots") }
 }
