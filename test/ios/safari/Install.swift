@@ -353,7 +353,7 @@ final class Install: XCTestCase {
     say("chapitre joué en \(Int(Date().timeIntervalSince(debut))) s, arrivé au bout : \(arrive)")
   }
 
-  /// Un téléphone qui a l'ancien jeu : le nouveau doit le remplacer sans que personne ne vide quoi que ce soit.
+  /// L'ancien jeu ouvert dans deux onglets de Safari : il continue de vivre, et son bouton amène le nouveau.
   func testMiseAJour() throws {
     continueAfterFailure = true
     open("")
@@ -362,27 +362,15 @@ final class Install: XCTestCase {
     safari.open(URL(string: page.replacingOccurrences(of: "MindTravel/", with: "bascule"))!)
     rest(5)
     safari.open(URL(string: page + "?journal")!)
-    let debut = Date()
-    var venu = false
-    // le nouveau jeu se reconnaît à son journal, l'ancien à son bouton
-    for k in 0..<36 where !venu {
-      rest(3)
-      venu = !journal(safari).isEmpty
-      if k % 6 == 0 || venu {
-        let t = Int(Date().timeIntervalSince(debut))
-        say("\(t) s : nouveau \(venu), bouton de l'ancien \(button(safari, "Begin").exists)")
-        shot("apres-\(t)s")
-      }
-    }
+    let debut = Date(), b = button(safari, "Update")
+    XCTAssertTrue(within(120) { b.exists }, "l'ancien jeu ne propose pas le nouveau")
+    say("bouton proposé au bout de \(Int(Date().timeIntervalSince(debut))) s")
+    rest(12)
+    shot("propose")
+    say("touché : \(touch(safari, b))")
+    let venu = within(120) { !self.journal(self.safari).isEmpty }
+    say("nouveau jeu \(venu), \(Int(Date().timeIntervalSince(debut))) s")
     XCTAssertTrue(venu, "l'ancien jeu reste affiché")
-    if !venu {
-      // fermer Safari et rouvrir la page suffit-il ?
-      safari.terminate()
-      rest(3)
-      open("?journal")
-      say("après fermeture : nouveau \(within(60) { !self.journal(self.safari).isEmpty })")
-      shot("rouvert")
-    }
     rest(20)
     shot("nouvelle")
     say("journal : \(journal(safari).suffix(500))")

@@ -19,8 +19,3 @@ jobs:
       - run: pip install playwright && python3 -m playwright install --with-deps ${{ matrix.navigateur }}
       - run: python3 test/e2e/passage.py ../v3/dist/pwa dist/pwa
         env: { MT_BROWSER: '${{ matrix.navigateur }}' }
-      - name: Avec l'ancien jeu resté ouvert dans un autre onglet
-        run: |
-          cp -r dist/pwa trace && cat test/ios/safari/trace.js dist/pwa/sw.js > trace/sw.js
-          python3 test/e2e/passage.py ../v3/dist/pwa trace
-        env: { MT_BROWSER: '${{ matrix.navigateur }}', MT_ONGLETS: '1' }
