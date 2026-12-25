@@ -1,6 +1,8 @@
 /* Garde tout le jeu sur l'appareil : il s'ouvre et se joue sans connexion. La progression n'est pas ici, elle est dans le stockage du navigateur. */
 const KEY = '__KEY__',
   FILES = __FILES__,
+  // l'adresse par laquelle la page de cette version appelle son programme
+  PROGRAMME = 'app.js__V__',
   // les versions 1 à 3 étaient d'autres jeux : la leur s'efface sans rien demander
   ANCIEN = /^mind-travel-[123]\./;
 const attend = (ms) => new Promise((r) => setTimeout(r, ms)),
@@ -64,12 +66,27 @@ self.addEventListener('message', (e) => {
   pris = 'demandée';
   self.skipWaiting();
 });
+/* Une page d'avant, encore en train de s'ouvrir quand les versions s'échangent, demande son programme à celle-ci (vu sur un iPhone
+   simulé, où le jeu disait « n'a pas pu démarrer »). Le programme neuf ne va pas avec elle : elle reçoit de quoi se recharger, trois fois
+   au plus en trente secondes. */
+const RELIRE = `const k = 'mindtravel.page', t = Date.now(), a = JSON.parse(sessionStorage.getItem(k) ?? '[]').filter((x) => t - x < 30000);
+if (a.length < 3) {
+  sessionStorage.setItem(k, JSON.stringify([...a, t]));
+  location.reload();
+}`;
 self.addEventListener('fetch', (e) => {
-  const u = new URL(e.request.url);
+  const u = new URL(e.request.url),
+    garde = (quoi) => caches.match(quoi, { ignoreSearch: true });
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
   if (e.request.mode === 'navigate') {
-    e.respondWith(caches.match('./', { ignoreSearch: true }).then((h) => h || fetch(e.request)));
+    e.respondWith(garde('./').then((h) => h || fetch(e.request)));
     return;
   }
-  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then((h) => h || fetch(e.request)));
+  const programme = new URL(PROGRAMME, self.registration.scope);
+  if (u.pathname === programme.pathname && u.search !== programme.search) {
+    const relire = () => new Response(RELIRE, { headers: { 'Content-Type': 'text/javascript' } });
+    e.respondWith(garde('./').then((h) => (h ? relire() : fetch(e.request))));
+    return;
+  }
+  e.respondWith(garde(e.request).then((h) => h || fetch(e.request)));
 });

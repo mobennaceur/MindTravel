@@ -1,5 +1,6 @@
 """Un téléphone qui a l'ancien jeu : le nouveau doit prendre sa place, sans que personne ne vide quoi que ce soit.
 Seule à l'écran, l'ancienne page est remplacée d'elle-même. Ouverte dans deux onglets, elle continue de vivre et propose le nouveau jeu.
+Lente à s'ouvrir, elle ne demande son programme qu'une fois les versions échangées : elle ne doit jamais afficher de panne.
 Quittée des yeux sans avoir demandé la suite, une page d'avant se recharge au retour du joueur.
 Usage : passage.py dossier_ancien dossier_nouveau   MT_BROWSER=chromium|webkit"""
 
@@ -20,6 +21,33 @@ SAFARI = os.path.join(ICI, '..', 'ios', 'safari')
 with open(os.path.join(trace, 'sw.js'), 'w') as f:
     f.write(open(os.path.join(SAFARI, 'trace.js')).read() + open(os.path.join(nouveau, 'sw.js')).read())
 
+
+# l'ancien jeu sur un téléphone lent : la page est là, son programme n'est demandé qu'après l'échange
+lente = os.path.join(tempfile.mkdtemp(), 'pwa')
+shutil.copytree(ancien, lente)
+balise = '<script type="module" src="app.js"></script>'
+t = open(os.path.join(lente, 'index.html')).read()
+assert balise in t
+open(os.path.join(lente, 'index.html'), 'w').write(t.replace(balise, ''))
+with open(os.path.join(lente, 'secours.js'), 'a') as f:
+    f.write(
+        """;(function () {
+  var s = document.createElement('script'), sw = navigator.serviceWorker, va = function () { document.body.append(s); };
+  s.type = 'module';
+  s.src = 'app.js';
+  if (!sw.controller) return va();
+  sw.addEventListener('controllerchange', va, { once: true });
+  sw.getRegistration().then(function (r) { r.update(); });
+})();
+"""
+    )
+
+# et la demande de rechargement reste sans suite, comme sur l'iPhone simulé : la page doit s'en sortir seule
+sourde = os.path.join(tempfile.mkdtemp(), 'pwa')
+shutil.copytree(trace, sourde)
+with open(os.path.join(sourde, 'sw.js')) as f:
+    t = f.read()
+open(os.path.join(sourde, 'sw.js'), 'w').write('WindowClient.prototype.navigate = () => new Promise(() => {});\n' + t)
 
 # une version 4.0 : la même page, avec une autre copie et une marque
 recente = os.path.join(tempfile.mkdtemp(), 'pwa')
@@ -54,11 +82,16 @@ def attends(p, f, s=60):
     return False
 
 
+AVANT = {'quittée des yeux': recente, 'lente à s’ouvrir': lente}
+APRES = {'lente à s’ouvrir': sourde}
+
+
 def essaie(b, mode):
     print('=====', mode)
+    pannes = []
     journal = tempfile.NamedTemporaryFile('w+', suffix='.log', delete=False)
     serveur = subprocess.Popen(
-        [sys.executable, '-u', os.path.join(SAFARI, 'serveur.py'), str(PORT), recente if mode == 'quittée des yeux' else ancien, trace],
+        [sys.executable, '-u', os.path.join(SAFARI, 'serveur.py'), str(PORT), AVANT.get(mode, ancien), APRES.get(mode, trace)],
         stdout=journal,
         stderr=journal,
     )
@@ -71,6 +104,8 @@ def essaie(b, mode):
         urllib.request.urlopen(U + 'bascule').read()
         if mode == 'deux onglets':
             p = c.new_page()
+        p.on('console', lambda m: pannes.append(m.text) if 'MT::panne::' in m.text else None)
+        p.on('pageerror', lambda e: pannes.append(str(e)))
         p.goto(U + 'MindTravel/?journal')
         if mode == 'deux onglets':
             bouton = p.get_by_role('button', name='Mettre à jour').first
@@ -99,6 +134,7 @@ def essaie(b, mode):
         d = dit(p)
         assert d['jeu'] == 'nouveau' and p.evaluate('() => !!globalThis.MT && !!MT.jeu'), d
         assert '3.2' not in d['copies'], d
+        assert not pannes, pannes
     finally:
         c.close()
         serveur.terminate()
@@ -107,7 +143,7 @@ def essaie(b, mode):
 
 
 with sync_playwright() as pw:
-    modes = ['seule à l’écran', 'deux onglets']
+    modes = ['seule à l’écran', 'lente à s’ouvrir', 'deux onglets']
     if os.environ.get('MT_BROWSER', 'chromium') == 'chromium':
         modes.append('quittée des yeux')  # seul Chromium sait réduire sa fenêtre
     for mode in modes:

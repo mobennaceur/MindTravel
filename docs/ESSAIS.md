@@ -7,7 +7,7 @@
 | Site | mise en forme, types, 14 vérifications sans navigateur (textes, mémoire, temps, finesse selon le téléphone, formes, accord entre le code gravé et la solution), construction, publication |
 | Essais | joue le jeu dans Chromium et dans WebKit, le moteur de Safari |
 | iPhone | compile l'application, la lance sur un iPhone simulé et joue le chapitre entier |
-| Safari | sur la branche `essai`, avant de publier : ouvre le jeu dans Safari sur un iPhone simulé, y joue le chapitre avec de vrais touchers, et vérifie qu'une version 3 installée se remplace |
+| Safari | sur la branche `essai`, avant de publier : ouvre le jeu dans Safari sur un iPhone simulé, y joue le chapitre avec de vrais touchers, et vérifie qu'une version 3 installée se remplace : son icône ouvre le jeu neuf, jusqu'au bas de l'écran, puis sans réseau |
 | Installation | ouvre la page publiée dans Safari sur un iPhone simulé, l'ajoute à l'écran d'accueil, joue depuis l'icône, puis sans réseau |
 
 ## Ce que jouent les essais (`test/e2e/parcours.py`)
@@ -28,7 +28,7 @@
 | perte | la 3D retirée par le navigateur, en jeu puis au lancement : le jeu repart seul à la même étape, et le dit s'il n'y arrive pas |
 | horsligne | relance sans réseau ; une version 3 installée est remplacée d'elle-même |
 | nouvelle | une version de plus arrive pendant la partie : elle ne coupe rien, un bouton la propose, et quitter le jeu un instant suffit à l'installer |
-| passage (`test/e2e/passage.py`) | l'ancien jeu est ouvert quand le nouveau arrive. Seul à l'écran, il est remplacé en quelques secondes ; dans deux onglets, il continue de vivre et son bouton amène le nouveau. Une page que le joueur quitte sans rien demander est à jour quand il y revient |
+| passage (`test/e2e/passage.py`) | l'ancien jeu est ouvert quand le nouveau arrive. Seul à l'écran, il est remplacé en quelques secondes ; lent à s'ouvrir, il l'est aussi, sans jamais afficher de panne ; dans deux onglets, il continue de vivre et son bouton amène le nouveau. Une page que le joueur quitte sans rien demander est à jour quand il y revient |
 
 Le joueur automatique recopie les gestes que montre l'aide : si l'aide se trompe, l'essai échoue.
 
