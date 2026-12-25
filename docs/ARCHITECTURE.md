@@ -71,6 +71,7 @@ Le programme hors ligne (`src/pwa/sw.js`) garde les fichiers et prépare les nou
 - Une page seule à l'écran se recharge sans difficulté : l'ancien jeu est remplacé en une à deux secondes.
 - Avec deux onglets, la page rechargée de cette façon reprend l'ancien programme, resté en mémoire. Dans ce cas, rien n'est forcé : l'ancien jeu continue, et son bouton « Mettre à jour » marche.
 - Fermer et rouvrir donne toujours la nouvelle version, à condition qu'elle soit déjà en place. Elle s'installe donc dès que le joueur quitte le jeu.
+- Sur un téléphone lent, l'échange peut tomber entre l'ouverture de l'ancienne page et la demande de son programme. Le programme neuf ne va pas avec elle et le jeu disait « n'a pas pu démarrer ». Depuis la 4.1.3, toute page qui demande un programme d'une autre version reçoit de quoi se recharger, trois fois au plus en trente secondes.
 
 GitHub Pages fait garder les fichiers dix minutes par le navigateur. Chaque version les redemande donc au site, et la page appelle son programme par une adresse qui change avec lui (`app.js?v=…`).
 

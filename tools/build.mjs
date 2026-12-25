@@ -105,7 +105,8 @@ for (const kind of ['pwa', 'ios']) {
   cpSync('src/pwa/secours.js', `${out}/secours.js`);
   const code = createHash('sha256');
   for (const f of ['app.js', 'app.css', 'secours.js']) code.update(readFileSync(`${out}/${f}`));
-  writeFileSync(`${out}/index.html`, html(kind, kind === 'pwa' ? '?v=' + code.digest('hex').slice(0, 8) : ''));
+  const v = kind === 'pwa' ? '?v=' + code.digest('hex').slice(0, 8) : '';
+  writeFileSync(`${out}/index.html`, html(kind, v));
   if (kind !== 'pwa') continue;
   writeFileSync(
     `${out}/manifest.webmanifest`,
@@ -142,6 +143,7 @@ for (const kind of ['pwa', 'ios']) {
     `${out}/sw.js`,
     readFileSync('src/pwa/sw.js', 'utf8')
       .replace('__KEY__', `mind-travel-${V}-${h.digest('hex').slice(0, 10)}`)
+      .replace('__V__', v)
       .replace('__FILES__', JSON.stringify(['./', ...files.filter((f) => f !== 'index.html')])),
   );
 }

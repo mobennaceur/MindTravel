@@ -1,4 +1,5 @@
-"""Sert le jeu comme le fait GitHub Pages (dix minutes de cache). Une visite de /bascule remplace la première version par la seconde.
+"""Sert le jeu comme le fait GitHub Pages (dix minutes de cache). Une visite de /bascule remplace la première version par la seconde,
+une visite de /coupe rend le jeu injoignable.
 Usage : serveur.py port dossier [dossier suivant]"""
 
 import http.server, os, sys, urllib.parse
@@ -9,7 +10,7 @@ TYPES = {'.webmanifest': 'application/manifest+json', '.js': 'text/javascript', 
 
 class Page(http.server.SimpleHTTPRequestHandler):
     extensions_map = {**http.server.SimpleHTTPRequestHandler.extensions_map, **TYPES}
-    rang = 0
+    rang, coupe = 0, False
 
     def translate_path(self, path):
         p = path.split('?')[0].split('#')[0]
@@ -21,7 +22,12 @@ class Page(http.server.SimpleHTTPRequestHandler):
             self.log_message('version %d', Page.rang + 1)
         elif self.path.startswith('/trace'):
             self.log_message('TRACE %s', urllib.parse.unquote(self.path.split('?', 1)[-1]))
+        elif self.path.startswith('/coupe'):
+            Page.coupe = True
         elif self.path.startswith('/MindTravel/'):
+            if Page.coupe:
+                self.send_error(503)
+                return None
             del self.headers['If-Modified-Since']
             return super().send_head()
         self.send_response(200)

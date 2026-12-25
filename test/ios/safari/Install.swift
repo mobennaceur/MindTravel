@@ -44,8 +44,9 @@ final class Install: XCTestCase {
       if let r = place(e), all.contains(CGPoint(x: r.midX, y: r.midY)) { f = r; return true }
       return false
     }
+    // par sa place : demander à iOS si l'élément se laisse toucher fait échouer l'essai quand la page se redessine à cet instant
     guard let r = f else { return false }
-    if e.exists && e.isHittable { e.tap() } else { app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: r.midX, dy: r.midY)).tap() }
+    app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: r.midX, dy: r.midY)).tap()
     return true
   }
   func straight(_ s: String) -> String { s.replacingOccurrences(of: "’", with: "'") }
@@ -122,7 +123,10 @@ final class Install: XCTestCase {
       return !got.isEmpty
     }
     got.sort { $0.minX < $1.minX }
-    guard let f = got.last else { return nil }
+    guard let f = got.last else {
+      say("trois points cherchés à leur place habituelle")
+      return safari.coordinate(withNormalizedOffset: CGVector(dx: 0.854, dy: 0.933))
+    }
     return safari.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: f.midX, dy: f.midY))
   }
   func steps(_ w: [String], _ tag: String) -> (XCUIElement?, String) {
@@ -195,10 +199,10 @@ final class Install: XCTestCase {
 
   /// Touche la flamme de la lampe, dans la nuit, jusqu'à ce que l'atelier s'éclaire et que l'histoire commence.
   func play() -> Bool {
-    for _ in 0..<4 {
+    for k in 0..<12 { // tant que le jeu se prépare, le doigt n'a pas d'effet
       web.coordinate(withNormalizedOffset: CGVector(dx: 0.868, dy: 0.597)).tap()
-      if text(web, "machine est restée").waitForExistence(timeout: 240) { return true }
-      shot("lampe-sans-reponse")
+      if within(60, { text(web, "machine est restée").exists || text(web, "machine is still here").exists }) { return true }
+      if k == 3 { shot("lampe-sans-reponse") }
     }
     return false
   }
@@ -394,22 +398,40 @@ final class Install: XCTestCase {
     web.terminate()
     safari.open(URL(string: page.replacingOccurrences(of: "MindTravel/", with: "bascule"))!)
     rest(6)
-    var venu = 0
+    var venu = 0, pannes = 0
     for passe in 1...3 where venu == 0 {
       guard openIcon() else { XCTFail("l'icône ne se laisse pas toucher"); return }
       let debut = Date()
       for k in 0..<12 {
         rest(5)
-        let vieux = button(web, "Begin").exists, neuf = !vieux && button(web, "Settings").exists, t = Int(Date().timeIntervalSince(debut))
-        say("ouverture \(passe), \(t) s : ancien \(vieux), nouveau \(neuf), bouton de mise à jour \(button(web, "Update").exists)")
-        if k == 0 || k == 5 || k == 11 || neuf { shot("ouverture-\(passe)-\(t)s") }
+        let panne = text(web, "could not start").exists, vieux = button(web, "Begin").exists
+        let neuf = !panne && !vieux && button(web, "Settings").exists, t = Int(Date().timeIntervalSince(debut))
+        say("ouverture \(passe), \(t) s : ancien \(vieux), nouveau \(neuf), panne \(panne), bouton de mise à jour \(button(web, "Update").exists)")
+        if panne { pannes += 1 }
+        if k == 0 || k == 5 || k == 11 || neuf || panne { shot("ouverture-\(passe)-\(t)s") }
         if neuf { venu = passe; break }
       }
-      web.terminate()
-      rest(4)
+      if venu == 0 { web.terminate(); rest(4) }
     }
     say("le nouveau jeu vient à l'ouverture \(venu)")
     XCTAssertTrue(venu > 0, "l'icône ouvre toujours l'ancien jeu")
+    XCTAssertEqual(pannes, 0, "l'échange des versions affiche une panne")
+    guard venu > 0 else { return }
+
+    XCTAssertTrue(play(), "toucher la flamme n'allume pas la lampe")
+    rest(40)
+    shot("jeu")
+    XCTAssertTrue(fillsScreen(), "le jeu s'arrête avant le bas de l'écran")
+    rest(20) // le temps que la copie hors ligne soit complète
+    web.terminate()
+    safari.open(URL(string: page.replacingOccurrences(of: "MindTravel/", with: "coupe"))!)
+    rest(5)
+    XCTAssertTrue(openIcon(), "l'icône ne se laisse pas toucher")
+    // l'écran d'attente a la couleur nue de la page ; la table n'est là que si la partie a repris
+    XCTAssertTrue(within(240) { self.fillsScreen() }, "sans réseau, la partie ne reprend pas")
+    rest(5)
+    shot("sans-reseau")
+    say("sans réseau, l'icône ouvre le jeu où on l'a laissé")
   }
 
   func testWords() throws { open("?mots"); _ = follow(fr, "fr", "?mots") }

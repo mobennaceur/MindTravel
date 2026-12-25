@@ -11,8 +11,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mac: [macos-15-intel, macos-26]
-        essai: [testChapitre, testDemarrage, testMiseAJour, testIcone]
+        # « [icone] » dans le message : seulement l'icône posée avec l'ancien jeu, sur trois sortes de machines
+        mac: ${{ fromJSON(contains(github.event.head_commit.message, '[icone]') && '["macos-15-intel","macos-15","macos-26"]' || '["macos-15-intel","macos-26"]') }}
+        essai: ${{ fromJSON(contains(github.event.head_commit.message, '[icone]') && '["testIcone"]' || '["testChapitre","testDemarrage","testMiseAJour","testIcone"]') }}
         exclude: [{ mac: macos-15-intel, essai: testChapitre }] # trop lent sans carte graphique
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 70
