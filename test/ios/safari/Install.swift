@@ -90,7 +90,8 @@ final class Install: XCTestCase {
     return false
   }
 
-  /// Le jeu va-t-il jusqu'au bas de l'écran ? Une bande de la couleur de la page, à cet endroit, montre une page trop courte.
+  /// Le jeu va-t-il jusqu'au bas de l'écran ? À cette étape il y a là le bois de la table, bien plus rouge que bleu. Une bande de la
+  /// couleur de la page, ou l'écran blanc ou gris d'une application qui s'ouvre, n'en est pas.
   func fillsScreen() -> Bool {
     guard let img = XCUIScreen.main.screenshot().image.cgImage else { return false }
     let w = 60, h = 400, y = h - 14
@@ -101,9 +102,9 @@ final class Install: XCTestCase {
       c.draw(img, in: CGRect(x: 0, y: 0, width: w, height: h))
       return true
     }
-    let bare = (0..<w).filter { x in zip([11, 7, 6], 0..<3).allSatisfy { abs(Int(px[(y * w + x) * 4 + $1]) - $0) < 7 } }.count
-    say("bas de l'écran : \(bare) points sur \(w) sans décor")
-    return drawn && bare < w / 2
+    let bois = (0..<w).filter { x in Int(px[(y * w + x) * 4]) > Int(px[(y * w + x) * 4 + 2]) + 14 }.count
+    say("bas de l'écran : \(bois) points de bois sur \(w)")
+    return drawn && bois > w / 2
   }
 
   // MARK: de Safari à l'écran d'accueil
@@ -232,7 +233,6 @@ final class Install: XCTestCase {
     XCTAssertTrue(play(), "toucher la flamme n'allume pas la lampe")
     rest(45) // sans carte graphique, la caméra met du temps à s'approcher
     shot("jeu")
-    // ici le bas de l'écran est de bois : la couleur nue de la page y trahirait une bande vide
     XCTAssertTrue(fillsScreen(), "le jeu s'arrête avant le bas de l'écran")
     say("un doigt sur la flamme, et la machine est là")
     rest(25) // le temps que la copie hors ligne soit complète
@@ -254,7 +254,8 @@ final class Install: XCTestCase {
     rest(2)
     shot("sans-reseau")
     // la partie reprend où elle en était : devant les verrous
-    rest(20)
+    XCTAssertTrue(within(240) { self.fillsScreen() }, "sans réseau, la partie ne reprend pas")
+    rest(5)
     shot("sans-reseau-partie")
     say("sans réseau, le jeu s'ouvre et se joue")
   }
@@ -427,7 +428,6 @@ final class Install: XCTestCase {
     safari.open(URL(string: page.replacingOccurrences(of: "MindTravel/", with: "coupe"))!)
     rest(5)
     XCTAssertTrue(openIcon(), "l'icône ne se laisse pas toucher")
-    // l'écran d'attente a la couleur nue de la page ; la table n'est là que si la partie a repris
     XCTAssertTrue(within(240) { self.fillsScreen() }, "sans réseau, la partie ne reprend pas")
     rest(5)
     shot("sans-reseau")
