@@ -4,7 +4,7 @@ on:
   push: { branches: [essai] }
 permissions: { contents: write } # seulement pour les branches des images
 defaults: { run: { shell: bash } }
-concurrency: { group: safari-essai, cancel-in-progress: true }
+concurrency: { group: 'safari-${{ github.sha }}' }
 jobs:
   demarrage:
     if: ${{ !contains(github.event.head_commit.message, '[sans mac]') }}
@@ -12,7 +12,7 @@ jobs:
       fail-fast: false
       matrix:
         mac: [macos-15-intel, macos-26]
-        essai: [testDemarrage, testMiseAJour, testChapitre]
+        essai: [testChapitre, testDemarrage, testMiseAJour]
         exclude: [{ mac: macos-15-intel, essai: testChapitre }] # trop lent sans carte graphique
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 70
