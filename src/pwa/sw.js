@@ -26,8 +26,8 @@ self.addEventListener('install', (e) =>
       .open(KEY)
       .then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' }))))
       .then(async () => {
-        // plusieurs onglets : Safari peut endormir celui qui héberge ce programme quand on en recharge un, et l'écran reste figé.
-        // L'ancien jeu garde alors la main, avec son bouton « Mettre à jour ».
+        // Plusieurs onglets : Safari relance la page demandée avec l'ancien programme, resté en mémoire (vu sur iOS 26.2).
+        // L'ancien jeu garde alors la main, et son bouton « Mettre à jour » fait le travail.
         if ((await anciens()) && (await pages()).length === 1) {
           pris = 'seule';
           await self.skipWaiting();
