@@ -1,0 +1,1050 @@
+   77.2 a ==== début
+   96.8 a RESEAU sert la page ancien ?1
+   97.7 a page ancien nuay?1 commence, gardien aucun
+   99.4 a page ancien nuay?1 fichiers lus 12 1
+   99.4 a page ancien nuay?1 nouveau gardien installing, en attente false
+   99.4 a page ancien nuay?1 nouveau gardien installing, en attente false
+   99.5 a RESEAU sert la page ancien ?
+   99.9 a page ancien nuay?1 nouveau gardien installed, en attente true
+   99.9 a page ancien nuay?1 nouveau gardien activated, en attente false
+   99.9 a page ancien nuay?1 nouveau gardien installed, en attente true
+  100.0 a page ancien nuay?1 nouveau gardien activating, en attente false
+  100.0 a page ancien nuay?1 nouveau gardien activating, en attente false
+  100.0 a page ancien nuay?1 change de gardien, recharge false  100.2 a page ancien nuay?1 nouveau gardien activated, en attente false
+
+  102.5 a SITE nouvelle version en ligne
+  103.0 a page ancien lsax?2 commence, gardien activated
+  103.2 a page ancien lsax?2 fichiers lus 12 1
+  103.9 a page ancien lsax?2 nouveau gardien installing, en attente false
+  103.9 a RESEAU sert la page nouveau ?
+  104.1 a gardien nouveau copie faite
+  104.3 a gardien nouveau prend le relais
+  104.5 a gardien nouveau renvoie 8a98 visible
+  104.9 a page ancien lsax?2 nouveau gardien installed, en attente true
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 51514)
+  104.9 a page ancien lsax?2 nouveau gardien activating, en attente false
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 51537)
+  105.0 a page ancien lsax?2 change de gardien, recharge false
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 51534)
+  105.0 a page ancien lsax?2 nouveau gardien activated, en attente false
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 51536)
+  105.0 a page nouveau bcti?2 commence, gardien activated
+  105.0 a page nouveau bcti?2 fichiers lus 12 2
+  105.1 a gardien nouveau renvoyée fccf
+Traceback (most recent call last):
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/server.py", line 502, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/server.py", line 468, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socket.py", line 729, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+Traceback (most recent call last):
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/server.py", line 502, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/server.py", line 468, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socket.py", line 729, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+ConnectionResetError: [Errno 54] Connection reset by peer
+----------------------------------------
+Traceback (most recent call last):
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/server.py", line 502, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/server.py", line 468, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socket.py", line 729, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+ConnectionResetError: [Errno 54] Connection reset by peer
+----------------------------------------
+ConnectionResetError: [Errno 54] Connection reset by peer
+----------------------------------------
+Traceback (most recent call last):
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/server.py", line 502, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/server.py", line 468, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socket.py", line 729, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+ConnectionResetError: [Errno 54] Connection reset by peer
+----------------------------------------
+  107.8 a gardien nouveau vit
+  109.6 a page nouveau bcti?2 vit 5 visible
+  111.8 a gardien nouveau vit
+  114.6 a page nouveau bcti?2 vit 10 visible
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 51151)
+Traceback (most recent call last):
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/server.py", line 502, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/server.py", line 468, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socket.py", line 729, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+ConnectionResetError: [Errno 54] Connection reset by peer
+----------------------------------------
+  115.8 a gardien nouveau vit
+  119.6 a page nouveau bcti?2 vit 15 visible
+  119.8 a gardien nouveau vit
+  123.8 a gardien nouveau vit
+  124.6 a page nouveau bcti?2 vit 20 visible
+  127.9 a gardien nouveau vit
+  129.7 a page nouveau bcti?2 vit 25 visible
+  131.8 a gardien nouveau vit
+  134.7 a page nouveau bcti?2 vit 30 visible
+  135.8 a gardien nouveau vit
+  139.7 a page nouveau bcti?2 vit 35 visible
+  139.8 a gardien nouveau vit
+  143.8 a gardien nouveau vit
+  144.7 a page nouveau bcti?2 vit 40 visible
+  147.8 a gardien nouveau vit
+  149.7 a page nouveau bcti?2 vit 45 visible
+  151.9 a gardien nouveau vit
+  154.2 a ==== Safari fermé, puis rouvert
+  154.7 a page nouveau bcti?2 vit 50 visible
+  220.8 a RESEAU sert la page nouveau ?3  221.3 a gardien nouveau sert la page ?3
+
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 52119)
+Traceback (most recent call last):
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/server.py", line 502, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/server.py", line 468, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socket.py", line 729, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+ConnectionResetError: [Errno 54] Connection reset by peer
+----------------------------------------
+  221.6 a page nouveau lo66?3 commence, gardien activated
+  221.6 a page nouveau lo66?3 fichiers lus 12 2
+  223.8 a gardien nouveau vit
+  224.3 f ==== début
+  225.0 a page nouveau lo66?3 vit 5 visible
+  227.1 f RESEAU sert la page ancien ?0
+  227.9 f page ancien rk7j?0 commence, gardien aucun
+  228.5 a gardien nouveau vit
+  230.5 f page ancien rk7j?0 nouveau gardien installing, en attente false
+  230.6 f RESEAU sert la page ancien ?
+  231.7 f page ancien rk7j?0 fichiers lus 12 1
+  231.8 f page ancien rk7j?0 nouveau gardien installing, en attente false
+  232.1 f page ancien rk7j?0 nouveau gardien installed, en attente true
+  232.2 f page ancien rk7j?0 nouveau gardien installed, en attente true
+  232.2 f page ancien rk7j?0 nouveau gardien activating, en attente false
+  232.2 f page ancien rk7j?0 nouveau gardien activating, en attente false
+  232.4 f page ancien rk7j?0 change de gardien, recharge false
+  232.4 f page ancien rk7j?0 nouveau gardien activated, en attente false
+  232.4 f page ancien rk7j?0 nouveau gardien activated, en attente false
+  232.9 f page ancien rk7j?0 vit 5 visible
+  238.1 f page ancien rk7j?0 vit 10 visible
+  242.9 f page ancien rk7j?0 vit 15 visible
+  247.9 f page ancien rk7j?0 vit 20 visible
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 52132)
+Traceback (most recent call last):
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/server.py", line 502, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/server.py", line 468, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socket.py", line 729, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+ConnectionResetError: [Errno 54] Connection reset by peer
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 52127)
+Traceback (most recent call last):
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/server.py", line 502, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/server.py", line 468, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socket.py", line 729, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+ConnectionResetError: [Errno 54] Connection reset by peer
+----------------------------------------
+  252.9 f page ancien rk7j?0 vit 25 visible
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 52128)
+Traceback (most recent call last):
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/server.py", line 502, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/server.py", line 468, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socket.py", line 729, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+ConnectionResetError: [Errno 54] Connection reset by peer
+----------------------------------------
+  257.8 f page ancien gx9a?1 commence, gardien activated
+----------------------------------------  258.2 f page ancien gx9a?1 fichiers lus 12 1
+
+Exception occurred during processing of request from ('127.0.0.1', 52130)
+Traceback (most recent call last):
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/server.py", line 502, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/server.py", line 468, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socket.py", line 729, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+ConnectionResetError: [Errno 54] Connection reset by peer
+----------------------------------------
+  259.5 f page ancien rk7j?0 vit 30 hidden
+  260.4 f SITE nouvelle version en ligne
+  261.3 f page ancien aad1?2 commence, gardien activated
+  261.3 f page ancien aad1?2 fichiers lus 12 1
+  261.5 f page ancien rk7j?0 nouveau gardien installing, en attente false
+  261.5 f RESEAU sert la page nouveau ?
+  261.7 f page ancien aad1?2 nouveau gardien installing, en attente false
+  262.0 f gardien nouveau copie faite
+  262.1 f gardien nouveau prend le relais
+  262.1 f gardien nouveau renvoie 9a92 visible
+  262.2 f gardien nouveau renvoie 7e9d hidden
+  262.4 f page ancien aad1?2 nouveau gardien installed, en attente true
+  262.4 f page ancien rk7j?0 nouveau gardien installed, en attente true
+  262.5 f page ancien aad1?2 nouveau gardien activating, en attente false
+  263.3 f gardien nouveau sert la page ?0  263.3 f page ancien bg49?2 commence, gardien activated
+  263.5 f page ancien bg49?2 fichiers lus 12 2
+
+  263.6 f gardien nouveau renvoyée 4038
+  263.6 f page nouveau a7wn?0 fichiers lus 12 2
+  263.6 f page nouveau a7wn?0 commence, gardien activated
+  263.6 f gardien nouveau renvoyée d2a1
+  265.5 f gardien nouveau vit
+  267.4 f page ancien bg49?2 vit 5 visible
+  267.9 f page nouveau a7wn?0 vit 5 hidden
+  269.5 f gardien nouveau vit
+  272.4 f page ancien bg49?2 vit 10 visible
+  273.5 f gardien nouveau vit
+  276.5 f page nouveau a7wn?0 vit 10 hidden
+  277.4 f page ancien bg49?2 vit 15 visible
+  277.5 f gardien nouveau vit
+  281.5 f gardien nouveau vit
+  282.4 f page ancien bg49?2 vit 20 visible
+  285.0 a gardien nouveau vit
+  285.2 a gardien nouveau vit
+  285.2 a gardien nouveau vit
+  285.5 f gardien nouveau vit
+  286.4 f page nouveau a7wn?0 vit 15 hidden
+  286.9 a page nouveau lo66?3 vit 10 hidden
+  287.2 a gardien nouveau vit
+  287.5 f page ancien bg49?2 vit 25 visible
+  289.5 a gardien nouveau vit
+  289.5 f gardien nouveau vit
+  292.4 f page ancien bg49?2 vit 30 visible
+  293.5 f gardien nouveau vit
+  293.6 a gardien nouveau vit
+  294.9 a page nouveau lo66?3 vit 15 hidden
+  296.7 f page nouveau a7wn?0 vit 20 hidden
+  297.8 f page ancien bg49?2 vit 35 visible  297.8 f gardien nouveau vit
+
+  301.6 f gardien nouveau vit
+  302.5 f page ancien bg49?2 vit 40 visible
+  305.5 f gardien nouveau vit
+  306.6 f page nouveau a7wn?0 vit 25 hidden
+  307.6 f page ancien bg49?2 vit 45 visible
+  309.6 f gardien nouveau vit
+  312.5 f page ancien bg49?2 vit 50 visible
+  313.6 f gardien nouveau vit
+  315.7 a gardien nouveau vit
+  316.4 f page nouveau a7wn?0 vit 30 hidden
+  317.0 a gardien nouveau vit
+  317.5 f page ancien bg49?2 vit 55 visible
+  317.6 f gardien nouveau vit
+  321.6 f gardien nouveau vit
+  322.5 f page ancien bg49?2 vit 60 visible
+  323.7 a gardien nouveau vit
+  325.6 f gardien nouveau vit
+  325.8 f ==== Safari fermé, puis rouvert
+  326.4 f page nouveau a7wn?0 vit 35 hidden
+  327.5 f page ancien bg49?2 vit 65 visible
+  329.6 f gardien nouveau vit
+  351.0 f RESEAU sert la page nouveau ?3
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 52709)
+Traceback (most recent call last):
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/server.py", line 502, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/server.py", line 468, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socket.py", line 729, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+ConnectionResetError: [Errno 54] Connection reset by peer
+----------------------------------------
+  351.1 f gardien nouveau sert la page ?3
+  351.6 f page nouveau 0a43?3 commence, gardien activated
+  351.6 f page nouveau 0a43?3 fichiers lus 12 2
+  354.6 f gardien nouveau vit
+  356.0 f page nouveau 0a43?3 vit 5 visible
+  358.3 f gardien nouveau vit
+  361.0 f page nouveau 0a43?3 vit 10 visible
+  362.3 f gardien nouveau vit
+  366.0 f page nouveau 0a43?3 vit 15 visible
+  366.3 f gardien nouveau vit
+  370.3 f gardien nouveau vit
+  371.0 f page nouveau 0a43?3 vit 20 visible
+  374.3 f gardien nouveau vit
+  376.0 f page nouveau 0a43?3 vit 25 visible
+  378.3 f gardien nouveau vit
+  378.5 c ==== début
+  381.0 f page nouveau 0a43?3 vit 30 visible
+  382.5 f gardien nouveau vit
+  383.8 c RESEAU sert la page ancien ?1
+  384.1 c page ancien oexg?1 commence, gardien aucun
+  385.3 c page ancien oexg?1 nouveau gardien installing, en attente false
+  385.4 c page ancien oexg?1 nouveau gardien installing, en attente false
+  385.4 c RESEAU sert la page ancien ?
+  385.5 c page ancien oexg?1 fichiers lus 12 1
+  385.6 c page ancien oexg?1 nouveau gardien installed, en attente true
+  385.6 c page ancien oexg?1 nouveau gardien activating, en attente false
+  385.7 c page ancien oexg?1 nouveau gardien activating, en attente false
+  385.7 c page ancien oexg?1 nouveau gardien activated, en attente false
+  385.7 c page ancien oexg?1 nouveau gardien activated, en attente false
+  385.7 c page ancien oexg?1 nouveau gardien installed, en attente true
+  385.7 c page ancien oexg?1 change de gardien, recharge false
+  388.4 c SITE nouvelle version en ligne
+  388.7 c page ancien cffn?2 commence, gardien activated
+  388.8 c page ancien cffn?2 fichiers lus 12 1
+  389.5 c page ancien cffn?2 nouveau gardien installing, en attente false
+  389.5 c RESEAU sert la page nouveau ?
+  389.8 c gardien nouveau copie faite
+  389.8 c gardien nouveau prend le relais
+  389.9 c page ancien cffn?2 nouveau gardien installed, en attente true
+  389.9 c page ancien cffn?2 nouveau gardien activating, en attente false
+  389.9 c page ancien cffn?2 change de gardien, recharge false
+  389.9 c page ancien cffn?2 nouveau gardien activated, en attente false
+  390.8 c gardien nouveau renvoie 0d50 visible
+  391.7 c page nouveau u3t2?2 fichiers lus 12 2
+  391.7 c page nouveau u3t2?2 commence, gardien activated
+  391.8 c gardien nouveau renvoyée bb0b
+  393.4 c gardien nouveau vit
+  396.3 c page nouveau u3t2?2 vit 5 visible
+  397.5 c gardien nouveau vit
+  401.3 c page nouveau u3t2?2 vit 10 visible
+  401.4 c gardien nouveau vit
+  405.4 c gardien nouveau vit
+  406.3 c page nouveau u3t2?2 vit 15 visible
+  408.3 f gardien nouveau vit
+  409.5 c gardien nouveau vit
+  411.3 c page nouveau u3t2?2 vit 20 visible
+  413.5 c gardien nouveau vit
+  413.9 f gardien nouveau vit
+  416.3 c page nouveau u3t2?2 vit 25 visible
+  417.5 c gardien nouveau vit
+  421.2 f gardien nouveau vit
+  421.2 f page nouveau 0a43?3 vit 35 hidden
+  421.3 c page nouveau u3t2?2 vit 30 visible
+  421.5 c gardien nouveau vit
+  423.4 f gardien nouveau vit
+  425.5 c gardien nouveau vit
+  426.3 c page nouveau u3t2?2 vit 35 visible
+  429.5 c gardien nouveau vit
+  429.9 f gardien nouveau vit
+  431.3 c page nouveau u3t2?2 vit 40 visible
+  433.5 c gardien nouveau vit
+  435.1 f gardien nouveau vit
+  435.6 f page nouveau 0a43?3 vit 40 hidden
+  435.8 c ==== Safari fermé, puis rouvert
+  436.3 c page nouveau u3t2?2 vit 45 visible
+  456.2 c RESEAU sert la page nouveau ?3
+  456.2 c gardien nouveau sert la page ?3
+  456.7 c page nouveau djxy?3 commence, gardien activated  456.8 c page nouveau djxy?3 fichiers lus 12 2
+
+  460.2 c gardien nouveau vit
+  461.3 c page nouveau djxy?3 vit 5 visible
+  464.2 c gardien nouveau vit
+  466.3 c page nouveau djxy?3 vit 10 visible
+  468.2 c gardien nouveau vit
+  471.3 c page nouveau djxy?3 vit 15 visible
+  472.2 c gardien nouveau vit
+  476.2 c gardien nouveau vit
+  476.3 c page nouveau djxy?3 vit 20 visible
+  477.4 g ==== début
+  480.2 c gardien nouveau vit
+  481.2 g RESEAU sert la page ancien ?0
+  481.7 g page ancien pui4?0 commence, gardien aucun
+  484.3 g page ancien pui4?0 nouveau gardien installing, en attente false
+  484.3 g page ancien pui4?0 nouveau gardien installing, en attente false
+  484.3 g RESEAU sert la page ancien ?
+  484.9 g page ancien pui4?0 fichiers lus 12 1
+  485.2 g page ancien pui4?0 nouveau gardien installed, en attente true
+  485.2 g page ancien pui4?0 nouveau gardien installed, en attente true
+  485.2 g page ancien pui4?0 nouveau gardien activating, en attente false
+  485.2 g page ancien pui4?0 nouveau gardien activating, en attente false
+  485.3 g page ancien pui4?0 change de gardien, recharge false
+  485.3 g page ancien pui4?0 nouveau gardien activated, en attente false
+  485.3 g page ancien pui4?0 nouveau gardien activated, en attente false
+  486.3 g page ancien pui4?0 vit 5 visible
+  491.4 g page ancien pui4?0 vit 10 visible
+  496.4 g page ancien pui4?0 vit 15 visible
+  502.5 g page ancien pui4?0 vit 20 hidden
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 53184)
+Traceback (most recent call last):
+  510.4 g page ancien bu18?1 commence, gardien activated
+  510.5 g page ancien bu18?1 fichiers lus 12 1
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 53185)
+Traceback (most recent call last):
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/server.py", line 502, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/server.py", line 468, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socket.py", line 729, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+ConnectionResetError: [Errno 54] Connection reset by peer
+----------------------------------------
+  510.7 g SITE nouvelle version en ligne
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/server.py", line 502, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/server.py", line 468, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socket.py", line 729, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+ConnectionResetError: [Errno 54] Connection reset by peer
+----------------------------------------
+  511.5 g page ancien cb0r?2 commence, gardien activated
+  513.5 g page ancien cb0r?2 fichiers lus 12 1
+  513.9 g page ancien cb0r?2 nouveau gardien installing, en attente false
+  513.9 g RESEAU sert la page nouveau ?
+  513.9 g page ancien pui4?0 nouveau gardien installing, en attente false
+  514.4 g gardien nouveau copie faite
+  514.5 g gardien nouveau prend le relais
+  514.6 g page ancien cb0r?2 nouveau gardien installed, en attente true
+  514.6 g page ancien cb0r?2 nouveau gardien activating, en attente false
+  514.6 g page ancien cb0r?2 change de gardien, recharge false
+  514.6 g page ancien pui4?0 nouveau gardien installed, en attente true
+  514.7 g page ancien pui4?0 nouveau gardien redundant, en attente true
+  514.7 g page ancien pui4?0 nouveau gardien redundant, en attente true
+  514.8 g page ancien pui4?0 nouveau gardien activating, en attente false
+  514.8 g page ancien pui4?0 change de gardien, recharge false
+  514.8 g page ancien pui4?0 nouveau gardien activated, en attente false
+  514.8 g page ancien cb0r?2 nouveau gardien activated, en attente false
+  514.9 g page ancien pui4?0 vit 25 hidden
+  515.5 g gardien nouveau renvoie 4805 visible
+  515.7 g page ancien 6rdr?2 commence, gardien activated
+  516.3 g page ancien 6rdr?2 fichiers lus 12 2  516.7 g gardien nouveau renvoyée 1172
+
+  517.9 g gardien nouveau vit
+  520.6 g page ancien 6rdr?2 vit 5 visible
+  521.6 g gardien nouveau vit
+  526.3 g gardien nouveau vit
+  527.6 g page ancien pui4?0 vit 30 hidden
+  529.1 g page ancien 6rdr?2 vit 10 visible
+  529.5 g gardien nouveau vit
+  533.6 g gardien nouveau vit
+  534.1 g page ancien 6rdr?2 vit 15 visible
+  537.6 g page ancien pui4?0 vit 35 hidden
+  537.6 g gardien nouveau vit
+  539.1 g page ancien 6rdr?2 vit 20 visible
+  541.6 g gardien nouveau vit
+  544.1 g page ancien 6rdr?2 vit 25 visible
+  545.0 c page nouveau djxy?3 vit 25 hidden
+  545.4 c gardien nouveau vit
+  545.4 c gardien nouveau vit
+  545.6 g gardien nouveau vit
+  547.4 c gardien nouveau vit  547.5 g page ancien pui4?0 vit 40 hidden
+
+  548.8 g ==== Safari fermé, puis rouvert
+  549.1 g page ancien 6rdr?2 vit 30 visible
+  573.1 g RESEAU sert la page nouveau ?3
+  573.1 g gardien nouveau sert la page ?3
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 53702)
+Traceback (most recent call last):
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/server.py", line 502, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/server.py", line 468, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socket.py", line 729, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+ConnectionResetError: [Errno 54] Connection reset by peer
+----------------------------------------
+  573.4 g page nouveau dg6m?3 commence, gardien activated
+  573.4 g page nouveau dg6m?3 fichiers lus 12 2
+  574.0 g gardien nouveau sert la page ?3
+  574.4 g page nouveau qzaa?3 commence, gardien activated
+  574.6 g page nouveau qzaa?3 fichiers lus 12 2
+  577.1 g gardien nouveau vit
+  579.3 g page nouveau qzaa?3 vit 5 visible
+  581.1 g gardien nouveau vit
+  584.3 g page nouveau qzaa?3 vit 10 visible
+  585.1 g gardien nouveau vit
+  589.1 g gardien nouveau vit
+  589.4 g page nouveau qzaa?3 vit 15 visible
+  592.7 d ==== début
+  593.1 g gardien nouveau vit
+  594.4 g page nouveau qzaa?3 vit 20 visible
+  595.0 d RESEAU sert la page ancien ?1
+  595.1 d page ancien 8807?1 commence, gardien aucun
+  596.0 d page ancien 8807?1 fichiers lus 12 1
+  596.1 d page ancien 8807?1 nouveau gardien installing, en attente false
+  596.1 d page ancien 8807?1 nouveau gardien installing, en attente false
+  596.1 d RESEAU sert la page ancien ?
+  596.5 d page ancien 8807?1 nouveau gardien installed, en attente true
+  596.6 d page ancien 8807?1 nouveau gardien installed, en attente true
+  596.6 d page ancien 8807?1 nouveau gardien activating, en attente false
+  596.6 d page ancien 8807?1 nouveau gardien activating, en attente false
+  596.6 d page ancien 8807?1 change de gardien, recharge false
+  596.6 d page ancien 8807?1 nouveau gardien activated, en attente false
+  596.6 d page ancien 8807?1 nouveau gardien activated, en attente false
+  597.5 g gardien nouveau vit
+  599.2 d SITE nouvelle version en ligne
+  599.8 d page ancien uo8z?2 commence, gardien activated
+  600.1 d page ancien uo8z?2 fichiers lus 12 1
+  600.3 d page ancien uo8z?2 nouveau gardien installing, en attente false
+  600.3 d RESEAU sert la page nouveau ?
+  600.6 d gardien nouveau copie faite
+  600.6 d page ancien uo8z?2 nouveau gardien installed, en attente true
+  601.4 g gardien nouveau vit
+  602.6 g page nouveau qzaa?3 vit 25 hidden
+  603.6 d page ancien uo8z?2 bouton touché, en attente true
+  603.7 d gardien nouveau reçoit go
+  603.7 d gardien nouveau prend le relais
+  603.7 d page ancien uo8z?2 nouveau gardien activating, en attente false
+  603.8 d page ancien uo8z?2 change de gardien, recharge true
+  603.8 d gardien nouveau sert la page ?2
+  604.0 d page nouveau vv5n?2 commence, gardien activated
+  604.2 d page nouveau vv5n?2 fichiers lus 12 2
+  604.3 d gardien nouveau vit
+  605.6 g gardien nouveau vit
+  608.2 d gardien nouveau vit
+  608.9 d page nouveau vv5n?2 vit 5 visible
+  609.9 g gardien nouveau vit
+  612.3 d gardien nouveau vit
+  612.6 g page nouveau qzaa?3 vit 30 hidden
+  613.9 d page nouveau vv5n?2 vit 10 visible
+  614.0 g gardien nouveau vit
+  616.3 d gardien nouveau vit
+  618.9 d page nouveau vv5n?2 vit 15 visible
+  620.3 d gardien nouveau vit
+  621.4 g gardien nouveau vit
+  623.7 g page nouveau qzaa?3 vit 35 hidden
+  623.8 g gardien nouveau vit
+  623.9 d page nouveau vv5n?2 vit 20 visible
+  624.3 d gardien nouveau vit
+  628.0 g gardien nouveau vit
+  628.3 d gardien nouveau vit
+  628.9 d page nouveau vv5n?2 vit 25 visible
+  632.2 g gardien nouveau vit
+  632.3 d gardien nouveau vit
+  633.6 g page nouveau qzaa?3 vit 40 hidden
+  633.9 d page nouveau vv5n?2 vit 30 visible
+  636.3 d gardien nouveau vit
+  636.5 g gardien nouveau vit
+  637.8 d ==== Safari fermé, puis rouvert
+  650.3 d RESEAU sert la page nouveau ?3
+  650.4 d gardien nouveau sert la page ?3
+  650.5 d page nouveau qn9b?3 commence, gardien activated
+  650.6 d page nouveau qn9b?3 fichiers lus 12 2
+  654.3 d gardien nouveau vit
+  655.4 d page nouveau qn9b?3 vit 5 visible
+  658.3 d gardien nouveau vit
+  660.4 d page nouveau qn9b?3 vit 10 visible
+  660.5 h ==== début
+  662.0 h RESEAU sert la page ancien ?0
+  662.2 h page ancien xv5p?0 commence, gardien aucun
+  662.5 d gardien nouveau vit
+  662.8 h page ancien xv5p?0 fichiers lus 12 1
+  662.8 h page ancien xv5p?0 nouveau gardien installing, en attente false
+  662.9 h page ancien xv5p?0 nouveau gardien installing, en attente false
+  662.9 h RESEAU sert la page ancien ?
+  663.1 h page ancien xv5p?0 nouveau gardien installed, en attente true
+  663.1 h page ancien xv5p?0 nouveau gardien installed, en attente true
+  663.1 h page ancien xv5p?0 nouveau gardien activating, en attente false
+  663.1 h page ancien xv5p?0 nouveau gardien activating, en attente false
+  663.2 h page ancien xv5p?0 change de gardien, recharge false
+  663.2 h page ancien xv5p?0 nouveau gardien activated, en attente false
+  663.2 h page ancien xv5p?0 nouveau gardien activated, en attente false
+  666.4 d gardien nouveau vit
+  667.2 h page ancien xv5p?0 vit 5 visible
+  668.0 d page nouveau qn9b?3 vit 15 hidden
+  670.5 d gardien nouveau vit
+  672.2 h page ancien xv5p?0 vit 10 visible
+  674.8 d gardien nouveau vit
+  677.2 h page ancien xv5p?0 vit 15 visible
+  677.9 h page ancien ne4o?1 commence, gardien activated
+  678.1 h page ancien ne4o?1 fichiers lus 12 1
+  679.1 d page nouveau qn9b?3 vit 20 hidden
+  679.3 d gardien nouveau vit
+  680.4 h SITE nouvelle version en ligne
+  680.6 h page ancien cebt?2 commence, gardien activated
+  680.8 h page ancien cebt?2 fichiers lus 12 1
+  681.5 h page ancien xv5p?0 nouveau gardien installing, en attente false
+  681.5 h RESEAU sert la page nouveau ?
+  681.6 h page ancien cebt?2 nouveau gardien installing, en attente false
+  681.8 h gardien nouveau copie faite
+  681.8 h page ancien cebt?2 nouveau gardien installed, en attente true
+  681.8 h page ancien xv5p?0 nouveau gardien installed, en attente true
+  683.2 d gardien nouveau vit
+  684.8 h page ancien cebt?2 bouton touché, en attente true
+  684.8 h page ancien xv5p?0 bouton touché, en attente true
+  684.8 h gardien nouveau reçoit go
+  684.9 h gardien nouveau prend le relais
+  684.9 h gardien nouveau reçoit go
+  685.0 h RESEAU sert la page nouveau ?2
+  685.0 h RESEAU sert la page nouveau ?0
+  685.0 h gardien nouveau sert la page ?0
+  685.5 h gardien nouveau sert la page ?2
+  685.6 h page nouveau 3i32?2 commence, gardien activating
+  685.6 h page nouveau p0mq?0 commence, gardien activating
+  685.7 h gardien nouveau vit
+  685.8 h page nouveau 3i32?2 fichiers lus 12 2
+  685.8 h page nouveau p0mq?0 fichiers lus 12 2
+  687.7 d gardien nouveau vit
+  689.5 h gardien nouveau vit
+  690.3 h page nouveau p0mq?0 vit 5 hidden
+  690.3 h page nouveau 3i32?2 vit 5 visible
+  690.3 d page nouveau qn9b?3 vit 25 hidden
+  691.7 d gardien nouveau vit
+  693.5 h gardien nouveau vit
+  695.2 h page nouveau 3i32?2 vit 10 visible
+  695.9 d gardien nouveau vit
+  697.5 h gardien nouveau vit
+  699.1 h page nouveau p0mq?0 vit 10 hidden
+  700.1 h page nouveau 3i32?2 vit 15 visible
+  701.5 h gardien nouveau vit
+  702.6 d page nouveau qn9b?3 vit 30 hidden
+  702.6 d gardien nouveau vit
+  705.2 h page nouveau 3i32?2 vit 20 visible
+  705.5 h gardien nouveau vit
+  705.7 d gardien nouveau vit
+  709.3 h page nouveau p0mq?0 vit 15 hidden
+  709.5 d gardien nouveau vit
+  709.5 h gardien nouveau vit
+  710.1 d page nouveau qn9b?3 vit 35 hidden
+  710.2 h page nouveau 3i32?2 vit 25 visible
+  713.5 h gardien nouveau vit
+  715.0 d gardien nouveau vit
+  715.2 h page nouveau 3i32?2 vit 30 visible
+  717.5 h gardien nouveau vit
+  718.8 d gardien nouveau vit
+  719.1 h page nouveau p0mq?0 vit 20 hidden
+  720.2 h page nouveau 3i32?2 vit 35 visible
+  721.5 h gardien nouveau vit
+  724.7 d gardien nouveau vit
+  724.8 d page nouveau qn9b?3 vit 40 hidden
+  725.2 h page nouveau 3i32?2 vit 40 visible
+  725.5 h ==== Safari fermé, puis rouvert
+  725.5 h gardien nouveau vit
+  739.1 h RESEAU sert la page nouveau ?3
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 54555)
+Traceback (most recent call last):
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  739.2 h gardien nouveau sert la page ?3
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/server.py", line 502, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/server.py", line 468, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socket.py", line 729, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+ConnectionResetError: [Errno 54] Connection reset by peer
+----------------------------------------
+  739.5 h page nouveau 8xhn?3 commence, gardien activated
+  739.6 h page nouveau 8xhn?3 fichiers lus 12 2
+  743.1 h gardien nouveau vit
+  744.2 h page nouveau 8xhn?3 vit 5 visible
+  747.1 h gardien nouveau vit
+  748.2 i ==== début
+  749.2 h page nouveau 8xhn?3 vit 10 visible
+  750.6 i RESEAU sert la page ancien ?1
+  750.8 i page ancien ag7t?1 commence, gardien aucun
+  751.1 h gardien nouveau vit
+  751.6 i page ancien ag7t?1 fichiers lus 12 1
+  751.6 i page ancien ag7t?1 nouveau gardien installing, en attente false
+  751.6 i page ancien ag7t?1 nouveau gardien installing, en attente false
+  751.6 i RESEAU sert la page ancien ?
+  752.0 i page ancien ag7t?1 nouveau gardien installed, en attente true
+  752.0 i page ancien ag7t?1 nouveau gardien installed, en attente true
+  752.0 i page ancien ag7t?1 nouveau gardien activating, en attente false
+  752.0 i page ancien ag7t?1 nouveau gardien activating, en attente false
+  752.0 i page ancien ag7t?1 change de gardien, recharge false
+  752.1 i page ancien ag7t?1 nouveau gardien activated, en attente false
+  752.1 i page ancien ag7t?1 nouveau gardien activated, en attente false
+  754.6 i SITE nouvelle version en ligne
+  755.1 i page ancien wx9m?2 commence, gardien activated
+  755.3 h gardien nouveau vit
+  755.4 i page ancien wx9m?2 fichiers lus 12 1
+  755.8 i RESEAU sert la page nouveau ?
+  755.9 i page ancien wx9m?2 nouveau gardien installing, en attente false
+  755.9 i gardien nouveau copie faite
+  756.0 i gardien nouveau prend le relais
+  756.0 i page ancien wx9m?2 nouveau gardien installed, en attente true
+  756.0 i page ancien wx9m?2 nouveau gardien activating, en attente false
+  756.0 i page ancien wx9m?2 change de gardien, recharge false
+  756.0 i page ancien wx9m?2 nouveau gardien activated, en attente false
+  756.6 h page nouveau 8xhn?3 vit 15 hidden
+  759.3 h gardien nouveau vit
+  759.7 i gardien nouveau vit
+  760.0 i page ancien wx9m?2 vit 5 visible
+  763.4 h gardien nouveau vit
+  763.8 i gardien nouveau vit
+  765.0 i page ancien wx9m?2 vit 10 visible
+  766.6 h page nouveau 8xhn?3 vit 20 hidden
+  767.6 h gardien nouveau vit
+  767.7 i gardien nouveau vit
+  770.0 i page ancien wx9m?2 vit 15 visible
+  771.7 i gardien nouveau vit
+  771.8 h gardien nouveau vit
+  775.0 i page ancien wx9m?2 vit 20 visible
+  775.7 i gardien nouveau vit
+  775.9 h gardien nouveau vit
+  776.6 h page nouveau 8xhn?3 vit 25 hidden
+  779.7 i gardien nouveau vit
+  780.0 i page ancien wx9m?2 vit 25 visible
+  780.1 h gardien nouveau vit
+  783.7 i gardien nouveau vit
+  784.3 h gardien nouveau vit
+  785.0 i page ancien wx9m?2 vit 30 visible
+  786.6 h page nouveau 8xhn?3 vit 30 hidden
+  787.7 i gardien nouveau vit
+  788.5 h gardien nouveau vit
+  790.0 i page ancien wx9m?2 vit 35 visible
+  791.7 i gardien nouveau vit
+  792.8 h gardien nouveau vit
+  794.4 i ==== Safari fermé, puis rouvert
+  795.0 i page ancien wx9m?2 vit 40 visible
+  809.3 i RESEAU sert la page nouveau ?3
+  809.4 i gardien nouveau sert la page ?3
+  809.6 i page nouveau w1j1?3 commence, gardien activated
+  809.8 i page nouveau w1j1?3 fichiers lus 12 2
+  813.3 i gardien nouveau vit
+  814.6 i page nouveau w1j1?3 vit 5 visible
+  817.3 i gardien nouveau vit
+  818.6 e ==== début
+  819.6 i page nouveau w1j1?3 vit 10 visible
+  820.4 e RESEAU sert la page ancien ?1
+  820.6 e page ancien 76yl?1 commence, gardien aucun
+  821.4 e page ancien 76yl?1 fichiers lus 12 1
+  821.5 e page ancien 76yl?1 nouveau gardien installing, en attente false
+  821.5 e RESEAU sert la page ancien ?
+  821.5 e page ancien 76yl?1 nouveau gardien installing, en attente false
+  821.8 e page ancien 76yl?1 nouveau gardien installed, en attente true
+  821.8 e page ancien 76yl?1 nouveau gardien installed, en attente true
+  821.8 e page ancien 76yl?1 nouveau gardien activating, en attente false
+  821.8 e page ancien 76yl?1 nouveau gardien activating, en attente false
+  821.9 e page ancien 76yl?1 change de gardien, recharge false
+  821.9 e page ancien 76yl?1 nouveau gardien activated, en attente false
+  821.9 e page ancien 76yl?1 nouveau gardien activated, en attente false
+  823.1 i gardien nouveau vit
+  824.5 e SITE nouvelle version en ligne
+  825.1 e page ancien 7dot?2 commence, gardien activated
+  825.2 e page ancien 7dot?2 fichiers lus 12 1
+  825.6 e RESEAU sert la page nouveau ?
+  825.7 e page ancien 7dot?2 nouveau gardien installing, en attente false
+  825.9 e gardien nouveau copie faite
+  825.9 e page ancien 7dot?2 nouveau gardien installed, en attente true
+  827.0 i gardien nouveau vit
+  828.3 i page nouveau w1j1?3 vit 15 hidden
+  829.6 e gardien nouveau vit
+  829.9 e page ancien 7dot?2 vit 5 visible
+  830.9 e gardien nouveau saute
+  831.0 e gardien nouveau prend le relais
+  831.0 e page ancien 7dot?2 nouveau gardien activating, en attente false
+  831.0 e page ancien 7dot?2 change de gardien, recharge false
+  831.0 e page ancien 7dot?2 nouveau gardien activated, en attente false
+  831.2 i gardien nouveau vit
+  833.6 e gardien nouveau vit
+  834.9 e page ancien 7dot?2 vit 10 visible
+  835.3 i gardien nouveau vit
+  837.6 e gardien nouveau vit
+  838.3 i page nouveau w1j1?3 vit 20 hidden
+  839.9 e page ancien 7dot?2 vit 15 visible
+  840.4 i gardien nouveau vit
+  841.6 e gardien nouveau vit
+  844.2 i gardien nouveau vit
+  844.9 e page ancien 7dot?2 vit 20 visible
+  845.6 e gardien nouveau vit
+  848.2 i gardien nouveau vit
+  848.3 i page nouveau w1j1?3 vit 25 hidden
+  849.6 e gardien nouveau vit
+  849.9 e page ancien 7dot?2 vit 25 visible
+  852.3 i gardien nouveau vit
+  853.6 e gardien nouveau vit
+  855.0 e page ancien 7dot?2 vit 30 visible
+  856.3 i gardien nouveau vit
+  857.6 e gardien nouveau vit
+  858.4 i page nouveau w1j1?3 vit 30 hidden
+  860.0 e page ancien 7dot?2 vit 35 visible
+  860.5 i gardien nouveau vit
+  861.6 e gardien nouveau vit
+  863.7 e ==== Safari fermé, puis rouvert
+  877.8 e RESEAU sert la page nouveau ?3
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 55433)
+Traceback (most recent call last):
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/server.py", line 502, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/server.py", line 468, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socket.py", line 729, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+ConnectionResetError: [Errno 54] Connection reset by peer
+----------------------------------------
+  877.9 e gardien nouveau sert la page ?3
+  878.0 e page nouveau nja2?3 commence, gardien activated
+  878.1 e page nouveau nja2?3 fichiers lus 12 2
+  881.7 e gardien nouveau vit
+  882.8 e page nouveau nja2?3 vit 5 visible
+  885.7 e gardien nouveau vit
+  887.8 b ==== début
+  887.8 e page nouveau nja2?3 vit 10 visible
+  889.7 e gardien nouveau vit
+  890.3 b RESEAU sert la page ancien ?1
+  890.7 b page ancien 0p82?1 commence, gardien aucun
+  891.2 b page ancien 0p82?1 nouveau gardien installing, en attente false
+  891.3 b page ancien 0p82?1 nouveau gardien installing, en attente false
+  891.3 b RESEAU sert la page ancien ?
+  891.6 b page ancien 0p82?1 fichiers lus 12 1
+  891.7 b page ancien 0p82?1 nouveau gardien installed, en attente true
+  891.7 b page ancien 0p82?1 nouveau gardien installed, en attente true
+  891.8 b page ancien 0p82?1 nouveau gardien activating, en attente false
+  891.8 b page ancien 0p82?1 nouveau gardien activating, en attente false
+  891.8 b page ancien 0p82?1 change de gardien, recharge false
+  891.8 b page ancien 0p82?1 nouveau gardien activated, en attente false
+  891.8 b page ancien 0p82?1 nouveau gardien activated, en attente false
+  893.7 e gardien nouveau vit
+  894.3 b SITE nouvelle version en ligne
+  894.7 b page ancien cvo5?2 commence, gardien activated
+  894.7 b page ancien cvo5?2 fichiers lus 12 1
+  895.4 b page ancien cvo5?2 nouveau gardien installing, en attente false
+  895.4 b RESEAU sert la page nouveau ?
+  895.5 e page nouveau nja2?3 vit 15 hidden
+  895.7 b gardien nouveau copie faite
+  895.8 b gardien nouveau prend le relais
+  895.8 b page ancien cvo5?2 nouveau gardien installed, en attente true
+  895.8 b page ancien cvo5?2 nouveau gardien activating, en attente false
+  895.9 b page ancien cvo5?2 change de gardien, recharge false
+  895.9 b page ancien cvo5?2 nouveau gardien activated, en attente false
+  895.9 b gardien nouveau renvoie 69df visible
+  896.2 b page nouveau gv36?2 commence, gardien activated
+  896.3 b gardien nouveau renvoyée b00c
+  896.3 b page nouveau gv36?2 fichiers lus 12 2
+  898.3 e gardien nouveau vit
+  899.3 b gardien nouveau vit
+  901.0 b page nouveau gv36?2 vit 5 visible
+  902.4 e gardien nouveau vit
+  903.4 b gardien nouveau vit
+  906.0 b page nouveau gv36?2 vit 10 visible
+  906.8 e page nouveau nja2?3 vit 20 hidden
+  906.8 e gardien nouveau vit
+  907.4 b gardien nouveau vit
+  910.9 e gardien nouveau vit
+  911.0 b page nouveau gv36?2 vit 15 visible
+  911.4 b gardien nouveau vit
+  914.8 e page nouveau nja2?3 vit 25 hidden
+  915.1 e gardien nouveau vit
+  915.4 b gardien nouveau vit
+  916.1 b page nouveau gv36?2 vit 20 visible
+  919.3 e gardien nouveau vit
+  919.4 b gardien nouveau vit
+  921.0 b page nouveau gv36?2 vit 25 visible
+  923.4 b gardien nouveau vit
+  923.4 e gardien nouveau vit
+  924.8 e page nouveau nja2?3 vit 30 hidden
+  926.0 b page nouveau gv36?2 vit 30 visible
+  927.4 b gardien nouveau vit
+  927.6 e gardien nouveau vit
+  931.0 b page nouveau gv36?2 vit 35 visible
+  931.4 b gardien nouveau vit
+  931.7 e gardien nouveau vit
+  932.8 b ==== Safari fermé, puis rouvert
+  942.8 b RESEAU sert la page nouveau ?3
+  942.9 b gardien nouveau sert la page ?3
+  943.2 b page nouveau wrx2?3 commence, gardien activated
+  943.2 b page nouveau wrx2?3 fichiers lus 12 2
+  946.9 b gardien nouveau vit
+  948.0 b page nouveau wrx2?3 vit 5 visible
+  950.8 b gardien nouveau vit
+  953.0 b page nouveau wrx2?3 vit 10 visible
