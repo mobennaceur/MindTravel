@@ -19,7 +19,7 @@
 | retenu | le verrou de droite reste bloqué tant que le crochet n'est pas levé |
 | roues | à vide, la manivelle ne lève rien ; une mauvaise roue n'entraîne pas les autres et se retire ; les deux bonnes lèvent le volet |
 | piece | la pièce ne se prend pas à travers la feuille ; la feuille se pousse dans tous les sens sans quitter la table ; trois pièces de suite ne remplissent pas le bassin, le doigt sur le plateau, si |
-| lumiere | les signes cachés n'apparaissent que là où l'on envoie la lumière |
+| lumiere | les signes cachés ne s'allument que là où l'on envoie la lumière du miroir |
 | tire | le temple tient où on le lâche et reprend de là |
 | ordre | le robinet et la chaîne, dans l'ordre inverse de l'aide |
 | reprise | quitter et rouvrir ramène à la même étape |
