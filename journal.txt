@@ -1,0 +1,11 @@
+MINDTRAVEL ouverture 1, 11 s : journal | 8.9 contexte
+MINDTRAVEL ouverture 1, 33 s : journal | 8.9 contexte | 27.8 images | 28.5 machine | 30.1 24 images sur la puce
+MINDTRAVEL ouverture 1, 49 s : journal | 8.9 contexte | 27.8 images | 28.5 machine | 30.1 24 images sur la puce | 47.8 16 programmes
+MINDTRAVEL ouverture 1, 54 s : journal | 8.9 contexte | 27.8 images | 28.5 machine | 30.1 24 images sur la puce | 47.8 16 programmes | 51.1 15 premiers dessins | 52.5 image entière en 94 ms | 52.7 60 images/s, finesse 0.40, 19 programmes
+MINDTRAVEL ouverture 1 : la lampe s'allume : true
+MINDTRAVEL ouverture 1, en jeu : 7 60 images/s, finesse 0.40, 19 programmes | 58.8 19 images/s, finesse 0.28, 27 programmes | 61.8 19 images/s, finesse 0.28, 27 programmes | 64.8 19 images/s, finesse 0.28, 27 programmes | 67.8 47 images/s, finesse 0.33, 27 programmes | 70.8 61 images/s, finesse 0.33, 27 programmes | 73.9 54 images/s, finesse 0.40, 27 programmes
+MINDTRAVEL ouverture 2, 6 s : journal | 5.8 contexte
+MINDTRAVEL ouverture 2, 11 s : journal | 5.8 contexte | 6.9 images | 7.7 machine | 9.0 24 images sur la puce | 9.2 16 programmes | 10.9 15 premiers dessins | 11.1 image entière en 9 ms | 11.2 60 images/s, finesse 1.00, 19 programmes
+MINDTRAVEL ouverture 2 : la lampe s'allume : true
+MINDTRAVEL ouverture 2, en jeu : miers dessins | 11.1 image entière en 9 ms | 11.2 60 images/s, finesse 1.00, 19 programmes | 14.2 35 images/s, finesse 1.00, 19 programmes | 17.2 46 images/s, finesse 1.00, 27 programmes | 20.2 51 images/s, finesse 1.00, 27 programmes | 24.1 62 images/s, finesse 1.00, 27 programmes | 27.1 44 images/s, finesse 1.00, 27 programmes
+Test Case '-[SafariTests.Install testDemarrage]' passed (141.250 seconds).
