@@ -1,0 +1,5 @@
+MINDTRAVEL bouton proposé true au bout de 8 s, nouveau jeu false
+MINDTRAVEL touché : true
+MINDTRAVEL nouveau jeu false, 117 s
+Install.swift:408: error: -[SafariTests.Install testBouton] : XCTAssertTrue failed - l'ancien jeu reste affiché
+Test Case '-[SafariTests.Install testBouton]' failed (182.009 seconds).
