@@ -20,7 +20,7 @@
 ## Inventé
 
 - La disparition d'Héron et la nuit où l'on frappe à la porte.
-- Le coffre, ses verrous, ses roues et sa manivelle, son cadran et son code, le croquis, le miroir et les signes qu'il révèle. Héron connaissait bien les roues dentées ; cet assemblage-là est imaginé.
+- Le coffre, ses verrous, ses roues et sa manivelle, son cadran et son code, le croquis, le miroir et les signes qu'il révèle. Héron connaissait les roues dentées : dans les *Pneumatiques*, une lampe dont la mèche avance seule en emploie une. Cet assemblage-là est imaginé.
 - Le robinet derrière le temple : le texte décrit un circuit sans robinet, le jeu l'ajoute pour que le joueur lâche l'eau.
 - La réunion des trois machines dans une seule, et leur taille.
 - La chouette qui comprend, qui guide et qui voyage.
