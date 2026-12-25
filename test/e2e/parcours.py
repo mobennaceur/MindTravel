@@ -33,7 +33,7 @@ def etat(p):
           const q = (s) => document.querySelector(s), sw = navigator.serviceWorker, r = await sw?.getRegistration();
           return { neuve: !!q('meta[name=tour]'), jeu: !!globalThis.MT?.jeu, bouton: !!q('#neuve'), cachee: document.hidden,
             panne: q('#panne')?.hidden === false ? q('#panne').textContent : '', garde: sw?.controller?.state ?? '',
-            copies: await caches.keys(), installe: r?.installing?.state ?? '', attend: r?.waiting?.state ?? '', actif: r?.active?.state ?? '' };
+            installe: r?.installing?.state ?? '', attend: r?.waiting?.state ?? '', actif: r?.active?.state ?? '' };
         }""")
     except Exception as e:
         return str(e)[:200]
@@ -433,41 +433,28 @@ def nouvelle(b, url):
         p = c.new_page()
         t0, suivi = time.time(), []
         p.on('framenavigated', lambda f: suivi.append('%.1f page' % (time.time() - t0)))
-        p.on('console', lambda m: suivi.append('%.2f %s' % (time.time() - t0, m.text[:160])))
-        p.add_init_script("""(() => {
-          const sw = navigator.serviceWorker, dit = (...x) => console.log('SW', Math.round(performance.now()), ...x), e = (w) => w ? w.state : '-';
-          const etat = (r) => 'i=' + e(r.installing) + ' w=' + e(r.waiting) + ' a=' + e(r.active);
-          sw.addEventListener('controllerchange', () => dit('controllerchange', e(sw.controller)));
-          const pm = ServiceWorker.prototype.postMessage;
-          ServiceWorker.prototype.postMessage = function (...x) { dit('postMessage', this.state); return pm.apply(this, x); };
-          const reg = sw.register;
-          sw.register = async function (...x) {
-            const r = await reg.apply(sw, x);
-            dit('register', etat(r));
-            const suit = (w) => w && w.addEventListener('statechange', () => dit('statechange', w.state, etat(r)));
-            suit(r.installing); suit(r.waiting);
-            r.addEventListener('updatefound', () => { dit('updatefound', etat(r)); suit(r.installing); });
-            const u = r.update;
-            r.update = async function () { dit('update'); const v = await u.apply(r); dit('update fini', etat(r)); return v; };
-            return r;
-          };
-          document.addEventListener('visibilitychange', () => dit('visibilitychange', document.hidden));
-          addEventListener('pagehide', () => dit('pagehide'));
-          dit('page', !!document.querySelector('meta[name=tour]'), sw.controller ? e(sw.controller) : 'sans garde');
-        })()""")
+        p.on('console', lambda m: suivi.append('%.1f %s' % (time.time() - t0, m.text[:120])))
         p.goto('http://127.0.0.1:%d/' % s.server_address[1])
         attends(p, 'globalThis.MT && MT.jeu')
         attends(p, '!!navigator.serviceWorker.controller')
+        time.sleep(0.5)
+        assert not p.evaluate("!!document.getElementById('neuve')"), 'une mise à jour est proposée dès la première visite'
         for f, a, z in (('sw.js', 'mind-travel-', 'mind-travel-9.'), ('index.html', '<head>', '<head><meta name="tour" content="neuf">')):
             t = open(os.path.join(d, f)).read()
             assert a in t
             open(os.path.join(d, f), 'w').write(t.replace(a, z, 1))
-        p.evaluate("""() => {
+        # le joueur s'en va à l'instant même où la version est proposée : le moment le plus délicat
+        if par == 'absence':
+            p.evaluate(
+                """() => {
               globalThis.part = (oui) => {
                 Object.defineProperty(document, 'hidden', { value: oui, configurable: true });
                 document.dispatchEvent(new Event('visibilitychange'));
               };
-            }""")
+              const o = new MutationObserver(() => { if (document.getElementById('neuve')) { o.disconnect(); part(true); } });
+              o.observe(document.body, { childList: true, subtree: true });
+            }"""
+            )
         p.evaluate('() => navigator.serviceWorker.getRegistration().then((r) => r.update()).then(() => 1)')
         attends(p, "!!document.getElementById('neuve')")
         assert not p.evaluate("!!document.querySelector('meta[name=tour]')"), 'la partie est coupée'
@@ -475,9 +462,6 @@ def nouvelle(b, url):
         if par == 'bouton':
             p.locator('#neuve button').click()
         else:
-            time.sleep(random.choice([0, 0, 0.02, 0.05, 0.1, 0.3, 0.9, 1.1]))
-            suivi.append('%.2f part' % (time.time() - t0))
-            p.evaluate('() => part(true)')
             time.sleep(2)
             assert not p.evaluate("!!document.querySelector('meta[name=tour]')"), 'la page se recharge sans être vue'
             p.evaluate('() => part(false)')
@@ -486,8 +470,6 @@ def nouvelle(b, url):
         except AssertionError:
             print(par, *suivi, sep='\n  ')
             raise
-        if par == 'absence':
-            print(par, *suivi, sep='\n  ')
         c.close()
         s.shutdown()
         s.server_close()

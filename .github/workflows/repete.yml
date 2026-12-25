@@ -6,7 +6,7 @@ permissions: { contents: read }
 defaults: { run: { shell: bash } }
 jobs:
   repete:
-    strategy: { fail-fast: false, matrix: { code: [avant, apres], tour: [1, 2, 3, 4, 5, 6, 7, 8] } }
+    strategy: { fail-fast: false, matrix: { code: [apres], tour: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], include: [{ code: avant, tour: 1 }, { code: avant, tour: 2 }, { code: avant, tour: 3 }, { code: avant, tour: 4 }, { code: avant, tour: 5 }, { code: avant, tour: 6 }] } }
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
