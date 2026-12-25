@@ -27,19 +27,20 @@ def serve(folder=None):
     return s
 
 
+ARGS = [
+    '--use-gl=angle',
+    '--ignore-gpu-blocklist',
+    '--enable-unsafe-swiftshader',
+    '--autoplay-policy=no-user-gesture-required',
+]
+
+
 def browser(p, name=None):
     name = name or os.environ.get('MT_BROWSER', 'chromium')
     return (
         p.webkit.launch()
         if name == 'webkit'
-        else p.chromium.launch(
-            args=[
-                '--use-gl=angle',
-                '--ignore-gpu-blocklist',
-                '--enable-unsafe-swiftshader',
-                '--autoplay-policy=no-user-gesture-required',
-            ]
-        )
+        else p.chromium.launch(args=ARGS)
     )
 
 

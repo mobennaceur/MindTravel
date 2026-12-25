@@ -6,13 +6,16 @@ const KEY = '__KEY__',
 const attend = (ms) => new Promise((r) => setTimeout(r, ms)),
   anciens = () => caches.keys().then((k) => k.some((x) => ANCIEN.test(x))),
   pages = (includeUncontrolled) => self.clients.matchAll({ type: 'window', includeUncontrolled });
-/** Vrai quand cette version a pris la place d'elle-même : la page à l'écran n'en sait rien, il faut la recharger. */
-let seule = false;
+/** Comment cette version a pris la place : « seule », « quittée » ou « demandée ». La page qui la demande se recharge toute seule. */
+let pris = '';
 /* Une nouvelle version attend que le joueur la demande : elle ne coupe jamais une partie en cours. S'il quitte le jeu sans l'avoir
    demandée, elle prend la place à ce moment-là : fermer l'application pendant qu'elle attend la ferait oublier par l'iPhone. */
 const guette = async () => {
-  do await attend(1000);
-  while ((await pages(true)).some((c) => c.visibilityState === 'visible'));
+  do {
+    await attend(1000);
+    if (pris) return;
+  } while ((await pages(true)).some((c) => c.visibilityState === 'visible'));
+  pris = 'quittée';
   await self.skipWaiting();
 };
 self.addEventListener('install', (e) =>
@@ -23,18 +26,23 @@ self.addEventListener('install', (e) =>
       .then(async () => {
         // plusieurs onglets : Safari endort celui qui héberge ce programme quand on les recharge ensemble, et l'écran reste figé.
         // L'ancien jeu garde alors la main, avec son bouton « Mettre à jour ».
-        seule = (await anciens()) && (await pages(true)).length === 1;
-        if (seule) await self.skipWaiting();
-        else void guette();
+        if ((await anciens()) && (await pages(true)).length === 1) {
+          pris = 'seule';
+          await self.skipWaiting();
+        } else void guette();
       }),
   ),
 );
-/* La page rechargée a besoin que ce programme soit en place : on demande une première fois tout de suite, puis on insiste. */
+/* La page à l'écran est d'une version d'avant et n'en sait rien : on la recharge, en insistant, car un téléphone chargé laisse
+   parfois la première demande sans suite. Si le joueur est parti, on attend qu'il revienne. */
 const recharge = async () => {
-  const vieilles = (await pages()).map((c) => c.id);
+  const [vieille, autre] = await pages(),
+    la = async () => (await pages()).find((c) => c.id === vieille.id);
+  if (!vieille || autre) return;
+  for (let c = await la(); c && c.visibilityState !== 'visible'; c = await la()) await attend(500);
   for (const ms of [0, 1500, 3500, 7000]) {
     await attend(ms);
-    for (const c of await pages()) if (vieilles.includes(c.id)) c.navigate(c.url).catch(() => {});
+    (await la())?.navigate(vieille.url).catch(() => {});
   }
 };
 self.addEventListener('activate', (e) =>
@@ -44,12 +52,15 @@ self.addEventListener('activate', (e) =>
       .then((k) => Promise.all(k.filter((x) => x.startsWith('mind-travel-') && x !== KEY).map((x) => caches.delete(x))))
       .then(() => self.clients.claim())
       .then(() => {
-        if (seule) void recharge();
+        if (pris === 'seule' || pris === 'quittée') void recharge();
+        pris ||= 'première';
       }),
   ),
 );
 self.addEventListener('message', (e) => {
-  if (e.data === 'go') self.skipWaiting();
+  if (e.data !== 'go') return;
+  pris = 'demandée';
+  self.skipWaiting();
 });
 self.addEventListener('fetch', (e) => {
   const u = new URL(e.request.url);
