@@ -1,0 +1,19 @@
+name: Relais
+# Comment l'ancien jeu peut-il céder la place dans le vrai Safari ? Plusieurs façons de faire, sur de toutes petites pages.
+on:
+  push: { branches: [essai-relais] }
+permissions: { contents: write }
+defaults: { run: { shell: bash } }
+concurrency: { group: relais, cancel-in-progress: true }
+jobs:
+  relais:
+    runs-on: macos-15-intel
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_[0-9]*.app | grep -vi beta | sort -V | tail -1)"
+      - run: test/ios/relais/run.sh sortie a f c g d h i e b
+      - name: Garder les images
+        if: always()
+        run: |
+          cd sortie && git init -q -b captures-relais && git add . && git -c user.name=build -c user.email=build@users.noreply.github.com commit -q -m "Relais, $GITHUB_SHA" && git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" captures-relais
