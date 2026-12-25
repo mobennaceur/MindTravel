@@ -28,7 +28,7 @@
 | perte | la 3D retirée par le navigateur, en jeu puis au lancement : le jeu repart seul à la même étape, et le dit s'il n'y arrive pas |
 | horsligne | relance sans réseau ; une version 3 installée est remplacée d'elle-même |
 | nouvelle | une version de plus arrive pendant la partie : elle ne coupe rien, un bouton la propose, et quitter le jeu un instant suffit à l'installer |
-| passage (`test/e2e/passage.py`) | l'ancien jeu est ouvert quand le nouveau arrive. Seul à l'écran, il est remplacé en quelques secondes ; lent à s'ouvrir, il l'est aussi, sans jamais afficher de panne ; dans deux onglets, il continue de vivre et son bouton amène le nouveau. Une page que le joueur quitte sans rien demander est à jour quand il y revient |
+| passage (`test/e2e/passage.py`) | l'ancien jeu est ouvert quand le nouveau arrive. Seul à l'écran, il est remplacé en quelques secondes ; lent à s'ouvrir, il l'est aussi, sans jamais afficher de panne ; dans deux onglets, il continue de vivre et son bouton amène le nouveau. Une page que le joueur quitte sans rien demander est à jour quand il y revient. Dans les quatre cas, le nouveau jeu se rouvre ensuite sans réseau |
 
 Le joueur automatique recopie les gestes que montre l'aide : si l'aide se trompe, l'essai échoue.
 
