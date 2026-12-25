@@ -17,7 +17,8 @@ const list = (d, b = '') =>
 const SITE = 'https://mobennaceur.github.io/MindTravel/'; // l'aperçu d'un lien partagé demande des adresses complètes
 const DESC = "Alexandrie, la nuit. L'inventeur Héron a disparu, sa dernière machine est restée. Ouvre-la.";
 
-const html = (kind) => `<!DOCTYPE html>
+/** `v` suit le contenu du programme : une page neuve ne peut pas reprendre un vieux programme gardé dix minutes par le navigateur. */
+const html = (kind, v = '') => `<!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
@@ -44,7 +45,7 @@ ${
 `
     : ''
 }<link rel="preload" href="fonts/marcellus.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="app.css${v}">
 </head>
 <body>
 <canvas id="jeu" aria-label="Mind Travel" tabindex="-1"></canvas>
@@ -52,8 +53,8 @@ ${
 <div id="attente" aria-hidden="true"><i></i><b>Mind Travel</b></div>
 <div id="panne" role="alert" hidden><p>Le jeu n'a pas pu démarrer. Relance-le. Si cela recommence, mets ton appareil à jour.<br><span lang="en">The game could not start. Try again. If it keeps happening, update your device.</span></p><small></small><button class="bouton">Relancer / Restart</button></div>
 <noscript>Mind Travel a besoin de JavaScript. Mind Travel needs JavaScript.</noscript>
-<script src="secours.js"></script>
-<script type="module" src="app.js"></script>
+<script src="secours.js${v}"></script>
+<script type="module" src="app.js${v}"></script>
 </body>
 </html>
 `;
@@ -102,7 +103,9 @@ for (const kind of ['pwa', 'ios']) {
   );
   writeFileSync(`${out}/licenses/tout.txt`, [...textes, ...paquets].join('\n'));
   cpSync('src/pwa/secours.js', `${out}/secours.js`);
-  writeFileSync(`${out}/index.html`, html(kind));
+  const code = createHash('sha256');
+  for (const f of ['app.js', 'app.css', 'secours.js']) code.update(readFileSync(`${out}/${f}`));
+  writeFileSync(`${out}/index.html`, html(kind, kind === 'pwa' ? '?v=' + code.digest('hex').slice(0, 8) : ''));
   if (kind !== 'pwa') continue;
   writeFileSync(
     `${out}/manifest.webmanifest`,
