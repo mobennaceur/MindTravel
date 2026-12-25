@@ -441,6 +441,18 @@ def nouvelle(b, url):
             t = open(os.path.join(d, f)).read()
             assert a in t
             open(os.path.join(d, f), 'w').write(t.replace(a, z, 1))
+        # le joueur s'en va à l'instant même où la version est proposée : le moment le plus délicat
+        if par == 'absence':
+            p.evaluate(
+                """() => {
+              globalThis.part = (oui) => {
+                Object.defineProperty(document, 'hidden', { value: oui, configurable: true });
+                document.dispatchEvent(new Event('visibilitychange'));
+              };
+              const o = new MutationObserver(() => { if (document.getElementById('neuve')) { o.disconnect(); part(true); } });
+              o.observe(document.body, { childList: true, subtree: true });
+            }"""
+            )
         p.evaluate('() => navigator.serviceWorker.getRegistration().then((r) => r.update()).then(() => 1)')
         attends(p, "!!document.getElementById('neuve')")
         assert not p.evaluate("!!document.querySelector('meta[name=tour]')"), 'la partie est coupée'
@@ -448,11 +460,9 @@ def nouvelle(b, url):
         if par == 'bouton':
             p.locator('#neuve button').click()
         else:
-            cache = """(oui) => { Object.defineProperty(document, 'hidden', { value: oui, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); }"""
-            p.evaluate(cache, True)
             time.sleep(2)
             assert not p.evaluate("!!document.querySelector('meta[name=tour]')"), 'la page se recharge sans être vue'
-            p.evaluate(cache, False)
+            p.evaluate('() => part(false)')
         try:
             attends(p, "!!document.querySelector('meta[name=tour]') && globalThis.MT && MT.jeu")
         except AssertionError:
