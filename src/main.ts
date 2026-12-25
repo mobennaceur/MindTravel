@@ -147,9 +147,18 @@ async function demarre() {
     return;
   }
   attente.style.setProperty('--part', '1');
+  // pendant qu'il se prépare, la durée des images ne dit rien du dessin : la finesse ne bouge pas, huit secondes au plus
+  let prepare_ = false,
+    limite = 0;
   if (plusTard) {
     vue.scene.add(temple);
-    setTimeout(() => void prepareEnJeu(vue, temple, file).catch(() => {}), 4000);
+    setTimeout(() => {
+      prepare_ = true;
+      limite = performance.now() + 8000;
+      void prepareEnJeu(vue, temple, file)
+        .catch(() => {})
+        .then(() => (prepare_ = false));
+    }, 4000);
   }
   let tw = vue.w,
     th = vue.h;
@@ -174,7 +183,7 @@ async function demarre() {
     ui!.pres(g.vue.cadre !== g.large && g.vue.cadre.l < 3.2 && !g.doigt.bloque);
     // l'ombre se recalcule une image sur deux, moins souvent si le téléphone peine
     vue.rendu.shadowMap.needsUpdate = i++ % (vue.cadence.finesse < 0.7 ? 5 : 2) === 0;
-    vue.mesure(ms);
+    if (!(prepare_ || file.length) || t > limite) vue.mesure(ms);
     if (file.length && i % 6 === 0) file.shift()!();
     MT.dessine();
     if (voir && t - vu > 3000) {
@@ -231,7 +240,13 @@ const lance = demarre().catch(panne);
 /* Copie hors ligne : le navigateur garde tout le jeu, puis signale les nouvelles versions. */
 if (__KIND__ === 'pwa' && 'serviceWorker' in navigator && location.protocol !== 'file:') {
   etat.horsLigne = !!navigator.serviceWorker.controller;
-  let reload = false;
+  let reload = false,
+    suite: (() => void) | null = null;
+  // une page cachée n'a plus la puce graphique : elle attend d'être revue pour se recharger
+  const recharge = () => {
+    if (!document.hidden) location.reload();
+    else document.addEventListener('visibilitychange', () => location.reload(), { once: true });
+  };
   // elle relit tous les fichiers : on la laisse attendre que le jeu soit lancé, pour ne pas le ralentir
   lance
     .then(() => new Promise((r) => setTimeout(r, 2500)))
@@ -240,12 +255,16 @@ if (__KIND__ === 'pwa' && 'serviceWorker' in navigator && location.protocol !== 
       const watch = (w: ServiceWorker | null) => {
         if (!w) return;
         const ok = () => {
-          if (w.state === 'installed' && navigator.serviceWorker.controller && r.waiting) {
+          if (w.state === 'installed' && navigator.serviceWorker.controller) {
             const charge = () => {
               reload = true;
-              r.waiting?.postMessage('go');
+              // déjà en place, elle n'attend plus rien : il suffit de recharger
+              if (r.waiting) r.waiting.postMessage('go');
+              else recharge();
             };
-            // une partie en cours n'est jamais coupée ; un jeu qui ne s'ouvre pas prend la nouvelle version tout de suite
+            suite = charge;
+            // une partie en cours n'est jamais coupée : un bouton la propose, sinon elle se met en place dès que le joueur
+            // quitte le jeu des yeux. iPhone oublie une version qui attend quand on ferme l'application ; un jeu qui ne s'ouvre pas prend la nouvelle version tout de suite
             if (document.getElementById('panne')!.hidden && ui) ui.neuve(charge);
             else charge();
           }
@@ -265,10 +284,13 @@ if (__KIND__ === 'pwa' && 'serviceWorker' in navigator && location.protocol !== 
         r.update().catch(() => {});
       };
       ask();
-      document.addEventListener('visibilitychange', ask);
+      document.addEventListener('visibilitychange', () => {
+        ask();
+        if (document.hidden) suite?.();
+      });
     })
     .catch(() => {});
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (reload) location.reload();
+    if (reload) recharge();
   });
 }

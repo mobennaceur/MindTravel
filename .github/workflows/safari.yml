@@ -4,7 +4,7 @@ on:
   push: { branches: [essai] }
 permissions: { contents: write } # seulement pour les branches des images
 defaults: { run: { shell: bash } }
-concurrency: { group: safari-essai, cancel-in-progress: true }
+concurrency: { group: 'safari-${{ github.sha }}' }
 jobs:
   demarrage:
     if: ${{ !contains(github.event.head_commit.message, '[sans mac]') }}
@@ -12,7 +12,7 @@ jobs:
       fail-fast: false
       matrix:
         mac: [macos-15-intel, macos-26]
-        essai: [testDemarrage, testMiseAJour, testChapitre]
+        essai: [testChapitre, testDemarrage, testMiseAJour, testIcone]
         exclude: [{ mac: macos-15-intel, essai: testChapitre }] # trop lent sans carte graphique
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 70
@@ -23,7 +23,7 @@ jobs:
         with: { node-version: 24, cache: npm }
       - run: npm ci && npm run build
       - name: La version 3, pour vérifier qu'elle se remplace
-        if: matrix.essai == 'testMiseAJour'
+        if: matrix.essai == 'testMiseAJour' || matrix.essai == 'testIcone'
         run: git worktree add ../v3 origin/version-3 && cd ../v3 && npm ci && npm run build
       - name: Carte son virtuelle # ces machines n'en ont pas, et WebKit ferme son processus graphique dès que le jeu y ouvre le son
         continue-on-error: true
@@ -40,6 +40,6 @@ jobs:
           [ -d ../v3/dist/pwa ] && versions="../v3/dist/pwa dist/pwa"
           python3 test/ios/safari/serveur.py 8099 $versions > serveur.log 2>&1 &
           test/ios/safari/run.sh build || rc=$?
-          grep -E 'sw.js|bascule|version' serveur.log | tail -12
+          grep -vE 'matieres|fonts|icons|licenses' serveur.log | cut -c1-140 | tail -40
           xcrun simctl spawn booted log show --last 25m --style compact --predicate 'subsystem == "com.apple.WebKit" AND (eventMessage CONTAINS "rocessExited" OR eventMessage CONTAINS "DidTerminate" OR eventMessage CONTAINS[c] "unresponsive" OR eventMessage CONTAINS[c] "context lost" OR eventMessage CONTAINS[c] "GPUProcess" )' 2> /dev/null | grep -v -i "assertion\|activity" | cut -c1-260 | tail -20 || true
           exit ${rc:-0}

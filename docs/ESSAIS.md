@@ -17,13 +17,18 @@
 | portrait, paysage, petit, tablette | le chapitre entier, du premier au dernier geste, sur quatre tailles d'écran |
 | aide | sans rien toucher, la main lumineuse apparaît ; toucher la chouette la fait venir tout de suite |
 | retenu | le verrou de droite reste bloqué tant que le crochet n'est pas levé |
-| roues | la petite et la grande roue sont refusées et retournent sur la table |
-| piece | trois pièces de suite ne remplissent pas le bassin ; le doigt sur le plateau, si |
+| roues | à vide, la manivelle ne lève rien ; une mauvaise roue n'entraîne pas les autres et se retire ; les deux bonnes lèvent le volet |
+| piece | la pièce ne se prend pas à travers la feuille ; la feuille se pousse dans tous les sens sans quitter la table ; trois pièces de suite ne remplissent pas le bassin, le doigt sur le plateau, si |
+| lumiere | les signes cachés ne s'allument que là où l'on envoie la lumière du miroir |
+| tire | le temple tient où on le lâche et reprend de là |
+| ordre | le robinet et la chaîne, dans l'ordre inverse de l'aide |
 | reprise | quitter et rouvrir ramène à la même étape |
 | hasard | des doigts au hasard ne cassent rien, chaque étape peut encore se finir |
 | reglages, fin | langue, son, recommencer, rejouer, « Vrai ou inventé ? » |
 | perte | la 3D retirée par le navigateur, en jeu puis au lancement : le jeu repart seul à la même étape, et le dit s'il n'y arrive pas |
 | horsligne | relance sans réseau ; une version 3 installée est remplacée d'elle-même |
+| nouvelle | une version de plus arrive pendant la partie : elle ne coupe rien, un bouton la propose, et quitter le jeu un instant suffit à l'installer |
+| passage (`test/e2e/passage.py`) | l'ancien jeu est ouvert quand le nouveau arrive. Seul à l'écran, il est remplacé en quelques secondes ; dans deux onglets, il continue de vivre et son bouton amène le nouveau. Une page que le joueur quitte sans rien demander est à jour quand il y revient |
 
 Le joueur automatique recopie les gestes que montre l'aide : si l'aide se trompe, l'essai échoue.
 

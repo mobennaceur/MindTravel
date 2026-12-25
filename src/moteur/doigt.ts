@@ -46,6 +46,10 @@ export interface OptionsGlissiere {
   seuil?: number;
   /** Course permise en ce moment, de 0 à 1 : une butée l'arrête. */
   libre?: () => number;
+  /** Cliquet : ce qui est gagné reste gagné. */
+  cliquet?: boolean;
+  /** Vivacité avec laquelle elle suit le doigt : 45 pour un verrou, une dizaine pour une lourde pierre. */
+  vif?: number;
   bouge?: (x: number, v: number) => void;
   butee?: (bout: 0 | 1, v: number) => void;
 }
@@ -82,6 +86,8 @@ export class Glissiere extends Piece {
   }
   /** Un geste très vif peut finir entre deux images : la pièce rattrape le doigt avant de décider où aller. */
   override lache() {
+    this.veut = clamp(this.veut, 0, 1);
+    if (this.k.cliquet) return;
     const x = clamp(this.x + (this.veut - this.x) * 0.85, 0, this.k.libre?.() ?? 1);
     if (x === this.x) return;
     this.x = x;
@@ -102,8 +108,12 @@ export class Glissiere extends Piece {
   override avance(dt: number) {
     const max = this.k.libre?.() ?? 1,
       x0 = this.x;
-    if (this.tenue) this.x = damp(this.x, clamp(this.veut, 0, max), 45, dt);
-    else {
+    if (this.tenue || (this.k.cliquet && this.veut > this.x + 1e-3)) {
+      // une pièce lourde continue sur sa lancée jusqu'où le doigt l'a menée
+      const but = clamp(this.k.cliquet ? Math.max(this.veut, this.x) : this.veut, 0, max);
+      this.x = damp(this.x, but, this.k.vif ?? 45, dt);
+      if (max - this.x < 0.002) this.x = max;
+    } else {
       const q = this.k.apres ?? 'proche',
         but = q === 'reste' ? this.x : q === 'revient' ? 0 : this.x > (this.k.seuil ?? 0.55) ? max : 0;
       this.v += ((but - this.x) * 160 - this.v * 16) * dt;
@@ -232,6 +242,61 @@ export class Rotor extends Piece {
       this.pose();
       this.k.bouge?.(this.x, this.v);
     }
+  }
+}
+export interface OptionsVisee {
+  /** Le point visé, dans le monde, et les deux directions où il peut aller. */
+  p: T.Vector3;
+  u: T.Vector3;
+  v: T.Vector3;
+  /** Bornes de part et d'autre du point de départ, le long de u puis de v. */
+  bornes: [number, number, number, number];
+  bouge?: (p: T.Vector3) => void;
+}
+/** Un miroir qu'on oriente : le point visé suit le doigt, d'autant qu'il se déplace à l'écran. */
+export class Visee extends Piece {
+  /** Écart au point de départ, le long de u et de v. */
+  a = 0;
+  b = 0;
+  private va = 0;
+  private vb = 0;
+  private s = { x: 0, y: 0, a: 0, b: 0 };
+  private k: OptionsVisee;
+  constructor(o: T.Object3D, k: OptionsVisee, ...cibles: T.Object3D[]) {
+    super(o, ...cibles);
+    this.k = k;
+  }
+  get point() {
+    return this.k.p.clone().addScaledVector(this.k.u, this.a).addScaledVector(this.k.v, this.b);
+  }
+  override prend(t: Touche) {
+    this.s = { x: t.x, y: t.y, a: this.va, b: this.vb };
+  }
+  override suit(t: Touche) {
+    // ce que valent, à l'écran, un pas le long de u et un pas le long de v
+    const o = t.vue.ecran(this.point),
+      e = t.vue.ecran(this.point.addScaledVector(this.k.u, 0.1)),
+      f = t.vue.ecran(this.point.addScaledVector(this.k.v, 0.1)),
+      [ux, uy, vx, vy] = [e.x - o.x, e.y - o.y, f.x - o.x, f.y - o.y],
+      d = ux * vy - uy * vx;
+    if (Math.abs(d) < 1) return;
+    const dx = t.x - this.s.x,
+      dy = t.y - this.s.y,
+      [a0, a1, b0, b1] = this.k.bornes;
+    this.va = clamp(this.s.a + ((dx * vy - dy * vx) / d) * 0.1, a0, a1);
+    this.vb = clamp(this.s.b + ((dy * ux - dx * uy) / d) * 0.1, b0, b1);
+  }
+  met(a: number, b: number) {
+    this.a = this.va = a;
+    this.b = this.vb = b;
+    this.k.bouge?.(this.point);
+  }
+  override avance(dt: number) {
+    const a = this.a,
+      b = this.b;
+    this.a = damp(a, this.va, 30, dt);
+    this.b = damp(b, this.vb, 30, dt);
+    if (Math.abs(this.a - a) + Math.abs(this.b - b) > 1e-5) this.k.bouge?.(this.point);
   }
 }
 /** Une pièce sur laquelle on appuie. */

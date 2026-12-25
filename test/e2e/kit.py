@@ -27,19 +27,20 @@ def serve(folder=None):
     return s
 
 
+ARGS = [
+    '--use-gl=angle',
+    '--ignore-gpu-blocklist',
+    '--enable-unsafe-swiftshader',
+    '--autoplay-policy=no-user-gesture-required',
+]
+
+
 def browser(p, name=None):
     name = name or os.environ.get('MT_BROWSER', 'chromium')
     return (
         p.webkit.launch()
         if name == 'webkit'
-        else p.chromium.launch(
-            args=[
-                '--use-gl=angle',
-                '--ignore-gpu-blocklist',
-                '--enable-unsafe-swiftshader',
-                '--autoplay-policy=no-user-gesture-required',
-            ]
-        )
+        else p.chromium.launch(args=ARGS)
     )
 
 
@@ -107,7 +108,12 @@ class Game:
         self.clocked and getattr(self, '_paused', False) and p.clock.resume()
         p.goto(url or self.url)
         end = time.time() + 120
-        while not p.evaluate("() => !!globalThis.MT && !!MT.jeu"):
+        while True:
+            try:
+                if p.evaluate('() => !!globalThis.MT && !!MT.jeu'):
+                    break
+            except Exception:
+                pass  # le jeu se relance de lui-même : la page est en train de changer
             if time.time() > end:
                 raise AssertionError('le jeu ne démarre pas : %s' % self.errors)
             time.sleep(0.1)

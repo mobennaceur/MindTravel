@@ -25,13 +25,13 @@ export const surGlissiere = (g: Glissiere, axe: [number, number, number], course
     d = new T.Vector3(...axe).transformDirection(p.matrixWorld);
   return { p: [a, a.clone().addScaledVector(d, course * 1.12)], d: 0.7 };
 };
-/** Un arc autour de l'axe z d'une pièce. */
-export const surArc = (o: T.Object3D, r: number, a0: number, da: number, z = 0): Geste => {
+/** Un arc autour de l'axe z d'une pièce, ou d'un point de cette pièce. */
+export const surArc = (o: T.Object3D, r: number, a0: number, da: number, z = 0, c = new T.Vector3()): Geste => {
   const n = Math.max(2, Math.ceil(Math.abs(da) / 0.16));
   return {
     p: Array.from({ length: n + 1 }, (_, i) => {
       const a = a0 + (da * i) / n;
-      return o.localToWorld(new T.Vector3(Math.cos(a) * r, Math.sin(a) * r, z));
+      return o.localToWorld(new T.Vector3(c.x + Math.cos(a) * r, c.y + Math.sin(a) * r, c.z + z));
     }),
     d: clamp(Math.abs(da) * 0.5, 0.7, 2.6),
   };

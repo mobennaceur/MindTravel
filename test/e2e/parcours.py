@@ -1,7 +1,7 @@
 """Joue le vrai jeu, au doigt, de bout en bout.
 Usage : python3 test/e2e/parcours.py [nom…]   MT_BROWSER=chromium|webkit, MT_OUT=dossier des photos"""
 
-import json, os, random, sys, time, traceback
+import json, math, os, random, shutil, sys, tempfile, time, traceback
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import joueur, kit
@@ -118,29 +118,63 @@ def retenu(b, url):
     return 'course bloquée à %.2f, puis libérée' % x
 
 
+def ecran(g, x):
+    """Position à l'écran d'un point du monde, écrit avec les pièces du jeu."""
+    return g.js("(() => { const _ = MT.jeu._, V = _.C.g.position.constructor; return MT.vue.ecran(%s); })()" % x)
+
+
 @essai
 def roues(b, url):
-    """La petite et la grande roue sont refusées et retournent sur la table ; la bonne reste."""
+    """Mal placées, les roues ne servent à rien : l'une tourne à vide, l'autre cogne et repart. Bien placées, le volet monte."""
     g = ouvre(b, url, 'volet')
-    g.until('!!MT.jeu.guide.aide', 12)
-    g.run(1.5)
-    for i in (0, 2):
-        P = g.js("((i) => { const { C } = MT.jeu._, r = C.roues[i].o, V = r.position.constructor; return [r.getWorldPosition(new V()), C.train.localToWorld(new V(0, 0.92, 0.03))].map((p) => MT.vue.ecran(p)); })", i)
-        g.drag(P, d=0.7, after=0.2)
-        g.run(1.6)
-        d = g.js("((i) => { const r = MT.jeu._.C.roues[i]; return r.o.position.distanceTo(r.repos.p); })", i)
-        assert d < 0.02, 'la roue %d ne revient pas : %s' % (i, d)
+    g.until('MT.jeu._.volant.actif && MT.vue.arrive', 12)
+    g.run(1)
+    roue = lambda i: ecran(g, '_.C.roues[%d].o.getWorldPosition(new V())' % i)
+    axe = lambda i: ecran(g, '_.C.train.localToWorld(new V(0, _.C.engrenages.axes[%d], 0.03))' % i)
+    tourne = lambda: [g.drag(g.js("(() => { const _ = MT.jeu._, V = _.C.g.position.constructor, p = _.C.volant.parent; return [0, 1, 2, 3, 4, 5, 6].map((k) => MT.vue.ecran(p.localToWorld(new V(Math.cos(1.5 - k * 0.5) * 0.3, Math.sin(1.5 - k * 0.5) * 0.3, 0.1)))); })()"), d=0.6, after=0.3)]
+    # la petite en haut : elle tient, mais ne touche rien
+    g.drag([roue(0), axe(0)], d=0.7, after=1.2)
+    assert g.js('MT.jeu._.posees[0] === MT.jeu._.C.roues[0]'), 'la petite roue ne tient pas sur l’axe du haut'
+    a = g.js('MT.jeu._.C.lattes?.[0]?.position.y ?? MT.jeu._.C.entraine.rotation.z')
+    tourne()
+    assert g.js('MT.jeu._.C.lattes?.[0]?.position.y ?? MT.jeu._.C.entraine.rotation.z') == a, 'le volet bouge avec une seule roue'
+    # la moyenne en bas : elle cogne le pignon et repart sur la table
+    g.drag([roue(1), axe(1)], d=0.7, after=1.8)
+    d = g.js("(() => { const r = MT.jeu._.C.roues[1]; return r.o.position.distanceTo(r.repos.p); })()")
+    assert d < 0.02 and not g.js('MT.jeu._.posees[1]'), 'la roue moyenne devait repartir : %.2f' % d
+    # on enlève la petite, puis on fait juste
+    g.drag([axe(0), roue(1)], d=0.7, after=1.2)
+    assert not g.js('MT.jeu._.posees[0]'), 'la roue ne s’enlève pas'
     joueur.etape(g, 'volet')
     propre(g)
-    return 'deux refus, une bonne'
+    return 'une à vide, une refusée, une enlevée, puis le volet'
 
 
 @essai
 def piece(b, url):
-    """La pièce fait couler l'eau, mais ne suffit jamais ; le doigt sur le plateau remplit le bassin."""
+    """La pièce est sous le croquis. Elle fait couler l'eau, mais ne suffit jamais ; le doigt sur le plateau remplit le bassin."""
     g = ouvre(b, url, 'eau')
-    g.until('MT.jeu._.piece.actif', 12)
-    g.run(0.4)
+    g.until('MT.jeu._.feuille.actif && MT.vue.arrive', 12)
+    assert not g.js('MT.jeu._.piece.actif'), 'la pièce se prend à travers la feuille'
+    # la feuille suit le doigt dans tous les sens, et reste sur la table
+    lieu = lambda: g.js('MT.jeu._.D.feuille.position.toArray()')
+    for dx, dy in ((70, 0), (-40, -10), (0, 400), (300, 300)):
+        a, c = lieu(), ecran(g, '_.feuille.centre()')
+        g.drag([c, {'x': c['x'] + dx, 'y': c['y'] + dy}], d=0.4, after=0.4)
+        z = lieu()
+        assert math.dist(a, z) > 0.1, 'la feuille ne suit pas le doigt vers %d, %d' % (dx, dy)
+        assert math.hypot(z[0], z[2]) < 4.35, 'la feuille sort de la table : %s' % z
+        g.drag([ecran(g, '_.feuille.centre()'), c], d=0.4, after=0.4)
+        if g.js('MT.jeu._.piece.actif'):
+            break
+    for _ in range(4):
+        if g.js('MT.jeu._.plateau.actif'):
+            break
+        q = joueur.geste(g)
+        if q:
+            joueur.fait(g, q)
+        g.run(0.6)
+    g.until('MT.jeu._.plateau.actif && MT.vue.arrive', 12)
     haut = 0
     for _ in range(3):
         g.until('MT.jeu._.piece.actif', 12)
@@ -156,7 +190,59 @@ def piece(b, url):
     g.drag([p], hold=6.5)
     g.until("MT.jeu.etape === 'cadran'", 12)
     propre(g)
-    return 'trois pièces : %.0f %% ; le doigt : plein' % (haut * 100)
+    return 'trouvée sous la feuille ; trois pièces : %.0f %% ; le doigt : plein' % (haut * 100)
+
+
+@essai
+def lumiere(b, url):
+    """Les signes cachés n'apparaissent que là où l'on envoie la lumière."""
+    g = ouvre(b, url, 'cadran')
+    g.until('MT.jeu._.miroir.actif && MT.vue.arrive', 12)
+    g.run(1.2)
+    garde = lambda: g.js('MT.jeu._.C.garde.toArray().map((x) => +x.toFixed(2))')
+    assert garde() == [0, 0, 0], garde()
+    for i in range(3):
+        g.drag([ecran(g, '_.miroir.point'), ecran(g, '_.C.signes[%d].clone()' % i)], d=0.8, hold=0.7, after=0.5)
+        if i < 2:
+            k = garde()
+            assert k[i] > 0.3, 'le signe %d ne s’est pas montré : %s' % (i, k)
+    g.shot('lumiere')
+    g.until('MT.jeu._.bagues[0].actif', 12)
+    propre(g)
+    return 'trois signes trouvés au miroir'
+
+
+@essai
+def tire(b, url):
+    """Le couvercle s'écarte à la main ; le temple monte sous le doigt et ne redescend pas quand on lâche."""
+    g = ouvre(b, url, 'temple')
+    g.until('MT.jeu._.demis[0].actif && MT.vue.arrive', 12)
+    for _ in range(2):
+        joueur.fait(g, joueur.geste(g))
+        g.run(0.5)
+    g.until('MT.jeu._.temple_.actif && MT.vue.arrive', 12)
+    P = joueur.geste(g)['p']
+    milieu = {'x': (P[0]['x'] + P[1]['x']) / 2, 'y': P[0]['y'] + (P[1]['y'] - P[0]['y']) * 0.4}
+    g.drag([P[0], milieu], d=0.6, after=0.8)
+    x = g.js('MT.jeu._.temple_.x')
+    g.run(1.5)
+    assert 0.2 < x < 0.8 and abs(g.js('MT.jeu._.temple_.x') - x) < 0.08, 'le temple redescend ou file seul : %s' % x
+    joueur.etape(g, 'temple')
+    propre(g)
+    return 'tenu à %.0f %%, puis sorti' % (x * 100)
+
+
+@essai
+def ordre(b, url):
+    """Derrière le temple, la chaîne d'abord puis le robinet : l'autre ordre marche aussi."""
+    g = ouvre(b, url, 'chaine')
+    g.until('MT.jeu._.lien.actif && MT.vue.arrive', 12)
+    g.run(0.8)
+    g.drag([ecran(g, '_.Q.crochet.getWorldPosition(new V())'), ecran(g, '_.Q.anneau()')], d=0.7, after=1)
+    assert g.js('MT.jeu._.Q.lie') and g.js('MT.jeu.etape') == 'chaine', g.state()
+    joueur.etape(g, 'chaine')
+    propre(g)
+    return 'chaîne, puis robinet'
 
 
 @essai
@@ -177,7 +263,7 @@ def hasard(b, url):
     """Des doigts au hasard ne cassent rien : chaque étape peut encore se finir."""
     r = random.Random(int(os.environ.get("MT_GRAINE", "11")))
     l = []
-    for e in ('verrous', 'volet', 'eau', 'cadran', 'chaine'):
+    for e in ('verrous', 'volet', 'eau', 'cadran', 'temple', 'chaine'):
         g = ouvre(b, url, e)
         for _ in range(26):
             x, y = r.uniform(5, 388), r.uniform(60, 780)
@@ -319,6 +405,42 @@ def horsligne(b, url):
     assert n > 5
     c.close()
     return 'relancé sans réseau, ancienne version effacée'
+
+
+@essai
+def nouvelle(b, url):
+    """Une version de plus arrive pendant la partie : un bouton la propose, et quitter le jeu un instant suffit à l'installer."""
+    dossier = tempfile.mkdtemp()
+    for tour, par in enumerate(('bouton', 'absence')):
+        d = os.path.join(dossier, par)
+        shutil.copytree(kit.DIST, d)
+        s = kit.serve(d)
+        c = b.new_context(viewport={'width': 393, 'height': 852}, locale='fr-FR')
+        p = c.new_page()
+        p.goto('http://127.0.0.1:%d/' % s.server_address[1])
+        attends(p, 'globalThis.MT && MT.jeu')
+        attends(p, '!!navigator.serviceWorker.controller')
+        for f, a, z in (('sw.js', 'mind-travel-', 'mind-travel-9.'), ('index.html', '<head>', '<head><meta name="tour" content="neuf">')):
+            t = open(os.path.join(d, f)).read()
+            assert a in t
+            open(os.path.join(d, f), 'w').write(t.replace(a, z, 1))
+        p.evaluate('() => navigator.serviceWorker.getRegistration().then((r) => r.update()).then(() => 1)')
+        attends(p, "!!document.getElementById('neuve')")
+        assert not p.evaluate("!!document.querySelector('meta[name=tour]')"), 'la partie est coupée'
+        if par == 'bouton':
+            p.locator('#neuve button').click()
+        else:
+            cache = """(oui) => { Object.defineProperty(document, 'hidden', { value: oui, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); }"""
+            p.evaluate(cache, True)
+            time.sleep(2)
+            assert not p.evaluate("!!document.querySelector('meta[name=tour]')"), 'la page se recharge sans être vue'
+            p.evaluate(cache, False)
+        attends(p, "!!document.querySelector('meta[name=tour]') && globalThis.MT && MT.jeu")
+        c.close()
+        s.shutdown()
+        s.server_close()
+    shutil.rmtree(dossier)
+    return 'au bouton, puis en quittant le jeu un instant'
 
 
 def main():

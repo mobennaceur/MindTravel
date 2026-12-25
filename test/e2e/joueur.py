@@ -19,13 +19,14 @@ def etape(g, nom, limite=90, photo=None):
     n, t = 0, 0.0
     while g.js('MT.jeu.etape') == nom and t < limite:
         q = geste(g)
-        vu = q and (q['pres'] or nom == 'cadran') and all(0 < p['x'] < g.w and 0 < p['y'] < g.h for p in q['p'][:1])
+        # de loin, le cadran se touche pour s'approcher ; tout le reste attend que l'aide ramène la caméra
+        loin = nom == 'cadran' and not g.js('MT.jeu._.miroir.actif')
+        vu = q and (q['pres'] or loin) and all(0 < p['x'] < g.w and 0 < p['y'] < g.h for p in q['p'][:1])
         if not vu:
             g.run(0.25)
             t += 0.25
             continue
-        if nom == 'cadran' and not q['pres']:
-            # de loin, toucher le cadran rapproche
+        if loin and not q['pres']:
             g.tap(q['p'][0]['x'], q['p'][0]['y'], 0.5)
             t += 0.5
             continue

@@ -1,6 +1,6 @@
 # Mind Travel
 
-![Le jeu en neuf images : le coffre dans la nuit, la porte aux yeux, la chouette, la fontaine à pièce, le cadran, le temple, la chaîne et la ville](docs/images/apercu.webp)
+![Le jeu en neuf images : le coffre dans la nuit, la porte aux yeux, la chouette, les roues et leur croquis, la fontaine à pièce, le miroir, le couvercle, le temple et la ville](docs/images/apercu.webp)
 
 Un jeu d'aventure et de mécanismes, à jouer au doigt. Alexandrie, la nuit. Héron, l'inventeur, a disparu ; sa dernière machine est restée. Tu la tournes, tu la tires, tu la déverrouilles, et elle se transforme. Une chouette de bronze regarde là où il faut chercher.
 

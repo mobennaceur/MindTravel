@@ -1,0 +1,21 @@
+name: Passage
+# Un téléphone qui a l'ancien jeu : le nouveau doit prendre sa place, page ouverte.
+on:
+  push: { branches: [essai] }
+permissions: { contents: read }
+defaults: { run: { shell: bash } }
+jobs:
+  passage:
+    strategy: { fail-fast: false, matrix: { navigateur: [chromium, webkit] } }
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci && npm run build
+      - run: git worktree add ../v3 origin/version-3 && cd ../v3 && npm ci && npm run build
+      - run: pip install playwright && python3 -m playwright install --with-deps ${{ matrix.navigateur }}
+      - run: python3 test/e2e/passage.py ../v3/dist/pwa dist/pwa
+        env: { MT_BROWSER: '${{ matrix.navigateur }}' }

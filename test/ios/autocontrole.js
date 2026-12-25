@@ -160,17 +160,19 @@
       // de face, la porte de bronze est en pleine lumière : trop sombre, c'est que l'éclairage de la lampe est perdu
       if (e === 'verrous') note('la lampe éclaire la machine', relief() && clarte > 95, 'clarté ' + clarte);
       while (jeu.etape === e && t < 70) {
-        const q = MT.geste();
+        const q = MT.geste(),
+          // de loin, le cadran se touche pour s'approcher ; tout le reste attend que l'aide ramène la caméra
+          loin = e === 'cadran' && !jeu._.miroir.actif;
         if (
           !q ||
-          (!q.pres && e !== 'cadran') ||
+          !(q.pres || loin) ||
           !(q.p[0].x > 0 && q.p[0].x < innerWidth && q.p[0].y > 0 && q.p[0].y < innerHeight)
         ) {
           await avance(0.25);
           t += 0.25;
           continue;
         }
-        if (e === 'cadran' && !q.pres) {
+        if (loin && !q.pres) {
           ev('pointerdown', q.p[0]);
           ev('pointerup', q.p[0]);
           await avance(0.6);

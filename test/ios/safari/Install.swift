@@ -340,7 +340,7 @@ final class Install: XCTestCase {
         shot(etape)
         continue
       }
-      if c.p.isEmpty || !(c.pres || (etape == "cadran" && gestes == 0)) { rest(0.5); continue }
+      if c.p.isEmpty || !c.pres { rest(0.5); continue }
       doigt(safari, c)
       gestes += 1
       rest(0.5)
@@ -353,37 +353,63 @@ final class Install: XCTestCase {
     say("chapitre joué en \(Int(Date().timeIntervalSince(debut))) s, arrivé au bout : \(arrive)")
   }
 
-  /// Un téléphone qui a l'ancien jeu : le nouveau doit le remplacer sans que personne ne vide quoi que ce soit.
+  /// L'ancien jeu ouvert dans deux onglets de Safari : il continue de vivre, et son bouton amène le nouveau.
   func testMiseAJour() throws {
     continueAfterFailure = true
     open("")
     rest(50) // le temps que l'ancienne version garde sa copie
     shot("ancienne")
-    let vieux = text(safari, "Greece")
-    say("ancienne version affichée : \(vieux.exists)")
     safari.open(URL(string: page.replacingOccurrences(of: "MindTravel/", with: "bascule"))!)
     rest(5)
     safari.open(URL(string: page + "?journal")!)
-    let debut = Date(), e = safari.webViews.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "journal |")).firstMatch
-    var venu = false
-    for k in 0..<30 where !venu {
-      rest(4)
-      venu = e.exists
-      if k == 0 || venu { shot("apres-\(Int(Date().timeIntervalSince(debut)))s") }
-    }
-    say("nouvelle version au bout de \(Int(Date().timeIntervalSince(debut))) s : \(venu)")
+    let debut = Date(), b = button(safari, "Update")
+    XCTAssertTrue(within(120) { b.exists }, "l'ancien jeu ne propose pas le nouveau")
+    say("bouton proposé au bout de \(Int(Date().timeIntervalSince(debut))) s")
+    rest(12)
+    shot("propose")
+    say("touché : \(touch(safari, b))")
+    let venu = within(120) { !self.journal(self.safari).isEmpty }
+    say("nouveau jeu \(venu), \(Int(Date().timeIntervalSince(debut))) s")
     XCTAssertTrue(venu, "l'ancien jeu reste affiché")
-    if !venu {
-      // fermer Safari et rouvrir la page suffit-il ?
-      safari.terminate()
-      rest(3)
-      open("?journal")
-      say("après fermeture : \(e.waitForExistence(timeout: 60))")
-      shot("rouvert")
-    }
-    rest(30)
+    rest(20)
     shot("nouvelle")
-    if let s = try? e.snapshot() { say("journal : \(s.label.suffix(500))") }
+    say("journal : \(journal(safari).suffix(500))")
+  }
+
+  /// Une icône posée avec l'ancien jeu, comme sur le téléphone d'un joueur de la première heure : que montre-t-elle quand le nouveau est en ligne ?
+  func testIcone() throws {
+    continueAfterFailure = true
+    open("")
+    rest(40)
+    closeTip()
+    shot("ancien-safari")
+    let (add, why) = steps(en.phone, "icone")
+    guard let add else { tree(safari, "icone"); XCTFail(why); return }
+    add.tap()
+    rest(6)
+    XCTAssertTrue(openIcon(), "l'icône ne se laisse pas toucher")
+    rest(60) // l'application garde sa propre copie, à part de celle de Safari
+    shot("ancien-installe")
+    say("installé : ancien jeu \(button(web, "Begin").exists)")
+    web.terminate()
+    safari.open(URL(string: page.replacingOccurrences(of: "MindTravel/", with: "bascule"))!)
+    rest(6)
+    var venu = 0
+    for passe in 1...3 where venu == 0 {
+      guard openIcon() else { XCTFail("l'icône ne se laisse pas toucher"); return }
+      let debut = Date()
+      for k in 0..<12 {
+        rest(5)
+        let vieux = button(web, "Begin").exists, neuf = !vieux && button(web, "Settings").exists, t = Int(Date().timeIntervalSince(debut))
+        say("ouverture \(passe), \(t) s : ancien \(vieux), nouveau \(neuf), bouton de mise à jour \(button(web, "Update").exists)")
+        if k == 0 || k == 5 || k == 11 || neuf { shot("ouverture-\(passe)-\(t)s") }
+        if neuf { venu = passe; break }
+      }
+      web.terminate()
+      rest(4)
+    }
+    say("le nouveau jeu vient à l'ouverture \(venu)")
+    XCTAssertTrue(venu > 0, "l'icône ouvre toujours l'ancien jeu")
   }
 
   func testWords() throws { open("?mots"); _ = follow(fr, "fr", "?mots") }
