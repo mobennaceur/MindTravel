@@ -388,5 +388,25 @@ final class Install: XCTestCase {
     say("journal : \(journal(safari).suffix(500))")
   }
 
+  /// L'ancien jeu propose lui-même la mise à jour : son bouton marche-t-il encore ?
+  func testBouton() throws {
+    continueAfterFailure = true
+    open("")
+    rest(40)
+    safari.open(URL(string: page.replacingOccurrences(of: "MindTravel/", with: "bascule"))!)
+    rest(5)
+    safari.open(URL(string: page + "?journal")!)
+    let debut = Date()
+    let b = button(safari, "Update")
+    let la = within(120) { b.exists || !self.journal(self.safari).isEmpty }
+    say("bouton proposé \(b.exists) au bout de \(Int(Date().timeIntervalSince(debut))) s, nouveau jeu \(!journal(safari).isEmpty)")
+    shot("propose")
+    if la && b.exists { rest(12); say("touché : \(touch(safari, b))") }
+    let venu = within(90) { !self.journal(self.safari).isEmpty }
+    say("nouveau jeu \(venu), \(Int(Date().timeIntervalSince(debut))) s")
+    shot("ensuite")
+    XCTAssertTrue(venu, "l'ancien jeu reste affiché")
+  }
+
   func testWords() throws { open("?mots"); _ = follow(fr, "fr", "?mots") }
 }

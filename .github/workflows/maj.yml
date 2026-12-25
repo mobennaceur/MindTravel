@@ -1,0 +1,40 @@
+name: Remplacement
+# Pourquoi l'ancien jeu reste-t-il affiché dans Safari ? La nouvelle version raconte ce qu'elle fait.
+on:
+  push: { branches: [essai-maj] }
+permissions: { contents: write }
+defaults: { run: { shell: bash } }
+jobs:
+  safari:
+    strategy:
+      fail-fast: false
+      matrix:
+        mac: [macos-15-intel, macos-26]
+        essai: [testMiseAJour, testBouton]
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci && npm run build
+      - run: git worktree add ../v3 origin/version-3 && cd ../v3 && npm ci && npm run build
+      - run: |
+          cat test/ios/safari/trace.js dist/pwa/sw.js > /tmp/sw.js && mv /tmp/sw.js dist/pwa/sw.js
+          if [ "${{ matrix.essai }}" = testBouton ]; then sed -i '' 's/oui && self.skipWaiting()/0/' dist/pwa/sw.js; fi
+          grep -c "skipWaiting()" dist/pwa/sw.js || true
+          grep -o "ANCIEN.\{0,40\}" dist/pwa/sw.js | head -2 || true
+      - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_[0-9]*.app | grep -vi beta | sort -V | tail -1)"
+      - name: Safari
+        env:
+          SEUL: ${{ matrix.essai }}
+          PAGE: http://localhost:8099/MindTravel/
+          BRANCHE: captures-maj-${{ matrix.essai }}-${{ matrix.mac }}
+          GARDER: 'https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}'
+        run: |
+          python3 -u test/ios/safari/serveur.py 8099 ../v3/dist/pwa dist/pwa > serveur.log 2>&1 &
+          test/ios/safari/run.sh build || rc=$?
+          grep -E '"GET|TRACE|version' serveur.log | grep -vE 'matieres|fonts|icons|licenses|art/|img/|\.webp|\.m4a' | cut -c1-260 | tail -90
+          xcrun simctl spawn booted log show --last 14m --info --style compact --predicate 'subsystem == "com.apple.WebKit" AND category == "ServiceWorker"' 2> /dev/null | cut -c1-230 | tail -60 || true
+          exit ${rc:-0}
