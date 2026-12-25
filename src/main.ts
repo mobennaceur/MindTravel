@@ -258,8 +258,10 @@ if (__KIND__ === 'pwa' && 'serviceWorker' in navigator && location.protocol !== 
           if (w.state === 'installed' && navigator.serviceWorker.controller) {
             const charge = () => {
               reload = true;
-              // déjà en place, elle n'attend plus rien : il suffit de recharger
-              if (r.waiting) r.waiting.postMessage('go');
+              // on demande son état à la version elle-même : Safari remplit « r.waiting » un instant plus tard, et la page se rechargeait
+              // sans elle. Déjà en place, elle n'attend plus rien : il suffit de recharger
+              const v = w.state === 'installed' ? w : r.waiting;
+              if (v) v.postMessage('go');
               else recharge();
             };
             suite = charge;
