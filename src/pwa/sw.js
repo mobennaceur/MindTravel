@@ -5,7 +5,9 @@ const KEY = '__KEY__',
   ANCIEN = /^mind-travel-[123]\./;
 const attend = (ms) => new Promise((r) => setTimeout(r, ms)),
   anciens = () => caches.keys().then((k) => k.some((x) => ANCIEN.test(x))),
-  pages = (includeUncontrolled) => self.clients.matchAll({ type: 'window', includeUncontrolled });
+  // toutes les pages ouvertes à cette adresse, celles des autres jeux du site comprises
+  pages = () => self.clients.matchAll({ type: 'window', includeUncontrolled: true }),
+  vue = (c) => c.visibilityState === 'visible' && c.url.startsWith(self.registration.scope);
 /** Comment cette version a pris la place : « seule », « quittée » ou « demandée ». La page qui la demande se recharge toute seule. */
 let pris = '';
 /* Une nouvelle version attend que le joueur la demande : elle ne coupe jamais une partie en cours. S'il quitte le jeu sans l'avoir
@@ -14,7 +16,7 @@ const guette = async () => {
   do {
     await attend(1000);
     if (pris) return;
-  } while ((await pages(true)).some((c) => c.visibilityState === 'visible'));
+  } while ((await pages()).some(vue));
   pris = 'quittée';
   await self.skipWaiting();
 };
@@ -24,9 +26,9 @@ self.addEventListener('install', (e) =>
       .open(KEY)
       .then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' }))))
       .then(async () => {
-        // plusieurs onglets : Safari endort celui qui héberge ce programme quand on les recharge ensemble, et l'écran reste figé.
+        // plusieurs onglets : Safari peut endormir celui qui héberge ce programme quand on en recharge un, et l'écran reste figé.
         // L'ancien jeu garde alors la main, avec son bouton « Mettre à jour ».
-        if ((await anciens()) && (await pages(true)).length === 1) {
+        if ((await anciens()) && (await pages()).length === 1) {
           pris = 'seule';
           await self.skipWaiting();
         } else void guette();
@@ -39,7 +41,7 @@ const recharge = async () => {
   const [vieille, autre] = await pages(),
     la = async () => (await pages()).find((c) => c.id === vieille.id);
   if (!vieille || autre) return;
-  for (let c = await la(); c && c.visibilityState !== 'visible'; c = await la()) await attend(500);
+  for (let c = await la(); c && !vue(c); c = await la()) await attend(500);
   for (const ms of [0, 1500, 3500, 7000]) {
     await attend(ms);
     (await la())?.navigate(vieille.url).catch(() => {});

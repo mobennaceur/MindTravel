@@ -350,6 +350,7 @@ pre {
 #neuve .bouton {
   min-height: 44px;
   padding: 0 18px;
+  white-space: nowrap;
 }
 #attente {
   position: fixed;
