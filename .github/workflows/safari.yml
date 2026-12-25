@@ -12,7 +12,7 @@ jobs:
       fail-fast: false
       matrix:
         mac: [macos-15-intel, macos-26]
-        essai: [testChapitre, testDemarrage, testMiseAJour]
+        essai: [testChapitre, testDemarrage, testMiseAJour, testIcone]
         exclude: [{ mac: macos-15-intel, essai: testChapitre }] # trop lent sans carte graphique
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 70
@@ -23,7 +23,7 @@ jobs:
         with: { node-version: 24, cache: npm }
       - run: npm ci && npm run build
       - name: La version 3, pour vérifier qu'elle se remplace
-        if: matrix.essai == 'testMiseAJour'
+        if: matrix.essai == 'testMiseAJour' || matrix.essai == 'testIcone'
         run: git worktree add ../v3 origin/version-3 && cd ../v3 && npm ci && npm run build
       - name: Carte son virtuelle # ces machines n'en ont pas, et WebKit ferme son processus graphique dès que le jeu y ouvre le son
         continue-on-error: true
