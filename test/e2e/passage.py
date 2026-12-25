@@ -1,6 +1,7 @@
 """Un téléphone qui a l'ancien jeu : le nouveau doit prendre sa place, sans que personne ne vide quoi que ce soit.
 Seule à l'écran, l'ancienne page est remplacée d'elle-même. Ouverte dans deux onglets, elle continue de vivre et propose le nouveau jeu.
 Lente à s'ouvrir, elle ne demande son programme qu'une fois les versions échangées : elle ne doit jamais afficher de panne.
+Dans tous les cas, le jeu qui vient d'arriver se rouvre ensuite sans réseau.
 Quittée des yeux sans avoir demandé la suite, une page d'avant se recharge au retour du joueur.
 Usage : passage.py dossier_ancien dossier_nouveau   MT_BROWSER=chromium|webkit"""
 
@@ -135,6 +136,16 @@ def essaie(b, mode):
         assert d['jeu'] == 'nouveau' and p.evaluate('() => !!globalThis.MT && !!MT.jeu'), d
         assert '3.2' not in d['copies'], d
         assert not pannes, pannes
+        # le site n'est plus joignable : le jeu qui vient d'arriver se rouvre quand même
+        serveur.terminate()
+        serveur.wait()
+        p.goto(U + 'MindTravel/')
+        t = time.time()
+        while not p.evaluate('() => !!globalThis.MT && !!MT.jeu'):
+            assert time.time() - t < 60, 'le jeu ne se rouvre pas sans réseau'
+            time.sleep(0.3)
+        assert not pannes, pannes
+        print('rouvert sans réseau')
     finally:
         c.close()
         serveur.terminate()
