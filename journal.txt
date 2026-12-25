@@ -1,0 +1,2 @@
+Install.swift:387: error: -[SafariTests.Install testIcone] : failed - pas de bouton à trois points
+Test Case '-[SafariTests.Install testIcone]' failed (107.856 seconds).
