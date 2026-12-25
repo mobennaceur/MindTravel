@@ -1,7 +1,7 @@
 """Sert le jeu comme le fait GitHub Pages (dix minutes de cache). Une visite de /bascule remplace la première version par la seconde.
 Usage : serveur.py port dossier [dossier suivant]"""
 
-import http.server, os, sys
+import http.server, os, sys, urllib.parse
 
 port, versions = int(sys.argv[1]), sys.argv[2:]
 TYPES = {'.webmanifest': 'application/manifest+json', '.js': 'text/javascript', '.woff2': 'font/woff2', '.webp': 'image/webp'}
@@ -19,6 +19,8 @@ class Page(http.server.SimpleHTTPRequestHandler):
         if self.path.startswith('/bascule'):
             Page.rang = min(Page.rang + 1, len(versions) - 1)
             self.log_message('version %d', Page.rang + 1)
+        elif self.path.startswith('/trace'):
+            self.log_message('TRACE %s', urllib.parse.unquote(self.path.split('?', 1)[-1]))
         elif self.path.startswith('/MindTravel/'):
             del self.headers['If-Modified-Since']
             return super().send_head()
