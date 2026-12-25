@@ -1,0 +1,15 @@
+MINDTRAVEL installé : ancien jeu true
+MINDTRAVEL ouverture 1, 6 s : ancien false, nouveau true, panne false, bouton de mise à jour false
+MINDTRAVEL le nouveau jeu vient à l'ouverture 1
+MINDTRAVEL bas de l'écran : 60 points de bois sur 60
+MINDTRAVEL bas de l'écran : 0 points de bois sur 60
+MINDTRAVEL bas de l'écran : 0 points de bois sur 60
+MINDTRAVEL bas de l'écran : 0 points de bois sur 60
+MINDTRAVEL bas de l'écran : 0 points de bois sur 60
+MINDTRAVEL bas de l'écran : 0 points de bois sur 60
+MINDTRAVEL bas de l'écran : 0 points de bois sur 60
+MINDTRAVEL bas de l'écran : 0 points de bois sur 60
+MINDTRAVEL bas de l'écran : 0 points de bois sur 60
+MINDTRAVEL bas de l'écran : 60 points de bois sur 60
+MINDTRAVEL sans réseau, l'icône ouvre le jeu où on l'a laissé
+Test Case '-[SafariTests.Install testIcone]' passed (423.485 seconds).
