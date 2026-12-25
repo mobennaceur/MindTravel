@@ -4,13 +4,14 @@ on:
   push: { branches: [essai-maj] }
 permissions: { contents: write }
 defaults: { run: { shell: bash } }
+concurrency: { group: remplacement, cancel-in-progress: true }
 jobs:
   safari:
     strategy:
       fail-fast: false
       matrix:
         mac: [macos-15-intel]
-        essai: [testInstall]
+        essai: [testIcone, testMiseAJour]
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 50
     steps:
@@ -22,14 +23,6 @@ jobs:
       - run: git worktree add ../v3 origin/version-3 && cd ../v3 && npm ci && npm run build
       - run: |
           cat test/ios/safari/trace.js dist/pwa/sw.js > /tmp/sw.js && mv /tmp/sw.js dist/pwa/sw.js
-          if [ "${{ matrix.essai }}" = testInstall ]; then rm -rf ../v3; fi
-          if [ "${{ matrix.essai }}" = testBouton ]; then sed -i '' 's/oui && self.skipWaiting()/0/' dist/pwa/sw.js; fi
-          grep -c "skipWaiting()" dist/pwa/sw.js || true
-          grep -o "ANCIEN.\{0,40\}" dist/pwa/sw.js | head -2 || true
-      - name: Carte son virtuelle
-        if: matrix.essai == 'testInstall'
-        continue-on-error: true
-        run: brew install --cask blackhole-2ch && sudo killall coreaudiod && sleep 8 && system_profiler SPAudioDataType | grep -iE "blackhole|default"
       - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_[0-9]*.app | grep -vi beta | sort -V | tail -1)"
       - name: Safari
         env:
