@@ -1,5 +1,5 @@
 """Un téléphone qui a l'ancien jeu : le nouveau doit prendre sa place, page ouverte, sans que personne ne vide quoi que ce soit.
-Usage : passage.py dossier_ancien dossier_nouveau   MT_BROWSER=chromium|webkit"""
+Usage : passage.py dossier_ancien dossier_nouveau   MT_BROWSER=chromium|webkit, MT_ONGLETS=1 : l'ancien jeu reste aussi ouvert dans un autre onglet"""
 
 import os, subprocess, sys, tempfile, time, urllib.request
 
@@ -45,6 +45,9 @@ try:
             time.sleep(0.5)
         print('avant :', dit(p))
         urllib.request.urlopen(U + 'bascule').read()
+        if os.environ.get('MT_ONGLETS'):
+            p = c.new_page()
+            p.on('console', lambda m: 'KHR' in m.text or print('   [page 2]', m.text[:160]))
         p.goto(U + 'MindTravel/?journal')
         t = time.time()
         vu = None
@@ -62,5 +65,6 @@ finally:
     serveur.terminate()
     l = [x for x in open(journal.name).read().split('\n') if 'version' in x or 'sw.js' in x or 'GET /MindTravel/ ' in x or 'GET /MindTravel/?' in x]
     print('\n'.join(l[-14:]))
+    print('\n'.join(x[30:] for x in open(journal.name).read().split('\n') if 'TRACE' in x))
 print('le nouveau jeu a pris la place' if ok else "l'ancien jeu reste affiché")
 sys.exit(0 if ok else 1)

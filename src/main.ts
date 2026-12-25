@@ -240,7 +240,13 @@ const lance = demarre().catch(panne);
 /* Copie hors ligne : le navigateur garde tout le jeu, puis signale les nouvelles versions. */
 if (__KIND__ === 'pwa' && 'serviceWorker' in navigator && location.protocol !== 'file:') {
   etat.horsLigne = !!navigator.serviceWorker.controller;
-  let reload = false;
+  let reload = false,
+    suite: (() => void) | null = null;
+  // une page cachée n'a plus la puce graphique : elle attend d'être revue pour se recharger
+  const recharge = () => {
+    if (!document.hidden) location.reload();
+    else document.addEventListener('visibilitychange', () => location.reload(), { once: true });
+  };
   // elle relit tous les fichiers : on la laisse attendre que le jeu soit lancé, pour ne pas le ralentir
   lance
     .then(() => new Promise((r) => setTimeout(r, 2500)))
@@ -249,12 +255,16 @@ if (__KIND__ === 'pwa' && 'serviceWorker' in navigator && location.protocol !== 
       const watch = (w: ServiceWorker | null) => {
         if (!w) return;
         const ok = () => {
-          if (w.state === 'installed' && navigator.serviceWorker.controller && r.waiting) {
+          if (w.state === 'installed' && navigator.serviceWorker.controller) {
             const charge = () => {
               reload = true;
-              r.waiting?.postMessage('go');
+              // déjà en place, elle n'attend plus rien : il suffit de recharger
+              if (r.waiting) r.waiting.postMessage('go');
+              else recharge();
             };
-            // une partie en cours n'est jamais coupée ; un jeu qui ne s'ouvre pas prend la nouvelle version tout de suite
+            suite = charge;
+            // une partie en cours n'est jamais coupée : un bouton la propose, sinon elle se met en place dès que le joueur
+            // quitte le jeu des yeux. iPhone oublie une version qui attend quand on ferme l'application ; un jeu qui ne s'ouvre pas prend la nouvelle version tout de suite
             if (document.getElementById('panne')!.hidden && ui) ui.neuve(charge);
             else charge();
           }
@@ -274,10 +284,13 @@ if (__KIND__ === 'pwa' && 'serviceWorker' in navigator && location.protocol !== 
         r.update().catch(() => {});
       };
       ask();
-      document.addEventListener('visibilitychange', ask);
+      document.addEventListener('visibilitychange', () => {
+        ask();
+        if (document.hidden) suite?.();
+      });
     })
     .catch(() => {});
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (reload) location.reload();
+    if (reload) recharge();
   });
 }
