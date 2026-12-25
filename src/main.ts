@@ -254,14 +254,15 @@ if (__KIND__ === 'pwa' && 'serviceWorker' in navigator && location.protocol !== 
     .then((r) => {
       const watch = (w: ServiceWorker | null) => {
         if (!w) return;
+        // la toute première copie ne remplace rien. On le sait maintenant : plus tard, Safari l'annonce parfois « installée » alors
+        // qu'elle garde déjà la page, et le jeu proposait une mise à jour qui n'existait pas
+        const remplace = !!r.active;
         const ok = () => {
-          if (w.state === 'installed' && navigator.serviceWorker.controller) {
+          if (w.state === 'installed' && remplace) {
             const charge = () => {
               reload = true;
-              // on demande son état à la version elle-même : Safari remplit « r.waiting » un instant plus tard, et la page se rechargeait
-              // sans elle. Déjà en place, elle n'attend plus rien : il suffit de recharger
-              const v = w.state === 'installed' ? w : r.waiting;
-              if (v) v.postMessage('go');
+              // déjà en place, elle n'attend plus rien : il suffit de recharger
+              if (r.waiting) r.waiting.postMessage('go');
               else recharge();
             };
             suite = charge;

@@ -437,6 +437,8 @@ def nouvelle(b, url):
         p.goto('http://127.0.0.1:%d/' % s.server_address[1])
         attends(p, 'globalThis.MT && MT.jeu')
         attends(p, '!!navigator.serviceWorker.controller')
+        time.sleep(0.5)
+        assert not p.evaluate("!!document.getElementById('neuve')"), 'une mise à jour est proposée dès la première visite'
         for f, a, z in (('sw.js', 'mind-travel-', 'mind-travel-9.'), ('index.html', '<head>', '<head><meta name="tour" content="neuf">')):
             t = open(os.path.join(d, f)).read()
             assert a in t
