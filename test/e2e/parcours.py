@@ -26,6 +26,19 @@ def ouvre(b, url, etape='lampe', **k):
     return kit.Game(b, url, out=OUT, init=depuis(etape), **k)
 
 
+def etat(p):
+    """Où en est la page : de quoi comprendre un essai raté."""
+    try:
+        return p.evaluate("""async () => {
+          const q = (s) => document.querySelector(s), sw = navigator.serviceWorker, r = await sw?.getRegistration();
+          return { neuve: !!q('meta[name=tour]'), jeu: !!globalThis.MT?.jeu, bouton: !!q('#neuve'), cachee: document.hidden,
+            panne: q('#panne')?.hidden === false ? q('#panne').textContent : '', garde: sw?.controller?.state ?? '',
+            installe: r?.installing?.state ?? '', attend: r?.waiting?.state ?? '', actif: r?.active?.state ?? '' };
+        }""")
+    except Exception as e:
+        return str(e)[:200]
+
+
 def attends(p, x, limite=60):
     """Attend qu'une page neuve réponde oui. La page interdit l'évaluation de texte : on l'interroge de dehors."""
     fin_ = time.time() + limite
@@ -35,7 +48,8 @@ def attends(p, x, limite=60):
                 return
         except Exception:
             pass  # la page est en train de changer
-        assert time.time() < fin_, 'attendu : ' + x
+        if time.time() > fin_:
+            raise AssertionError('attendu : %s ; %s' % (x, etat(p)))
         time.sleep(0.2)
 
 
@@ -417,6 +431,9 @@ def nouvelle(b, url):
         s = kit.serve(d)
         c = b.new_context(viewport={'width': 393, 'height': 852}, locale='fr-FR')
         p = c.new_page()
+        t0, suivi = time.time(), []
+        p.on('framenavigated', lambda f: suivi.append('%.1f page' % (time.time() - t0)))
+        p.on('console', lambda m: suivi.append('%.1f %s' % (time.time() - t0, m.text[:120])))
         p.goto('http://127.0.0.1:%d/' % s.server_address[1])
         attends(p, 'globalThis.MT && MT.jeu')
         attends(p, '!!navigator.serviceWorker.controller')
@@ -427,6 +444,7 @@ def nouvelle(b, url):
         p.evaluate('() => navigator.serviceWorker.getRegistration().then((r) => r.update()).then(() => 1)')
         attends(p, "!!document.getElementById('neuve')")
         assert not p.evaluate("!!document.querySelector('meta[name=tour]')"), 'la partie est coupée'
+        suivi.append('%.1f proposée' % (time.time() - t0))
         if par == 'bouton':
             p.locator('#neuve button').click()
         else:
@@ -435,7 +453,11 @@ def nouvelle(b, url):
             time.sleep(2)
             assert not p.evaluate("!!document.querySelector('meta[name=tour]')"), 'la page se recharge sans être vue'
             p.evaluate(cache, False)
-        attends(p, "!!document.querySelector('meta[name=tour]') && globalThis.MT && MT.jeu")
+        try:
+            attends(p, "!!document.querySelector('meta[name=tour]') && globalThis.MT && MT.jeu")
+        except AssertionError:
+            print(par, *suivi, sep='\n  ')
+            raise
         c.close()
         s.shutdown()
         s.server_close()

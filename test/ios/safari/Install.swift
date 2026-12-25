@@ -102,7 +102,10 @@ final class Install: XCTestCase {
       c.draw(img, in: CGRect(x: 0, y: 0, width: w, height: h))
       return true
     }
-    let bois = (0..<w).filter { x in Int(px[(y * w + x) * 4]) > Int(px[(y * w + x) * 4 + 2]) + 14 }.count
+    let bois = (0..<w).filter { (x: Int) -> Bool in
+      let p = (y * w + x) * 4
+      return Int(px[p]) > Int(px[p + 2]) + 14
+    }.count
     say("bas de l'écran : \(bois) points de bois sur \(w)")
     return drawn && bois > w / 2
   }
