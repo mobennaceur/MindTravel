@@ -11,7 +11,7 @@ jobs:
       fail-fast: false
       matrix:
         mac: [macos-15-intel]
-        essai: [testIcone, testMiseAJour]
+        essai: [testIcone, testInstall, testMiseAJour]
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 50
     steps:
@@ -20,7 +20,12 @@ jobs:
       - uses: actions/setup-node@v7
         with: { node-version: 24, cache: npm }
       - run: npm ci && npm run build
-      - run: git worktree add ../v3 origin/version-3 && cd ../v3 && npm ci && npm run build
+      - name: Carte son virtuelle
+        if: matrix.essai == 'testInstall'
+        continue-on-error: true
+        run: brew install --cask blackhole-2ch && sudo killall coreaudiod && sleep 8 && system_profiler SPAudioDataType | grep -iE "blackhole|default"
+      - if: matrix.essai != 'testInstall'
+        run: git worktree add ../v3 origin/version-3 && cd ../v3 && npm ci && npm run build
       - run: |
           cat test/ios/safari/trace.js dist/pwa/sw.js > /tmp/sw.js && mv /tmp/sw.js dist/pwa/sw.js
       - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_[0-9]*.app | grep -vi beta | sort -V | tail -1)"
