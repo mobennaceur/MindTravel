@@ -64,6 +64,14 @@ Un navigateur ferme la 3D d'une page qui occupe trop longtemps la puce graphique
 - Si la 3D est perdue quand même, la page se relance seule à la même étape, sans lissage et avec moins de pixels. Au quatrième échec en trois minutes, elle l'écrit.
 - Avec `?journal` à la fin de l'adresse, la durée de chaque étape du démarrage s'affiche à l'écran.
 
+## Nouvelle version
+
+Le programme hors ligne (`src/pwa/sw.js`) garde les fichiers et prépare les nouvelles versions. Trois comportements de Safari ont dicté ses règles :
+
+- Il vit dans l'onglet qui l'a demandé le premier. Recharger deux onglets ensemble endort cet onglet, et l'écran reste figé sur l'ancienne page : il ne recharge donc une page que si elle est seule.
+- Une version prête mais pas encore en place est oubliée quand on ferme l'application. Elle s'installe donc dès que le joueur quitte le jeu.
+- Le navigateur garde les pages dix minutes. Les fichiers sont donc redemandés au site pour chaque version, sans passer par cette réserve.
+
 ## Fluidité
 
 - Les parties fixes d'une même matière sont soudées : 210 à 230 dessins par image, ombres comprises, et moins de 190 000 triangles.

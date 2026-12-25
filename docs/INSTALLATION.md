@@ -11,7 +11,9 @@ iOS 16.4 ou plus récent est nécessaire. La première ouverture demande une con
 
 **La partie est enregistrée sur l'appareil.** La version installée et la page dans Safari ont chacune leur sauvegarde : mieux vaut installer avant de commencer. Supprimer l'icône efface la partie.
 
-**Mise à jour.** Le jeu cherche une nouvelle version à chaque ouverture avec une connexion. Un bandeau « Une nouvelle version est prête » apparaît alors, avec un bouton « La charger ». Une icône posée avec une version 1, 2 ou 3 se remplace toute seule : ouvrir le jeu avec une connexion et attendre une vingtaine de secondes, l'écran se recharge. La partie des anciennes versions n'est pas reprise, le jeu n'est plus le même.
+**Mise à jour.** Le jeu cherche une nouvelle version à chaque ouverture avec une connexion. Un bandeau « Une nouvelle version est prête » apparaît alors, avec un bouton « La charger ». Sans y toucher, il suffit de quitter le jeu un instant : la nouvelle version s'installe, et la partie reprend à la même étape au retour.
+
+Une icône posée avec la version 1, 2 ou 3 montre l'ancien jeu une dernière fois, puis le nouveau prend sa place. Si l'ancien reste, fermer complètement l'application et la rouvrir. La partie des anciennes versions n'est pas reprise, le jeu n'est plus le même.
 
 ## Sur Android ou un ordinateur
 
@@ -68,4 +70,4 @@ npm run e2e                           parcours complets, environ 10 minutes
 
 **Le jeu ralentit, ou l'image devient floue.** Le jeu baisse sa finesse quand le téléphone ne suit pas. La cadence et la netteté s'affichent en bas des réglages : ce sont les deux chiffres à relever.
 
-**L'icône ouvre une ancienne version.** L'ouvrir une fois avec une connexion, attendre une vingtaine de secondes, puis la fermer complètement et la rouvrir.
+**L'icône ouvre une ancienne version.** L'ouvrir avec une connexion, attendre une vingtaine de secondes, la fermer complètement (glisser vers le haut, puis faire partir la carte) et la rouvrir.
