@@ -1,0 +1,9 @@
+MINDTRAVEL menu de la page : « Page Menu » en 114,816
+MINDTRAVEL cas 0 : https://mobennaceur.github.io/MindTravel/, 1 s laissées
+MINDTRAVEL menu de la page : « Page Menu » en 114,816
+MINDTRAVEL cas 1 : http://localhost:8099/MindTravel/, 1 s laissées
+MINDTRAVEL menu de la page : « Page Menu » en 114,816
+MINDTRAVEL cas 2 : http://localhost:8099/MindTravel/, 15 s laissées
+MINDTRAVEL menu de la page : « Menu de la page » en 114,816
+Install.swift:208: error: -[SafariTests.Install testDessin] : Failed to get matching snapshot: No matches found for first query match sequence: `Descendants matching type Button` -> `Elements matching predicate '"Ajouter" IN identifiers'`, given input App element pid: 8678
+Test Case '-[SafariTests.Install testDessin]' failed (1631.668 seconds).
