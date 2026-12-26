@@ -53,7 +53,8 @@ export class Doigt {
     });
   }
   private pose(e: PointerEvent) {
-    if (!this.actif || this.id >= 0) return;
+    // un premier doigt veut dire qu'il n'y en avait plus : celui que l'on croyait tenir est parti sans le dire
+    if (!this.actif || (this.id >= 0 && !e.isPrimary)) return;
     this.id = e.pointerId;
     try {
       this.toile.setPointerCapture(e.pointerId);

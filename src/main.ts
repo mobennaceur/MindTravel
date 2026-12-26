@@ -58,6 +58,26 @@ addEventListener('error', (e) =>
 addEventListener('unhandledrejection', (e) =>
   note('refus : ' + String((e.reason as Error)?.message ?? e.reason).slice(0, 160)),
 );
+if (voir) {
+  // ce que la page reçoit du doigt : l'essai le compare à ce qu'il a touché
+  const nom = (n: Element) => n.closest?.('[data-a]')?.getAttribute('data-a') ?? (n.id || String(n.nodeName));
+  for (const t of ['pointerdown', 'pointerup', 'pointercancel', 'click'] as const)
+    addEventListener(
+      t,
+      (e) => {
+        const r = document.querySelector('[data-a=pause]')?.getBoundingClientRect(),
+          v = visualViewport;
+        note(
+          `${t} ${Math.round((e as PointerEvent).clientX)},${Math.round((e as PointerEvent).clientY)} ${nom(e.target as Element)}` +
+            (t === 'pointerdown'
+              ? ` (page ${Math.round(scrollY)} ${Math.round(v?.offsetTop ?? 0)} ${Math.round(v?.height ?? 0)}, pause ${r ? Math.round(r.x + r.width / 2) + ',' + Math.round(r.y + r.height / 2) : '-'})`
+              : ''),
+        );
+      },
+      true,
+    );
+  document.addEventListener('scroll', () => note('la page glisse de ' + Math.round(scrollY)));
+}
 /** La 3D est perdue, ou n'a pas pu s'ouvrir : la page se relance seule, plus légère. Au quatrième échec, elle le dit. */
 let relancee = false;
 function relance(raison: string, compte = true) {
