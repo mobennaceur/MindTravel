@@ -1,0 +1,4 @@
+MINDTRAVEL journal : journal | 5.6 contexte | 7.9 modèles | 15.8 deux images en 1003 ms, 19 programmes | 16.0 60 images/s, finesse 1.00 | 19.0 26 images/s, finesse 0.70 | 22.0 26 images/s, finesse 0.70 | 25.0 15 images/s, finesse 0.49
+MINDTRAVEL niveau joué en 104 s : 7 coups de pouce, 2 dons, 1 grands coups, état fini, mosaïque 100.0 %
+MINDTRAVEL journal :  47 images/s, finesse 0.49 | 103.9 42 images/s, finesse 0.58 | 106.9 45 images/s, finesse 0.58 | 110.0 40 images/s, finesse 0.58 | 113.1 44 images/s, finesse 0.69 | 116.1 22 images/s, finesse 0.58 | 119.1 61 images/s, finesse 0.58 | 122.1 53 images/s, finesse 0.58 | 125.1 47 images/s, finesse 0.58 | 128.2 53 images/s, finesse 0.69 | 131.2 57 images/s, finesse 0.69 | 134.2 61 images/s, finesse 0.69
+Test Case '-[SafariTests.Install testNiveau]' passed (169.236 seconds).
