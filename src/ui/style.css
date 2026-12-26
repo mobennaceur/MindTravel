@@ -96,6 +96,13 @@ button:focus-visible {
   inset: 0;
   pointer-events: none;
 }
+/* aussi haute que l'encoche : elle sert à la mesurer */
+#ui > #encoche {
+  inset: 0 auto auto 0;
+  width: 1px;
+  height: var(--sh);
+  visibility: hidden;
+}
 #ui button,
 #ui .feuille,
 .defile {

@@ -30,6 +30,7 @@ export class Ui {
   readonly rideau = new Rideau();
   private ecran: HTMLElement;
   private dessus: HTMLElement;
+  private encoche: HTMLElement;
   private annonces: HTMLElement;
   private lue = 0;
   private suivante: [string, string] | null = null;
@@ -45,11 +46,12 @@ export class Ui {
   ) {
     cadres();
     racine.innerHTML =
-      '<div id="hud" hidden></div><div id="annonces" aria-live="polite"></div><div id="ecran"></div><div id="dessus"></div>';
+      '<div id="hud" hidden></div><div id="annonces" aria-live="polite"></div><div id="ecran"></div><div id="dessus"></div><i id="encoche"></i>';
     this.hudEl = racine.querySelector('#hud')!;
     this.annonces = racine.querySelector('#annonces')!;
     this.ecran = racine.querySelector('#ecran')!;
     this.dessus = racine.querySelector('#dessus')!;
+    this.encoche = racine.querySelector('#encoche')!;
     document.body.append(this.rideau.c);
     racine.addEventListener('click', (e) => {
       const c = (e.target as Element).closest<HTMLElement>('[data-a]');
@@ -411,8 +413,12 @@ ${
   /** Part de l'écran que la feuille laisse libre au-dessus d'elle. */
   get libre() {
     const f = this.dessus.querySelector<HTMLElement>('.feuille'),
-      r = f ? innerHeight - f.offsetHeight - 14 : innerHeight;
-    return innerWidth > innerHeight ? 0.9 : Math.min(0.9, Math.max(0.3, (r - 8) / innerHeight));
+      h = this.racine.clientHeight || innerHeight;
+    return innerWidth > innerHeight ? 0.9 : Math.min(0.9, Math.max(0.3, ((f?.offsetTop ?? h) - 8) / h));
+  }
+  /** Part de la hauteur prise, en haut, par l'encoche et l'heure. */
+  get tete() {
+    return innerWidth > innerHeight ? 0 : this.encoche.offsetHeight / (this.racine.clientHeight || innerHeight);
   }
   /** Part de la largeur prise par la feuille quand elle se range à droite. */
   get cote() {

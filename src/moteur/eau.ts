@@ -112,7 +112,7 @@ void main() {
 }`,
     });
     for (const [k, v] of Object.entries(lumiere)) this.m.uniforms[k] = v;
-    const g = new T.PlaneGeometry(l + 120, h + 120).rotateX(-Math.PI / 2);
+    const g = new T.PlaneGeometry(l + 280, h + 280).rotateX(-Math.PI / 2);
     g.translate(l / 2, 0, h / 2);
     this.o = new T.Mesh(g, this.m);
     this.o.position.y = genre === 'mer' ? -0.62 : -0.34;
