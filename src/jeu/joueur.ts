@@ -98,6 +98,12 @@ export class Joueur {
     this.y = 0;
     p.perd();
   }
+  /** La couleur revient à temps : il se remet debout. */
+  releve() {
+    this.mort = false;
+    this.vie = this.vieMax * 0.25;
+    this.f.vie = 1;
+  }
   /** Le grand coup, si la jauge est pleine. */
   lance(p: Partie) {
     if (this.charge < 1 || this.coup || this.mort || p.etat !== 'joue') return false;

@@ -233,6 +233,28 @@ def defaite(b, u):
     g.rideau()
     assert g.js('MT.app.partie === null') and g.js("document.getElementById('ecran').className") == 'accueil'
     assert g.js("JSON.parse(localStorage.getItem('mindtravel.5.partie')).tesselles") == a + 5
+    # tomber à l'instant où la dernière stèle cède : c'est gagné, debout ; mais une défaite affichée ne se renverse plus
+    for retard, attendu in ((3, 'gagne'), (200, 'fini')):
+        g.touche('[data-a=jouer]')
+        g.rideau()
+        g.pas(230)
+        etat = g.js(
+            """(() => { const p = MT.app.partie; p.steles.forEach((s, i) => i && (s.mort = true)); p.h.inv = 0; p.h.touche(p, 9999); const a = p.etat; MT.pas(%d, 0, 0);
+            const s = p.steles[0]; s.touche(p, 99999); return [a, p.etat, p.h.mort, p.h.vie > 0]; })()"""
+            % retard
+        )
+        assert etat == ['perd', attendu, attendu == 'fini', attendu == 'gagne'], etat
+        g.pas(300, 0, 0)
+        g.attend("!!document.querySelector('%s')" % ('.fin:not(.perdu) .feuille' if attendu == 'gagne' else '.perdu .feuille'), quoi='la bonne feuille de fin')
+        g.touche('[data-a=continue]' if attendu == 'gagne' else '[data-a=quitte]')
+        g.rideau()
+        if attendu == 'gagne':
+            g.attend("document.getElementById('ecran').className !== ''")
+            if g.js("document.getElementById('ecran').className") == 'nouveau':
+                g.touche('[data-a=prend]')
+                g.rideau()
+            g.touche('[data-a=accueil]')
+            g.rideau()
     # l'application passe derrière une autre : la partie se met en pause
     g.touche('[data-a=jouer]')
     g.rideau()

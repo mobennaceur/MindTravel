@@ -169,7 +169,7 @@ export class App {
       u.cacheHud();
       son.fait_silence(q === 'gagne' ? 2.2 : 4);
       if (q === 'gagne') setTimeout(() => son.phrase('gagne'), 1500);
-      else setTimeout(() => son.phrase('perdu'), 500);
+      else setTimeout(() => p.etat === 'perd' && son.phrase('perdu'), 500);
     }
   }
   private fin(b: Bilan) {

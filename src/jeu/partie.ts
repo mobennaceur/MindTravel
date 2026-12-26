@@ -421,6 +421,9 @@ export class Partie {
   }
   private partFin = 0;
   private victoire(x: number, z: number) {
+    if (this.etat === 'fini' || this.etat === 'gagne') return;
+    // tombé à l'instant où la dernière stèle cède : la couleur qui déferle le relève
+    if (this.h.mort) this.h.releve();
     this.partFin = this.part;
     this.etat = 'gagne';
     this.te = 0;

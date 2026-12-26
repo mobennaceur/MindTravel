@@ -92,7 +92,7 @@ export class Geant {
     this.y = 0;
     this.sonne = 0;
     p.fx.eclate(this.x, 2, this.z, 46, 9, EMAUX, 1.6);
-    p.fx.bille('etoile', this.x, 2, this.z, { d: 0.4, s0: 4, s1: 11 });
+    p.fx.bille('etoile', this.x, 2, this.z, { d: 0.34, s0: 3.5, s1: 8.5, c: couleur('#fff0b0'), add: 0.7 });
     p.vue.secoue(1);
     p.fige(0.14);
     p.son('stele');
