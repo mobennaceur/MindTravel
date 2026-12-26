@@ -52,12 +52,30 @@ export function debloque() {
   if (!ac) {
     if (!globalThis.AudioContext) return;
     const c = (ac = new AudioContext({ latencyHint: 'interactive' })),
-      sortie = c.createDynamicsCompressor();
+      sortie = c.createDynamicsCompressor(),
+      plafond = c.createDynamicsCompressor(),
+      niveau = c.createGain(),
+      arrondi = c.createWaveShaper(),
+      courbe = new Float32Array(1025);
     sortie.threshold.value = -15;
     sortie.ratio.value = 5;
     sortie.attack.value = 0.004;
     sortie.release.value = 0.16;
-    sortie.connect(c.destination);
+    // un compresseur du navigateur remonte le niveau de lui-même : on le rabaisse, puis on interdit de dépasser
+    niveau.gain.value = 0.58;
+    plafond.threshold.value = -4;
+    plafond.knee.value = 0;
+    plafond.ratio.value = 20;
+    plafond.attack.value = 0.001;
+    plafond.release.value = 0.07;
+    // ce qui passe encore, une attaque très brève, est arrondi au lieu de claquer
+    for (let i = 0; i < 1025; i++) {
+      const v = i / 512 - 1,
+        a = Math.abs(v);
+      courbe[i] = Math.sign(v) * (a < 0.7 ? a : 0.7 + 0.25 * Math.tanh((a - 0.7) / 0.25));
+    }
+    arrondi.curve = courbe;
+    sortie.connect(niveau).connect(plafond).connect(arrondi).connect(c.destination);
     sec = c.createGain();
     mus = c.createGain();
     salle = c.createGain();

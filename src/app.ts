@@ -412,7 +412,7 @@ export class App {
   }
   taille() {
     this.vue.taille();
-    this.partie?.fx.ecran(this.vue.w, this.vue.h);
+    this.partie?.ecran();
     if (this.vitrine && !this.partie) {
       this.vitrine.place();
       this.vitrine.ecran();

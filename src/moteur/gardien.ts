@@ -21,7 +21,7 @@ export function gardien() {
     f = new Figure('zaya', [], { TACHES: '' }),
     f2 = new Figure('frondeur');
   if (!lumiere.etat.value) tapis.sert();
-  f.tient('marteline');
+  f.transparait('#fff').tient('marteline');
   for (const x of [f.objet, f2.objet, tapis.groupe]) x.position.y = -40;
   g.add(
     lot('terne'),

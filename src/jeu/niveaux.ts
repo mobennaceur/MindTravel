@@ -82,8 +82,8 @@ export const NIVEAUX: Niveau[] = [
       },
     },
     vrai: [
-      'À Kerkouane, ville punique de Tunisie, des sols en éclats de pierre et de céramique datent d’avant Rome.',
-      'At Kerkouane, a Punic town in Tunisia, floors set with chips of stone and pottery predate Rome.',
+      'À Kerkouane, ville punique de Tunisie abandonnée vers 250 avant notre ère, les sols mêlaient éclats de poterie et pierres blanches.',
+      'At Kerkouane, a Punic town in Tunisia abandoned around 250 BCE, floors mixed pottery chips with small white stones.',
     ],
   },
   {
@@ -381,8 +381,8 @@ export const NIVEAUX: Niveau[] = [
       },
     },
     vrai: [
-      'Des pains ronds, fendus en huit parts, ont été retrouvés carbonisés dans les fours de Pompéi.',
-      'Round loaves scored into eight pieces were found carbonised in the ovens of Pompeii.',
+      'Dans un four de Pompéi, on a retrouvé 81 pains ronds carbonisés, marqués en parts avant la cuisson.',
+      'In one oven in Pompeii, 81 round loaves were found carbonised, scored into wedges before baking.',
     ],
   },
   {

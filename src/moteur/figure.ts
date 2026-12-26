@@ -1,7 +1,7 @@
 /* Un personnage : son squelette, ses gestes qui se fondent l'un dans l'autre, son visage et ce qui flotte derrière lui. */
 import * as T from 'three';
 import { clips, commun, modeles, type Clip } from './modeles.ts';
-import { matiere } from './matiere.ts';
+import { matiere, silhouette } from './matiere.ts';
 
 const HAUT = new Set([
   'spine',
@@ -141,6 +141,20 @@ export class Figure {
         });
       });
   }
+  private spectre: T.SkinnedMesh | null = null;
+  /** Le montre en silhouette quand quelque chose de haut le cache. */
+  transparait(teinte: string) {
+    const s = (this.spectre = new T.SkinnedMesh(this.peau.geometry, silhouette(teinte)));
+    s.bind(this.peau.skeleton, this.peau.bindMatrix);
+    s.frustumCulled = false;
+    s.renderOrder = 4;
+    this.corps.add(s);
+    return this;
+  }
+  /** Taille des carreaux de la silhouette, en points de l'image. */
+  set grain(v: number) {
+    if (this.spectre) (this.spectre.material as T.ShaderMaterial).uniforms.pas.value = v;
+  }
   /** Met un objet dans une main. */
   tient(nom: string, os = 'handslot.r', e = 1, pose?: (o: T.Object3D) => void) {
     const o = new T.Mesh(modeles[nom].geo, this.matObjet);
@@ -175,6 +189,7 @@ export class Figure {
     this.objet.removeFromParent();
     this.mat.dispose();
     this.matO?.dispose();
+    (this.spectre?.material as T.Material | undefined)?.dispose();
     this.peau.skeleton.dispose();
   }
   /** Geste de tout le corps. */

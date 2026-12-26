@@ -43,9 +43,10 @@ export class Stele {
   private meurt(p: Partie) {
     this.mort = true;
     p.fx.eclate(this.x, 1.4, this.z, 34, 7.5, EMAUX, 1.35);
-    p.fx.bille('etoile', this.x, 1.5, this.z, { d: 0.35, s0: 3, s1: 7.5 });
-    p.fx.bille('halo', this.x, 1.5, this.z, { d: 0.5, s0: 9, s1: 3, c: couleur('#fff0b0') });
-    p.fx.marque(2, this.x, this.z, 17, 17, 0.8, couleur('#ffe9a0'));
+    // de l'or plutôt que du blanc : la mosaïque qui se retourne doit rester visible sous l'éclair
+    p.fx.bille('etoile', this.x, 1.5, this.z, { d: 0.26, s0: 2.4, s1: 6, c: couleur('#fff0b0'), add: 0.7 });
+    p.fx.bille('halo', this.x, 1.5, this.z, { d: 0.4, s0: 6.5, s1: 3, c: couleur('#ffc83a'), a: 0.6, add: 0.45 });
+    p.fx.marque(2, this.x, this.z, 17, 17, 0.8, couleur('#ffd658'), { a: 0.85 });
     p.monde.tapis.retourne(this.x, this.z, 8.5, true, 0.075);
     p.vue.secoue(0.75);
     p.fige(0.09);

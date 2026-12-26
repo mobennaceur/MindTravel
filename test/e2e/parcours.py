@@ -365,6 +365,8 @@ def horsligne(b, u):
     g.touche('[data-a=jouer]')
     g.attend("MT.app.partie?.etat === 'joue' && MT.app.partie.temps > 0.3", 60, 'la partie avance sans réseau')
     assert g.js('MT.etat.horsLigne')
+    # le navigateur demande de lui-même si le jeu a changé : sans réseau, cette seule demande échoue
+    g.erreurs[:] = [e for e in g.erreurs if not e.endswith('/sw.js')]
     garde_ok(g)
     g.ferme()
 

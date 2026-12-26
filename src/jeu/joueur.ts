@@ -45,7 +45,7 @@ export class Joueur {
     readonly rang: number,
   ) {
     const f = (this.fiche = HEROS[k]);
-    this.f = new Figure(k, f.flotte, { TACHES: '' });
+    this.f = new Figure(k, f.flotte, { TACHES: '' }).transparait(f.teinte);
     this.f.tient(f.arme);
     this.f.objet.scale.setScalar(f.taille);
     this.f.joue('repos');

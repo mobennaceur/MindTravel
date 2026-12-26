@@ -272,8 +272,8 @@ export class Tirs {
       const dur = q.g === 'pain' ? 1 : 0.8;
       p.monde.tapis.retourne(x, z, q.rayon + 0.25, true, 0.05);
       p.zone(x, z, q.rayon, q.degats, 0.9);
-      fx.bille('etoile', x, 0.5, z, { d: 0.2, s0: q.rayon * 0.9, s1: q.rayon * 1.9, c: CHAUD });
-      fx.marque(2, x, z, q.rayon * 2.2, q.rayon * 2.2, 0.32, CHAUD);
+      fx.bille('etoile', x, 0.5, z, { d: 0.17, s0: q.rayon * 0.8, s1: q.rayon * 1.6, c: CHAUD, add: 0.6 });
+      fx.marque(2, x, z, q.rayon * 2.2, q.rayon * 2.2, 0.32, CHAUD, { a: 0.8 });
       fx.eclate(x, 0.3, z, 6, 3.6 * dur, q.g === 'pain' ? MIE : EMAUX, 0.8);
       fx.poussiere(x, z, 2, 0.7, couleur('#ffe9c9'), 0.6);
       p.son(q.g === 'pain' ? 'pain' : 'casse', { x, v: 0.8 });

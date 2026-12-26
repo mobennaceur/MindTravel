@@ -140,8 +140,8 @@ export class Partie {
     this.monde = new Monde(n);
     this.monde.sert(scene);
     this.fx = new Effets();
-    this.fx.ecran(vue.w, vue.h);
     this.h = new Joueur(hero, rang);
+    this.ecran();
     this.forceEnnemis = 1 + (n.force - 1) * 0.75;
     this.forceAllies = 1 + (n.force - 1) * 0.8;
     const pt = this.monde.points,
@@ -484,6 +484,11 @@ export class Partie {
     if (this.but && this.versBut) this.versBut.calcule(this.but.x, this.but.z);
   }
 
+  /** À chaque changement de taille ou de finesse de l'image. */
+  ecran() {
+    this.fx.ecran(this.vue.w, this.vue.h);
+    this.h.f.grain = 4.6 * this.vue.rendu.getPixelRatio();
+  }
   // ---- une image
   avance(reel: number, sx: number, sz: number) {
     this.te += reel;
@@ -604,9 +609,10 @@ export class Partie {
       const p = loin > 6.5 ? this.versBut.pente(h.x, h.z) : null;
       if (p && this.fleche > 0.02) this.cap = p;
       if (this.fleche > 0.02) {
-        const a = Math.atan2(this.cap[0], this.cap[1]) + Math.PI,
-          e = 1.75 + Math.sin(this.t * 6) * 0.12;
-        this.fx.trace(5, h.x + this.cap[0] * e, h.z + this.cap[1] * e, a, 1, 1, 0, OR, this.fleche);
+        const a = Math.atan2(this.cap[0], this.cap[1]),
+          e = 1.95 + Math.sin(this.t * 6) * 0.14;
+        this.fx.trace(5, h.x + this.cap[0] * e, h.z + this.cap[1] * e, a, 1.75, 1.75, 0, NUIT, this.fleche * 0.85);
+        this.fx.trace(5, h.x + this.cap[0] * e, h.z + this.cap[1] * e, a, 1.3, 1.3, 0, OR, this.fleche);
       }
     }
     if (this.dons && !h.occupe && !this.gele) {
@@ -825,6 +831,7 @@ export class Partie {
 export const LARGE = 9.4,
   INCLINE = 0.93;
 const VERT = couleur('#5be36a'),
+  NUIT = couleur('#24103d'),
   CUITE = ['#d9633a', '#f0a63a', '#b8482a'].map((h) => new T.Color(h)),
   BOIS = ['#b0713a', '#8a5226', '#e0a860'].map((h) => new T.Color(h)),
   GRIS = ['#6b658e', '#8e88b2', '#474166'].map((h) => new T.Color(h));

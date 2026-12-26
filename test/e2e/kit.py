@@ -34,7 +34,7 @@ class Jeu:
     """Une page de jeu. `sauve` et `reglages` : ce que l'appareil a déjà retenu."""
 
     def __init__(self, nav, url, w=402, h=874, dpr=1, langue='fr-FR', horloge=True, sauve=None, reglages=None, sw='block', init=None, attend=True):
-        self.url, self.erreurs, self.horloge = url, [], horloge
+        self.url, self.erreurs, self.horloge, self.passages = url, [], horloge, 0
         self.ctx = nav.new_context(viewport={'width': w, 'height': h}, device_scale_factor=dpr, locale=langue, has_touch=True, is_mobile=True, service_workers=sw)
         self.p = p = self.ctx.new_page()
         p.on('requestfailed', lambda r: self.erreurs.append('requête échouée ' + r.url))
@@ -102,6 +102,7 @@ class Jeu:
             if a and b and abs(a[0] - b[0]) + abs(a[1] - b[1]) < 0.6:
                 break
             a = b
+        self.passages = self.js('globalThis.MT?.app?.ui.rideau.fois ?? 0')
         self.p.touchscreen.tap(*b)
 
     def a_cote(self):
@@ -109,9 +110,9 @@ class Jeu:
         self.p.touchscreen.tap(self.p.viewport_size['width'] / 2, 6)
 
     def rideau(self):
-        """Attend la fin du passage de tesselles."""
-        time.sleep(0.1)
-        self.attend("document.querySelector('.rideau').hidden", quoi='rideau ouvert')
+        """Attend le passage de tesselles demandé par le dernier toucher, puis sa fin. Une machine lente met parfois une seconde à le lancer."""
+        self.attend("MT.app.ui.rideau.fois > %d" % self.passages, quoi='rideau lancé')
+        self.attend("!MT.app.passage && document.querySelector('.rideau').hidden", quoi='rideau ouvert')
         if self.horloge:
             self.pas(2)
 

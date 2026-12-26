@@ -62,6 +62,35 @@ vec4 sortie(vec3 c, float loin) {
 `,
 };
 
+/** Le héros reste visible derrière un toit, un palmier ou un géant : sa silhouette en carreaux passe au travers.
+    Elle est avancée vers l'œil d'un peu plus que l'épaisseur du corps, sinon il se cacherait lui-même. */
+export function silhouette(teinte: string) {
+  return new T.ShaderMaterial({
+    uniforms: { teinte: { value: new T.Color().setStyle(teinte, T.LinearSRGBColorSpace) }, pas: { value: 6 } },
+    depthFunc: T.GreaterDepth,
+    depthWrite: false,
+    transparent: true,
+    vertexShader: /* glsl */ `
+#include <common>
+#include <skinning_pars_vertex>
+void main() {
+  vec3 transformed = position;
+  #include <skinbase_vertex>
+  #include <skinning_vertex>
+  vec4 v = modelViewMatrix * vec4(transformed, 1.), p = projectionMatrix * v, q = projectionMatrix * (v + vec4(0., 0., 1.2, 0.));
+  gl_Position = vec4(p.xy, q.z / q.w * p.w, p.w);
+}`,
+    fragmentShader: /* glsl */ `
+uniform vec3 teinte;
+uniform float pas;
+void main() {
+  vec2 f = fract(gl_FragCoord.xy / pas);
+  if (min(f.x, f.y) < .24) discard;
+  gl_FragColor = vec4(teinte, 1.);
+}`,
+  });
+}
+
 export type Options = {
   /** Personnage à squelette, dont la vie et l'éclat se règlent un par un. */
   peau?: boolean;

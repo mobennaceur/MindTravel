@@ -1,8 +1,8 @@
 # Mind Travel
 
-![Le jeu en neuf images : le coffre dans la nuit, la porte aux yeux, la chouette, les roues et leur croquis, la fontaine à pièce, le miroir, le couvercle, le temple et la ville](docs/images/apercu.webp)
+![Le jeu en huit images : l'accueil, le marché de pourpre, le colosse gris, la carte des mosaïques, la rue des boulangers, le port rond, le gardien de cendre et la page des héros](docs/images/apercu.webp)
 
-Un jeu d'aventure et de mécanismes, à jouer au doigt. Alexandrie, la nuit. Héron, l'inventeur, a disparu ; sa dernière machine est restée. Tu la tournes, tu la tires, tu la déverrouilles, et elle se transforme. Une chouette de bronze regarde là où il faut chercher.
+Un jeu d'action qui se joue d'un pouce. L'Oubli a changé Carthage et Pompéi en pierre grise. Tu cours, et le sol se retourne sous tes pas : chaque tesselle retrouve sa couleur. Les Ternes, faits de mosaïque morte, l'éteignent derrière toi. Brise leurs stèles, réveille les habitants, et découvre d'en haut la mosaïque géante que tu viens de rallumer.
 
 **Jouer : <https://mobennaceur.github.io/MindTravel/>**
 
@@ -14,16 +14,22 @@ Un jeu d'aventure et de mécanismes, à jouer au doigt. Alexandrie, la nuit. Hé
 
 Le jeu s'ouvre en plein écran et marche sans connexion. Il fonctionne aussi sur iPad, Android et ordinateur.
 
-## Ce que contient la version 4
+Une icône posée avec une ancienne version garde son ancien dessin : l'iPhone le copie au moment de l'installation. La supprimer, puis refaire les trois étapes.
 
-Un seul chapitre, entier, « La machine d'Héron » : dix étapes, cinq à dix minutes la première fois. Le jeu se joue sans rien lire : trois phrases au début, deux à la fin. Le chapitre suivant ne se construit qu'une fois celui-ci essayé et jugé.
+## Ce que contient la version 5
 
-La version 4 repart de zéro. Les précédentes restent consultables dans les branches [`version-1`](../../tree/version-1), [`version-2`](../../tree/version-2) et [`version-3`](../../tree/version-3).
+- Sept niveaux, dont deux combats contre un géant.
+- Trois héros à débloquer et à améliorer, chacun avec sa façon de frapper et son grand coup.
+- Quatre sortes d'ennemis, trois sortes d'habitants qui rejoignent l'équipe, douze dons à choisir en cours de partie.
+- Trois étoiles par niveau, une monnaie, dix rangs par héros.
+- Français et anglais.
+
+La version 5 repart de zéro. Les précédentes restent consultables dans les branches [`version-1`](../../tree/version-1), [`version-2`](../../tree/version-2), [`version-3`](../../tree/version-3) et [`version-4`](../../tree/version-4).
 
 ## Documents
 
-- [Le jeu](docs/JEU.md) : principe, étapes, solutions, règles de conception
-- [Architecture](docs/ARCHITECTURE.md) : code, dépendances, ajouter une étape ou un chapitre
+- [Le jeu](docs/JEU.md) : règles, héros, ennemis, niveaux, direction artistique
+- [Architecture](docs/ARCHITECTURE.md) : code, dépendances, ajouter un niveau, un don, un héros
 - [Essais](docs/ESSAIS.md) : ce qui est vérifié, ce qui ne l'est pas
 - [Sources](docs/SOURCES.md) : ce qui est vrai, ce qui est inventé
 - [Installation](docs/INSTALLATION.md) : iPhone, publication, Xcode, TestFlight, dépannage

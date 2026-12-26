@@ -1,45 +1,87 @@
 # Le jeu
 
-## Principe
+## Une phrase
 
-Une seule machine, posée sur une table, qu'on ouvre pièce après pièce. Chaque étape demande une observation ou une idée, puis un geste. Chaque réussite transforme la machine.
+Rendre ses couleurs à une ville en courant dessus, pendant que l'ennemi les efface.
 
-Quatre reproches faits à la version 3 ont dicté les choix :
+## Le geste
 
-| Reproche | Réponse |
-|---|---|
-| Je ne savais pas quoi faire | La caméra se pose au bon endroit. La chouette regarde ce qui compte. Un éclat, puis une main lumineuse montrent le geste si le joueur hésite. |
-| Le doigt répondait mal, ça ramait | Image confiée à la puce graphique (WebGL). Chaque pièce suit le doigt sans délai, avec une prise plus large que son dessin. La finesse baisse d'elle-même sous 45 images par seconde. |
-| On s'ennuie | Le joueur ouvre lui-même tout ce qui s'ouvre. Une transformation toutes les 20 à 40 secondes, des gestes tous différents, et les scènes à regarder sans rien faire tiennent en moins d'une demi-minute sur tout le chapitre. |
-| Trop de pages et de textes | Aucun menu à l'ouverture, aucune fiche, trois phrases au début. |
+Tout se joue d'un pouce, téléphone tenu debout.
 
-## Les étapes et leurs solutions
+- **Glisser n'importe où** : le héros court. Il frappe tout seul ce qui est à sa portée.
+- **Le bouton rond** : le grand coup, quand sa jauge est pleine. Elle se remplit en rallumant des tesselles et en vainquant des Ternes.
 
-1. **La lampe.** Tout est noir, sauf une braise. La toucher éclaire l'atelier.
-2. **Les verrous.** Deux verrous tiennent la porte aux yeux. Celui de droite est retenu par un crochet, à lever d'abord. La porte tombe comme un pont-levis.
-3. **La chouette.** Tirer trois fois le cordon remonte un poids : l'automate s'éveille.
-4. **Les roues.** La manivelle tourne dans le vide : deux axes sont nus. Trois roues dentées traînent sur la table, près d'un croquis. La grande va en haut, la petite en bas ; une roue mal choisie se remet sur la table. Ensuite, la manivelle entraîne les roues et lève le volet.
-5. **La fontaine à pièce.** Le croquis se pousse du doigt, la pièce est dessous. Elle incline le fléau et l'eau coule, puis elle glisse et l'eau s'arrête. Le bassin fuit, une pièce ne suffit pas : c'est le doigt qui doit peser sur le plateau.
-6. **Le miroir et le cadran.** Le dos de la porte se retourne et montre trois bagues de six signes. Le code est caché sur le côté droit du coffre. Le faisceau du phare le laisse entrevoir, dès la première scène ; un miroir de bronze, qui renvoie la lumière de la lampe, l'allume signe par signe. De haut en bas : flamme, vague, porte. Toucher le cadran s'en approche, « Reculer » remontre les signes.
-7. **Le temple.** Écarter les deux moitiés du couvercle, saisir l'anneau d'or et tirer : un temple de marbre sort du coffre.
-8. **Le feu.** Porter la flamme de la lampe sur l'autel. Les portes frémissent, sans céder. On frappe à la porte de l'atelier.
-9. **L'eau et la chaîne.** Derrière le temple, un robinet fermé retient l'eau que l'air chaud pousse, et le seau n'est accroché à rien. Ouvrir le robinet, passer le crochet dans l'anneau du seau, dans l'ordre qu'on veut : le poids de l'eau tire les chaînes et les portes s'ouvrent.
-10. **Le passage.** Derrière les portes, Bagdad à l'aube. La chouette passe, le joueur la suit.
+Le premier lancement ouvre directement le premier niveau. Une main montre le mouvement, quatre indications de trois ou quatre mots suivent, chacune au moment où elle sert.
 
-Les signes flamme, vague, porte annoncent la suite : le feu pousse l'eau, l'eau ouvre la porte.
+## Une partie
 
-## Règles de conception
+1. Le sol est une mosaïque éteinte. Courir la rallume, et ce qui est posé dessus reprend vie : palmiers, étals, fontaines, bateaux.
+2. Les **Ternes** sortent des stèles et éteignent ce qu'ils traversent.
+3. Rallumer et vaincre fait monter un palier. À chaque palier, le jeu s'arrête et propose trois **dons** ; on en garde un jusqu'à la fin de la partie.
+4. Un habitant changé en pierre se réveille quand on reste dans son cercle. Il suit alors le héros et se bat.
+5. Les stèles brisées ouvrent la suite : la grille et son cabestan, ou l'arène du géant.
+6. La dernière stèle tombée, la caméra monte et montre la mosaïque entière.
 
-- Un geste réussi change toujours quelque chose de visible.
-- Une erreur se voit et s'entend, ne punit pas, et donne un indice : le crochet tressaute, la mauvaise roue tourne sans entraîner les autres.
-- L'aide ne parle jamais. Toucher la chouette la fait venir tout de suite.
-- La partie s'enregistre à chaque étape.
-- Pas de mot indispensable pour avancer.
+On perd quand la vie tombe à zéro. Les tesselles ramassées restent acquises, même en perdant ou en partant.
+
+## Les trois héros
+
+| Héros | Il frappe | Grand coup | On l'obtient |
+|---|---|---|---|
+| Zaya, mosaïste | de loin, vite | saute et fait déferler la couleur | dès le début |
+| Himil, capitaine punique | tout autour de lui, fort | fonce droit devant et renverse tout | en finissant le niveau 2 |
+| Modeste, boulanger de Pompéi | de loin, des pains qui explosent | pluie de pains, soigne toute l'équipe | en finissant le niveau 5 |
+
+Un rang coûte des tesselles et ajoute 12 % de vie et de dégâts. Dix rangs par héros.
+
+## Les Ternes
+
+Chaque attaque se voit au sol avant de tomber.
+
+| Ennemi | Ce qu'il fait | Ce qu'il faut faire |
+|---|---|---|
+| le petit | court et mord, en nombre | reculer en frappant |
+| le cracheur | lance de loin, en cloche | sortir du cercle rouge |
+| le bélier | charge en ligne droite, puis reste sonné | s'écarter du couloir, frapper ensuite |
+| l'éteignoir | éteint tout autour de lui | le vaincre en premier |
+
+## Les niveaux
+
+| N° | Lieu | Ce qui change |
+|---|---|---|
+| 1 | Le quai des dauphins, Kerkouane | apprendre |
+| 2 | Le marché de pourpre, Carthage | la grille et le cabestan |
+| 3 | Le port rond, Carthage | un anneau d'eau, des embuscades |
+| 4 | Le colosse gris | premier géant, un éléphant |
+| 5 | La rue des boulangers, Pompéi | la cendre, des ruelles, des toits |
+| 6 | Le forum de cendre | le plus peuplé |
+| 7 | Attention au chien | second géant, le chien de « Cave canem » |
+
+Un géant n'est pas tué. Chaque coup lui rend un carreau de couleur ; entièrement repeint, il redevient lui-même.
+
+## Les étoiles
+
+Une pour la victoire, une si tous les habitants sont réveillés, une si la mosaïque est rallumée à 90 % (50 % contre un géant).
 
 ## Direction artistique
 
-Bois sombre, bronze poli dans la lumière d'une lampe, nuit bleue par la fenêtre. Toute l'interface tient en un bouton. Les matières, la machine, la chouette et la ville sont modélisées et calculées pour le jeu.
+Une seule idée tient toute l'image : **la tesselle**. Le sol, les ennemis, les éclats, la monnaie, le logo, les boutons, les bordures et le passage d'un écran à l'autre sont faits de carreaux d'émail.
 
-## La suite
+- **Deux états, jamais de demi-mesure.** Le monde éteint est gris violet, presque sans contraste. Le monde rallumé est saturé. L'écart entre les deux est la récompense.
+- **Personnages trapus, grosse tête, silhouette unique.** Chacun se reconnaît à son ombre : chignon et lunettes, barbe et ancre, toque et pelle. Sourcils, paupières et bouche changent avec l'action ; tresses, barbe et pans de veste suivent le mouvement.
+- **Émail et mortier.** Couleurs franches cernées de prune. Aucun noir pur, aucun gris neutre dans l'interface.
+- **Rien ne bouge sans raison.** Une tesselle se retourne parce qu'on marche dessus, un étal sursaute parce que son sol revient, l'image tremble parce qu'un géant frappe.
 
-Bagdad, vers 850 : les frères Banū Mūsā partent des livres grecs, dont ceux d'Héron, et publient leurs propres machines. Rien de ce chapitre n'est commencé.
+Lettres : Caprasimo pour les titres et les nombres, Rubik pour le reste.
+
+## Règles de conception
+
+- Aucun texte n'est nécessaire pour jouer.
+- Aucune question, aucun score de connaissance. Une phrase vraie apparaît à la fin d'un niveau, sans bouton et sans obligation.
+- Un bouton affiché mène toujours quelque part. Un essai le vérifie.
+- Ni violence réaliste, ni sang : les Ternes éclatent en tesselles, les géants sont libérés.
+- Ni publicité, ni achat, ni compte.
+
+## La suite possible
+
+De nouvelles villes, sur le même moteur : un niveau est un plan de lettres et une mosaïque, tous deux dans le code. Le jeu n'a pas de serveur, donc ni parties à plusieurs ni classement en ligne ; il en faudrait un pour les ajouter.

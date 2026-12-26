@@ -1,29 +1,28 @@
 # Ce qui est vrai, ce qui est inventé
 
-## Attesté
+## Les sept phrases affichées en fin de niveau
 
-| Dans le jeu | Source |
-|---|---|
-| Fontaine à pièce : la pièce tombe sur un plateau, le levier ouvre une soupape, l'eau coule jusqu'à ce que la pièce glisse | Héron, *Pneumatiques*. Traduction anglaise de Woodcroft, 1851 : [Projet Gutenberg](https://www.gutenberg.org/ebooks/77400). Résumé : [History of Information](https://historyofinformation.com/detail.php?entryid=16) |
-| Portes d'un temple ouvertes par le feu de l'autel : l'air chauffé pousse l'eau dans un seau suspendu, qui tire les chaînes | Même ouvrage. Étude : [A. C. Sparavigna, *Water, air and fire at work in Hero's machines*](https://arxiv.org/pdf/1101.3470) |
-| Oiseaux et chouette mécaniques, sifflets actionnés par l'eau et l'air | Même ouvrage |
-| Héron d'Alexandrie, ingénieur ; ses dates restent discutées, le premier siècle est le plus souvent retenu | [Linda Hall Library](https://www.lindahall.org/about/news/scientist-of-the-day/hero-of-alexandria/), [History of Information](https://www.historyofinformation.com/detail.php?id=10) |
-| Le phare d'Alexandrie, debout à cette époque | Fait largement documenté |
-| Bagdad, vers 850 : les Banū Mūsā publient le *Livre des mécanismes ingénieux*, inspiré en partie de Héron | [Encyclopédie biographique des astronomes](https://islamsci.mcgill.ca/RASI/BEA/Banu_Musa_BEA.htm), [EPFL](https://graphsearch.epfl.ch/en/concept/5520834) |
+| Niveau | Phrase | Sources |
+|---|---|---|
+| 1 | À Kerkouane, ville punique de Tunisie abandonnée vers 250 avant notre ère, les sols mêlaient éclats de poterie et pierres blanches. | [World History Encyclopedia](https://www.worldhistory.org/image/5055/punic-houses-kerkouane/), [Rome Art Lover](https://romeartlover.it/Kerkouane.html) |
+| 2 | La pourpre se tirait d'un coquillage, le murex. Il en fallait des milliers pour teindre un seul vêtement. | [World History Encyclopedia](https://www.worldhistory.org/Tyrian_Purple/), qui cite l'historienne B. Caseau : dix mille coquillages pour un gramme, de quoi teindre un ourlet |
+| 3 | Carthage avait un port de guerre circulaire. Ses deux bassins se voient encore aujourd'hui près de Tunis. | [Biblical Archaeology Society](https://library.biblicalarchaeology.org/images/bsba100103500ljpg/), [Les ports de Carthage](https://um.edu.mt/library/oar/bitstream/123456789/30351/1/Les_ports_de_Carthage_2006.pdf) |
+| 4 | Hannibal a franchi les Alpes avec des éléphants en 218 avant notre ère. Le trajet exact reste discuté. | [Université d'Oxford, 2026](https://www.biology.ox.ac.uk/node/4970586), qui compare quatre cols |
+| 5 | Dans un four de Pompéi, on a retrouvé 81 pains ronds carbonisés, marqués en parts avant la cuisson. | [Nunc](https://nunc.ch/en/can-pompeiis-bread-be-recreated/), [Wikipédia](https://en.wikipedia.org/wiki/Herculaneum_loaf) |
+| 6 | En 79, le Vésuve a enseveli Pompéi sous plusieurs mètres de ponce et de cendre. Les couleurs des murs y ont survécu. | [EBSCO](https://ebsco.com/research-starters/anthropology/destruction-pompeii), [Smithsonian Magazine](https://www.smithsonianmag.com/history/new-treasures-pompeii-180972829/). Certaines teintes ont noirci depuis les fouilles : [Phys.org](https://phys.org/news81520051.html) |
+| 7 | « Cave canem », attention au chien : cette mosaïque accueillait les visiteurs d'une maison de Pompéi. | Maison du Poète tragique : [World History Encyclopedia](https://www.worldhistory.org/image/12746/cave-canem-dog-mosaic/) |
 
-## Évoqué, sans certitude sur l'aspect
+Vérifiées le 26 décembre 2026.
 
-- L'atelier, ses objets et sa fenêtre sur le port.
-- Bagdad : la ville ronde et le palais au dôme vert sont mentionnés par les auteurs anciens. Leur apparence exacte est inconnue, l'image du jeu est une évocation.
-- La signature « ΗΡΩΝ ΕΠΟΙΕΙ » (« Héron faisait ») suit l'usage des artisans grecs. Aucune œuvre signée de lui n'est connue.
+## Inspiré, sans prétendre à l'exactitude
+
+- **Les plans des niveaux.** Le port rond reprend la forme du port de Carthage, avec son îlot. Les autres lieux sont imaginés pour le jeu.
+- **Les mosaïques.** Dauphins, navire, pieuvre, éléphant, masques de théâtre, colombes et chien sont des sujets antiques ; leur dessin est neuf. Le chien évoque celui de la maison du Poète tragique sans le recopier.
+- **Les vêtements et les objets**, volontairement simplifiés.
 
 ## Inventé
 
-- La disparition d'Héron et la nuit où l'on frappe à la porte.
-- Le coffre, ses verrous, ses roues et sa manivelle, son cadran et son code, le croquis, le miroir et les signes qu'il révèle. Héron connaissait les roues dentées : dans les *Pneumatiques*, une lampe dont la mèche avance seule en emploie une. Cet assemblage-là est imaginé.
-- Le robinet derrière le temple : le texte décrit un circuit sans robinet, le jeu l'ajoute pour que le joueur lâche l'eau.
-- La réunion des trois machines dans une seule, et leur taille.
-- La chouette qui comprend, qui guide et qui voyage.
-- Les sons et la musique.
-
-Le jeu le dit lui-même à la fin, sous « Vrai ou inventé ? ».
+- L'Oubli, les Ternes et les stèles.
+- Zaya, Himil et les habitants. Modeste doit son nom à une boulangerie de Pompéi que les archéologues appellent « de Modestus » ; le personnage n'est pas lui.
+- Les deux géants.
+- La musique : ni l'air ni les instruments ne prétendent restituer une musique punique ou romaine. Les gammes viennent de la musique arabe (hijaz) et du mode dorien.

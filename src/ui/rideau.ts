@@ -5,6 +5,8 @@ export class Rideau {
   private x = 0.5;
   private y = 0.6;
   private anim = 0;
+  /** Nombre de passages : les essais attendent le leur. */
+  fois = 0;
   constructor() {
     this.c.className = 'rideau';
     this.c.hidden = true;
@@ -76,6 +78,7 @@ export class Rideau {
     });
   }
   ferme() {
+    this.fois++;
     return this.joue(1, 420);
   }
   ouvre() {

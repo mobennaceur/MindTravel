@@ -31,6 +31,8 @@ export class Ui {
   private ecran: HTMLElement;
   private dessus: HTMLElement;
   private annonces: HTMLElement;
+  private lue = 0;
+  private suivante: [string, string] | null = null;
   readonly hudEl: HTMLElement;
   nom = '';
   private av: Record<string, unknown> = {};
@@ -74,7 +76,7 @@ export class Ui {
     this.nom = nom;
     this.ferme();
     this.hudEl.hidden = true;
-    this.annonces.replaceChildren();
+    this.tait();
     this.ecran.className = nom;
     this.ecran.innerHTML = html;
     carreaux(this.ecran);
@@ -214,7 +216,7 @@ ${
     this.vide();
     this.nom = 'jeu';
     this.ferme();
-    this.annonces.replaceChildren();
+    this.tait();
     const h = this.hudEl;
     h.hidden = false;
     h.className = '';
@@ -328,17 +330,33 @@ ${
     this.el.leconB.textContent = t ?? '';
     this.el.coup.classList.toggle('montre', cl === 'coup');
   }
+  /** Une annonce à la fois : la suivante attend que la première soit lue. */
   annonce(t: string, cl = '') {
+    if (this.lue) {
+      this.suivante = [t, cl];
+      return;
+    }
     const e = document.createElement('b');
     e.className = cl;
     e.textContent = t;
-    while (this.annonces.childElementCount > 1) this.annonces.firstChild!.remove();
-    this.annonces.append(e);
+    this.annonces.replaceChildren(e);
     setTimeout(() => e.remove(), 1700);
+    this.lue = window.setTimeout(() => {
+      this.lue = 0;
+      const s = this.suivante;
+      this.suivante = null;
+      if (s) this.annonce(...s);
+    }, 850);
+  }
+  private tait() {
+    clearTimeout(this.lue);
+    this.lue = 0;
+    this.suivante = null;
+    this.annonces.replaceChildren();
   }
   cacheHud() {
     this.hudEl.classList.add('part');
-    this.annonces.replaceChildren();
+    this.tait();
   }
   dons(l: Don[], p: Partie) {
     const h = p.h.k;

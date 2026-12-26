@@ -211,6 +211,7 @@ void main() {
 const solM = () =>
   new T.ShaderMaterial({
     ...fondu,
+    side: T.DoubleSide,
     polygonOffset: true,
     polygonOffsetFactor: -6,
     polygonOffsetUnits: -6,
@@ -485,6 +486,9 @@ export class Effets {
   }
   chiffre(x: number, y: number, z: number, s: string, c = blanc, e = 1) {
     if (this.chiffres.length > 26) this.chiffres.shift();
+    // des coups portés ensemble au même endroit s'empilent au lieu de se couvrir
+    for (const q of this.chiffres)
+      if (q.t < 0.22 && Math.abs(q.x - x) < 0.8 && Math.abs(q.z - z) < 0.8 && Math.abs(q.y - y) < 0.42) y = q.y + 0.44;
     this.chiffres.push({ x: x + entre(-0.25, 0.25), y, z, t: 0, s, e, c, vx: entre(-0.5, 0.5) });
   }
   /** Barre au-dessus d'une tête. `v` et `r` : vie, et vie d'il y a un instant (0 à 1). */
