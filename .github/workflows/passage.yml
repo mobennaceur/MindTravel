@@ -15,7 +15,7 @@ jobs:
       - uses: actions/setup-node@v7
         with: { node-version: 24, cache: npm }
       - run: npm ci && npm run build
-      - run: git worktree add ../v3 origin/version-3 && cd ../v3 && npm ci && npm run build
+      - run: git worktree add ../v4 origin/version-4 && cd ../v4 && npm ci && npm run build
       - run: pip install playwright && python3 -m playwright install --with-deps ${{ matrix.navigateur }}
-      - run: python3 test/e2e/passage.py ../v3/dist/pwa dist/pwa
+      - run: python3 test/e2e/passage.py ../v4/dist/pwa dist/pwa
         env: { MT_BROWSER: '${{ matrix.navigateur }}' }

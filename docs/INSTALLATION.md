@@ -7,13 +7,13 @@
 3. Faire défiler la liste et choisir **Sur l'écran d'accueil**, puis **Ajouter**.
 4. Ouvrir le jeu depuis son icône.
 
-iOS 16.4 ou plus récent est nécessaire. La première ouverture demande une connexion et charge environ 3 Mo. Ensuite, le jeu s'ouvre en avion comme dans le métro.
+iOS 16.4 ou plus récent est nécessaire. La première ouverture demande une connexion et charge environ 4,5 Mo. Ensuite, le jeu s'ouvre en avion comme dans le métro.
 
 **La partie est enregistrée sur l'appareil.** La version installée et la page dans Safari ont chacune leur sauvegarde : mieux vaut installer avant de commencer. Supprimer l'icône efface la partie.
 
-**Mise à jour.** Le jeu cherche une nouvelle version à chaque ouverture avec une connexion. Un bandeau « Une nouvelle version est prête » apparaît alors, avec un bouton « La charger ». Sans y toucher, il suffit de quitter le jeu un instant : la nouvelle version s'installe, et la partie reprend à la même étape au retour.
+**Mise à jour.** Le jeu cherche une nouvelle version à chaque ouverture avec une connexion. Un bandeau la propose, jamais pendant un combat. Sans y toucher, il suffit de quitter le jeu un instant : elle s'installe pendant ce temps.
 
-Une icône posée avec la version 1, 2 ou 3 montre l'ancien jeu une dernière fois, puis le nouveau prend sa place. Si l'ancien reste, fermer complètement l'application et la rouvrir. La partie des anciennes versions n'est pas reprise, le jeu n'est plus le même.
+**Venir d'une ancienne version.** L'ancien jeu s'ouvre parfois une dernière fois, puis le nouveau prend sa place. Le dessin de l'icône, lui, ne change pas : l'iPhone le copie au moment de l'installation et ne le relit plus ([bogue WebKit 216197](https://bugs.webkit.org/show_bug.cgi?id=216197)). Pour voir la nouvelle, supprimer l'icône et refaire les étapes 1 à 3. La partie des versions 1 à 4 n'est pas reprise, le jeu n'est plus le même.
 
 ## Sur Android ou un ordinateur
 
@@ -64,10 +64,10 @@ npm run e2e                           parcours complets, environ 10 minutes
 
 ## Dépannage
 
-**« Le jeu n'a pas pu démarrer ».** La raison exacte s'affiche en petit sous le message. Le jeu a déjà essayé quatre fois seul, en version plus légère. Toucher « Relancer ». Si cela recommence, mettre l'appareil à jour : iOS 16.4 au moins.
+**« Le jeu n'a pas pu démarrer ».** La raison exacte s'affiche en petit sous le message. Le jeu a déjà essayé plusieurs fois seul, en version plus légère. Toucher « Relancer ». Si cela recommence, mettre l'appareil à jour : iOS 16.4 au moins.
 
-**Aucun son.** Vérifier le bouton silence de l'iPhone, puis les réglages, sous les trois points en haut à droite. Après un appel, toucher l'écran relance le son.
+**Aucun son.** Vérifier le bouton silence de l'iPhone, puis les réglages, sous la roue dentée de l'accueil. Après un appel, toucher l'écran relance le son.
 
-**Le jeu ralentit, ou l'image devient floue.** Le jeu baisse sa finesse quand le téléphone ne suit pas. La cadence et la netteté s'affichent en bas des réglages : ce sont les deux chiffres à relever.
+**Le jeu ralentit, ou l'image devient floue.** Le jeu baisse sa finesse quand le téléphone ne suit pas. La cadence et la netteté s'affichent en bas des réglages : ce sont les deux chiffres à relever. En mode économie d'énergie (batterie jaune), l'iPhone limite toute page à 30 images par seconde : le couper double la fluidité.
 
 **L'icône ouvre une ancienne version.** L'ouvrir avec une connexion, attendre une vingtaine de secondes, la fermer complètement (glisser vers le haut, puis faire partir la carte) et la rouvrir.

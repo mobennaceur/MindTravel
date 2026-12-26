@@ -1,36 +1,22 @@
-/* Démarrage : les matières, la machine, la boucle d'images, puis la copie hors ligne. */
-import * as T from 'three';
+/* Démarrage : la 3D, les modèles, le premier écran, la boucle d'images, puis la copie hors ligne. */
+import { App } from './app.ts';
+import { reglages } from './jeu/memoire.ts';
+import { pertes, souffle } from './moteur/depart.ts';
+import { chargeModeles } from './moteur/modeles.ts';
 import { Vue } from './moteur/vue.ts';
-import { charge } from './moteur/matieres.ts';
-import { chapitre, type Chapitre } from './jeu/chapitre.ts';
-import { interface_, type Etat, type Interface } from './ui/interface.ts';
-import { partie, reglages } from './jeu/memoire.ts';
-import { mot } from './jeu/textes.ts';
-import { pertes, prepare, prepareEnJeu } from './moteur/depart.ts';
 import * as son from './son/son.ts';
+import { mot } from './ui/mots.ts';
+import type { Etat } from './ui/ui.ts';
 
-declare const __KIND__: string;
+declare const __KIND__: string, __VERSION__: string;
 const pose =
   matchMedia('(display-mode: standalone)').matches ||
   matchMedia('(display-mode: fullscreen)').matches ||
   (navigator as { standalone?: boolean }).standalone === true ||
   __KIND__ === 'ios';
-let jeu: Chapitre | undefined,
-  ui: Interface | undefined,
-  arret = false;
-const etat: Etat = {
-  pose,
-  invite: null,
-  horsLigne: false,
-  images: () => jeu?.vue.cadence.images ?? 0,
-  finesse: () => jeu?.vue.cadence.finesse ?? 1,
-  recule: () => jeu?.recule(),
-  pause: (oui, fin) => {
-    arret = oui;
-    if (fin) son.apaise();
-    else son.pause(oui);
-  },
-};
+let app: App | undefined;
+const etat: Etat = { pose, invite: null, horsLigne: __KIND__ === 'ios', version: __VERSION__ };
+document.documentElement.lang = reglages.langue;
 addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
   etat.invite = () => {
@@ -38,6 +24,8 @@ addEventListener('beforeinstallprompt', (e) => {
     etat.invite = null;
   };
 });
+const attente = document.getElementById('attente')!,
+  part = (v: number) => attente.style.setProperty('--part', v.toFixed(3));
 const panne = (e: unknown) => {
   const why = String((e as Error)?.message ?? e);
   note('panne : ' + why.slice(0, 120));
@@ -49,8 +37,8 @@ const panne = (e: unknown) => {
   b.hidden = false;
 };
 /* Le journal du démarrage : ce que chaque étape a pris. Il s'affiche avec ?journal, pour les essais sur un vrai Safari. */
-const journal: string[] = [];
-const voir = /[?&]journal\b/.test(location.search);
+const journal: string[] = [],
+  voir = /[?&]journal\b/.test(location.search);
 let bande: HTMLElement | undefined;
 const note = (quoi: string) => {
   journal.push((performance.now() / 1000).toFixed(1) + ' ' + quoi);
@@ -61,14 +49,15 @@ const note = (quoi: string) => {
     bande.setAttribute('role', 'img');
     document.body.append(bande);
   }
-  bande.textContent = journal.slice(-14).join('\n');
+  bande.textContent = journal.slice(-8).join('\n');
   bande.setAttribute('aria-label', 'journal | ' + journal.join(' | '));
 };
 /** La 3D est perdue, ou n'a pas pu s'ouvrir : la page se relance seule, plus légère. Au quatrième échec, elle le dit. */
 let relancee = false;
 function relance(raison: string, compte = true) {
   if (relancee) return;
-  relancee = arret = true;
+  relancee = true;
+  app?.note();
   const n = pertes.n + (compte ? 1 : 0);
   note(`relance ${n} : ${raison}`);
   if (n > 3) {
@@ -85,21 +74,17 @@ function relance(raison: string, compte = true) {
   };
   va();
 }
-const attente = document.getElementById('attente')!;
 async function demarre() {
   const toile = document.getElementById('jeu') as HTMLCanvasElement,
     leger = Math.min(2, pertes.n);
-  ui = interface_(etat);
-  son.regle(!reglages.son);
   toile.addEventListener('webglcontextlost', (e) => {
     e.preventDefault();
-    // iPhone reprend la puce graphique à une page en arrière-plan : ce n'est pas un échec, on repart de l'étape gardée
+    // l'iPhone reprend la puce graphique à une page en arrière-plan : ce n'est pas un échec
     relance('webgl : 3D perdue', !document.hidden);
   });
   let vue: Vue;
   try {
     vue = new Vue(toile, leger);
-    vue.vide();
   } catch (e) {
     relance(String((e as Error)?.message ?? e));
     return;
@@ -107,141 +92,127 @@ async function demarre() {
   note('contexte' + (leger ? ', léger ' + leger : ''));
   // pendant le chargement il n'y a rien à dessiner : l'écart entre deux images dit si le téléphone se bride lui-même
   const ecarts: number[] = [];
-  let charge_ = true,
+  let charge = true,
     dernier = 0;
   const attend = (t: number) => {
-    if (!charge_) return;
+    if (!charge) return;
     if (dernier) ecarts.push(t - dernier);
     dernier = t;
     requestAnimationFrame(attend);
   };
   requestAnimationFrame(attend);
-  const [m, passage] = await Promise.all([
-    charge(),
-    Promise.all(['passage-vide', 'passage'].map((n) => new T.TextureLoader().loadAsync(`matieres/${n}.webp`))),
-    Promise.all([document.fonts.load('30px Marcellus'), document.fonts.load('30px Grec', 'ΗΡΩΝ')]).catch(() => null),
+  part(0.15);
+  await Promise.all([
+    chargeModeles('jeu/modeles.bin').then(() => part(0.55)),
+    Promise.all(['30px Titre', '500 16px Texte', '700 16px Texte'].map((f) => document.fonts.load(f, 'Éà0'))).catch(
+      () => null,
+    ),
   ]);
-  charge_ = false;
+  charge = false;
   vue.cadence.repos(ecarts);
-  note('images');
-  vue.scene.environment = m.reflets;
-  vue.scene.environmentIntensity = 0.9;
-  vue.rendu.shadowMap.autoUpdate = false;
-  jeu = chapitre(vue, m, passage, ui.main, ui.scene);
-  const g = jeu,
-    n = partie.lit(g.noms),
-    temple = g._.Q.g,
-    plusTard = n < g.noms.indexOf('cadran'),
-    file: (() => void)[] = [];
-  note('machine');
-  // Tout se prépare avant la première image : aucun arrêt quand une pièce apparaît. Le temple n'arrive qu'au bout de quelques
-  // minutes : il se prépare pendant la partie, pour ouvrir le jeu plus vite.
-  if (plusTard) vue.scene.remove(temple);
+  note('modèles');
+  part(0.6);
+  await souffle();
+  const boite = document.getElementById('ui')!,
+    g = (app = new App(vue, toile, boite, etat, {
+      installe: () => (etat.invite ? etat.invite() : g.ui.installe()),
+      maj: () => suite?.(),
+    }));
   try {
-    await prepare(vue, vue.scene, (p) => attente.style.setProperty('--part', p.toFixed(3)), note);
-    vue.rendu.shadowMap.needsUpdate = true;
-    note(`image entière en ${Math.round(vue.etalonne())} ms`);
+    await g.prepare();
+    part(0.85);
+    await souffle();
+    g.commence();
+    g.avance(1 / 60);
+    const t = performance.now();
+    g.dessine();
+    // lire un point force la puce à finir : on sait ce que coûte une image entière
+    const gl = vue.rendu.getContext();
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+    g.dessine();
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+    note(`deux images en ${Math.round(performance.now() - t)} ms, ${vue.rendu.info.programs!.length} programmes`);
   } catch (e) {
     if (!/webgl/i.test(String((e as Error)?.message)) && !vue.rendu.getContext().isContextLost()) throw e;
     relance(String((e as Error)?.message ?? e));
     return;
   }
-  attente.style.setProperty('--part', '1');
-  // pendant qu'il se prépare, la durée des images ne dit rien du dessin : la finesse ne bouge pas, huit secondes au plus
-  let prepare_ = false,
-    limite = 0;
-  if (plusTard) {
-    vue.scene.add(temple);
-    setTimeout(() => {
-      prepare_ = true;
-      limite = performance.now() + 8000;
-      void prepareEnJeu(vue, temple, file)
-        .catch(() => {})
-        .then(() => (prepare_ = false));
-    }, 4000);
-  }
+  part(1);
   let tw = vue.w,
     th = vue.h;
   new ResizeObserver(() => {
     if (toile.clientWidth === tw && toile.clientHeight === th) return;
     tw = toile.clientWidth;
     th = toile.clientHeight;
-    vue.taille();
-    vue.dessine();
+    g.taille();
+    g.dessine();
   }).observe(toile);
-  void g.depart(n).catch(panne);
   let avant = performance.now(),
-    vu = 0,
-    i = 0;
+    vu = 0;
   const image = (t: number) => {
     requestAnimationFrame(image);
     const ms = t - avant;
     avant = t;
-    if (arret || relancee || document.hidden) return;
-    // une image en retard ralentit la machine au lieu de la faire sauter
+    if (relancee || document.hidden || MT.main) return;
+    // une image en retard ralentit le jeu au lieu de le faire sauter
     g.avance(Math.min(Math.max(ms, 1) / 1000, 1 / 20));
-    ui!.pres(g.vue.cadre !== g.large && g.vue.cadre.l < 3.2 && !g.doigt.bloque);
-    // l'ombre se recalcule une image sur deux, moins souvent si le téléphone peine
-    vue.rendu.shadowMap.needsUpdate = i++ % (vue.cadence.finesse < 0.7 ? 5 : 2) === 0;
-    if (!(prepare_ || file.length) || t > limite) vue.mesure(ms);
-    if (file.length && i % 6 === 0) file.shift()!();
-    MT.dessine();
+    if (!g.visible) return;
+    vue.mesure(ms);
+    g.dessine();
     if (voir && t - vu > 3000) {
       vu = t;
-      const c = vue.cadence;
-      note(`${c.images} images/s, finesse ${c.finesse.toFixed(2)}, ${vue.rendu.info.programs!.length} programmes`);
+      note(`${vue.cadence.images} images/s, finesse ${vue.cadence.finesse.toFixed(2)}`);
     }
   };
   const MT = {
     journal,
-    jeu: g,
+    app: g,
     vue,
-    ui,
     son,
     etat,
-    dessine: () => vue.dessine(),
-    /** Pour les essais : le geste que l'aide montrerait maintenant, en pixels. */
-    geste() {
-      const a = g.guide.aide?.geste();
-      if (!a) return null;
-      return {
-        p: a.p.map((p) => vue.ecran(p)),
-        tient: a.tient ?? 0.1,
-        d: a.d ?? 0.8,
-        pres: g.guide.place && vue.arrive,
-      };
+    /** Les essais tiennent l'horloge : la boucle s'arrête, `pas` avance de n images. */
+    main: false,
+    pas(n: number, x?: number, z?: number, dt = 1 / 60) {
+      for (let i = 0; i < n; i++) {
+        // sans direction donnée, c'est le vrai doigt posé sur l'écran qui dirige
+        if (x !== undefined) {
+          g.doigt.x = x;
+          g.doigt.z = z ?? 0;
+        }
+        g.avance(dt);
+      }
     },
+    dessine: () => g.dessine(),
   };
   Object.assign(globalThis, { MT });
   requestAnimationFrame(image);
   if (voir) {
-    // ce qu'un doigt devrait faire maintenant, lisible par un essai qui joue dans un vrai Safari
+    // où en est la partie, lisible par un essai qui joue dans un vrai Safari
     const b = document.createElement('div');
     b.setAttribute('role', 'img');
     b.style.cssText = 'position:fixed;left:0;top:0;width:3px;height:3px;pointer-events:none';
     document.body.append(b);
     setInterval(() => {
-      const q = MT.geste(),
-        r = document.getElementById('ouvre')?.getBoundingClientRect();
+      const p = g.partie,
+        f = (v: number) => v.toFixed(1);
       b.setAttribute(
         'aria-label',
-        ['geste ', g.etape, q?.tient ?? 0, q?.pres ? 1 : 0]
-          .concat(q ? q.p.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ') : '')
-          .concat(r ? (r.y + r.height / 2).toFixed(1) : '')
-          .join('|'),
+        p
+          ? `partie|${p.etat}|${f(p.h.x)}|${f(p.h.z)}|${f(p.h.charge)}|${f(p.h.vie)}|${f(p.part * 100)}|${p.ternes.length}|${g.enPause ? 1 : 0}|${innerWidth}|${innerHeight}`
+          : `ecran|${g.ui.nom}`,
       );
-    }, 250);
+    }, 200);
   }
   attente.style.opacity = '0';
-  setTimeout(() => relancee || attente.remove(), 1000);
+  setTimeout(() => relancee || attente.remove(), 500);
 }
+let suite: (() => void) | null = null;
 const lance = demarre().catch(panne);
 
 /* Copie hors ligne : le navigateur garde tout le jeu, puis signale les nouvelles versions. */
 if (__KIND__ === 'pwa' && 'serviceWorker' in navigator && location.protocol !== 'file:') {
   etat.horsLigne = !!navigator.serviceWorker.controller;
-  let reload = false,
-    suite: (() => void) | null = null;
+  let reload = false;
   // une page cachée n'a plus la puce graphique : elle attend d'être revue pour se recharger
   const recharge = () => {
     if (!document.hidden) location.reload();
@@ -266,9 +237,9 @@ if (__KIND__ === 'pwa' && 'serviceWorker' in navigator && location.protocol !== 
               else recharge();
             };
             suite = charge;
-            // une partie en cours n'est jamais coupée : un bouton la propose, sinon elle se met en place dès que le joueur
-            // quitte le jeu des yeux. iPhone oublie une version qui attend quand on ferme l'application ; un jeu qui ne s'ouvre pas prend la nouvelle version tout de suite
-            if (document.getElementById('panne')!.hidden && ui) ui.neuve(charge);
+            // une partie en cours n'est jamais coupée : un bouton propose la nouvelle version, sinon elle se met en place dès que le
+            // joueur quitte le jeu des yeux. L'iPhone oublie une version qui attend quand on ferme l'application
+            if (document.getElementById('panne')!.hidden && app) app.neuve();
             else charge();
           }
           if (w.state === 'activated') etat.horsLigne = true;

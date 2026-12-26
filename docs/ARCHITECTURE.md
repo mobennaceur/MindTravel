@@ -1,49 +1,61 @@
 # Architecture
 
-TypeScript, three.js pour l'image, Web Audio pour le son. Aucune autre bibliothèque dans le jeu. Le site et l'application iPhone partagent le même code.
+TypeScript, three.js pour l'image, Web Audio pour le son, le DOM pour l'interface. Aucune autre bibliothèque dans le jeu. Le site et l'application iPhone partagent le même code.
 
 ```
-src/main.ts            démarrage, boucle d'images, copie hors ligne
-src/moteur/            vue (rendu, caméra), depart (démarrage par petits morceaux), lumiere (éclairage), cadence (finesse selon le téléphone),
-                       doigt (toucher et pièces), formes, matieres, flux (temps du jeu), calcul
-src/machine/           decor (table, lampe, phare), coffre, chouette, fontaine et cadran, temple, chaine
-src/jeu/               chapitre (les étapes), guide (l'aide), textes, memoire
-src/son/son.ts         tous les sons, calculés au premier toucher
-src/ui/                bouton de réglages, phrases, fin du chapitre
-src/essai.ts           banc de montage : regarder la machine sans jouer (jamais livré)
-tools/art/             matières, reflets, passage vers Bagdad, icônes
-tools/build.mjs        dist/pwa (site) et dist/ios (copie embarquée)
+src/main.ts          démarrage, boucle d'images, copie hors ligne, relance si la 3D est perdue
+src/app.ts           quel écran est là, quelle partie se joue, qui reçoit le doigt
+src/jeu/             les règles, sans interface
+  partie.ts            une partie : états, caméra, paliers, étoiles, objectifs
+  joueur.ts heros.ts   le héros ; les fiches des trois héros et leurs prix
+  ternes.ts geants.ts  les ennemis ; les deux géants, écrits comme des suites d'actes
+  allies.ts steles.ts tirs.ts dons.ts chemin.ts
+  monde.ts niveaux.ts  le terrain ; les sept niveaux (plan, vagues, mosaïque)
+  mosaiques.ts         les dessins des mosaïques, en vecteur, puis en tesselles
+  vitrine.ts           la terrasse de l'accueil et de la page des héros
+  memoire.ts           ce qui est enregistré sur l'appareil
+src/moteur/          le dessin et le doigt : vue, matiere, figure, tapis, lot, eau, effets, doigt, cadence, gardien
+src/ui/              écrans, style, textes, pictogrammes, boutons d'émail, rideau de tesselles
+src/son/             sons.ts (recettes), son.ts (moteur et musique)
+src/pwa/sw.js        copie hors ligne et nouvelles versions
+tools/art/           sculpture et cuisson des modèles, logo, têtes, icônes
+tools/atelier/       regarder un modèle ou un niveau, mesurer la difficulté
+tools/build.mjs      dist/pwa (site) et dist/ios (copie embarquée)
 ```
 
-## Une étape
+`Partie` ne connaît ni les boutons ni les écrans. Elle avance d'un pas de temps avec une direction du pouce, et prévient par `ecoute`. Les essais et le joueur mécanique l'utilisent telle quelle.
 
-Chaque étape de `src/jeu/chapitre.ts` a trois choses : un nom, `joue()` qui la raconte, et `pose()` qui met la machine dans l'état d'après, sans mouvement. Reprendre une partie, c'est poser toutes les étapes passées, puis jouer la suivante.
+## Ajouter un niveau
+
+Une entrée de plus dans `src/jeu/niveaux.ts` :
 
 ```ts
 {
-  id: 'verrous',
-  pose() { … },
-  async joue() {
-    vue.va(VUES.porte);
-    actives(crochet, verrouG, verrouD);
-    await attends(() => verrouG.x > 0.97 && verrouD.x > 0.97, { vue, geste });
-    // la porte tombe
-  },
+  ere: 'carthage',
+  nom: ['Le quai des dauphins', 'Dolphin Quay'],
+  plan: ['....', '.@#.', …],        // une lettre par mètre : sol, eau, départ, stèle, habitant, décor
+  vagues: { 1: 'ttt', 2: 'tttt' },   // t petit, c cracheur, b bélier, e éteignoir
+  stele: { vie: 170, quoi: 'tt', tous: 4.6, max: 4 },
+  force: 1,                          // vie et dégâts des ennemis
+  dessin: { fond: 'creme', filets: […], peint(c, W, H) { M.dauphin(c, 7.6, 8.3, 0.82, …); } },
+  …
 }
 ```
 
-`geste` décrit le mouvement attendu, en points du monde. La même description sert à la main lumineuse et aux essais automatiques : l'aide ne peut pas montrer un geste qui ne marche pas.
+`npm test` vérifie que tout est accessible depuis le départ. `python3 tools/atelier/equilibre.py 0 zaya:0 0.2,0.7 8` joue le niveau huit fois avec un joueur maladroit et un joueur moyen, et donne la durée, les défaites et la part de mosaïque.
 
-## Les pièces
+## Ajouter un don, un héros
 
-`src/moteur/doigt.ts` : `Glissiere` (verrou, cordon), `Rotor` (manivelle, bague, crochet, robinet), `Visee` (miroir, feuille : ce qui suit le doigt dans deux directions), `Appui` (plateau), `Objet` (pièce, roue, flamme, chaîne). Chacune a un volume de prise invisible, plus large que son dessin. Des volumes pleins empêchent de toucher une pièce à travers la machine.
+- Un **don** est un objet de `src/jeu/dons.ts` : nom, phrase, nombre de fois où il se prend, effet sur `mods`.
+- Un **héros** demande une fiche dans `heros.ts`, son grand coup dans `joueur.ts`, son corps dans `tools/art/heros.py`, ses textes dans la fiche.
 
-## Ajouter un chapitre
+## Les modèles
 
-1. Modéliser la machine dans `src/machine`, la regarder avec `src/essai.ts`.
-2. Écrire ses étapes sur le modèle de `chapitre.ts`.
-3. Ajouter ses mots à `src/jeu/textes.ts` et ses images à `tools/art`.
-4. Ajouter le parcours à `test/e2e/parcours.py`.
+`tools/art/paquet.py` sculpte les corps par programme, les habille, les attache au squelette de KayKit, calcule l'ombre propre de chaque sommet et écrit `static/jeu/modeles.bin` (2,7 Mo, 51 modèles, 27 gestes). La couleur est portée par les sommets : aucune image de texture. Il faut Python, NumPy, SciPy, trimesh et le dossier KayKit Adventurers, dont le chemin se donne dans la variable `KAYKIT`.
+
+## Le sol
+
+Une carte garde, pour chaque tesselle, le moment de son dernier retournement. La carte graphique en déduit le saut, la rotation et la couleur : retourner mille tesselles ne coûte que mille nombres. Le décor lit la même carte à l'endroit où il est posé, c'est pourquoi un palmier reverdit quand son sol revient.
 
 ## Dépendances
 
@@ -52,32 +64,32 @@ Chaque étape de `src/jeu/chapitre.ts` a trois choses : un nom, `joue()` qui la 
 | three | rendu WebGL | oui |
 | @capacitor/core, cli, ios | projet Xcode | application iPhone seulement |
 | esbuild, typescript, prettier | construction et vérifications | non |
-| Playwright, Pillow, NumPy, OpenCV (Python) | essais et fabrication des images | non |
-
-## Démarrage
-
-Un navigateur ferme la 3D d'une page qui occupe trop longtemps la puce graphique. Le démarrage lui donne donc son travail par petits morceaux et attend entre chacun : les images trois par trois, puis les programmes, puis un premier dessin par programme (`depart.ts`). Le nom du jeu s'éclaire à mesure.
-
-- Les reflets sont calculés à l'avance (`tools/art/reflets.ts`, 128 Ko) au lieu de l'être à chaque lancement.
-- L'éclairage a son propre programme (`lumiere.ts`). Le plus long du jeu fait 18 000 caractères ; ceux de three.js en faisaient 87 000, et il en fallait seize.
-- Le temple se prépare pendant la partie, un petit travail toutes les six images.
-- Si la 3D est perdue quand même, la page se relance seule à la même étape, sans lissage et avec moins de pixels. Au quatrième échec en trois minutes, elle l'écrit.
-- Avec `?journal` à la fin de l'adresse, la durée de chaque étape du démarrage s'affiche à l'écran.
-
-## Nouvelle version
-
-Le programme hors ligne (`src/pwa/sw.js`) garde les fichiers et prépare les nouvelles versions. Neuf façons de remplacer une page ouverte ont été comparées dans Safari, sur un iPhone simulé (iOS 26.2). Les règles viennent de là :
-
-- Une page seule à l'écran se recharge sans difficulté : l'ancien jeu est remplacé en une à deux secondes.
-- Avec deux onglets, la page rechargée de cette façon reprend l'ancien programme, resté en mémoire. Dans ce cas, rien n'est forcé : l'ancien jeu continue, et son bouton « Mettre à jour » marche.
-- Fermer et rouvrir donne toujours la nouvelle version, à condition qu'elle soit déjà en place. Elle s'installe donc dès que le joueur quitte le jeu.
-- Sur un téléphone lent, l'échange peut tomber entre l'ouverture de l'ancienne page et la demande de son programme. Le programme neuf ne va pas avec elle et le jeu disait « n'a pas pu démarrer ». Depuis la 4.1.3, toute page qui demande un programme d'une autre version reçoit de quoi se recharger, trois fois au plus en trente secondes.
-
-GitHub Pages fait garder les fichiers dix minutes par le navigateur. Chaque version les redemande donc au site, et la page appelle son programme par une adresse qui change avec lui (`app.js?v=…`).
+| Playwright, Pillow, NumPy, SciPy, trimesh, cairo (Python) | essais et fabrication des modèles | non |
 
 ## Fluidité
 
-- Les parties fixes d'une même matière sont soudées : 210 à 230 dessins par image, ombres comprises, et moins de 190 000 triangles.
-- Une seule lumière porte des ombres, recalculées une image sur deux.
-- Une lumière éteinte ne coûte rien : le programme la saute.
-- `Cadence` mesure le temps réel entre deux images et règle la finesse. Elle part d'une image d'essai, baisse sous 45 images par seconde, remonte si le téléphone suit, et cesse d'essayer plus haut quand cela échoue. En mode économie d'énergie, l'iPhone se limite à 30 images par seconde : le jeu le détecte pendant le chargement et garde une image nette. Cadence et netteté s'affichent en bas des réglages.
+- 45 à 65 dessins par image, ombres comprises, et 450 000 à 560 000 triangles. Ennemis, éclats, tesselles et décors sont dessinés par paquets.
+- Le calcul d'une image de jeu prend 0,1 ms en moyenne et 7 ms au pire sur la machine d'essai.
+- Les programmes de la carte graphique sont préparés pendant le chargement (`gardien.ts`) et gardés : rien ne se compile en pleine partie.
+- `Cadence` mesure le temps réel entre deux images et règle la finesse de l'image. En mode économie d'énergie, l'iPhone limite une page à 30 images par seconde : aucune page ne peut dépasser cette limite. Cadence et netteté s'affichent en bas des réglages.
+- Si l'iPhone retire la 3D à une page restée en arrière-plan, elle se relance seule et reprend le niveau en cours, tesselles comprises.
+
+## Nouvelle version
+
+Le programme hors ligne (`src/pwa/sw.js`) garde les fichiers et prépare les nouvelles versions. Les règles viennent d'essais dans Safari, sur iPhone simulé :
+
+- Une page seule à l'écran se recharge sans difficulté : l'ancien jeu est remplacé en une à deux secondes.
+- Avec deux onglets, rien n'est forcé : l'ancien jeu continue, et son bouton de mise à jour marche.
+- Fermer et rouvrir donne toujours la nouvelle version, à condition qu'elle soit déjà en place. Elle s'installe donc dès que le joueur quitte le jeu.
+- Une page qui demande un programme d'une autre version reçoit de quoi se recharger, trois fois au plus en trente secondes.
+
+GitHub Pages fait garder les fichiers dix minutes par le navigateur. Chaque version les redemande donc au site, et la page appelle son programme par une adresse qui change avec lui (`app.js?v=…`).
+
+## Ce que l'application installée ne permet pas
+
+| Limite | Conséquence |
+|---|---|
+| Aucun serveur | ni parties à plusieurs, ni classement, ni sauvegarde partagée entre deux appareils |
+| Safari ne fait pas vibrer l'iPhone | pas de retour dans la main sur la version web ; possible dans l'application compilée |
+| L'icône est copiée à l'installation | pour voir la nouvelle, supprimer l'ancienne et la reposer |
+| Le son attend un premier toucher | l'accueil est muet jusque-là |

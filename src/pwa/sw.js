@@ -3,8 +3,8 @@ const KEY = '__KEY__',
   FILES = __FILES__,
   // l'adresse par laquelle la page de cette version appelle son programme
   PROGRAMME = 'app.js__V__',
-  // les versions 1 à 3 étaient d'autres jeux : la leur s'efface sans rien demander
-  ANCIEN = /^mind-travel-[123]\./;
+  // les versions 1 à 4 étaient d'autres jeux : la leur s'efface sans rien demander
+  ANCIEN = /^mind-travel-[1234]\./;
 const attend = (ms) => new Promise((r) => setTimeout(r, ms)),
   anciens = () => caches.keys().then((k) => k.some((x) => ANCIEN.test(x))),
   // toutes les pages ouvertes à cette adresse, celles des autres jeux du site comprises

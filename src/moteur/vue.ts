@@ -1,225 +1,131 @@
-/* L'image : rendu WebGL, caméra qui se pose toute seule au bon endroit, et réglage automatique de la finesse. */
+/* L'image : rendu WebGL, soleil et ombres qui suivent l'action, caméra qui accompagne sans secouer, finesse réglée toute seule. */
 import * as T from 'three';
-import { clamp, damp, wrapPi } from './calcul.ts';
 import { Cadence } from './cadence.ts';
-import { suisCamera } from './lumiere.ts';
+import { borne, suit } from './calcul.ts';
+import { lumiere } from './matiere.ts';
 
-/** Un point de vue : ce qu'on regarde, la taille à faire tenir dans l'écran, et d'où. Angles en radians. */
-export interface Cadre {
-  c: [number, number, number];
-  /** Largeur et hauteur qui doivent tenir dans l'écran. */
-  l: number;
-  h: number;
-  /** Azimut (0 : devant, positif : vers la droite de la machine) et élévation. */
-  az: number;
-  el: number;
-  /** Liberté autour de cette position. Sans limite d'azimut, on tourne tout autour. */
-  daz?: number;
-  el0?: number;
-  el1?: number;
-}
-const FOV = 30;
-/** Ressort amorti : la vitesse reste continue, même si la cible change en route. */
-class Ressort {
-  v = 0;
-  x: number;
-  constructor(x: number) {
-    this.x = x;
-  }
-  vers(but: number, tau: number, dt: number) {
-    const w = 2 / Math.max(tau, 1e-4),
-      k = w * dt,
-      e = 1 / (1 + k + 0.48 * k * k + 0.235 * k * k * k),
-      d = this.x - but,
-      t = (this.v + w * d) * dt;
-    this.v = (this.v - w * t) * e;
-    this.x = but + (d + t) * e;
-  }
-}
+const FOV = 32;
 export class Vue {
   readonly rendu: T.WebGLRenderer;
-  readonly scene = new T.Scene();
-  readonly camera = new T.PerspectiveCamera(FOV, 1, 0.1, 120);
-  private e = {
-    x: new Ressort(0),
-    y: new Ressort(1.2),
-    z: new Ressort(0),
-    a: new Ressort(0),
-    b: new Ressort(0.3),
-    d: new Ressort(20),
-  };
-  cadre: Cadre = { c: [0, 1.2, 0], l: 6, h: 6, az: 0, el: 0.3 };
-  /** Où l'on veut être : la caméra y glisse. */
-  private az = 0;
-  private el = 0.3;
-  private zoom = 1;
-  private tau = 0.5;
-  private inertie = 0;
-  private secousse = 0;
-  private tenue = false;
-  t = 0;
+  readonly camera = new T.PerspectiveCamera(FOV, 0.46, 2, 160);
+  readonly soleil = new T.DirectionalLight(0xffffff, 1);
+  readonly cadence: Cadence;
   w = 1;
   h = 1;
-  readonly cadence: Cadence;
-  private canvas: HTMLCanvasElement;
-  /** `leger` : 0 d'ordinaire ; 1 puis 2 quand la 3D vient d'être perdue, sans lissage et avec moins de pixels. */
-  constructor(canvas: HTMLCanvasElement, leger = 0) {
-    this.canvas = canvas;
-    this.cadence = new Cadence([1, 0.7, 0.45][leger]);
+  /** Ce que la caméra regarde, la largeur visible en mètres, son inclinaison et son tour (radians). */
+  readonly but = new T.Vector3();
+  largeur = 9;
+  incline = 0.95;
+  tour = 0;
+  private c = { x: 0, y: 0, z: 0, l: 9, i: 0.95, a: 0 };
+  private choc = 0;
+  private t = 0;
+  private ombre: number;
+  /** `leger` : 0 d'ordinaire ; 1 puis 2 quand la 3D vient d'être perdue. */
+  constructor(
+    private canvas: HTMLCanvasElement,
+    leger = 0,
+  ) {
+    this.cadence = new Cadence([1, 0.7, 0.5][leger]);
     this.rendu = new T.WebGLRenderer({
       canvas,
       antialias: !leger,
       powerPreference: 'high-performance',
       alpha: false,
+      stencil: false,
     });
-    this.rendu.toneMapping = T.ACESFilmicToneMapping;
-    this.rendu.toneMappingExposure = 1.15;
     this.rendu.shadowMap.enabled = true;
-    this.rendu.shadowMap.type = T.BasicShadowMap; // adoucies dans lumiere.ts
-    this.rendu.setClearColor(0x0a0605);
+    this.rendu.shadowMap.type = T.PCFShadowMap;
+    this.ombre = leger ? 1024 : 2048;
+    const s = this.soleil;
+    s.castShadow = true;
+    s.shadow.mapSize.set(this.ombre, this.ombre);
+    s.shadow.bias = -0.0004;
+    s.shadow.normalBias = 0.045;
+    s.shadow.radius = 2.4;
+    Object.assign(s.shadow.camera, { near: 1, far: 70 });
     this.taille();
   }
   taille() {
-    // la taille réelle de la toile : au lancement depuis l'icône, iPhone annonce parfois une fenêtre plus courte
-    this.w = this.canvas.clientWidth || innerWidth;
-    this.h = this.canvas.clientHeight || innerHeight;
-    this.rendu.setPixelRatio(Math.min(devicePixelRatio || 1, 2) * this.cadence.finesse);
+    this.w = Math.max(1, this.canvas.clientWidth || innerWidth);
+    this.h = Math.max(1, this.canvas.clientHeight || innerHeight);
+    const dpr = Math.min(devicePixelRatio || 1, 3),
+      // au-delà de cinq millions de points par image, l'œil ne voit plus la différence et le téléphone chauffe
+      plein = Math.min(dpr, Math.sqrt(4.6e6 / (this.w * this.h)));
+    this.rendu.setPixelRatio(plein * this.cadence.finesse);
     this.rendu.setSize(this.w, this.h, false);
     this.camera.aspect = this.w / this.h;
     this.camera.updateProjectionMatrix();
   }
-  /** Distance à laquelle le cadre tient dans l'écran, en hauteur comme en largeur. */
-  private distance(c: Cadre) {
-    const t = Math.tan((FOV * Math.PI) / 360);
-    return Math.max(c.h / 2 / t, c.l / 2 / (t * this.camera.aspect));
-  }
-  va(c: Cadre, tau = 0.55) {
-    this.cadre = c;
-    this.tau = tau;
-    this.zoom = 1;
-    this.inertie = 0;
-    // par le plus court chemin
-    this.az = this.e.a.x + wrapPi(c.az - this.e.a.x);
-    this.el = c.el;
-  }
-  /** Pose la caméra sans mouvement. */
-  pose(c: Cadre) {
-    this.va(c);
-    const [x, y, z] = c.c;
-    for (const [r, v] of [
-      [this.e.x, x],
-      [this.e.y, y],
-      [this.e.z, z],
-      [this.e.a, this.az],
-      [this.e.b, this.el],
-      [this.e.d, this.distance(c)],
-    ] as const) {
-      r.x = v;
-      r.v = 0;
-    }
-  }
-  /** Le doigt fait tourner la vue. dx, dy en pixels. */
-  tourne(dx: number, dy: number, dt: number) {
-    this.tenue = true;
-    this.tau = Math.min(this.tau, 0.3);
-    const k = 4.2 / Math.min(this.w, this.h);
-    this.az -= dx * k;
-    this.el += dy * k * 0.7;
-    this.inertie = damp(this.inertie, (-dx * k) / Math.max(dt, 0.004), 20, Math.max(dt, 0.004));
-    this.borne(true);
-  }
-  lache() {
-    this.tenue = false;
-  }
-  pince(r: number) {
-    this.zoom = clamp(this.zoom / r, 0.72, 1.35);
-  }
-  get azimut() {
-    return this.e.a.x;
-  }
-  get arrive() {
-    return Math.abs(this.e.a.x - this.az) < 0.03 && Math.abs(this.e.d.x - this.distance(this.cadre) * this.zoom) < 0.25;
-  }
-  private borne(souple = false) {
-    const c = this.cadre,
-      m = souple ? 0.08 : 0;
-    if (c.daz !== undefined) {
-      const a = c.az + Math.round((this.az - c.az) / (2 * Math.PI)) * 2 * Math.PI;
-      this.az = clamp(this.az, a - c.daz - m, a + c.daz + m);
-    }
-    this.el = clamp(this.el, (c.el0 ?? 0.08) - m, (c.el1 ?? 1.1) + m);
-  }
-  /** Réglage du téléphone « Réduire les animations » : l'image ne tremble plus. */
-  private calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  tremble(f: number) {
-    if (this.calme) return;
-    this.secousse = Math.max(this.secousse, f);
-  }
-  avance(dt: number) {
-    this.t += dt;
-    if (!this.tenue) {
-      this.az += this.inertie * dt;
-      this.inertie = damp(this.inertie, 0, 3.4, dt);
-      this.borne();
-    }
-    // une prise en main rend la caméra vive ; un déplacement automatique reste ample
-    const suit = this.tenue || Math.abs(this.inertie) > 0.05 ? 0.09 : this.tau,
-      [x, y, z] = this.cadre.c,
-      e = this.e;
-    e.x.vers(x, this.tau, dt);
-    e.y.vers(y, this.tau, dt);
-    e.z.vers(z, this.tau, dt);
-    e.a.vers(this.az, suit, dt);
-    e.b.vers(this.el, suit, dt);
-    e.d.vers(this.distance(this.cadre) * this.zoom, this.tau, dt);
-    this.secousse = damp(this.secousse, 0, 6, dt);
-    const s = this.secousse * this.secousse,
-      a = e.a.x + s * 0.012 * Math.sin(this.t * 61),
-      b = e.b.x + s * 0.01 * Math.sin(this.t * 53 + 1),
-      d = e.d.x,
-      cb = Math.cos(b);
-    this.camera.position.set(e.x.x + Math.sin(a) * cb * d, e.y.x + Math.sin(b) * d, e.z.x + Math.cos(a) * cb * d);
-    this.camera.lookAt(e.x.x, e.y.x, e.z.x);
-    this.camera.updateMatrixWorld();
-  }
-  dessine() {
-    suisCamera(this.camera);
-    this.rendu.render(this.scene, this.camera);
-  }
-  private pixel = new Uint8Array(4);
-  /** Attend que la puce ait fini tout ce qu'on lui a donné. */
-  vide() {
-    const gl = this.rendu.getContext();
-    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, this.pixel);
-    if (gl.isContextLost()) throw Error('webgl : contexte perdu');
-  }
-  /** Mesure une image entière et choisit la finesse de départ : mieux vaut commencer fluide et s'affiner ensuite. */
-  etalonne() {
-    let d = 0;
-    for (let i = 0; i < 2; i++) {
-      const t = performance.now();
-      this.dessine();
-      this.vide();
-      d = performance.now() - t;
-    }
-    this.cadence.commence(d);
-    this.taille();
-    return d;
-  }
-  /** Une image de plus : la finesse suit ce que le téléphone peut faire. À appeler avant de dessiner. */
   mesure(ms: number) {
     if (this.cadence.note(ms)) this.taille();
   }
-  /** Point du monde → pixels de l'écran. */
+  secoue(force: number) {
+    this.choc = Math.min(1, this.choc + force);
+  }
+  /** Se place tout de suite, sans glisser. */
+  saute() {
+    Object.assign(this.c, {
+      x: this.but.x,
+      y: this.but.y,
+      z: this.but.z,
+      l: this.largeur,
+      i: this.incline,
+      a: this.tour,
+    });
+  }
+  suis(dt: number, vite = 5) {
+    const c = this.c,
+      b = this.but;
+    this.t += dt;
+    c.x = suit(c.x, b.x, vite, dt);
+    c.y = suit(c.y, b.y, vite, dt);
+    c.z = suit(c.z, b.z, vite, dt);
+    c.l = suit(c.l, this.largeur, vite * 0.55, dt);
+    c.i = suit(c.i, this.incline, vite * 0.55, dt);
+    c.a = suit(c.a, this.tour, vite * 0.55, dt);
+    this.choc = Math.max(0, this.choc - dt * 2.2);
+    const k = this.choc * this.choc * 0.5,
+      sx = Math.sin(this.t * 71) * k,
+      sy = Math.sin(this.t * 83 + 1) * k,
+      // en hauteur on garde la largeur ; couché, on garde assez de profondeur
+      l = c.l / Math.min(Math.max(this.camera.aspect, 0.44), 0.8),
+      d = l / 2 / Math.tan((FOV * Math.PI) / 360);
+    this.camera.position.set(
+      c.x + Math.sin(c.a) * Math.cos(c.i) * d + sx,
+      c.y + Math.sin(c.i) * d + sy,
+      c.z + Math.cos(c.a) * Math.cos(c.i) * d,
+    );
+    this.camera.lookAt(c.x + sx * 0.6, c.y + sy * 0.6, c.z);
+    this.camera.near = Math.max(1, d - 26);
+    this.camera.far = d + 70;
+    this.camera.updateProjectionMatrix();
+    this.eclaire(l * 0.62 + 3);
+  }
+  /** La largeur à demander pour voir `h` mètres de haut. */
+  pourHauteur(h: number) {
+    return h * Math.min(Math.max(this.camera.aspect, 0.44), 0.8);
+  }
+  /** L'ombre couvre ce qui se voit ; elle avance par pas d'un point pour ne pas scintiller. */
+  private eclaire(r: number) {
+    const s = this.soleil,
+      o = s.shadow.camera,
+      R = borne(r, 7, 30);
+    if (Math.abs(o.right - R) > R * 0.06) {
+      Object.assign(o, { left: -R, right: R, top: R, bottom: -R });
+      o.updateProjectionMatrix();
+    }
+    const p = (o.right * 2) / this.ombre,
+      q = new T.Vector3(this.c.x, 0, this.c.z - 1).applyQuaternion(new T.Quaternion().copy(s.quaternion).invert());
+    q.set(Math.round(q.x / p) * p, Math.round(q.y / p) * p, q.z).applyQuaternion(s.quaternion);
+    s.target.position.copy(q);
+    s.position.copy(lumiere.soleil.value).multiplyScalar(34).add(q);
+    s.target.updateMatrixWorld();
+    s.updateMatrixWorld();
+  }
+  /** Où un point du monde se voit, en points d'écran. */
   ecran(p: T.Vector3) {
-    const q = p.clone().project(this.camera);
-    return { x: ((q.x + 1) / 2) * this.w, y: ((1 - q.y) / 2) * this.h, z: q.z };
-  }
-  rayon(x: number, y: number, r = new T.Raycaster()) {
-    r.setFromCamera(new T.Vector2((x / this.w) * 2 - 1, 1 - (y / this.h) * 2), this.camera);
-    return r;
-  }
-  get toile() {
-    return this.canvas;
+    const v = p.clone().project(this.camera);
+    return { x: (v.x * 0.5 + 0.5) * this.w, y: (0.5 - v.y * 0.5) * this.h, devant: v.z < 1 };
   }
 }
