@@ -11,9 +11,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # « [icone] » dans le message : seulement l'icône posée avec l'ancien jeu, sur trois sortes de machines ; « [niveau] » : seulement un niveau joué au pouce
-        mac: ${{ fromJSON(contains(github.event.head_commit.message, '[icone]') && '["macos-15-intel","macos-15","macos-26"]' || contains(github.event.head_commit.message, '[niveau]') && '["macos-15","macos-26"]' || '["macos-15-intel","macos-26"]') }}
-        essai: ${{ fromJSON(contains(github.event.head_commit.message, '[icone]') && '["testIcone"]' || contains(github.event.head_commit.message, '[niveau]') && '["testNiveau"]' || '["testNiveau","testDemarrage","testMiseAJour","testIcone"]') }}
+        # « [icone] » dans le message : seulement l'icône posée avec l'ancien jeu, sur trois sortes de machines ; « [niveau] » : seulement un niveau joué au pouce ; « [installation] » : seulement l'ajout à l'écran d'accueil
+        mac: ${{ fromJSON(contains(github.event.head_commit.message, '[icone]') && '["macos-15-intel","macos-15","macos-26"]' || (contains(github.event.head_commit.message, '[niveau]') || contains(github.event.head_commit.message, '[installation]')) && '["macos-15","macos-26"]' || '["macos-15-intel","macos-26"]') }}
+        essai: ${{ fromJSON(contains(github.event.head_commit.message, '[icone]') && '["testIcone"]' || contains(github.event.head_commit.message, '[niveau]') && '["testNiveau"]' || contains(github.event.head_commit.message, '[installation]') && '["testInstall"]' || '["testNiveau","testDemarrage","testMiseAJour","testIcone"]') }}
         exclude: [{ mac: macos-15-intel, essai: testNiveau }] # trop lent sans carte graphique
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 70

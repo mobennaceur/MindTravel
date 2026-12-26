@@ -11,8 +11,8 @@ concurrency: { group: installation, cancel-in-progress: true }
 jobs:
   safari:
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
-    runs-on: ${{ inputs.mac || 'macos-15-intel' }} # sans carte graphique, donc lent, mais toujours libre
-    timeout-minutes: 150 # sans carte graphique, chaque geste prend une à deux minutes
+    runs-on: ${{ inputs.mac || 'macos-15' }} # avec une carte graphique : sans elle, la 3D étouffe la machine et la tâche se perd
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v7
       - name: Carte son virtuelle # ces machines n'en ont pas, et WebKit ferme son processus graphique dès que le jeu y ouvre le son
