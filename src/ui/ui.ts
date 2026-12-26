@@ -60,7 +60,9 @@ export class Ui {
   private ecoute() {
     const cible = (e: Event) => (e.target as Element).closest<HTMLElement>('[data-a]'),
       poses = new Map<number, HTMLElement>();
-    let leve = -1e9;
+    let leve = -1e9,
+      suit = false;
+    addEventListener('pointerdown', () => (suit = false), true);
     this.racine.addEventListener('pointerdown', (e) => {
       const c = cible(e);
       if (!c || e.button > 0) return;
@@ -74,6 +76,7 @@ export class Ui {
       if (!c) return;
       poses.delete(e.pointerId);
       leve = performance.now();
+      suit = true;
       const r = c.getBoundingClientRect(),
         m = 16;
       if (
@@ -89,8 +92,10 @@ export class Ui {
     addEventListener('pointercancel', (e) => poses.delete(e.pointerId));
     this.racine.addEventListener('click', (e) => {
       const c = cible(e);
-      // le clic qui suit le doigt arrive parfois sur l'écran suivant : il ne compte pas
-      if (c && c.dataset.a !== 'coup' && performance.now() - leve > 700) this.agit(c);
+      // le clic qui suit le doigt arrive parfois sur l'écran suivant, ou une seconde plus tard : il ne compte pas
+      const double = performance.now() - leve < 700 || (suit && e.detail > 0);
+      suit = false;
+      if (c && c.dataset.a !== 'coup' && !double) this.agit(c);
     });
   }
   private agit(c: HTMLElement) {
