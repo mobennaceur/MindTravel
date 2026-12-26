@@ -100,10 +100,8 @@ class Jeu:
     def leve(self):
         self.p.mouse.up()
 
-    def touche(self, sel, attend=True):
-        """Un vrai toucher au milieu de l'élément."""
-        if attend:
-            self.attend("!!document.querySelector(%s)" % json.dumps(sel), quoi=sel)
+    def pose_(self, sel):
+        """Attend que l'élément ne bouge plus, et répond son milieu."""
         # un joueur attend que la feuille soit posée ; une machine lente met plusieurs secondes à l'amener
         lit = """(s) => {
           const e = document.querySelector(s);
@@ -118,10 +116,20 @@ class Jeu:
             time.sleep(0.05)
             b = self.js(lit, sel)
             if a and b and abs(a[0] - b[0]) + abs(a[1] - b[1]) < 0.6:
-                break
+                return b
             if time.time() > fin:
                 raise AssertionError('jamais posé : %s ; %s' % (sel, self.situation()))
             a = b
+
+    def calme(self):
+        """Attend la fin des entrées et des sorties à l'écran."""
+        self.attend("!document.getAnimations().some((a) => a.playState === 'running' && a.effect.getComputedTiming().iterations !== Infinity)", quoi='écran posé')
+
+    def touche(self, sel, attend=True):
+        """Un vrai toucher au milieu de l'élément."""
+        if attend:
+            self.attend("!!document.querySelector(%s)" % json.dumps(sel), quoi=sel)
+        b = self.pose_(sel)
         self.passages = self.js('globalThis.MT?.app?.ui.rideau.fois ?? 0')
         self.p.touchscreen.tap(*b)
 

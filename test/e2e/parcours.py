@@ -28,6 +28,7 @@ def garde_ok(g, quoi=''):
 
 def dehors(g):
     """Les boutons qui débordent de l'écran ou qu'un autre élément couvre."""
+    g.calme()
     return g.js(
         """() => [...document.querySelectorAll('#ui button[data-a]')].filter((b) => {
         if (b.classList.contains('fond') || b.classList.contains('touche') || b.closest('.defile') || !b.offsetParent && getComputedStyle(b).position !== 'fixed') return false;
@@ -162,7 +163,7 @@ def sept(b, u):
         assert not t['mort'], 'niveau %d jamais gagné' % (i + 1)
         print('   niveau %d gagné en %d s' % (i + 1, t['temps']))
         g.attend("!!document.querySelector('.fin .feuille')")
-        time.sleep(0.5)
+        g.pose_('.fin .feuille')
         g.pas(90)
         g.photo(SORTIE + '/niveau-%d.jpg' % (i + 1))
         assert not dehors(g), dehors(g)
@@ -200,7 +201,7 @@ def defaite(b, u):
     g.pas(1500, 0, 0)
     assert g.partie['etat'] == 'fini', g.partie
     g.attend("!!document.querySelector('.perdu .feuille')", quoi='feuille de défaite')
-    time.sleep(0.6)
+    g.pose_('.perdu .feuille')
     g.photo(SORTIE + '/07-defaite.jpg')
     assert not dehors(g), dehors(g)
     assert g.js("JSON.parse(localStorage.getItem('mindtravel.5.partie')).tesselles") >= 17
