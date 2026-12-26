@@ -47,8 +47,13 @@ final class Install: XCTestCase {
       return false
     }
     // par sa place : demander à iOS si l'élément se laisse toucher fait échouer l'essai quand la page se redessine à cet instant
-    guard let r = f else { return false }
+    let nom = journalise ? (try? e.snapshot())?.label ?? "?" : ""
+    guard let r = f else { if journalise { say("rien à toucher, \(nom)") }; return false }
     app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: r.midX, dy: r.midY)).tap()
+    if journalise {
+      rest(1.2)
+      say("touché « \(nom) » en \(Int(r.midX)),\(Int(r.midY)) ; la page a reçu : \(journal(app).suffix(430)) ; \(etat(app))")
+    }
     return true
   }
   func straight(_ s: String) -> String { s.replacingOccurrences(of: "’", with: "'") }
@@ -213,6 +218,11 @@ final class Install: XCTestCase {
     let f = s.label.components(separatedBy: "|")
     guard f.count >= 11 else { return nil }
     return Partie(etat: f[1], x: Double(f[2]) ?? 0, z: Double(f[3]) ?? 0, charge: Double(f[4]) ?? 0, vie: Double(f[5]) ?? 0, part: Double(f[6]) ?? 0, ternes: Int(f[7]) ?? 0, w: Double(f[9]) ?? 402, h: Double(f[10]) ?? 874)
+  }
+  /// La même ligne, telle quelle : écran ou partie, et si elle est en pause.
+  func etat(_ app: XCUIApplication) -> String {
+    let e = app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@ OR label BEGINSWITH %@", "partie|", "ecran|")).firstMatch
+    return (try? e.snapshot())?.label ?? "écran illisible"
   }
   func journal(_ app: XCUIApplication) -> String {
     let e = app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "journal |")).firstMatch

@@ -15,10 +15,11 @@ rc=0
 un_essai() {
   local tag=$1 essai=$2 k r log="$OUT/safari/$1.log" res
   for k in 1 2; do # une machine chargée ne lance pas toujours l'essai du premier coup
+    # sans « never », un essai manqué passe vingt minutes à ramasser l'état du téléphone, que personne ne lit
     r=0
     res="$OUT/$tag-$k.xcresult"
     TEST_RUNNER_PAGE=$PAGE TEST_RUNNER_JOURNAL=$JOURNAL xcodebuild test -project test/ios/safari/Safari.xcodeproj -scheme Safari -destination "id=$ID" \
-      -derivedDataPath "$OUT/saf" -resultBundlePath "$res" -only-testing:"SafariTests/Install/$essai" CODE_SIGN_IDENTITY=- > "$log" 2>&1 || r=$?
+      -derivedDataPath "$OUT/saf" -resultBundlePath "$res" -only-testing:"SafariTests/Install/$essai" -collect-test-diagnostics never CODE_SIGN_IDENTITY=- > "$log" 2>&1 || r=$?
     grep -qE "Test Case.*(passed|failed)" "$log" && break
     echo "$tag : l'essai n'a pas démarré"
     grep -iE "error|timed out|failed" "$log" | tail -4 | cut -c1-300 || true

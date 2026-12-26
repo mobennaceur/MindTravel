@@ -498,7 +498,10 @@ def hasard(b, u):
             break
         for sel in ('[data-a=ferme]', '[data-a=don]', '[data-a=quitte]', '[data-a=continue]', '[data-a=prend]', '[data-a=accueil]', '[data-a=pause]'):
             if g.js('(s) => { const e = document.querySelector(s); return !!e && e.getClientRects().length > 0 }', sel):
-                g.touche(sel)
+                try:
+                    g.touche(sel)
+                except AssertionError:
+                    pass  # le toucher d'avant l'avait déjà fermé
                 break
         time.sleep(1.2)
         g.pas(200)
@@ -538,7 +541,53 @@ def sourd(b, u):
         g.ferme()
 
 
-ESSAIS = dict(premiere=premiere, sept=sept, defaite=defaite, heros=heros, reglages=reglages, retour=retour, horsligne=horsligne, ecrans=ecrans, boutons=boutons, hasard=hasard, sourd=sourd)
+def mains(b, u):
+    """Les boutons répondent au doigt qui se lève : sans le clic du navigateur, avec un pouce déjà posé, et après un doigt parti sans le dire."""
+    g = Jeu(b, u, init="addEventListener('click', (e) => e.stopImmediatePropagation(), true)")
+    g.pas(200)
+    g.touche('[data-a=pause]')
+    g.attend("!!document.querySelector('[data-a=quitte]')", quoi='la pause s’ouvre sans clic')
+    g.touche('[data-a=quitte]')
+    g.rideau()
+    for a, suite in (('reglages', 'installe'), ('installe', 'ferme')):
+        g.touche('[data-a=%s]' % a)
+        g.attend("!!document.querySelector('.feuille [data-a=%s]')" % suite, quoi=a)
+    g.touche('.feuille [data-a=ferme]')
+    g.attend('!MT.app.ui.feuilleOuverte', quoi='la feuille se ferme')
+    g.touche('[data-a=jouer]')
+    g.rideau()
+    g.pas(260)
+    # un doigt posé dont on n'a jamais su qu'il était parti : le suivant dirige quand même
+    g.js("document.getElementById('jeu').dispatchEvent(new PointerEvent('pointerdown', { pointerId: 77, isPrimary: true, pointerType: 'touch', clientX: 60, clientY: 500 }))")
+    z = g.partie['z']
+    g.pose(200, 600)
+    g.tire(0, -60)
+    g.pas(40)
+    g.leve()
+    assert g.partie['z'] < z - 1, ('un doigt perdu bloque le pouce', z, g.partie['z'])
+    # le doigt glisse hors du bouton avant de se lever : rien ne part
+    x, y = g.pose_('[data-a=pause]')
+    g.pose(x, y)
+    g.tire(-120, 90)
+    g.leve()
+    assert not g.js('MT.app.enPause'), 'le bouton part alors que le doigt l’a quitté'
+    if not WEBKIT:
+        # un pouce court, l'autre main touche pause
+        c = g.ctx.new_cdp_session(g.p)
+        envoie = lambda t, *p: c.send('Input.dispatchTouchEvent', dict(type=t, touchPoints=[dict(x=a, y=b, id=i) for a, b, i in p]))
+        envoie('touchStart', (200, 600, 1))
+        envoie('touchMove', (200, 545, 1))
+        g.pas(10)
+        assert g.js('MT.app.doigt.tenu')
+        envoie('touchStart', (x, y, 2))
+        envoie('touchEnd', (x, y, 2))
+        g.attend('MT.app.enPause', 5, 'pause avec un pouce posé')
+        envoie('touchEnd', (200, 545, 1))
+    garde_ok(g)
+    g.ferme()
+
+
+ESSAIS = dict(premiere=premiere, sept=sept, defaite=defaite, heros=heros, reglages=reglages, retour=retour, horsligne=horsligne, ecrans=ecrans, boutons=boutons, hasard=hasard, sourd=sourd, mains=mains)
 
 if __name__ == '__main__':
     choix = sys.argv[1:] or list(ESSAIS)

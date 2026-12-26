@@ -53,26 +53,63 @@ export class Ui {
     this.dessus = racine.querySelector('#dessus')!;
     this.encoche = racine.querySelector('#encoche')!;
     document.body.append(this.rideau.c);
-    racine.addEventListener('click', (e) => {
-      const c = (e.target as Element).closest<HTMLElement>('[data-a]');
-      if (!c || c.dataset.a === 'coup') return;
-      if (c.hasAttribute('aria-disabled')) {
-        this.son('non');
-        c.classList.remove('refus');
-        void c.offsetWidth;
-        c.classList.add('refus');
-        if (c.dataset.a) this.actions['refus:' + c.dataset.a]?.(c.dataset.v ?? '', c);
-        return;
-      }
-      this.son('bouton');
-      this.actions[c.dataset.a!]?.(c.dataset.v ?? '', c);
+    this.ecoute();
+  }
+  /** Un bouton agit quand le doigt se lève dessus. On n'attend pas le « clic » que le navigateur fabrique ensuite : l'iPhone n'en donne pas quand
+      l'autre pouce est déjà posé, et le perd parfois quand la page est chargée. Le clic sert encore au clavier et à la lecture d'écran. */
+  private ecoute() {
+    const cible = (e: Event) => (e.target as Element).closest<HTMLElement>('[data-a]'),
+      poses = new Map<number, HTMLElement>();
+    let leve = -1e9,
+      suit = false;
+    addEventListener('pointerdown', () => (suit = false), true);
+    this.racine.addEventListener('pointerdown', (e) => {
+      const c = cible(e);
+      if (!c || e.button > 0) return;
+      if (c.dataset.a === 'coup') {
+        e.preventDefault();
+        this.actions.coup?.('', c);
+      } else poses.set(e.pointerId, c);
     });
-    racine.addEventListener('pointerdown', (e) => {
-      const c = (e.target as Element).closest<HTMLElement>('[data-a=coup]');
+    addEventListener('pointerup', (e) => {
+      const c = poses.get(e.pointerId);
       if (!c) return;
-      e.preventDefault();
-      this.actions.coup?.('', c);
+      poses.delete(e.pointerId);
+      leve = performance.now();
+      suit = true;
+      const r = c.getBoundingClientRect(),
+        m = 16;
+      if (
+        c.isConnected &&
+        e.clientX > r.left - m &&
+        e.clientX < r.right + m &&
+        e.clientY > r.top - m &&
+        e.clientY < r.bottom + m
+      )
+        this.agit(c);
     });
+    // la page glisse sous le doigt : ce n'était pas un toucher
+    addEventListener('pointercancel', (e) => poses.delete(e.pointerId));
+    this.racine.addEventListener('click', (e) => {
+      const c = cible(e);
+      // le clic qui suit le doigt arrive parfois sur l'écran suivant, ou une seconde plus tard : il ne compte pas
+      const double = performance.now() - leve < 700 || (suit && e.detail > 0);
+      suit = false;
+      if (c && c.dataset.a !== 'coup' && !double) this.agit(c);
+    });
+  }
+  private agit(c: HTMLElement) {
+    const v = c.dataset.v ?? '';
+    if (c.hasAttribute('aria-disabled')) {
+      this.son('non');
+      c.classList.remove('refus');
+      void c.offsetWidth;
+      c.classList.add('refus');
+      this.actions['refus:' + c.dataset.a]?.(v, c);
+      return;
+    }
+    this.son('bouton');
+    this.actions[c.dataset.a!]?.(v, c);
   }
   private pose(nom: string, html: string) {
     this.nom = nom;
