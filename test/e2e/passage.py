@@ -5,7 +5,7 @@ Dans tous les cas, le jeu qui vient d'arriver se rouvre ensuite sans réseau.
 Quittée des yeux sans avoir demandé la suite, une page d'avant se recharge au retour du joueur.
 Usage : passage.py dossier_ancien dossier_nouveau   MT_BROWSER=chromium|webkit"""
 
-import os, shutil, subprocess, sys, tempfile, time, urllib.request
+import os, re, shutil, subprocess, sys, tempfile, time, urllib.request
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ICI)
@@ -26,21 +26,21 @@ with open(os.path.join(trace, 'sw.js'), 'w') as f:
 # l'ancien jeu sur un téléphone lent : la page est là, son programme n'est demandé qu'après l'échange
 lente = os.path.join(tempfile.mkdtemp(), 'pwa')
 shutil.copytree(ancien, lente)
-balise = '<script type="module" src="app.js"></script>'
 t = open(os.path.join(lente, 'index.html')).read()
-assert balise in t
-open(os.path.join(lente, 'index.html'), 'w').write(t.replace(balise, ''))
+balise = re.search(r'<script type="module" src="(app\.js[^"]*)"></script>', t)
+assert balise
+open(os.path.join(lente, 'index.html'), 'w').write(t.replace(balise.group(0), ''))
 with open(os.path.join(lente, 'secours.js'), 'a') as f:
     f.write(
         """;(function () {
   var s = document.createElement('script'), sw = navigator.serviceWorker, va = function () { document.body.append(s); };
   s.type = 'module';
-  s.src = 'app.js';
+  s.src = 'PROGRAMME';
   if (!sw.controller) return va();
   sw.addEventListener('controllerchange', va, { once: true });
   sw.getRegistration().then(function (r) { r.update(); });
 })();
-"""
+""".replace('PROGRAMME', balise.group(1))
     )
 
 # et la demande de rechargement reste sans suite, comme sur l'iPhone simulé : la page doit s'en sortir seule
@@ -50,10 +50,10 @@ with open(os.path.join(sourde, 'sw.js')) as f:
     t = f.read()
 open(os.path.join(sourde, 'sw.js'), 'w').write('WindowClient.prototype.navigate = () => new Promise(() => {});\n' + t)
 
-# une version 4.0 : la même page, avec une autre copie et une marque
+# une version 5 d'avant : la même page, avec une autre copie et une marque
 recente = os.path.join(tempfile.mkdtemp(), 'pwa')
 shutil.copytree(nouveau, recente)
-for f, a, z in (('sw.js', "KEY = 'mind-travel-", "KEY = 'mind-travel-4.0.5-"), ('index.html', 'Héron', 'Heron')):
+for f, a, z in (('sw.js', "KEY = 'mind-travel-", "KEY = 'mind-travel-5.0.0-avant-"), ('index.html', 'pierre grise', 'pierre  grise')):
     t = open(os.path.join(recente, f)).read()
     assert a in t, f
     open(os.path.join(recente, f), 'w').write(t.replace(a, z))
@@ -64,7 +64,7 @@ def dit(p):
     try:
         return p.evaluate(
             """async () => { const r = await navigator.serviceWorker.getRegistration(), c = navigator.serviceWorker.controller;
-            return { jeu: /Héron/.test(document.querySelector('meta[name=description]')?.content ?? '') ? 'nouveau' : 'ancien', copies: (await caches.keys()).join(' '), garde: c ? c.state : 'aucun', attend: !!r?.waiting } }"""
+            return { jeu: /pierre grise/.test(document.querySelector('meta[name=description]')?.content ?? '') ? 'nouveau' : 'ancien', copies: (await caches.keys()).join(' '), garde: c ? c.state : 'aucun', attend: !!r?.waiting } }"""
         )
     except Exception as e:
         return {'jeu': '?', 'erreur': str(e).split('\n')[0][:120]}
@@ -109,7 +109,7 @@ def essaie(b, mode):
         p.on('pageerror', lambda e: pannes.append(str(e)))
         p.goto(U + 'MindTravel/?journal')
         if mode == 'deux onglets':
-            bouton = p.get_by_role('button', name='Mettre à jour').first
+            bouton = p.get_by_role('button', name=re.compile('^(La charger|Mettre à jour)$')).first
             bouton.wait_for(timeout=60000)
             time.sleep(5)
             assert dit(p)['jeu'] == 'ancien', "la page se recharge alors qu'un autre onglet est ouvert"
@@ -128,20 +128,20 @@ def essaie(b, mode):
             montre('normal')
         assert attends(p, lambda d: d['jeu'] == 'nouveau'), "l'ancien jeu reste affiché"
         t = time.time()
-        while not p.evaluate('() => !!globalThis.MT && !!MT.jeu'):
+        while not p.evaluate('() => !!globalThis.MT && !!MT.app'):
             assert time.time() - t < 60, 'le nouveau jeu ne démarre pas'
             time.sleep(0.3)
         time.sleep(8)  # rien ne vient plus le recharger
         d = dit(p)
-        assert d['jeu'] == 'nouveau' and p.evaluate('() => !!globalThis.MT && !!MT.jeu'), d
-        assert '3.2' not in d['copies'], d
+        assert d['jeu'] == 'nouveau' and p.evaluate('() => !!globalThis.MT && !!MT.app'), d
+        assert 'mind-travel-4' not in d['copies'] and len(d['copies'].split()) == 1, d
         assert not pannes, pannes
         # le site n'est plus joignable : le jeu qui vient d'arriver se rouvre quand même
         serveur.terminate()
         serveur.wait()
         p.goto(U + 'MindTravel/')
         t = time.time()
-        while not p.evaluate('() => !!globalThis.MT && !!MT.jeu'):
+        while not p.evaluate('() => !!globalThis.MT && !!MT.app'):
             assert time.time() - t < 60, 'le jeu ne se rouvre pas sans réseau'
             time.sleep(0.3)
         assert not pannes, pannes
@@ -158,7 +158,7 @@ with sync_playwright() as pw:
     if os.environ.get('MT_BROWSER', 'chromium') == 'chromium':
         modes.append('quittée des yeux')  # seul Chromium sait réduire sa fenêtre
     for mode in modes:
-        b = pw.chromium.launch(channel='chromium', args=kit.ARGS) if mode == 'quittée des yeux' else kit.browser(pw)
+        b = pw.chromium.launch(channel='chromium', args=kit.ARGS) if mode == 'quittée des yeux' else kit.navigateur(pw)
         essaie(b, mode)
         b.close()
         print('le nouveau jeu a pris la place')

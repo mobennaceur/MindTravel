@@ -9,8 +9,8 @@ TEST="$OUT/essai-$$"
 mkdir -p "$TEST" "$OUT/captures"
 cp -R "$APP" "$TEST/Test.app"
 P="$TEST/Test.app/public"
-cp test/ios/autocontrole.js "$P/"
-perl -pi -e 's#<script type="module" src="app.js"></script>#<script type="module" src="app.js"></script><script src="autocontrole.js" defer></script>#' "$P/index.html"
+cp test/ios/autocontrole.js test/robot.js "$P/"
+perl -pi -e 's#<script type="module" src="app.js"></script>#<script type="module" src="app.js"></script><script src="robot.js" defer></script><script src="autocontrole.js" defer></script>#' "$P/index.html"
 grep -q autocontrole.js "$P/index.html"
 
 # le modèle Pro du système le plus récent

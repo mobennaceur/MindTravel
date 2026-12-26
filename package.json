@@ -1,12 +1,12 @@
 {
   "name": "mind-travel",
-  "version": "4.1.4",
+  "version": "5.0.0",
   "private": true,
   "type": "module",
-  "description": "Mind Travel : un jeu d'aventure et de mécanismes. Chapitre 1, la machine d'Héron.",
+  "description": "Mind Travel : un jeu d'action. Rends ses couleurs au passé.",
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test": "node --test test/*.test.ts",
+    "test": "node tools/essais.mjs",
     "build": "tsc --noEmit -p tsconfig.json && node tools/build.mjs",
     "ios": "node tools/build.mjs && cap sync ios",
     "serve": "node tools/serve.mjs",

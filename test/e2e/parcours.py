@@ -1,505 +1,459 @@
-"""Joue le vrai jeu, au doigt, de bout en bout.
-Usage : python3 test/e2e/parcours.py [nom…]   MT_BROWSER=chromium|webkit, MT_OUT=dossier des photos"""
+"""Joue la vraie application, avec de vrais touchers : première ouverture, sept niveaux, défaite, héros, réglages, retour, hors ligne, écrans.
+Usage : python3 test/e2e/parcours.py [nom d'essai…]     MT_BROWSER=chromium|webkit   MT_OUT=dossier des images"""
 
-import json, math, os, random, shutil, sys, tempfile, time, traceback
+import json, math, os, re, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import joueur, kit
-from playwright.sync_api import sync_playwright
+from kit import *
 
-OUT = os.environ.get('MT_OUT', '/tmp/mt')
-os.makedirs(OUT, exist_ok=True)
-ETAPES = ['lampe', 'verrous', 'chouette', 'volet', 'eau', 'cadran', 'temple', 'feu', 'chaine', 'fin']
-TOUS = []
-
-
-def essai(f):
-    TOUS.append(f)
-    return f
+SORTIE = os.environ.get('MT_OUT', '/tmp/essais')
+os.makedirs(SORTIE, exist_ok=True)
+WEBKIT = os.environ.get('MT_BROWSER', 'chromium') == 'webkit'
+ROBOT = open(os.path.join(RACINE, 'test', 'robot.js')).read()
+NEUF = None
+DEBUT = dict(tesselles=0, rangs=dict(zaya=1, himil=0, modeste=0), choisi='zaya', niveaux=[None] * 7, vus=['debut', 'appris', 'coup'])
 
 
-def depuis(e):
-    return None if e == 'lampe' else "if (!localStorage.getItem('vu')) { localStorage.setItem('vu', 1); localStorage.setItem('mindtravel.heron', '%s'); }" % json.dumps({'etape': e})
+def sauve(finis=0, **k):
+    s = json.loads(json.dumps(DEBUT))
+    for i in range(finis):
+        s['niveaux'][i] = dict(e=[True, i % 2 == 0, i % 3 == 0], part=0.8, t=70)
+    s.update(k)
+    return s
 
 
-def ouvre(b, url, etape='lampe', **k):
-    return kit.Game(b, url, out=OUT, init=depuis(etape), **k)
+def garde_ok(g, quoi=''):
+    assert not g.erreurs, (quoi, g.erreurs[:4])
 
 
-def etat(p):
-    """Où en est la page : de quoi comprendre un essai raté."""
-    try:
-        return p.evaluate("""async () => {
-          const q = (s) => document.querySelector(s), sw = navigator.serviceWorker, r = await sw?.getRegistration();
-          return { neuve: !!q('meta[name=tour]'), jeu: !!globalThis.MT?.jeu, bouton: !!q('#neuve'), cachee: document.hidden,
-            panne: q('#panne')?.hidden === false ? q('#panne').textContent : '', garde: sw?.controller?.state ?? '',
-            installe: r?.installing?.state ?? '', attend: r?.waiting?.state ?? '', actif: r?.active?.state ?? '' };
-        }""")
-    except Exception as e:
-        return str(e)[:200]
+def dehors(g):
+    """Les boutons qui débordent de l'écran ou qu'un autre élément couvre."""
+    return g.js(
+        """() => [...document.querySelectorAll('#ui button[data-a]')].filter((b) => {
+        if (b.classList.contains('fond') || b.classList.contains('touche') || b.closest('.defile') || !b.offsetParent && getComputedStyle(b).position !== 'fixed') return false;
+        const r = b.getBoundingClientRect(); if (!r.width) return false;
+        if (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) return true;
+        const e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+        return !(e && (b.contains(e) || e.closest('.voile') || e.closest('.lecon')));
+      }).map((b) => b.dataset.a + ' ' + JSON.stringify(b.getBoundingClientRect()))"""
+    )
 
 
-def attends(p, x, limite=60):
-    """Attend qu'une page neuve réponde oui. La page interdit l'évaluation de texte : on l'interroge de dehors."""
-    fin_ = time.time() + limite
+def coupe(g):
+    """Les textes qui dépassent de leur case."""
+    return g.js(
+        """() => [...document.querySelectorAll('#ui b, #ui strong, #ui em, #ui p, #ui h1, #ui h2, #ui span')].filter((e) => e.offsetParent && e.textContent.trim() && !e.closest('[hidden], #annonces, .licences') &&
+        (() => { const r = document.createRange(); r.selectNodeContents(e); const q = r.getBoundingClientRect(); return q.width && (q.left < -2 || q.right > innerWidth + 2); })()).map((e) => e.textContent.trim().slice(0, 40))"""
+    )
+
+
+# ---------------------------------------------------------------- essais
+def premiere(b, u):
+    """Première ouverture : on joue tout de suite, le pouce dirige, le niveau s'apprend et se gagne sans lire de page."""
+    g = Jeu(b, u, sauve=NEUF)
+    assert g.js("document.getElementById('ui').textContent.length") < 80, 'trop de texte au premier écran'
+    g.pas(230)
+    p = g.partie
+    assert p['etat'] == 'joue', p
+    assert g.js("document.querySelector('.lecon b').textContent") == 'Glisse ton pouce'
+    g.photo(SORTIE + '/01-premier-ecran.jpg')
+    # un vrai doigt, posé n'importe où, tiré vers le haut puis vers la gauche
+    g.pose(210, 640)
+    g.tire(0, -60)
+    g.pas(45)
+    q = g.partie
+    assert q['z'] < p['z'] - 1 and abs(q['x'] - p['x']) < 0.6, ('le pouce vers le haut fait monter', p, q)
+    assert g.js("!document.querySelector('.manche').hidden"), 'le manche se voit'
+    g.tire(-60, 0)
+    g.pas(12)
+    r = g.partie
+    assert r['x'] < q['x'] - 0.6, 'le pouce vers la gauche fait aller à gauche'
+    g.leve()
+    g.pas(30)
+    s = g.partie
+    g.pas(30)
+    assert abs(g.partie['x'] - s['x']) < 0.02, "doigt levé, le héros s'arrête"
+    assert s['part'] > p['part'], 'la course repeint'
+    # le robot tient le doigt : chaque direction passe par l'écran, chaque bouton est touché
+    g.p.evaluate('(s) => { (0, eval)(s); }', ROBOT)
+    g.js("(() => { globalThis.R = robot(MT.app.partie, { soin: 0.6, complet: true, graine: 2 }); })()")
+    vus, tours, dons = set(), 0, 0
+    g.pose(210, 640)
+    while tours < 1200:
+        tours += 1
+        p = g.partie
+        l = g.js("(() => { const e = document.querySelector('.lecon'); return e && !e.hidden ? e.querySelector('b').textContent : '' })()")
+        if l:
+            vus.add(l)
+        if p['etat'] == 'don':
+            g.leve()
+            time.sleep(0.5)
+            if not dons:
+                g.photo(SORTIE + '/02-don.jpg')
+            g.touche('.dons .carte')
+            dons += 1
+            g.attend("MT.app.partie.etat === 'joue'", quoi='le don est pris')
+            g.pose(210, 640)
+            continue
+        if p['etat'] != 'joue':
+            break
+        x, z, c = g.js('R()')
+        if c or l == 'Appuie !':
+            g.leve()
+            avant = p['charge']
+            g.touche('.coup')
+            g.pas(3)
+            assert g.partie['charge'] < avant, 'le grand coup part quand on touche son bouton'
+            g.pose(210, 640)
+            continue
+        g.tire(x * 60, z * 60)
+        g.pas(6)
+        if tours == 40:
+            g.photo(SORTIE + '/03-combat.jpg')
+    g.leve()
+    print('   leçons vues :', sorted(vus), '; dons :', dons, '; durée', round(g.partie['temps']), 's')
+    assert g.partie['etat'] in ('gagne', 'fini'), g.partie
+    assert {'Glisse ton pouce', 'Zaya frappe toute seule', 'Appuie !'} & vus and 'Appuie !' in vus, vus
+    g.pas(40)
+    g.photo(SORTIE + '/04-la-couleur-deferle.jpg')
+    g.pas(280)
+    g.attend("!!document.querySelector('.fin .feuille')", quoi='feuille de victoire')
+    time.sleep(2.6)
+    g.pas(60)
+    g.photo(SORTIE + '/05-victoire.jpg')
+    assert g.js("document.querySelectorAll('.grandes .oui').length") >= 1
+    s = json.loads(g.js("localStorage.getItem('mindtravel.5.partie')"))
+    assert s['niveaux'][0] and s['tesselles'] > 0, s
+    assert not dehors(g), dehors(g)
+    g.touche('[data-a=continue]')
+    g.rideau()
+    g.attend("document.querySelectorAll('.ile canvas').length === 7", quoi='la carte')
+    time.sleep(0.6)
+    g.photo(SORTIE + '/06-carte.jpg')
+    garde_ok(g)
+    g.ferme()
+
+
+def sept(b, u):
+    """Les sept niveaux d'affilée, par les vrais écrans : chacun se finit, ouvre le suivant et réveille les héros prévus."""
+    g = Jeu(b, u, sauve=sauve(rangs=dict(zaya=5, himil=0, modeste=0)))
+    g.p.evaluate('(s) => { (0, eval)(s); }', ROBOT)
+    g.touche('[data-a=jouer]')
+    g.rideau()
+    for i in range(7):
+        for essai in range(6):
+            assert g.js('MT.app.partie.i') == i
+            t = g.js(
+                """(() => { const p = MT.app.partie, a = MT.app.actions(), r = robot(p, { soin: 0.75, complet: %s, graine: %d }); let n = 0;
+                while (p.etat !== 'fini' && n++ < 14000) { if (p.etat === 'don') { const l = p.offre; p.choisit(l[n %% l.length]); MT.app.ui.ferme(); continue; } const [x, z, c] = r(); if (c) p.h.lance(p); MT.pas(1, x, z, 1 / 30); }
+                return { n, etat: p.etat, mort: p.h.mort, temps: p.temps } })()"""
+                % ('true' if essai % 2 == 0 else 'false', essai + 1)
+            )
+            assert t['etat'] == 'fini', (i, t)
+            if not t['mort']:
+                break
+            print('   niveau %d perdu en %d s, nouvel essai' % (i + 1, t['temps']))
+            g.touche('[data-a=recommence]')
+            g.rideau()
+        assert not t['mort'], 'niveau %d jamais gagné' % (i + 1)
+        print('   niveau %d gagné en %d s' % (i + 1, t['temps']))
+        g.attend("!!document.querySelector('.fin .feuille')")
+        time.sleep(0.5)
+        g.pas(90)
+        g.photo(SORTIE + '/niveau-%d.jpg' % (i + 1))
+        assert not dehors(g), dehors(g)
+        g.touche('[data-a=continue]')
+        g.rideau()
+        if i in (1, 4):
+            g.attend("document.getElementById('ecran').className === 'nouveau'", quoi='nouveau héros')
+            g.pas(130)
+            time.sleep(1.8)
+            g.photo(SORTIE + '/heros-niveau-%d.jpg' % (i + 1))
+            g.touche('[data-a=prend]')
+            g.rideau()
+            assert g.js("JSON.parse(localStorage.getItem('mindtravel.5.partie')).choisi") == ('himil' if i == 1 else 'modeste')
+        g.attend("document.getElementById('ecran').className === 'voyage'")
+        if i < 6:
+            g.attend("document.querySelector('.ile.ici')?.dataset.v === '%d'" % (i + 1), quoi='niveau suivant ouvert')
+            time.sleep(0.4)
+            g.touche('.ile[data-v="%d"] .plaque' % (i + 1))
+            g.touche('.feuille [data-a=jouer]')
+            g.rideau()
+    s = json.loads(g.js("localStorage.getItem('mindtravel.5.partie')"))
+    assert all(s['niveaux']) and s['rangs']['himil'] and s['rangs']['modeste'], s
+    garde_ok(g)
+    g.ferme()
+
+
+def defaite(b, u):
+    """Perdre, recommencer, partir ; la pause ; ce qui est ramassé reste acquis."""
+    g = Jeu(b, u, sauve=sauve(1, tesselles=10))
+    g.touche('[data-a=jouer]')
+    g.rideau()
+    g.pas(230)
+    # sans toucher à rien au milieu d'une embuscade, on perd vraiment
+    g.js("(() => { const p = MT.app.partie; p.tesselles = 7; for (let i = 0; i < 9; i++) p.nait('t', p.h.x + 2.4 * Math.cos(i), p.h.z + 2.4 * Math.sin(i)); for (const m of p.ternes) m.vie = m.vieMax = 9999; })()")
+    g.pas(1500, 0, 0)
+    assert g.partie['etat'] == 'fini', g.partie
+    g.attend("!!document.querySelector('.perdu .feuille')", quoi='feuille de défaite')
+    time.sleep(0.6)
+    g.photo(SORTIE + '/07-defaite.jpg')
+    assert not dehors(g), dehors(g)
+    assert g.js("JSON.parse(localStorage.getItem('mindtravel.5.partie')).tesselles") >= 17
+    g.touche('[data-a=recommence]')
+    g.rideau()
+    g.pas(230)
+    p = g.partie
+    assert p['etat'] == 'joue' and p['vie'] == p['vieMax'] and p['tesselles'] == 0, p
+    # pause : rien ne bouge ; reprendre ; quitter
+    g.pas(30, 0, -1)
+    g.touche('[data-a=pause]')
+    g.attend("!!document.querySelector('.feuille [data-a=reprend]')")
+    t = g.partie['t']
+    g.pas(60, 0, -1)
+    assert g.partie['t'] == t, 'la pause arrête le temps'
+    time.sleep(0.4)
+    g.photo(SORTIE + '/08-pause.jpg')
+    assert not dehors(g), dehors(g)
+    for n in ('son', 'musique'):
+        avant = g.js("JSON.parse(localStorage.getItem('mindtravel.5.reglages') ?? '{}').%s ?? true" % n)
+        g.touche('.feuille [data-a=%s]' % n)
+        g.attend("JSON.parse(localStorage.getItem('mindtravel.5.reglages')).%s === %s" % (n, 'false' if avant else 'true'))
+    g.touche('[data-a=reprend]')
+    g.pas(10, 0, -1)
+    assert g.partie['t'] > t
+    g.js("(() => { MT.app.partie.tesselles = 5 })()")
+    a = g.js("JSON.parse(localStorage.getItem('mindtravel.5.partie')).tesselles")
+    g.touche('[data-a=pause]')
+    g.touche('[data-a=quitte]')
+    g.rideau()
+    assert g.js('MT.app.partie === null') and g.js("document.getElementById('ecran').className") == 'accueil'
+    assert g.js("JSON.parse(localStorage.getItem('mindtravel.5.partie')).tesselles") == a + 5
+    # l'application passe derrière une autre : la partie se met en pause
+    g.touche('[data-a=jouer]')
+    g.rideau()
+    g.pas(230)
+    g.js("(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); Object.defineProperty(document, 'hidden', { configurable: true, get: () => false }); })()")
+    assert g.js('MT.app.enPause'), 'quitter des yeux met en pause'
+    garde_ok(g)
+    g.ferme()
+
+
+def heros(b, u):
+    """La page des héros : on compare, on améliore, on choisit ; un héros figé ne se choisit pas."""
+    g = Jeu(b, u, sauve=sauve(2, tesselles=130, rangs=dict(zaya=1, himil=1, modeste=0)))
+    g.pas(120)
+    time.sleep(0.6)
+    g.photo(SORTIE + '/09-accueil.jpg')
+    assert not dehors(g), dehors(g)
+    g.touche('[data-a=heros]')
+    g.rideau()
+    g.pas(60)
+    g.photo(SORTIE + '/10-zaya.jpg')
+    vie = lambda: int(g.js("document.querySelector('.jauges b').textContent"))
+    v = vie()
+    g.touche('[data-a=monter]')
+    g.attend("JSON.parse(localStorage.getItem('mindtravel.5.partie')).rangs.zaya === 2")
+    assert vie() > v and g.js("document.querySelector('.bourse b').textContent") == '70', 'le rang se paie et se voit'
+    # plus assez pour le rang suivant : le bouton le dit et ne prend rien
+    assert g.js("document.querySelector('[data-a=monter]').hasAttribute('aria-disabled')")
+    g.touche('[data-a=monter]')
+    g.attend("!!document.querySelector('.bulle')", quoi='explication')
+    assert g.js("JSON.parse(localStorage.getItem('mindtravel.5.partie')).rangs.zaya") == 2
+    g.touche('[data-v=himil]')
+    g.pas(60)
+    g.photo(SORTIE + '/11-himil.jpg')
+    g.touche('[data-a=choisir]')
+    g.attend("JSON.parse(localStorage.getItem('mindtravel.5.partie')).choisi === 'himil'")
+    g.touche('[data-v=modeste]')
+    g.pas(60)
+    time.sleep(0.3)
+    g.photo(SORTIE + '/12-modeste-fige.jpg')
+    assert g.js("!document.querySelector('[data-a=choisir]') && !document.querySelector('[data-a=monter]')"), 'un héros figé ne se choisit pas'
+    assert 'boulangers' in g.js("document.querySelector('.fiche .clos').textContent")
+    g.touche('[data-a=accueil]')
+    g.rideau()
+    g.touche('[data-a=jouer]')
+    g.rideau()
+    assert g.js('MT.app.partie.h.k') == 'himil', 'on joue avec le héros choisi'
+    garde_ok(g)
+    g.ferme()
+
+
+def reglages(b, u):
+    """Réglages, langue, installation, crédits, effacement ; un niveau fermé reste fermé."""
+    g = Jeu(b, u, sauve=sauve(2, tesselles=77))
+    g.touche('[data-a=reglages]')
+    time.sleep(0.4)
+    g.photo(SORTIE + '/13-reglages.jpg')
+    assert not dehors(g), dehors(g)
+    g.touche('[data-a=langue]')
+    g.attend("document.querySelector('.feuille h2').textContent === 'Settings' && document.documentElement.lang === 'en'")
+    g.touche('[data-a=installe]')
+    g.attend("document.querySelector('.etapes')?.textContent.includes('Add to Home Screen')")
+    g.touche('.feuille [data-a=ferme]')
+    g.touche('[data-a=reglages]')
+    g.touche('[data-a=credits]')
+    g.attend("document.querySelector('.feuille')?.textContent.includes('KayKit')")
+    g.touche('[data-a=licences]')
+    g.attend("document.querySelector('.licences').textContent.length > 9000", quoi='licences')
+    for q in ('SIL OPEN FONT LICENSE', 'three', 'CC0'):
+        assert g.js("document.querySelector('.licences').textContent.includes(%s)" % json.dumps(q)), q
+    g.touche('.feuille [data-a=reglages]')
+    g.touche('[data-a=efface]')
+    g.touche('.feuille [data-a=reglages]')  # « garder »
+    assert g.js("JSON.parse(localStorage.getItem('mindtravel.5.partie') ?? 'null')?.tesselles ?? 77") == 77
+    g.a_cote()
+    g.attend("!document.querySelector('.feuille')", quoi='toucher à côté ferme la feuille')
+    g.touche('[data-a=voyage]')
+    g.rideau()
+    g.js("(() => { document.querySelector('.ile[data-v=\"5\"]').scrollIntoView({ block: 'center' }) })()")
+    g.touche('.ile[data-v="5"]')
+    g.attend("!!document.querySelector('.bulle')", quoi='niveau fermé')
+    assert not g.js("!!document.querySelector('.feuille')")
+    g.touche('[data-a=accueil]')
+    g.rideau()
+    g.touche('[data-a=reglages]')
+    g.touche('[data-a=efface]')
+    g.touche('[data-a=effaceOui]')
+    g.rideau()
+    s = json.loads(g.js("localStorage.getItem('mindtravel.5.partie')"))
+    assert s['tesselles'] == 0 and not any(s['niveaux'])
+    garde_ok(g)
+    g.ferme()
+
+
+def retour(b, u):
+    """Fermer et rouvrir : tout est là. La 3D perdue en pleine partie : la page se relance et reprend le niveau."""
+    g = Jeu(b, u, sauve=sauve(3, tesselles=50))
+    g.p.reload()
+    g.attend_pret()
+    assert g.js("document.querySelector('.bourse b').textContent") == '50'
+    g.touche('[data-a=jouer]')
+    g.rideau()
+    g.pas(230)
+    g.js("(() => { MT.app.partie.tesselles = 9; window.AVANT = 1; })()")
+    g.js("(() => { MT.vue.rendu.getContext().getExtension('WEBGL_lose_context').loseContext() })()")
+    fin = time.time() + 60
     while True:
         try:
-            if p.evaluate('() => !!(%s)' % x):
-                return
-        except Exception:
-            pass  # la page est en train de changer
-        if time.time() > fin_:
-            raise AssertionError('attendu : %s ; %s' % (x, etat(p)))
-        time.sleep(0.2)
-
-
-def propre(g):
-    assert not g.errors, g.errors
-
-
-def chapitre(g, nom):
-    """Du premier au dernier geste, en suivant l'aide."""
-    l = []
-    for e in ETAPES[:-1]:
-        assert g.js('MT.jeu.etape') == e, 'attendu %s, trouvé %s' % (e, g.state())
-        g.run(1.4)
-        g.shot('%s-%s' % (nom, e))
-        n, t = joueur.etape(g, e)
-        l.append('%s %d' % (e, n))
-    g.until("!!document.getElementById('fin')", 25)
-    g.run(2)
-    g.shot(nom + '-fin')
-    propre(g)
-    return ', '.join(l)
-
-
-@essai
-def portrait(b, url):
-    """Le chapitre entier sur un iPhone tenu droit."""
-    return chapitre(ouvre(b, url), 'portrait')
-
-
-@essai
-def paysage(b, url):
-    """Le chapitre entier, téléphone couché."""
-    return chapitre(ouvre(b, url, w=852, h=393), 'paysage')
-
-
-@essai
-def petit(b, url):
-    """Le chapitre entier sur le plus petit iPhone encore à jour."""
-    return chapitre(ouvre(b, url, w=375, h=667), 'petit')
-
-
-@essai
-def tablette(b, url):
-    """Le chapitre entier sur une tablette."""
-    return chapitre(ouvre(b, url, w=820, h=1180), 'tablette')
-
-
-@essai
-def aide(b, url):
-    """Sans rien toucher, la main lumineuse apparaît ; toucher la chouette la fait venir tout de suite."""
-    g = ouvre(b, url)
-    vue = "+document.getElementById('main').style.opacity > 0.5"
-    t = g.until(vue, 8)
-    g.shot('aide-lampe')
-    g.ctx.close()
-    g2 = ouvre(b, url, 'volet')
-    g2.until("!!MT.jeu.guide.aide && !MT.jeu._.H.vole", 12)
-    g2.run(0.5)
-    p = g2.js("(() => { const v = MT.jeu._.H.g.position.clone(); v.y += 0.6; return MT.vue.ecran(v); })()")
-    g2.tap(p['x'], p['y'], 0)
-    u = g2.until(vue, 4)
-    g2.shot('aide-chouette')
-    propre(g2)
-    return 'lampe %.1f s, chouette %.1f s' % (t, u)
-
-
-@essai
-def retenu(b, url):
-    """Le verrou de droite reste bloqué tant que le crochet n'est pas levé."""
-    g = ouvre(b, url, 'verrous')
-    g.run(2)
-    j = "(() => { const k = MT.jeu._.verrouD, a = k.centre(), b = a.clone(); b.x -= 0.5; return [MT.vue.ecran(a), MT.vue.ecran(b)]; })()"
-    P = g.js(j)
-    P = [{'x': q['x'], 'y': q['y'] + 6} for q in P]
-    g.drag(P, d=0.6)
-    x = g.js('MT.jeu._.verrouD.x')
-    assert x < 0.12, 'le verrou a bougé : %s' % x
-    joueur.etape(g, 'verrous')
-    propre(g)
-    return 'course bloquée à %.2f, puis libérée' % x
-
-
-def ecran(g, x):
-    """Position à l'écran d'un point du monde, écrit avec les pièces du jeu."""
-    return g.js("(() => { const _ = MT.jeu._, V = _.C.g.position.constructor; return MT.vue.ecran(%s); })()" % x)
-
-
-@essai
-def roues(b, url):
-    """Mal placées, les roues ne servent à rien : l'une tourne à vide, l'autre cogne et repart. Bien placées, le volet monte."""
-    g = ouvre(b, url, 'volet')
-    g.until('MT.jeu._.volant.actif && MT.vue.arrive', 12)
-    g.run(1)
-    roue = lambda i: ecran(g, '_.C.roues[%d].o.getWorldPosition(new V())' % i)
-    axe = lambda i: ecran(g, '_.C.train.localToWorld(new V(0, _.C.engrenages.axes[%d], 0.03))' % i)
-    tourne = lambda: [g.drag(g.js("(() => { const _ = MT.jeu._, V = _.C.g.position.constructor, p = _.C.volant.parent; return [0, 1, 2, 3, 4, 5, 6].map((k) => MT.vue.ecran(p.localToWorld(new V(Math.cos(1.5 - k * 0.5) * 0.3, Math.sin(1.5 - k * 0.5) * 0.3, 0.1)))); })()"), d=0.6, after=0.3)]
-    # la petite en haut : elle tient, mais ne touche rien
-    g.drag([roue(0), axe(0)], d=0.7, after=1.2)
-    assert g.js('MT.jeu._.posees[0] === MT.jeu._.C.roues[0]'), 'la petite roue ne tient pas sur l’axe du haut'
-    a = g.js('MT.jeu._.C.lattes?.[0]?.position.y ?? MT.jeu._.C.entraine.rotation.z')
-    tourne()
-    assert g.js('MT.jeu._.C.lattes?.[0]?.position.y ?? MT.jeu._.C.entraine.rotation.z') == a, 'le volet bouge avec une seule roue'
-    # la moyenne en bas : elle cogne le pignon et repart sur la table
-    g.drag([roue(1), axe(1)], d=0.7, after=1.8)
-    d = g.js("(() => { const r = MT.jeu._.C.roues[1]; return r.o.position.distanceTo(r.repos.p); })()")
-    assert d < 0.02 and not g.js('MT.jeu._.posees[1]'), 'la roue moyenne devait repartir : %.2f' % d
-    # on enlève la petite, puis on fait juste
-    g.drag([axe(0), roue(1)], d=0.7, after=1.2)
-    assert not g.js('MT.jeu._.posees[0]'), 'la roue ne s’enlève pas'
-    joueur.etape(g, 'volet')
-    propre(g)
-    return 'une à vide, une refusée, une enlevée, puis le volet'
-
-
-@essai
-def piece(b, url):
-    """La pièce est sous le croquis. Elle fait couler l'eau, mais ne suffit jamais ; le doigt sur le plateau remplit le bassin."""
-    g = ouvre(b, url, 'eau')
-    g.until('MT.jeu._.feuille.actif && MT.vue.arrive', 12)
-    assert not g.js('MT.jeu._.piece.actif'), 'la pièce se prend à travers la feuille'
-    # la feuille suit le doigt dans tous les sens, et reste sur la table
-    lieu = lambda: g.js('MT.jeu._.D.feuille.position.toArray()')
-    for dx, dy in ((70, 0), (-40, -10), (0, 400), (300, 300)):
-        a, c = lieu(), ecran(g, '_.feuille.centre()')
-        g.drag([c, {'x': c['x'] + dx, 'y': c['y'] + dy}], d=0.4, after=0.4)
-        z = lieu()
-        assert math.dist(a, z) > 0.1, 'la feuille ne suit pas le doigt vers %d, %d' % (dx, dy)
-        assert math.hypot(z[0], z[2]) < 4.35, 'la feuille sort de la table : %s' % z
-        g.drag([ecran(g, '_.feuille.centre()'), c], d=0.4, after=0.4)
-        if g.js('MT.jeu._.piece.actif'):
-            break
-    for _ in range(4):
-        if g.js('MT.jeu._.plateau.actif'):
-            break
-        q = joueur.geste(g)
-        if q:
-            joueur.fait(g, q)
-        g.run(0.6)
-    g.until('MT.jeu._.plateau.actif && MT.vue.arrive', 12)
-    haut = 0
-    for _ in range(3):
-        g.until('MT.jeu._.piece.actif', 12)
-        P = g.js("(() => { const F = MT.jeu._.F; return [F.monde(F.piece.position), F.monde(F.fente)].map((p) => MT.vue.ecran(p)); })()")
-        g.drag(P, d=0.5)
-        for _ in range(14):
-            g.run(0.2)
-            haut = max(haut, g.js('MT.jeu._.F.niveau'))
-    assert 0.2 < haut < 0.95, 'niveau atteint avec la pièce seule : %.2f' % haut
-    assert g.js('MT.jeu.etape') == 'eau'
-    g.until('MT.jeu._.piece.actif', 12)
-    p = g.js("(() => { const F = MT.jeu._.F; return MT.vue.ecran(F.monde(F.centre())); })()")
-    g.drag([p], hold=6.5)
-    g.until("MT.jeu.etape === 'cadran'", 12)
-    propre(g)
-    return 'trouvée sous la feuille ; trois pièces : %.0f %% ; le doigt : plein' % (haut * 100)
-
-
-@essai
-def lumiere(b, url):
-    """Les signes cachés n'apparaissent que là où l'on envoie la lumière."""
-    g = ouvre(b, url, 'cadran')
-    g.until('MT.jeu._.miroir.actif && MT.vue.arrive', 12)
-    g.run(1.2)
-    garde = lambda: g.js('MT.jeu._.C.garde.toArray().map((x) => +x.toFixed(2))')
-    assert garde() == [0, 0, 0], garde()
-    for i in range(3):
-        g.drag([ecran(g, '_.miroir.point'), ecran(g, '_.C.signes[%d].clone()' % i)], d=0.8, hold=0.7, after=0.5)
-        if i < 2:
-            k = garde()
-            assert k[i] > 0.3, 'le signe %d ne s’est pas montré : %s' % (i, k)
-    g.shot('lumiere')
-    g.until('MT.jeu._.bagues[0].actif', 12)
-    propre(g)
-    return 'trois signes trouvés au miroir'
-
-
-@essai
-def tire(b, url):
-    """Le couvercle s'écarte à la main ; le temple monte sous le doigt et ne redescend pas quand on lâche."""
-    g = ouvre(b, url, 'temple')
-    g.until('MT.jeu._.demis[0].actif && MT.vue.arrive', 12)
-    for _ in range(2):
-        joueur.fait(g, joueur.geste(g))
-        g.run(0.5)
-    g.until('MT.jeu._.temple_.actif && MT.vue.arrive', 12)
-    P = joueur.geste(g)['p']
-    milieu = {'x': (P[0]['x'] + P[1]['x']) / 2, 'y': P[0]['y'] + (P[1]['y'] - P[0]['y']) * 0.4}
-    g.drag([P[0], milieu], d=0.6, after=0.8)
-    x = g.js('MT.jeu._.temple_.x')
-    g.run(1.5)
-    assert 0.2 < x < 0.8 and abs(g.js('MT.jeu._.temple_.x') - x) < 0.08, 'le temple redescend ou file seul : %s' % x
-    joueur.etape(g, 'temple')
-    propre(g)
-    return 'tenu à %.0f %%, puis sorti' % (x * 100)
-
-
-@essai
-def ordre(b, url):
-    """Derrière le temple, la chaîne d'abord puis le robinet : l'autre ordre marche aussi."""
-    g = ouvre(b, url, 'chaine')
-    g.until('MT.jeu._.lien.actif && MT.vue.arrive', 12)
-    g.run(0.8)
-    g.drag([ecran(g, '_.Q.crochet.getWorldPosition(new V())'), ecran(g, '_.Q.anneau()')], d=0.7, after=1)
-    assert g.js('MT.jeu._.Q.lie') and g.js('MT.jeu.etape') == 'chaine', g.state()
-    joueur.etape(g, 'chaine')
-    propre(g)
-    return 'chaîne, puis robinet'
-
-
-@essai
-def reprise(b, url):
-    """Quitter et rouvrir ramène à la même étape, machine comprise."""
-    g = ouvre(b, url, 'eau')
-    joueur.etape(g, 'eau')
-    assert g.js('MT.jeu.etape') == 'cadran'
-    g.open()
-    assert g.js('MT.jeu.etape') == 'cadran', g.state()
-    assert g.js('MT.jeu._.F.niveau') > 0.95
-    propre(g)
-    return 'cadran'
-
-
-@essai
-def hasard(b, url):
-    """Des doigts au hasard ne cassent rien : chaque étape peut encore se finir."""
-    r = random.Random(int(os.environ.get("MT_GRAINE", "11")))
-    l = []
-    for e in ('verrous', 'volet', 'eau', 'cadran', 'temple', 'chaine'):
-        g = ouvre(b, url, e)
-        for _ in range(26):
-            x, y = r.uniform(5, 388), r.uniform(60, 780)
-            if r.random() < 0.35:
-                g.tap(x, y, 0.15)
-            else:
-                P = [{'x': x, 'y': y}] + [{'x': min(388, max(5, x + r.uniform(-200, 200))), 'y': min(840, max(5, y + r.uniform(-250, 250)))} for _ in range(2)]
-                g.drag(P, d=r.uniform(0.1, 0.7), after=r.uniform(0.05, 0.5))
-            if g.js("!!document.getElementById('fin')"):
-                break
-        a = g.js('MT.jeu.etape')
-        if a in ETAPES[:-2]:
-            joueur.etape(g, a, 160)
-        propre(g)
-        l.append(e)
-        g.ctx.close()
-    return ', '.join(l)
-
-
-@essai
-def reglages(b, url):
-    """Langue, son, recommencer ; tout se garde, tout se ferme."""
-    g = ouvre(b, url, 'volet')
-    g.press('Réglages')
-    g.shot('reglages')
-    assert g.js("document.querySelectorAll('#feuille button, #feuille summary').length") >= 8
-    petites = g.js("[...document.querySelectorAll('#feuille button, #feuille summary')].map((e) => e.getBoundingClientRect()).filter((r) => r.width && (r.height < 44 || r.width < 44)).length")
-    assert not petites, '%d boutons trop petits' % petites
-    g.press('English')
-    assert g.js("document.querySelector('#feuille h2').textContent") == 'Settings'
-    g.press('Off')
-    assert json.loads(g.js("localStorage.getItem('mindtravel.reglages')")) == {'langue': 'en', 'son': False}
-    g.p.get_by_text('True or invented?').click()
-    g.p.get_by_text('Credits and licences').click()
-    g.run(0.3)
-    g.until("document.querySelector('#feuille pre').textContent.includes('three')", 8)
-    g.shot('reglages-anglais')
-    g.press('Close')
-    assert not g.js("!!document.getElementById('feuille')")
-    g.press('Settings')
-    g.press('Restart the chapter')
-    g.js('window.AVANT = 1; void 0;')
-    g.button('Restart').nth(0) if False else g.p.locator('#feuille .bouton').click()
-    g.reborn()
-    g.run(0.5)
-    assert g.js('MT.jeu.etape') == 'lampe', g.state()
-    propre(g)
-    return 'langue, son, recommencer'
-
-
-@essai
-def fin(b, url):
-    """La fin : « Vrai ou inventé ? » s'ouvre et se ferme, « Rejouer » repart de la lampe."""
-    g = ouvre(b, url, 'chaine')
-    joueur.etape(g, 'chaine')
-    g.until("!!document.getElementById('fin')", 25)
-    g.run(2)
-    g.press('Vrai ou inventé ?')
-    g.shot('fin-vrai')
-    assert 'Pneumatiques' in g.js("document.querySelector('#feuille:not([hidden])').textContent")
-    g.press('Fermer')
-    g.js('window.AVANT = 1; void 0;')
-    g.press('Rejouer', 0)
-    g.reborn()
-    g.run(0.5)
-    assert g.js('MT.jeu.etape') == 'lampe'
-    propre(g)
-    return 'rejoué'
-
-
-PERD = """(() => { const n = +(sessionStorage.getItem('pannes') || 0); if (n >= %d) return;
-  const P = WebGL2RenderingContext.prototype, f = P.drawElements; let k = 0;
-  P.drawElements = function (...a) { if (++k === 5) { sessionStorage.setItem('pannes', n + 1); this.getExtension('WEBGL_lose_context').loseContext(); } return f.apply(this, a); };
-})()"""
-
-
-@essai
-def perte(b, url):
-    """Le navigateur retire la 3D : pendant la partie, puis deux fois au lancement, puis à chaque lancement."""
-    g = ouvre(b, url, 'volet')
-    g.js("window.AVANT = 1; MT.vue.rendu.getContext().getExtension('WEBGL_lose_context').loseContext(); void 0;")
-    g.reborn()
-    g.run(1)
-    assert g.js('MT.jeu.etape') == 'volet', g.state()
-    assert g.js("MT.journal.some((x) => x.includes('léger 1'))"), g.js('MT.journal')
-    g.ctx.close()
-    # deux lancements coupés en plein travail : le troisième, plus léger, aboutit sans que personne ne touche à rien
-    g = kit.Game(b, url, out=OUT, init=PERD % 2)
-    assert g.js("sessionStorage.getItem('pannes')") == '2' and g.js("MT.journal.some((x) => x.includes('léger 2'))"), g.js('MT.journal')
-    joueur.etape(g, 'lampe')
-    assert g.js('MT.jeu.etape') == 'verrous', g.state()
-    g.ctx.close()
-    # toujours refusée : le jeu le dit, et « Relancer » marche dès que la 3D revient
-    c = b.new_context(viewport={'width': 393, 'height': 852}, locale='fr-FR', service_workers='block')
-    p = c.new_page()
-    p.add_init_script(PERD % 99)
-    p.goto(url)
-    p.wait_for_selector('#panne:not([hidden])', timeout=90000)
-    p.screenshot(path=os.path.join(OUT, 'perte.png'))
-    assert 'Relancer' in p.inner_text('#panne'), p.inner_text('#panne')
-    p.evaluate("sessionStorage.setItem('pannes', 99)")
-    p.click('#panne button')
-    attends(p, 'globalThis.MT && MT.jeu')
-    assert p.is_hidden('#panne')
-    c.close()
-    return 'repart seul, à la même étape'
-
-
-@essai
-def horsligne(b, url):
-    """Une fois ouvert, le jeu se relance sans réseau ; une ancienne version est remplacée d'elle-même."""
-    if os.environ.get('MT_BROWSER') == 'webkit':
-        return 'vérifié dans Safari, sur l’iPhone simulé'
-    s = kit.serve()
-    u = 'http://127.0.0.1:%d/' % s.server_address[1]
-    c = b.new_context(viewport={'width': 393, 'height': 852}, locale='fr-FR')
-    p = c.new_page()
-    p.goto(u + 'manifest.webmanifest')
-    p.evaluate("caches.open('mind-travel-3.2.1-ancienne').then((c) => c.put('/vieux', new Response('x')))")
-    p.goto(u)
-    attends(p, 'globalThis.MT && MT.jeu')
-    t = time.time()
-    while time.time() - t < 40:
-        try:
-            k = p.evaluate("caches.keys()")
-            if len(k) == 1 and '3.2.1' not in k[0] and p.evaluate('!!navigator.serviceWorker.controller'):
+            if g.js('!globalThis.AVANT && !!globalThis.MT'):
                 break
         except Exception:
             pass
-        time.sleep(0.3)
-    assert len(k) == 1 and '3.2.1' not in k[0], k
-    time.sleep(1.5)
+        assert time.time() < fin, 'la page ne se relance pas'
+        time.sleep(0.1)
+    g.js('MT.main = true')
+    assert g.js('MT.app.partie?.i') == 3, 'le niveau reprend'
+    assert g.js("JSON.parse(localStorage.getItem('mindtravel.5.partie')).tesselles") == 59
+    garde_ok(g)
+    g.ferme()
+
+
+def horsligne(b, u):
+    """Une fois ouvert, le jeu se rouvre et se joue sans réseau."""
+    s = sert()
+    v = 'http://127.0.0.1:%d/' % s.server_address[1]
+    g = Jeu(b, v, sauve=sauve(1), sw='allow', horloge=False)
+    g.attend("navigator.serviceWorker.controller?.state === 'activated'", 60, 'copie gardée')
+    time.sleep(1)
     s.shutdown()
     s.server_close()
-    c.set_offline(True)
-    p.goto(u)
-    attends(p, 'globalThis.MT && MT.jeu')
-    n = p.evaluate("MT.vue.scene.children.length")
-    assert n > 5
-    c.close()
-    return 'relancé sans réseau, ancienne version effacée'
+    g.erreurs.clear()
+    g.p.goto(v)
+    g.attend_pret()
+    g.touche('[data-a=jouer]')
+    g.attend("MT.app.partie?.etat === 'joue' && MT.app.partie.temps > 0.3", 60, 'la partie avance sans réseau')
+    assert g.js('MT.etat.horsLigne')
+    garde_ok(g)
+    g.ferme()
 
 
-@essai
-def nouvelle(b, url):
-    """Une version de plus arrive pendant la partie : un bouton la propose, et quitter le jeu un instant suffit à l'installer."""
-    dossier = tempfile.mkdtemp()
-    for tour, par in enumerate(('bouton', 'absence')):
-        d = os.path.join(dossier, par)
-        shutil.copytree(kit.DIST, d)
-        s = kit.serve(d)
-        c = b.new_context(viewport={'width': 393, 'height': 852}, locale='fr-FR')
-        p = c.new_page()
-        t0, suivi = time.time(), []
-        p.on('framenavigated', lambda f: suivi.append('%.1f page' % (time.time() - t0)))
-        p.on('console', lambda m: suivi.append('%.1f %s' % (time.time() - t0, m.text[:120])))
-        p.goto('http://127.0.0.1:%d/' % s.server_address[1])
-        attends(p, 'globalThis.MT && MT.jeu')
-        attends(p, '!!navigator.serviceWorker.controller')
-        time.sleep(0.5)
-        assert not p.evaluate("!!document.getElementById('neuve')"), 'une mise à jour est proposée dès la première visite'
-        for f, a, z in (('sw.js', 'mind-travel-', 'mind-travel-9.'), ('index.html', '<head>', '<head><meta name="tour" content="neuf">')):
-            t = open(os.path.join(d, f)).read()
-            assert a in t
-            open(os.path.join(d, f), 'w').write(t.replace(a, z, 1))
-        # le joueur s'en va à l'instant même où la version est proposée : le moment le plus délicat
-        if par == 'absence':
-            p.evaluate(
-                """() => {
-              globalThis.part = (oui) => {
-                Object.defineProperty(document, 'hidden', { value: oui, configurable: true });
-                document.dispatchEvent(new Event('visibilitychange'));
-              };
-              const o = new MutationObserver(() => { if (document.getElementById('neuve')) { o.disconnect(); part(true); } });
-              o.observe(document.body, { childList: true, subtree: true });
-            }"""
-            )
-        p.evaluate('() => navigator.serviceWorker.getRegistration().then((r) => r.update()).then(() => 1)')
-        attends(p, "!!document.getElementById('neuve')")
-        assert not p.evaluate("!!document.querySelector('meta[name=tour]')"), 'la partie est coupée'
-        suivi.append('%.1f proposée' % (time.time() - t0))
-        if par == 'bouton':
-            p.locator('#neuve button').click()
-        else:
-            time.sleep(2)
-            assert not p.evaluate("!!document.querySelector('meta[name=tour]')"), 'la page se recharge sans être vue'
-            p.evaluate('() => part(false)')
-        try:
-            attends(p, "!!document.querySelector('meta[name=tour]') && globalThis.MT && MT.jeu")
-        except AssertionError:
-            print(par, *suivi, sep='\n  ')
-            raise
-        c.close()
-        s.shutdown()
-        s.server_close()
-    shutil.rmtree(dossier)
-    return 'au bouton, puis en quittant le jeu un instant'
+def ecrans(b, u):
+    """Du petit téléphone à l'ordinateur : rien ne déborde, rien ne se couvre."""
+    for n, w, h in (('petit', 320, 568), ('se', 375, 667), ('pro', 402, 874), ('max', 440, 956), ('ipad', 820, 1180), ('paysage', 874, 402), ('ordinateur', 1280, 800)):
+        for l in ('fr-FR', 'en-GB'):
+            g = Jeu(b, u, w=w, h=h, langue=l, sauve=sauve(2, tesselles=340, rangs=dict(zaya=3, himil=1, modeste=0)))
+            g.pas(130)
+            time.sleep(0.8)
+            pb = [('accueil', dehors(g), coupe(g))]
+            if l == 'fr-FR':
+                g.photo(SORTIE + '/ecran-%s-accueil.jpg' % n)
+            g.touche('[data-a=heros]')
+            g.rideau()
+            g.pas(40)
+            pb.append(('heros', dehors(g), coupe(g)))
+            if l == 'fr-FR':
+                g.photo(SORTIE + '/ecran-%s-heros.jpg' % n)
+            g.touche('[data-v=modeste]')
+            pb.append(('figé', dehors(g), coupe(g)))
+            g.touche('[data-a=accueil]')
+            g.rideau()
+            g.touche('[data-a=reglages]')
+            time.sleep(0.4)
+            pb.append(('réglages', dehors(g), coupe(g)))
+            g.a_cote()
+            g.attend("!document.querySelector('.feuille')")
+            g.touche('[data-a=jouer]')
+            g.rideau()
+            g.pas(260)
+            time.sleep(0.3)
+            pb.append(('jeu', dehors(g), coupe(g)))
+            if l == 'fr-FR':
+                g.photo(SORTIE + '/ecran-%s-jeu.jpg' % n)
+            g.js("(() => { const p = MT.app.partie; p.points = 60; p.niveau = 1; p.dons = 1; })()")
+            g.pas(2)
+            time.sleep(0.6)
+            pb.append(('dons', dehors(g), coupe(g)))
+            if l == 'fr-FR':
+                g.photo(SORTIE + '/ecran-%s-dons.jpg' % n)
+            g.touche('.dons .carte')
+            g.attend("MT.app.partie.etat === 'joue'")
+            g.js("(() => { const p = MT.app.partie; for (const s of p.steles) { s.eveil = true; s.vie = 1; s.touche(p, 9); } })()")
+            g.pas(330)
+            g.attend("!!document.querySelector('.fin .feuille')")
+            time.sleep(0.6)
+            g.pas(60)
+            pb.append(('victoire', dehors(g), coupe(g)))
+            if l == 'fr-FR':
+                g.photo(SORTIE + '/ecran-%s-victoire.jpg' % n)
+            pb = [x for x in pb if x[1] or x[2]]
+            assert not pb, (n, l, pb)
+            garde_ok(g, n)
+            g.ferme()
+        print('   ', n, w, 'x', h)
 
 
-def main():
-    noms = sys.argv[1:]
-    s = kit.serve()
-    url = 'http://127.0.0.1:%d/' % s.server_address[1]
-    rate = []
-    with sync_playwright() as p:
-        b = kit.browser(p)
-        for f in TOUS:
-            if noms and f.__name__ not in noms:
-                continue
+def boutons(b, u):
+    """Chaque bouton du programme mène quelque part."""
+    g = Jeu(b, u, sauve=sauve(1))
+    source = open(os.path.join(RACINE, 'src', 'ui', 'ui.ts')).read()
+    noms = set(re.findall(r'data-a="([a-zA-Z]+)"', source)) | set(re.findall(r"\bb\('([a-zA-Z]+)'", source))
+    connus = set(g.js('Object.keys(MT.app.actions())'))
+    assert len(noms) > 20 and noms <= connus, noms - connus
+    g.ferme()
+
+
+ESSAIS = dict(premiere=premiere, sept=sept, defaite=defaite, heros=heros, reglages=reglages, retour=retour, horsligne=horsligne, ecrans=ecrans, boutons=boutons)
+
+if __name__ == '__main__':
+    choix = sys.argv[1:] or list(ESSAIS)
+    s = sert()
+    u = 'http://127.0.0.1:%d/' % s.server_address[1]
+    rates = []
+    with sync_playwright() as pw:
+        for n in choix:
+            b = navigateur(pw)
             t = time.time()
+            print('==', n, ':', ESSAIS[n].__doc__.strip().split('\n')[0], flush=True)
             try:
-                r = f(b, url)
-                print('ok   %-10s %s (%.0f s)' % (f.__name__, r, time.time() - t), flush=True)
-            except Exception:
-                rate.append(f.__name__)
-                print('RATÉ %-10s' % f.__name__, flush=True)
-                traceback.print_exc()
-            for c in b.contexts:
-                c.close()
-        b.close()
-    print('%d essais, %d ratés %s' % (len(noms or TOUS), len(rate), ' '.join(rate)))
-    sys.exit(bool(rate))
-
-
-main()
+                ESSAIS[n](b, u)
+                print('   réussi en %.0f s' % (time.time() - t), flush=True)
+            except Exception as e:
+                rates.append(n)
+                print('   ÉCHEC', type(e).__name__, str(e)[:900], flush=True)
+                if os.environ.get('MT_TRACE'):
+                    raise
+            b.close()
+    print('Tout est réussi.' if not rates else 'Échecs : ' + ', '.join(rates))
+    sys.exit(1 if rates else 0)

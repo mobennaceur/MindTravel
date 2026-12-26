@@ -1,106 +1,204 @@
-/* Vérifications sans navigateur : textes, mémoire, temps du jeu, formes, et accord entre l'énigme et son image. */
+/* Essais rapides, sans navigateur : les plans, les chemins, la sauvegarde, les dons, les textes, la cadence. */
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import * as T from 'three';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { Chemin } from '../src/jeu/chemin.ts';
+import { DONS, mods, PALIERS, tire } from '../src/jeu/dons.ts';
+import { ALLIES, HEROS, parRang, prix, RANG_MAX } from '../src/jeu/heros.ts';
+import { etoiles, NB, neuve, ouvert, range, relit, suivant } from '../src/jeu/memoire.ts';
+import { NIVEAUX } from '../src/jeu/niveaux.ts';
+import { Cadence } from '../src/moteur/cadence.ts';
+import { hasard, suit, tourne } from '../src/moteur/calcul.ts';
+import { tousLesMots } from '../src/ui/mots.ts';
 
-const boite = new Map<string, string>();
-Object.defineProperty(globalThis, 'localStorage', {
-  configurable: true,
-  value: {
-    getItem: (k: string) => boite.get(k) ?? null,
-    setItem: (k: string, v: string) => void boite.set(k, v),
-    removeItem: (k: string) => void boite.delete(k),
-  },
+const DECORS = 'PYbCaxEMLIFRBcuoA';
+test('chaque plan est un rectangle, avec un départ, un but et des lettres connues', () => {
+  assert.equal(NIVEAUX.length, NB);
+  NIVEAUX.forEach((n, i) => {
+    const p = n.plan,
+      t = p.join('');
+    for (const l of p) assert.equal(l.length, p[0].length, `niveau ${i + 1}`);
+    assert.equal([...t].filter((c) => c === '@').length, 1, `départ du niveau ${i + 1}`);
+    assert.ok(n.geant ? t.includes('G') : t.includes('S'), `but du niveau ${i + 1}`);
+    assert.equal(t.includes('D'), t.includes('K'), `grille et treuil du niveau ${i + 1}`);
+    for (const c of t)
+      assert.ok((' .#@SGDK' + DECORS + Object.keys(ALLIES).join('') + '123456789').includes(c), `lettre « ${c} »`);
+    for (const k of Object.keys(n.vagues)) assert.ok(t.includes(k), `embuscade ${k} du niveau ${i + 1}`);
+    for (const c of t) if (/\d/.test(c)) assert.ok(n.vagues[c], `chiffre ${c} sans embuscade, niveau ${i + 1}`);
+    for (const v of [...Object.values(n.vagues), n.stele.quoi]) assert.match(v, /^[tcbe]+$/);
+    // le bord du plan reste vide : le sol ne touche jamais le bord de la carte
+    assert.ok(
+      !p[0].trim() && !p.at(-1)!.trim() && p.every((l) => l[0] === ' ' && l.at(-1) === ' '),
+      `marge du niveau ${i + 1}`,
+    );
+  });
 });
-const { _tous, mot } = await import('../src/jeu/textes.ts');
-const { partie, reglages } = await import('../src/jeu/memoire.ts');
-const { Flow } = await import('../src/moteur/flux.ts');
-const { damp, wrapPi } = await import('../src/moteur/calcul.ts');
-const { Cadence } = await import('../src/moteur/cadence.ts');
-const { anneau, Bati, boite: bloc, engrenage, projette, tour } = await import('../src/moteur/formes.ts');
-
-test('chaque texte existe dans les deux langues, sans tiret long ni apostrophe droite', () => {
-  for (const [k, [fr, en]] of Object.entries(_tous)) {
-    assert.ok(fr.trim() && en.trim(), k);
-    for (const t of [fr, en]) assert.doesNotMatch(t, /[—–']/, `${k} : ${t}`);
+test('du départ, on atteint chaque stèle et chaque habitant ; la grille ne ferme jamais tout', () => {
+  NIVEAUX.forEach((n, i) => {
+    const p = n.plan,
+      L = p[0].length,
+      H = p.length,
+      dur = 'PYCEMLIFRBcuS#',
+      murs = new Set<string>();
+    for (let z = 0; z < H; z++)
+      for (let x = 0; x < L; x++)
+        if ('MLI'.includes(p[z][x]))
+          for (let b = -1; b < 2; b++) for (let a = -1; a < 2; a++) murs.add(`${x + a},${z + b}`);
+    const D = p.findIndex((l) => l.includes('D')),
+      dx = D < 0 ? -9 : p[D].indexOf('D'),
+      ouvre = (ferme: boolean) => (x: number, z: number) =>
+        p[z][x] !== ' ' &&
+        !dur.includes(p[z][x]) &&
+        !murs.has(`${x},${z}`) &&
+        !(z === D && Math.abs(x - dx) === 2) &&
+        !(ferme && z === D && Math.abs(x - dx) <= 1),
+      ou = (c: string) => p.flatMap((l, z) => [...l].flatMap((q, x) => (q === c ? [[x + 0.5, z + 0.5]] : [])));
+    const libre = new Chemin(L, H, ouvre(false)),
+      ferme = new Chemin(L, H, ouvre(true)),
+      [d] = ou('@');
+    libre.calcule(d[0], d[1]);
+    ferme.calcule(d[0], d[1]);
+    const pres = (c: Chemin, x: number, z: number) =>
+      Math.min(
+        ...[
+          [0, 0],
+          [1, 0],
+          [-1, 0],
+          [0, 1],
+          [0, -1],
+        ].map(([a, b]) => c.distance(x + a, z + b)),
+      );
+    for (const c of ['S', 'G', 'f', 'p', 'm', 'K'])
+      for (const [x, z] of ou(c)) assert.ok(pres(libre, x, z) < 999, `${c} hors d'atteinte, niveau ${i + 1}`);
+    for (const [x, z] of ou('K')) assert.ok(pres(ferme, x, z) < 999, `treuil derrière sa grille, niveau ${i + 1}`);
+    if (D >= 0)
+      assert.ok(
+        ou('S').some(([x, z]) => pres(ferme, x, z) > 999),
+        `la grille du niveau ${i + 1} ne garde rien`,
+      );
+  });
+});
+test('le chemin contourne un mur, et sort d’un recoin', () => {
+  const m = ['.......', '.#####.', '.......'],
+    c = new Chemin(7, 3, (x, z) => m[z][x] === '.');
+  c.calcule(3.5, 0.5);
+  let x = 3.5,
+    z = 2.5,
+    n = 0;
+  while (c.distance(x, z) > 0 && n++ < 40) {
+    const [a, b] = c.pente(x, z)!;
+    x += a * 0.5;
+    z += b * 0.5;
+  }
+  assert.equal(c.distance(x, z), 0);
+  assert.ok(c.pente(3.5, 1.5), 'une case bouchée indique quand même une issue');
+});
+test('la sauvegarde se relit, même abîmée', () => {
+  for (const t of [
+    null,
+    '',
+    '{',
+    '[]',
+    '7',
+    '{"tesselles":-5,"rangs":{"zaya":99,"himil":"x"},"choisi":"modeste","niveaux":[{"e":[1]},4,null]}',
+  ]) {
+    const s = relit(t);
+    assert.equal(s.niveaux.length, NB);
+    assert.ok(s.tesselles >= 0 && s.rangs.zaya >= 1 && s.rangs.zaya <= RANG_MAX && s.rangs.himil === 0);
+    assert.equal(s.choisi, 'zaya');
+  }
+  const s = neuve();
+  s.tesselles = 42;
+  s.niveaux[0] = { e: [true, false, true], part: 0.9, t: 61 };
+  assert.deepEqual(relit(JSON.stringify(s)), s);
+});
+test('finir un niveau ouvre le suivant, paie une seule fois ses étoiles et réveille un héros', () => {
+  const s = neuve();
+  assert.equal(suivant(s), 0);
+  assert.ok(ouvert(0, s) && !ouvert(1, s));
+  let g = range(s, 0, [true, false, false], 0.5, 80, 30);
+  assert.deepEqual([g.neuves, g.premiere, g.heros], [1, true, null]);
+  const t = s.tesselles;
+  g = range(s, 0, [true, true, false], 0.4, 70, 10);
+  assert.equal(g.neuves, 1);
+  assert.equal(s.tesselles, t + 10 + g.prime);
+  assert.deepEqual(s.niveaux[0], { e: [true, true, false], part: 0.5, t: 70 });
+  assert.equal(range(s, 0, [true, true, false], 0.4, 90, 0).prime, 0);
+  assert.ok(ouvert(1, s) && !ouvert(2, s));
+  assert.equal(etoiles(s), 2);
+  g = range(s, 1, [true, true, true], 1, 60, 0, 'himil');
+  assert.equal(g.heros, 'himil');
+  assert.ok(s.rangs.himil >= 1);
+  assert.equal(range(s, 1, [true, true, true], 1, 60, 0, 'himil').heros, null);
+});
+test('les rangs coûtent et rapportent toujours plus', () => {
+  for (let r = 1; r < RANG_MAX; r++) {
+    assert.ok(prix(r) > (r > 1 ? prix(r - 1) : 0));
+    assert.ok(parRang(r + 1) > parRang(r));
+  }
+  assert.equal(prix(RANG_MAX), Infinity);
+});
+test('trois dons différents, jamais un don plein ni un don inutile à ce héros', () => {
+  const r = hasard(4);
+  for (const h of ['zaya', 'himil', 'modeste'] as const)
+    for (let i = 0; i < 200; i++) {
+      const l = tire({ force: 4, jets: 3 }, i % 2, h, r);
+      assert.equal(new Set(l.map((d) => d.id)).size, 3);
+      assert.ok(
+        !l.some((d) => d.id === 'force' || d.id === 'jets' || d.sauf === h || (d.id === 'escorte' && !(i % 2))),
+      );
+    }
+  const plein = Object.fromEntries(DONS.map((d) => [d.id, d.max]));
+  assert.equal(tire(plein, 2, 'zaya').length, 0);
+  for (const d of DONS) {
+    const a = mods(),
+      b = mods();
+    d.fait(b);
+    assert.notDeepEqual(a, b, d.id + ' ne change rien');
+  }
+  PALIERS.forEach((p, i) => i && assert.ok(p > PALIERS[i - 1]));
+});
+test('chaque texte existe dans les deux langues, court et sans tiret long', () => {
+  const l: [string, readonly string[]][] = [
+    ...Object.entries(tousLesMots),
+    ...DONS.flatMap((d) =>
+      [d, ...Object.values(d.pour ?? {})].flatMap((x, i): [string, readonly string[]][] => [
+        [d.id + i + 'n', x.nom],
+        [d.id + i + 'd', x.dit],
+      ]),
+    ),
+    ...NIVEAUX.flatMap((n, i): [string, readonly string[]][] => [
+      ['n' + i, n.nom],
+      ['v' + i, n.vrai],
+    ]),
+    ...Object.values(HEROS).flatMap((h): [string, readonly string[]][] => [
+      [h.nom + 's', h.style],
+      [h.nom + 'm', h.metier],
+      [h.nom + 'c', h.coup],
+      [h.nom + 'd', h.coupDit],
+    ]),
+  ];
+  for (const [k, p] of l) {
+    assert.equal(p.length, 2, k);
+    for (const t of p) {
+      assert.ok(t.trim(), k);
+      assert.ok(!/[—–]/.test(t), `tiret long : ${k}`);
+      assert.ok(!/'/.test(t), `apostrophe droite : ${k}`);
+      if (k !== 'creditsDit') assert.ok(t.length < 135, `trop long : ${k} (${t.length})`);
+    }
+  }
+  for (const n of NIVEAUX) for (const t of n.nom) assert.ok(t.length < 26, t);
+});
+test('la chouette et les anciens jeux ont quitté le code, les images et les documents', () => {
+  const lit = (d: string): string[] =>
+    readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? lit(join(d, f)) : [join(d, f)]));
+  for (const f of [...lit('src'), ...lit('static'), ...lit('docs'), 'README.md', 'tools/build.mjs']) {
+    assert.ok(!/chouette|owl|glaux/i.test(f), f);
+    if (/\.(ts|css|js|mjs|md|html)$/.test(f)) assert.ok(!/chouette|\bowl\b|glaux/i.test(readFileSync(f, 'utf8')), f);
   }
 });
-test('le jeu se joue presque sans mots', () => {
-  const vus = ['lieu', 'heron', 'machine'] as const;
-  for (const k of vus) assert.ok(_tous[k][0].length <= 40, k);
-});
-test('la langue suit le téléphone tant que le joueur n’a rien choisi', () => {
-  Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { language: 'en-GB' } });
-  assert.equal(reglages.langue, 'en');
-  Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { language: 'fr-CA' } });
-  assert.equal(reglages.langue, 'fr');
-  assert.equal(boite.get('mindtravel.reglages'), undefined, 'rien n’est écrit sans choix');
-  reglages.langue = 'en';
-  assert.equal(mot('rejouer'), 'Play again');
-  assert.deepEqual(JSON.parse(boite.get('mindtravel.reglages')!), { langue: 'en' });
-});
-test('la partie reprend à l’étape gardée ; une étape inconnue ou un texte abîmé repart du début', () => {
-  const noms = ['lampe', 'verrous', 'eau'];
-  assert.equal(partie.lit(noms), 0);
-  partie.ecrit('eau');
-  assert.equal(partie.lit(noms), 2);
-  partie.ecrit('ancienne');
-  assert.equal(partie.lit(noms), 0);
-  boite.set('mindtravel.heron', '{abîmé');
-  assert.equal(partie.lit(noms), 0);
-  partie.efface();
-  assert.equal(boite.has('mindtravel.heron'), false);
-});
-test('le temps du jeu : attendre, animer, enchaîner', async () => {
-  const f = new Flow(),
-    l: string[] = [];
-  const suite = (async () => {
-    await f.wait(0.5);
-    l.push('a');
-    let v = 0;
-    await f.tween(1, (k) => (v = k));
-    assert.equal(v, 1);
-    l.push('b');
-    let ok = false;
-    void f.wait(0.2).then(() => (ok = true));
-    await f.until(() => ok);
-    l.push('c');
-  })();
-  for (let i = 0; i < 160 && l.length < 3; i++) {
-    f.tick(1 / 60);
-    await Promise.resolve().then(() => {});
-    await new Promise((r) => setImmediate(r));
-  }
-  await suite;
-  assert.deepEqual(l, ['a', 'b', 'c']);
-  assert.ok(f.time > 1.6 && f.time < 2.1, String(f.time));
-});
-test('un suivi amorti ne dépend pas de la cadence', () => {
-  let a = 0,
-    b = 0;
-  for (let i = 0; i < 60; i++) a = damp(a, 1, 6, 1 / 60);
-  for (let i = 0; i < 20; i++) b = damp(b, 1, 6, 1 / 20);
-  assert.ok(Math.abs(a - b) < 1e-9);
-  assert.ok(Math.abs(wrapPi(7) - (7 - 2 * Math.PI)) < 1e-9);
-});
-/** Volume signé : positif quand toutes les faces regardent vers l'extérieur. */
-const volume = (g: T.BufferGeometry) => {
-  const n = g.index ? g.toNonIndexed() : g,
-    p = n.getAttribute('position'),
-    a = new T.Vector3(),
-    b = new T.Vector3(),
-    c = new T.Vector3();
-  let v = 0;
-  for (let i = 0; i < p.count; i += 3) {
-    a.fromBufferAttribute(p, i);
-    b.fromBufferAttribute(p, i + 1);
-    c.fromBufferAttribute(p, i + 2);
-    v += a.dot(b.cross(c)) / 6;
-  }
-  return v;
-};
-/** Un téléphone simulé pendant deux minutes. `f` rend la durée de l'image selon la finesse, le rang et l'heure. */
+/** Un téléphone pendant deux minutes : `f` donne la durée d'une image selon la finesse. */
 const telephone = (f: (finesse: number, i: number, t: number) => number, repos?: number[]) => {
   const k = new Cadence();
   if (repos) k.repos(repos);
@@ -142,45 +240,11 @@ test('un démarrage chargé ne laisse pas une image floue', () => {
   assert.equal(r.finesse, 1);
   assert.ok(r.floue < 35, String(r.floue));
 });
-test('les pièces tournées montrent leur face extérieure, quel que soit le sens du profil', () => {
-  const l: [number, number][] = [
-    [0, 0],
-    [1, 0],
-    [1, 2],
-    [0, 2],
-  ];
-  const v = volume(tour(l, 64));
-  assert.ok(Math.abs(v - 2 * Math.PI) < 0.05, String(v));
-  assert.ok(Math.abs(volume(tour([...l].reverse(), 64)) - v) < 1e-6);
-});
-test('engrenages, anneaux et boîtes sont des volumes fermés de la bonne taille', () => {
-  const e = volume(engrenage(0.3, 20, 0.07));
-  assert.ok(e > 0.004 && e < Math.PI * 0.09 * 0.07, String(e));
-  const a = volume(anneau(0.2, 0.4, 0.05, 0.5, 0));
-  assert.ok(Math.abs(a - Math.PI * (0.16 - 0.04) * 0.05) < 4e-4, String(a));
-  assert.ok(volume(bloc(1, 2, 3)) > 5.8);
-});
-test('les pièces d’une même matière sont soudées en un seul maillage', () => {
-  const m = new T.MeshBasicMaterial(),
-    n = new T.MeshBasicMaterial(),
-    g = new Bati()
-      .mets(m, projette(bloc(1, 1, 1)), engrenage(0.3, 12, 0.05))
-      .mets(n, bloc(1, 1, 1))
-      .groupe();
-  assert.equal(g.children.length, 2);
-});
-test('le code gravé sur le côté est bien la solution du cadran', () => {
-  const s = readFileSync('tools/art/matieres.py', 'utf8'),
-    signes = [...s.match(/SIGNES = \[([^\]]+)\]/)![1]!.matchAll(/'(\w+)'/g)].map((x) => x[1]),
-    marques = [...s.slice(s.indexOf('def marques')).matchAll(/symbole\(t, '(\w+)'/g)].slice(0, 3).map((x) => x[1]);
-  // bague i, du bord vers le centre : le signe n° i doit venir sous la pointe
-  assert.deepEqual(marques, signes.slice(0, 3));
-  assert.match(readFileSync('src/jeu/chapitre.ts', 'utf8'), /wrapPi\(bagues\[i\]!\.x - i \* PAS\)/);
-});
-test('toutes les images demandées par le jeu sont là', async () => {
-  const { existsSync } = await import('node:fs');
-  for (const n of ['bois', 'bronze', 'plumes', 'plaque', 'cadran', 'frise'])
-    for (const k of 'cno') assert.ok(existsSync(`static/matieres/${n}-${k}.webp`), n + k);
-  for (const n of ['marbre-c', 'marques', 'decor', 'passage', 'passage-vide'])
-    assert.ok(existsSync(`static/matieres/${n}.webp`), n);
+test('petits calculs', () => {
+  assert.ok(
+    Math.abs(suit(0, 1, 5, 0.1) - suit(suit(0, 1, 5, 0.05), 1, 5, 0.05)) < 1e-9,
+    'même résultat à 30 ou 60 images',
+  );
+  assert.ok(Math.abs(tourne(7) - (7 - Math.PI * 2)) < 1e-9);
+  assert.deepEqual(Array.from({ length: 5 }, hasard(3)), Array.from({ length: 5 }, hasard(3)));
 });

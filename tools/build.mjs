@@ -8,14 +8,14 @@ import { join } from 'node:path';
 process.chdir(new URL('..', import.meta.url).pathname);
 const V = JSON.parse(readFileSync('package.json', 'utf8')).version,
   dev = process.argv.includes('--dev');
-const COPIED = ['fonts', 'icons', 'licenses', 'matieres'],
+const COPIED = ['fonts', 'icons', 'licenses', 'jeu'],
   LIBS = ['three'];
 const list = (d, b = '') =>
   readdirSync(d)
     .flatMap((f) => (statSync(join(d, f)).isDirectory() ? list(join(d, f), b + f + '/') : [b + f]))
     .sort();
 const SITE = 'https://mobennaceur.github.io/MindTravel/'; // l'aperçu d'un lien partagé demande des adresses complètes
-const DESC = "Alexandrie, la nuit. L'inventeur Héron a disparu, sa dernière machine est restée. Ouvre-la.";
+const DESC = "L'Oubli a tout changé en pierre grise. Cours, frappe et rends ses couleurs à Carthage et à Pompéi.";
 
 /** `v` suit le contenu du programme : une page neuve ne peut pas reprendre un vieux programme gardé dix minutes par le navigateur. */
 const html = (kind, v = '') => `<!DOCTYPE html>
@@ -26,8 +26,8 @@ const html = (kind, v = '') => `<!DOCTYPE html>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; media-src 'self' data: blob:; connect-src 'self' data: blob:; worker-src 'self'">
 <title>Mind Travel</title>
 <meta name="description" content="${DESC}">
-<meta name="theme-color" content="#0b0706">
-<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#1c7ad8">
+<meta name="color-scheme" content="light">
 ${
   kind === 'pwa'
     ? `<link rel="manifest" href="manifest.webmanifest">
@@ -44,13 +44,14 @@ ${
 <meta name="twitter:card" content="summary_large_image">
 `
     : ''
-}<link rel="preload" href="fonts/marcellus.woff2" as="font" type="font/woff2" crossorigin>
+}<link rel="preload" href="fonts/caprasimo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="jeu/modeles.bin" as="fetch" crossorigin>
 <link rel="stylesheet" href="app.css${v}">
 </head>
 <body>
 <canvas id="jeu" aria-label="Mind Travel" tabindex="-1"></canvas>
 <div id="ui"></div>
-<div id="attente" aria-hidden="true"><i></i><b>Mind Travel</b></div>
+<div id="attente" aria-hidden="true"><img src="jeu/logo.webp" alt="" width="720" height="370"><i></i></div>
 <div id="panne" role="alert" hidden><p>Le jeu n'a pas pu démarrer. Relance-le. Si cela recommence, mets ton appareil à jour.<br><span lang="en">The game could not start. Try again. If it keeps happening, update your device.</span></p><small></small><button class="bouton">Relancer / Restart</button></div>
 <noscript>Mind Travel a besoin de JavaScript. Mind Travel needs JavaScript.</noscript>
 <script src="secours.js${v}"></script>
@@ -122,10 +123,10 @@ for (const kind of ['pwa', 'ios']) {
         scope: './',
         display: 'fullscreen',
         display_override: ['fullscreen', 'standalone'],
-        orientation: 'any',
-        background_color: '#0b0706',
-        theme_color: '#0b0706',
-        categories: ['games', 'education'],
+        orientation: 'portrait',
+        background_color: '#1c5fb8',
+        theme_color: '#1c5fb8',
+        categories: ['games'],
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
