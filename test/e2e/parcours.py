@@ -98,7 +98,7 @@ def premiere(b, u):
         if p['etat'] != 'joue':
             break
         x, z, c = g.js('R()')
-        if c or l == 'Appuie !':
+        if c or l == 'Appuie\u00a0!':
             g.leve()
             avant = p['charge']
             g.touche('.coup')
@@ -113,7 +113,7 @@ def premiere(b, u):
     g.leve()
     print('   leçons vues :', sorted(vus), '; dons :', dons, '; durée', round(g.partie['temps']), 's')
     assert g.partie['etat'] in ('gagne', 'fini'), g.partie
-    assert {'Glisse ton pouce', 'Zaya frappe toute seule', 'Appuie !'} & vus and 'Appuie !' in vus, vus
+    assert {'Glisse ton pouce', 'Zaya frappe toute seule', 'Appuie\u00a0!'} & vus and 'Appuie\u00a0!' in vus, vus
     g.pas(40)
     g.photo(SORTIE + '/04-la-couleur-deferle.jpg')
     g.pas(280)

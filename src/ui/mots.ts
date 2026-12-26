@@ -98,7 +98,10 @@ const M = {
 } as const satisfies Record<string, readonly [string, string]>;
 export type Mot = keyof typeof M;
 export const k = () => (reglages.langue === 'fr' ? 0 : 1);
-export const mot = (m: Mot, ...a: (string | number)[]) => M[m][k()].replace(/\{(\d)\}/g, (_, i) => String(a[+i]));
+/** En français, un signe double ne quitte jamais son mot en fin de ligne. */
+const colle = (t: string) => t.replace(/ (?=[:;!?»%])/g, '\u00a0').replace(/« /g, '«\u00a0');
+export const mot = (m: Mot, ...a: (string | number)[]) =>
+  colle(M[m][k()].replace(/\{(\d)\}/g, (_, i) => String(a[+i])));
 /** Choisit la langue dans une paire. */
-export const dit = (p: readonly [string, string] | readonly string[]) => p[k()];
+export const dit = (p: readonly [string, string] | readonly string[]) => colle(p[k()]);
 export const tousLesMots = M;
