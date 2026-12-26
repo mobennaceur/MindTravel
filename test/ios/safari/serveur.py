@@ -31,7 +31,7 @@ class Page(http.server.SimpleHTTPRequestHandler):
                 return None
             del self.headers['If-Modified-Since']
             if os.environ.get('JOURNAL') and self.path.split('?')[0].endswith('manifest.webmanifest'):
-                m = json.dumps({**json.load(open(self.translate_path(self.path))), 'start_url': './?journal'}).encode()
+                m = json.dumps({**json.load(open(self.translate_path(self.path))), 'start_url': './?journal' + ('&calme' if os.environ['JOURNAL'] == 'calme' else '')}).encode()
                 self.send_response(200)
                 self.send_header('Content-Type', TYPES['.webmanifest'])
                 self.send_header('Content-Length', str(len(m)))

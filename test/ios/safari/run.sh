@@ -6,7 +6,8 @@ set -eo pipefail
 OUT=${1:?dossier de sortie}
 PAGE=${PAGE:-https://mobennaceur.github.io/MindTravel/}
 mkdir -p "$OUT/safari"
-ID=${SIM_ID:-$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; ks=[k for k in d if '.iOS-' in k and any('iPhone' in x['name'] for x in d[k])]; k=max(ks,key=lambda k:[int(n) for n in k.split('.iOS-')[1].split('-')]); x=[x for x in d[k] if 'iPhone' in x['name']]; y=[z for z in x if 'Pro' in z['name'] and 'Max' not in z['name']] or x; print(y[0]['udid']); print(k.split('.')[-1], y[0]['name'], file=sys.stderr)")}
+ID=${SIM_ID:-$(xcrun simctl list devices available -j | python3 -c "import json,re,sys; d=json.load(sys.stdin)['devices']; ks=[k for k in d if '.iOS-' in k and any('iPhone' in x['name'] for x in d[k])]; k=max(ks,key=lambda k:[int(n) for n in re.findall('[0-9]+',k.split('.iOS-')[1])[:2]]); x=[x for x in d[k] if 'iPhone' in x['name']]; y=[z for z in x if 'Pro' in z['name'] and 'Max' not in z['name']] or x; print(y[0]['udid']); print(k.split('.')[-1], y[0]['name'], file=sys.stderr)")}
+xcrun simctl list runtimes | grep iOS || true
 xcrun simctl boot "$ID" 2>/dev/null || true
 xcrun simctl bootstatus "$ID" -b | tail -1
 rc=0
@@ -79,6 +80,7 @@ garder
 xcrun simctl spawn "$ID" defaults write -g AppleLanguages -array fr
 xcrun simctl spawn "$ID" defaults write -g AppleLocale -string fr_FR
 xcrun simctl shutdown "$ID"
+xcrun simctl list runtimes | grep iOS || true
 xcrun simctl boot "$ID"
 xcrun simctl bootstatus "$ID" -b | tail -1
 un_essai francais testWords

@@ -1593,6 +1593,11 @@ header h1 {
   stroke: #fff;
 }
 .dons .carte b {
+  /* deux lignes réservées : les trois explications restent alignées */
+  display: grid;
+  place-content: center;
+  min-height: 2.1em;
+  padding: 0 5px;
   font-size: 18.5px;
   line-height: 1.05;
   text-wrap: balance;

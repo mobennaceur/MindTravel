@@ -8,7 +8,7 @@
 | Essais | joue la vraie application dans Chromium et dans WebKit, le moteur de Safari |
 | iPhone | compile l'application, la lance sur un iPhone simulé et joue |
 | Safari | sur la branche `essai`, avant de publier : ouvre le jeu dans Safari sur un iPhone simulé, y joue un niveau, et vérifie qu'une version 4 installée se remplace |
-| Installation | ouvre la page publiée dans Safari sur un iPhone simulé, l'ajoute à l'écran d'accueil, joue depuis l'icône, puis sans réseau |
+| Installation, à la demande | ouvre la page publiée dans Safari sur un iPhone simulé, l'ajoute à l'écran d'accueil, joue depuis l'icône, puis sans réseau |
 
 ## Ce que jouent les essais (`test/e2e/parcours.py`)
 
