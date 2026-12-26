@@ -1,7 +1,7 @@
 name: Installation
 # La page publiée est ouverte dans Safari sur un iPhone simulé, ajoutée à l'écran d'accueil et jouée depuis son icône.
+# À la demande seulement : les machines à carte graphique manquent souvent, et « Safari » essaie déjà les mêmes fichiers avant leur publication.
 on:
-  workflow_run: { workflows: [Site], types: [completed], branches: [main] }
   workflow_dispatch:
     inputs:
       mac: { description: 'Autre machine, par exemple macos-26', type: string, default: '' }
@@ -10,7 +10,6 @@ defaults: { run: { shell: bash } }
 concurrency: { group: installation, cancel-in-progress: true }
 jobs:
   safari:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ${{ inputs.mac || 'macos-15' }} # avec une carte graphique : sans elle, la 3D étouffe la machine et la tâche se perd
     timeout-minutes: 90
     steps:

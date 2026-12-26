@@ -39,20 +39,40 @@ final class Install: XCTestCase {
     guard let s = try? e.snapshot(), s.frame.width > 1, s.frame.height > 1 else { return nil }
     return s.frame
   }
-  @discardableResult func touch(_ app: XCUIApplication, _ e: XCUIElement, _ seconds: Double = 8) -> Bool {
+  /// Le milieu d'un bouton selon la page elle-même, avec « ?journal ». iOS annonce mal la place des boutons d'une feuille qui vient de s'ouvrir :
+  /// « Leave » 94 points trop haut sur iOS 26.5, donc sur « Restart ». La page, elle, reçoit bien le doigt là où il se pose.
+  func milieu(_ app: XCUIApplication, _ nom: String) -> CGPoint? {
+    guard let s = try? marque(app).snapshot() else { return nil }
+    for b in s.label.components(separatedBy: ";").dropFirst().reversed() {
+      let p = b.components(separatedBy: "@")
+      guard p.count == 2, straight(p[0]) == straight(nom) else { continue }
+      let c = p[1].components(separatedBy: ",").compactMap(Double.init)
+      if c.count == 2 { return CGPoint(x: s.frame.minX + c[0], y: s.frame.minY + c[1]) }
+    }
+    return nil
+  }
+  /// `nom` : le bouton est cherché par la page quand elle tient son journal, sinon par ce qu'en dit iOS.
+  @discardableResult func touch(_ app: XCUIApplication, _ e: XCUIElement, _ seconds: Double = 8, nom: String? = nil) -> Bool {
     let all = app.frame
-    var f: CGRect?
+    var f: CGPoint?, avant: CGPoint?
     _ = within(seconds) {
-      if let r = place(e), all.contains(CGPoint(x: r.midX, y: r.midY)) { f = r; return true }
+      if journalise, let nom {
+        // deux lectures égales : la feuille a fini d'arriver
+        let p = milieu(app, nom)
+        if p != nil, p == avant { f = p; return true }
+        avant = p
+        return false
+      }
+      if let r = place(e), all.contains(CGPoint(x: r.midX, y: r.midY)) { f = CGPoint(x: r.midX, y: r.midY); return true }
       return false
     }
     // par sa place : demander à iOS si l'élément se laisse toucher fait échouer l'essai quand la page se redessine à cet instant
-    let nom = journalise ? (try? e.snapshot())?.label ?? "?" : ""
-    guard let r = f else { if journalise { say("rien à toucher, \(nom)") }; return false }
-    app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: r.midX, dy: r.midY)).tap()
+    guard let r = f else { if journalise { say("rien à toucher, « \(nom ?? "?") »") }; return false }
+    let dit = journalise ? place(e).map { "\(Int($0.midX)),\(Int($0.midY))" } ?? "rien" : ""
+    app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: r.x, dy: r.y)).tap()
     if journalise {
       rest(1.2)
-      say("touché « \(nom) » en \(Int(r.midX)),\(Int(r.midY)) ; la page a reçu : \(journal(app).suffix(430)) ; \(etat(app))")
+      say("touché « \(nom ?? "?") » en \(Int(r.x)),\(Int(r.y)), iOS le place en \(dit) ; la page a reçu : \(journal(app).suffix(300)) ; \(etat(app).prefix(70))")
     }
     return true
   }
@@ -68,7 +88,7 @@ final class Install: XCTestCase {
   /// Touche un bouton jusqu'à ce que la suite apparaisse.
   @discardableResult func reach(_ app: XCUIApplication, _ b: String, _ goal: XCUIElement, _ seconds: Double = 25) -> Bool {
     for _ in 0..<4 {
-      touch(app, button(app, b), 10)
+      touch(app, button(app, b), 10, nom: b)
       if goal.waitForExistence(timeout: seconds) { return true }
       if app == safari { closeTip() }
     }
@@ -212,18 +232,17 @@ final class Install: XCTestCase {
 
   /// Où en est la partie, avec « ?journal ».
   struct Partie { let etat: String; let x, z, charge, vie, part: Double; let ternes: Int; let w, h: Double }
+  func marque(_ app: XCUIApplication) -> XCUIElement {
+    app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@ OR label BEGINSWITH %@", "partie|", "ecran|")).firstMatch
+  }
   func lis(_ app: XCUIApplication) -> Partie? {
-    let e = app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "partie|")).firstMatch
-    guard let s = try? e.snapshot() else { return nil }
-    let f = s.label.components(separatedBy: "|")
+    guard let s = try? marque(app).snapshot() else { return nil }
+    let f = (s.label.components(separatedBy: ";").first ?? "").components(separatedBy: "|")
     guard f.count >= 11 else { return nil }
     return Partie(etat: f[1], x: Double(f[2]) ?? 0, z: Double(f[3]) ?? 0, charge: Double(f[4]) ?? 0, vie: Double(f[5]) ?? 0, part: Double(f[6]) ?? 0, ternes: Int(f[7]) ?? 0, w: Double(f[9]) ?? 402, h: Double(f[10]) ?? 874)
   }
   /// La même ligne, telle quelle : écran ou partie, et si elle est en pause.
-  func etat(_ app: XCUIApplication) -> String {
-    let e = app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@ OR label BEGINSWITH %@", "partie|", "ecran|")).firstMatch
-    return (try? e.snapshot())?.label ?? "écran illisible"
-  }
+  func etat(_ app: XCUIApplication) -> String { (try? marque(app).snapshot())?.label ?? "écran illisible" }
   func journal(_ app: XCUIApplication) -> String {
     let e = app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "journal |")).firstMatch
     return (try? e.snapshot())?.label ?? ""
@@ -237,8 +256,8 @@ final class Install: XCTestCase {
   func chezSoi(_ app: XCUIApplication, _ w: Words) -> Bool {
     guard within(180, { self.button(app, w.settings).exists || self.button(app, w.pause).exists }) else { return false }
     for _ in 0..<6 where !button(app, w.settings).exists {
-      touch(app, button(app, w.pause), 10)
-      if button(app, w.leave).waitForExistence(timeout: 12) { touch(app, button(app, w.leave), 10) }
+      touch(app, button(app, w.pause), 10, nom: w.pause)
+      if button(app, w.leave).waitForExistence(timeout: 12) { touch(app, button(app, w.leave), 10, nom: w.leave) }
       _ = button(app, w.settings).waitForExistence(timeout: 25)
     }
     return button(app, w.settings).exists
@@ -271,7 +290,7 @@ final class Install: XCTestCase {
     shot("accueil")
     XCTAssertTrue(reach(web, "Settings", button(web, "Français")), "les réglages ne s'ouvrent pas")
     XCTAssertFalse(button(web, en.install).exists, "la version installée propose encore de s'installer")
-    touch(web, button(web, "Français"))
+    touch(web, button(web, "Français"), nom: "Français")
     XCTAssertTrue(text(web, "Réglages").waitForExistence(timeout: 20), "la langue ne change pas")
     rest(1)
     shot("reglages")

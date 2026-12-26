@@ -232,12 +232,20 @@ async function demarre() {
     document.body.append(b);
     setInterval(() => {
       const p = g.partie,
-        f = (v: number) => v.toFixed(1);
+        f = (v: number) => v.toFixed(1),
+        // la place des boutons selon la page : iOS annonce parfois mal celle des boutons d'une feuille
+        l = [...document.querySelectorAll<HTMLElement>('#ui button[data-a]')]
+          .filter((e) => e.getClientRects().length)
+          .map((e) => {
+            const r = e.getBoundingClientRect();
+            return `;${(e.getAttribute('aria-label') ?? e.innerText).trim().replace(/\s+/g, ' ')}@${Math.round(r.x + r.width / 2)},${Math.round(r.y + r.height / 2)}`;
+          })
+          .join('');
       b.setAttribute(
         'aria-label',
-        p
+        (p
           ? `partie|${p.etat}|${f(p.h.x)}|${f(p.h.z)}|${f(p.h.charge)}|${f(p.h.vie)}|${f(p.part * 100)}|${p.ternes.length}|${g.enPause ? 1 : 0}|${innerWidth}|${innerHeight}`
-          : `ecran|${g.ui.nom}`,
+          : `ecran|${g.ui.nom}`) + l,
       );
     }, 200);
   }
