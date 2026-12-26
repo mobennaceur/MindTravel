@@ -498,7 +498,10 @@ def hasard(b, u):
             break
         for sel in ('[data-a=ferme]', '[data-a=don]', '[data-a=quitte]', '[data-a=continue]', '[data-a=prend]', '[data-a=accueil]', '[data-a=pause]'):
             if g.js('(s) => { const e = document.querySelector(s); return !!e && e.getClientRects().length > 0 }', sel):
-                g.touche(sel)
+                try:
+                    g.touche(sel)
+                except AssertionError:
+                    pass  # le toucher d'avant l'avait déjà fermé
                 break
         time.sleep(1.2)
         g.pas(200)
