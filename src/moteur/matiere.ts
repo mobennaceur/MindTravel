@@ -28,6 +28,30 @@ vec2 lisEtat(vec2 xz) {
 }
 vec3 lin(vec3 c) { return c * (c * (c * .305306011 + .682171111) + .012522878); }
 `,
+  /** Ombres douces comparées à la main. La comparaison câblée de three.js met toute la scène à l'ombre sur certaines puces : vu deux fois
+      sur l'iPhone simulé, en version 3 puis 5. Six lectures suffisent presque partout ; seize au bord d'une ombre, pour un fondu sans grain. */
+  ombre: /* glsl */ `
+float ombre() {
+#ifdef USE_SHADOWMAP
+  if (!receiveShadow) return 1.;
+  vec3 s = vDirectionalShadowCoord[0].xyz / vDirectionalShadowCoord[0].w;
+  s.z += directionalLightShadows[0].shadowBias;
+  if (s.x < 0. || s.x > 1. || s.y < 0. || s.y > 1. || s.z > 1.) return 1.;
+  vec2 q = s.xy * directionalLightShadows[0].shadowMapSize - .5, f = fract(q);
+  ivec2 b = ivec2(floor(q)), m = ivec2(directionalLightShadows[0].shadowMapSize) - 1;
+#define JOUR(i, j) step(s.z, texelFetch(directionalShadowMap[0], clamp(b + ivec2(i, j), ivec2(0), m), 0).r)
+  float c = JOUR(-1, -1) + JOUR(2, -1) + JOUR(-1, 2) + JOUR(2, 2) + JOUR(0, 0) + JOUR(1, 1);
+  if (c < .5) return 0.;
+  if (c > 5.5) return 1.;
+  vec4 wx = vec4(1. - f.x, 1., 1., f.x), wy = vec4(1. - f.y, 1., 1., f.y);
+  float r = 0.;
+  for (int j = 0; j < 4; j++) for (int i = 0; i < 4; i++) r += wx[i] * wy[j] * JOUR(i - 1, j - 1);
+  return r / 9.;
+#else
+  return 1.;
+#endif
+}
+`,
   eclaire: /* glsl */ `
 uniform vec3 soleil, soleilCol, ciel, sol, brume;
 uniform float brumePres, brumeLoin;
@@ -191,7 +215,7 @@ void main() {
 #include <packing>
 #include <lights_pars_begin>
 #include <shadowmap_pars_fragment>
-#include <shadowmask_pars_fragment>
+${GLSL.ombre}
 ${GLSL.eclaire}
 uniform vec4 eclat;
 uniform float ambiance, colere;
@@ -204,7 +228,7 @@ float hasard3(vec3 p) { return fract(sin(dot(p, vec3(12.99, 78.23, 37.72))) * 43
 #endif
 void main() {
   vec3 N = normalize(vN), V = normalize(cameraPosition - vW);
-  float o = getShadowMask(), vie = vVie;
+  float o = ombre(), vie = vVie;
 #ifdef TACHES
   // l'Oubli tombe par carreaux
   { vec3 q = vP * 3.6, i = floor(q), f = abs(fract(q) - .5);

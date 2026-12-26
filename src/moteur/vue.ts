@@ -35,14 +35,13 @@ export class Vue {
       stencil: false,
     });
     this.rendu.shadowMap.enabled = true;
-    this.rendu.shadowMap.type = T.PCFShadowMap;
+    this.rendu.shadowMap.type = T.BasicShadowMap; // adoucies dans matiere.ts
     this.ombre = leger ? 1024 : 2048;
     const s = this.soleil;
     s.castShadow = true;
     s.shadow.mapSize.set(this.ombre, this.ombre);
     s.shadow.bias = -0.0004;
     s.shadow.normalBias = 0.045;
-    s.shadow.radius = 2.4;
     Object.assign(s.shadow.camera, { near: 1, far: 70 });
     this.taille();
   }

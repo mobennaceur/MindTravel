@@ -201,6 +201,13 @@ test('une fois installée, la page couvre tout l’écran de l’iPhone', () => 
   assert.ok(page.length > 40 && !/position:/.test(page), 'une page fixée perd la hauteur de la barre d’état');
   for (const id of ['#jeu', '#ui']) assert.match(css, new RegExp(id + ' \\{\\s*position: fixed;'), id);
 });
+test('les ombres se comparent à la main : la comparaison câblée éteint le soleil sur certaines puces', () => {
+  assert.match(readFileSync('src/moteur/vue.ts', 'utf8'), /shadowMap\.type = T\.BasicShadowMap/);
+  for (const f of ['matiere', 'eau', 'tapis']) {
+    const s = readFileSync(`src/moteur/${f}.ts`, 'utf8');
+    assert.ok(!/getShadowMask|shadowmask_pars/.test(s) && /ombre\(\)/.test(s), f);
+  }
+});
 test('la chouette et les anciens jeux ont quitté le code, les images et les documents', () => {
   const lit = (d: string): string[] =>
     readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? lit(join(d, f)) : [join(d, f)]));
