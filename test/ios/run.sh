@@ -14,7 +14,7 @@ perl -pi -e 's#<script type="module" src="app.js"></script>#<script type="module
 grep -q autocontrole.js "$P/index.html"
 
 # le modèle Pro du système le plus récent
-ID=${SIM_ID:-$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; ks=[k for k in d if '.iOS-' in k and any('iPhone' in x['name'] for x in d[k])]; k=max(ks,key=lambda k:[int(n) for n in k.split('.iOS-')[1].split('-')]); x=[x for x in d[k] if 'iPhone' in x['name']]; y=[z for z in x if 'Pro' in z['name'] and 'Max' not in z['name']] or x; print(y[0]['udid']); print(k.split('.')[-1], y[0]['name'], file=sys.stderr)")}
+ID=${SIM_ID:-$(xcrun simctl list devices available -j | python3 -c "import json,re,sys; d=json.load(sys.stdin)['devices']; ks=[k for k in d if '.iOS-' in k and any('iPhone' in x['name'] for x in d[k])]; k=max(ks,key=lambda k:[int(n) for n in re.findall('[0-9]+',k.split('.iOS-')[1])[:2]]); x=[x for x in d[k] if 'iPhone' in x['name']]; y=[z for z in x if 'Pro' in z['name'] and 'Max' not in z['name']] or x; print(y[0]['udid']); print(k.split('.')[-1], y[0]['name'], file=sys.stderr)")}
 xcrun simctl boot "$ID" 2>/dev/null || true
 xcrun simctl bootstatus "$ID" -b | tail -1
 sleep 45 # un téléphone tout juste créé est encore occupé
