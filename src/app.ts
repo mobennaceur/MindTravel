@@ -183,6 +183,7 @@ export class App {
       this.apresFin = () => (dernier ? this.ui.dit(mot('toutfini')) : undefined);
       this.ui.victoire(b, g);
       this.partie!.libre = this.ui.libre;
+      this.partie!.tete = this.ui.tete;
       this.partie!.cote = this.ui.cote;
       son.intensite(1);
     } else {

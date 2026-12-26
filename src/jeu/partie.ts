@@ -560,6 +560,8 @@ export class Partie {
   private vieMer = 0;
   /** Part de l'écran libre au-dessus de la feuille de fin, et part de la largeur qu'elle prend quand elle est à droite. */
   libre = 0.54;
+  /** Part cachée, en haut, par l'encoche et l'heure. */
+  tete = 0;
   cote = 0;
   private regles(dt: number) {
     const h = this.h;
@@ -790,7 +792,7 @@ export class Partie {
       const L = this.monde.L,
         H = this.monde.H,
         a = v.camera.aspect,
-        haut = this.etat === 'fini' ? this.libre * 0.94 : 0.9,
+        haut = this.etat === 'fini' ? (this.libre - this.tete) * 0.95 : 0.9,
         h = Math.max((L - 0.5) / a / (this.etat === 'fini' ? 1 - this.cote : 1), (H + 0.6) / haut);
       v.largeur = v.pourHauteur(h);
       v.incline = 1.5;
@@ -798,7 +800,7 @@ export class Partie {
       v.but.set(
         L / 2 + (this.etat === 'fini' ? (this.cote / 2) * h * a : 0),
         0,
-        H / 2 + (this.etat === 'fini' ? ((1 - this.libre) / 2) * h : 0),
+        H / 2 + (this.etat === 'fini' ? ((1 - this.libre - this.tete) / 2) * h : 0),
       );
       v.suis(reel, 2.6);
       return;
