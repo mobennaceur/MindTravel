@@ -1,0 +1,4 @@
+MINDTRAVEL cas 0, page true : pas de « Share » dans le menu
+MINDTRAVEL cas 1, page true : pas de « Share » dans le menu
+MINDTRAVEL cas 2, page true : pas de « Share » dans le menu
+Test Case '-[SafariTests.Install testDessin]' passed (259.825 seconds).
