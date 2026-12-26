@@ -1,0 +1,13 @@
+MINDTRAVEL en : la page n'est pas là, demande numéro 2
+Install.swift:181: error: -[SafariTests.Install testInstall] : XCTAssertTrue failed - en : la page des étapes ne s'ouvre pas
+Install.swift:185: error: -[SafariTests.Install testInstall] : XCTAssertTrue failed - en : la page ne dit pas « Share »
+Install.swift:185: error: -[SafariTests.Install testInstall] : XCTAssertTrue failed - en : la page ne dit pas « Add to Home Screen »
+MINDTRAVEL en : le téléphone emploie bien les mots de la page, Share, Add to Home Screen, Add
+MINDTRAVEL ouvert depuis son icône, page (0.0, 0.0, 402.0, 874.0), écran (0.0, 0.0, 402.0, 874.0)
+MINDTRAVEL bas de l'écran : 7 teintes
+Install.swift:250: error: -[SafariTests.Install testInstall] : XCTAssertTrue failed - la partie ne se quitte pas
+Install.swift:253: error: -[SafariTests.Install testInstall] : XCTAssertTrue failed - les réglages ne s'ouvrent pas
+Install.swift:256: error: -[SafariTests.Install testInstall] : XCTAssertTrue failed - la langue ne change pas
+Install.swift:264: error: -[SafariTests.Install testInstall] : XCTAssertTrue failed - le réglage n'est pas retrouvé
+MINDTRAVEL fermé puis rouvert : le jeu est comme on l'a laissé
+Test Case '-[SafariTests.Install testInstall]' failed (1482.588 seconds).
