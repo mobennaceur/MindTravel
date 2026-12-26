@@ -476,5 +476,28 @@ final class Install: XCTestCase {
     say("sans réseau, l'icône ouvre le jeu")
   }
 
+  /// Quelle icône le téléphone pose-t-il ? Celle du site publié, puis celle de la machine ; à la fin, avec tout le temps de la chercher.
+  func testDessin() throws {
+    continueAfterFailure = true
+    let cas: [(String, Double)] = [("https://mobennaceur.github.io/MindTravel/", 1), (page, 1), (page, 15)]
+    for (k, c) in cas.enumerated() {
+      safari.launch()
+      safari.open(URL(string: c.0)!)
+      let la = within(240) { self.button(self.safari, self.en.settings).exists || self.button(self.safari, self.en.pause).exists }
+      rest(15)
+      closeTip()
+      let (add, why) = steps(en.phone, "cas\(k)")
+      guard let add else { say("cas \(k), page \(la) : \(why)"); shot("cas\(k)-arret"); safari.terminate(); continue }
+      rest(c.1)
+      shot("cas\(k)-dessin")
+      add.tap()
+      rest(6)
+      shot("cas\(k)-ecran")
+      say("cas \(k) : \(c.0), \(Int(c.1)) s laissées")
+      safari.terminate()
+      rest(2)
+    }
+  }
+
   func testWords() throws { open("?mots"); _ = follow(fr, "fr", "?mots") }
 }

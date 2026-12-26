@@ -11,9 +11,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # « [icone] » dans le message : seulement l'icône posée avec l'ancien jeu, sur trois sortes de machines ; « [niveau] » : seulement un niveau joué au pouce ; « [installation] » : seulement l'ajout à l'écran d'accueil ; « [intel] » : seulement sur la machine toujours libre, lente et sans carte graphique
-        mac: ${{ fromJSON(contains(github.event.head_commit.message, '[intel]') && '["macos-15-intel"]' || contains(github.event.head_commit.message, '[icone]') && '["macos-15-intel","macos-15","macos-26"]' || contains(github.event.head_commit.message, '[installation]') && '["macos-15-intel","macos-15","macos-26"]' || contains(github.event.head_commit.message, '[niveau]') && '["macos-15","macos-26"]' || '["macos-15-intel","macos-26"]') }}
-        essai: ${{ fromJSON(contains(github.event.head_commit.message, '[icone]') && '["testIcone"]' || contains(github.event.head_commit.message, '[niveau]') && '["testNiveau"]' || contains(github.event.head_commit.message, '[installation]') && '["testInstall"]' || '["testNiveau","testDemarrage","testMiseAJour","testIcone"]') }}
+        # « [icone] » dans le message : seulement l'icône posée avec l'ancien jeu, sur trois sortes de machines ; « [niveau] » : seulement un niveau joué au pouce ; « [installation] » : seulement l'ajout à l'écran d'accueil ; « [dessin] » : l'icône que le téléphone pose, puis l'installation, sur iOS 26 et iOS 27 ; « [intel] » : seulement sur la machine toujours libre, lente et sans carte graphique
+        mac: ${{ fromJSON(contains(github.event.head_commit.message, '[intel]') && '["macos-15-intel"]' || contains(github.event.head_commit.message, '[dessin]') && '["macos-26","xcode-27"]' || contains(github.event.head_commit.message, '[icone]') && '["macos-15-intel","macos-15","macos-26"]' || contains(github.event.head_commit.message, '[installation]') && '["macos-15-intel","macos-26","xcode-27"]' || contains(github.event.head_commit.message, '[niveau]') && '["macos-15","macos-26"]' || '["macos-15-intel","macos-26"]') }}
+        essai: ${{ fromJSON(contains(github.event.head_commit.message, '[dessin]') && '["testDessin","testInstall"]' || contains(github.event.head_commit.message, '[icone]') && '["testIcone"]' || contains(github.event.head_commit.message, '[niveau]') && '["testNiveau"]' || contains(github.event.head_commit.message, '[installation]') && '["testInstall"]' || '["testNiveau","testDemarrage","testMiseAJour","testIcone"]') }}
         exclude: [{ mac: macos-15-intel, essai: testNiveau }] # trop lent sans carte graphique
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 70
@@ -43,5 +43,6 @@ jobs:
           python3 test/ios/safari/serveur.py 8099 $versions > serveur.log 2>&1 &
           test/ios/safari/run.sh build || rc=$?
           grep -vE 'jeu/|fonts|icons|licenses' serveur.log | cut -c1-140 | tail -40
-          [ -n "$JOURNAL" ] || xcrun simctl spawn booted log show --last 25m --style compact --predicate 'subsystem == "com.apple.WebKit" AND (eventMessage CONTAINS "rocessExited" OR eventMessage CONTAINS "DidTerminate" OR eventMessage CONTAINS[c] "unresponsive" OR eventMessage CONTAINS[c] "context lost" OR eventMessage CONTAINS[c] "GPUProcess" )' 2> /dev/null | grep -v -i "assertion\|activity" | cut -c1-260 | tail -20 || true
+          [ "$SEUL" != testDessin ] || grep -E 'icons/|manifest' serveur.log | cut -c1-140 | tail -40
+          [ -n "$JOURNAL" ] || [ "$SEUL" = testDessin ] || xcrun simctl spawn booted log show --last 25m --style compact --predicate 'subsystem == "com.apple.WebKit" AND (eventMessage CONTAINS "rocessExited" OR eventMessage CONTAINS "DidTerminate" OR eventMessage CONTAINS[c] "unresponsive" OR eventMessage CONTAINS[c] "context lost" OR eventMessage CONTAINS[c] "GPUProcess" )' 2> /dev/null | grep -v -i "assertion\|activity" | cut -c1-260 | tail -20 || true
           exit ${rc:-0}
