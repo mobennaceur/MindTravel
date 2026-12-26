@@ -1,0 +1,23 @@
+MINDTRAVEL installé : nouveau jeu false
+MINDTRAVEL ouverture 1, 5 s : nouveau false, panne false, bouton de mise à jour false
+MINDTRAVEL ouverture 1, 10 s : nouveau false, panne false, bouton de mise à jour false
+MINDTRAVEL ouverture 1, 26 s : nouveau false, panne false, bouton de mise à jour false
+MINDTRAVEL ouverture 1, 46 s : nouveau false, panne false, bouton de mise à jour false
+MINDTRAVEL ouverture 1, 63 s : nouveau false, panne false, bouton de mise à jour false
+MINDTRAVEL ouverture 1, 70 s : nouveau false, panne false, bouton de mise à jour false
+MINDTRAVEL ouverture 1, 78 s : nouveau false, panne false, bouton de mise à jour false
+MINDTRAVEL ouverture 1, 84 s : nouveau false, panne false, bouton de mise à jour false
+MINDTRAVEL ouverture 1, 90 s : nouveau false, panne false, bouton de mise à jour false
+MINDTRAVEL ouverture 1, 97 s : nouveau false, panne false, bouton de mise à jour false
+MINDTRAVEL ouverture 1, 104 s : nouveau false, panne false, bouton de mise à jour false
+MINDTRAVEL ouverture 1, 110 s : nouveau false, panne false, bouton de mise à jour false
+MINDTRAVEL ouverture 2, 5 s : nouveau false, panne false, bouton de mise à jour false
+MINDTRAVEL ouverture 2, 12 s : nouveau false, panne false, bouton de mise à jour false
+MINDTRAVEL ouverture 2, 18 s : nouveau false, panne false, bouton de mise à jour false
+MINDTRAVEL ouverture 2, 23 s : nouveau false, panne false, bouton de mise à jour false
+MINDTRAVEL ouverture 2, 28 s : nouveau false, panne false, bouton de mise à jour false
+MINDTRAVEL ouverture 2, 34 s : nouveau true, panne false, bouton de mise à jour false
+MINDTRAVEL le nouveau jeu vient à l'ouverture 2
+MINDTRAVEL bas de l'écran : 191 teintes
+MINDTRAVEL sans réseau, l'icône ouvre le jeu
+Test Case '-[SafariTests.Install testIcone]' passed (710.973 seconds).
