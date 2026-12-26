@@ -66,7 +66,7 @@ void main() {
 #include <packing>
 #include <lights_pars_begin>
 #include <shadowmap_pars_fragment>
-#include <shadowmask_pars_fragment>
+${GLSL.ombre}
 ${GLSL.eclaire}
 uniform sampler2D rive;
 uniform vec4 zone;
@@ -79,7 +79,7 @@ void main() {
   vec2 p = vW.xz;
   vec2 uv = (p - zone.xy) / zone.zw;
   float d = (uv.x < 0. || uv.y < 0. || uv.x > 1. || uv.y > 1.) ? 8. : texture2D(rive, uv).r * 8.;
-  float o = getShadowMask();
+  float o = ombre();
 #ifdef CENDRE
   float n = br(p * .55) * .6 + br(p * 1.7) * .3 + br(p * 5.) * .1, g = br(p * .23 + 4.);
   vec3 gris = mix(vec3(.10, .095, .13), vec3(.25, .235, .30), n);

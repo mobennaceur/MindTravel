@@ -198,14 +198,14 @@ void main() {
 #include <packing>
 #include <lights_pars_begin>
 #include <shadowmap_pars_fragment>
-#include <shadowmask_pars_fragment>
+${GLSL.ombre}
 ${GLSL.eclaire}
 varying vec3 vC, vN, vW;
 varying float vVie;
 void main() {
   vec3 N = normalize(vN), V = normalize(cameraPosition - vW);
   float ao = smoothstep(-.12, -.01, vW.y) * .45 + .55;
-  vec3 c = eclaire(vC, N, V, ao, mix(.05, .5, vVie), 0., 0., getShadowMask());
+  vec3 c = eclaire(vC, N, V, ao, mix(.05, .5, vVie), 0., 0., ombre());
   gl_FragColor = sortie(c, distance(cameraPosition, vW));
 }`,
   });
