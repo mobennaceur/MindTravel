@@ -190,6 +190,17 @@ test('chaque texte existe dans les deux langues, court et sans tiret long', () =
   }
   for (const n of NIVEAUX) for (const t of n.nom) assert.ok(t.length < 26, t);
 });
+test('une fois installée, la page couvre tout l’écran de l’iPhone', () => {
+  const css = readFileSync('src/ui/style.css', 'utf8'),
+    page = css.slice(css.indexOf('html,\nbody {'), css.indexOf('}', css.indexOf('html,\nbody {')));
+  assert.match(
+    css,
+    /@media \(display-mode: standalone\), \(display-mode: fullscreen\) \{\s*html \{\s*min-height: min\(100lvh, calc\(100% \+ env\(safe-area-inset-top, 0px\)\)\);/,
+    'la règle qui rend le bas de l’écran a disparu',
+  );
+  assert.ok(page.length > 40 && !/position:/.test(page), 'une page fixée perd la hauteur de la barre d’état');
+  for (const id of ['#jeu', '#ui']) assert.match(css, new RegExp(id + ' \\{\\s*position: fixed;'), id);
+});
 test('la chouette et les anciens jeux ont quitté le code, les images et les documents', () => {
   const lit = (d: string): string[] =>
     readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? lit(join(d, f)) : [join(d, f)]));

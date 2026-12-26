@@ -4,7 +4,7 @@
 
 | Travail | Ce qu'il fait |
 |---|---|
-| Site | mise en forme, types, 13 vérifications sans navigateur (règles, niveaux accessibles, textes dans les deux langues, prix, mémoire, doigt), construction, publication |
+| Site | mise en forme, types, 14 vérifications sans navigateur (règles, niveaux accessibles, page aussi haute que l'écran une fois installée, textes dans les deux langues, prix, mémoire, doigt), construction, publication |
 | Essais | joue la vraie application dans Chromium et dans WebKit, le moteur de Safari |
 | iPhone | compile l'application, la lance sur un iPhone simulé et joue |
 | Safari | sur la branche `essai`, avant de publier : ouvre le jeu dans Safari sur un iPhone simulé, y joue un niveau, et vérifie qu'une version 4 installée se remplace |
