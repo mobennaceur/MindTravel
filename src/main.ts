@@ -38,7 +38,8 @@ const panne = (e: unknown) => {
 };
 /* Le journal du démarrage : ce que chaque étape a pris. Il s'affiche avec ?journal, pour les essais sur un vrai Safari. */
 const journal: string[] = [],
-  voir = /[?&]journal\b/.test(location.search);
+  voir = /[?&]journal\b/.test(location.search),
+  calme = /[?&]calme\b/.test(location.search);
 let bande: HTMLElement | undefined;
 const note = (quoi: string) => {
   journal.push((performance.now() / 1000).toFixed(1) + ' ' + quoi);
@@ -174,7 +175,12 @@ async function demarre() {
     g.dessine();
   }).observe(toile);
   let avant = performance.now(),
-    vu = 0;
+    vu = 0,
+    peint = 0;
+  if (calme) {
+    vue.cadence.finesse = 0.4;
+    vue.taille();
+  }
   const image = (t: number) => {
     requestAnimationFrame(image);
     const ms = t - avant;
@@ -183,7 +189,11 @@ async function demarre() {
     // une image en retard ralentit le jeu au lieu de le faire sauter
     g.avance(Math.min(Math.max(ms, 1) / 1000, 1 / 20));
     if (!g.visible) return;
-    vue.mesure(ms);
+    if (calme) {
+      // une machine d'essai sans carte graphique : deux images par seconde lui laissent de quoi répondre au doigt
+      if (t - peint < 500) return;
+      peint = t;
+    } else vue.mesure(ms);
     g.dessine();
     if (voir && t - vu > 3000) {
       vu = t;

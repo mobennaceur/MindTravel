@@ -246,7 +246,7 @@ final class Install: XCTestCase {
 
   func testInstall() throws {
     continueAfterFailure = true
-    let q = journalise ? "?journal" : ""
+    let q = journalise ? "?journal" + (ProcessInfo.processInfo.environment["JOURNAL"] == "calme" ? "&calme" : "") : ""
     open(q)
     guard let add = follow(en, "en", q) else { return }
     add.tap()

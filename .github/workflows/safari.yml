@@ -33,7 +33,7 @@ jobs:
       - name: Ouvrir le jeu dans Safari
         env:
           SEUL: ${{ matrix.essai }}
-          JOURNAL: ${{ matrix.essai == 'testInstall' && '1' || '' }}
+          JOURNAL: ${{ matrix.essai == 'testInstall' && (matrix.mac == 'macos-15-intel' && 'calme' || '1') || '' }} # sans carte graphique, le jeu dessine peu et l'essai ne regarde que le doigt
           PAGE: http://localhost:8099/MindTravel/
           BRANCHE: captures-${{ matrix.essai }}-${{ matrix.mac }}
           GARDER: 'https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}'
