@@ -143,12 +143,16 @@ def sept(b, u):
     for i in range(7):
         for essai in range(6):
             assert g.js('MT.app.partie.i') == i
-            t = g.js(
-                """(() => { const p = MT.app.partie, a = MT.app.actions(), r = robot(p, { soin: 0.75, complet: %s, graine: %d }); let n = 0;
-                while (p.etat !== 'fini' && n++ < 14000) { if (p.etat === 'don') { const l = p.offre; p.choisit(l[n %% l.length]); MT.app.ui.ferme(); continue; } const [x, z, c] = r(); if (c) p.h.lance(p); MT.pas(1, x, z, 1 / 30); }
-                return { n, etat: p.etat, mort: p.h.mort, temps: p.temps } })()"""
-                % ('true' if essai % 2 == 0 else 'false', essai + 1)
-            )
+            g.js('(() => { globalThis.R = robot(MT.app.partie, { soin: 0.75, complet: %s, graine: %d }); globalThis.N = 0; })()' % ('true' if essai % 2 == 0 else 'false', essai + 1))
+            # par tranches : la page garde la main entre deux, comme dans une vraie partie
+            for _ in range(20):
+                t = g.js(
+                    """(() => { const p = MT.app.partie; let k = 0;
+                    while (p.etat !== 'fini' && k++ < 700) { N++; if (p.etat === 'don') { const l = p.offre; p.choisit(l[N % l.length]); MT.app.ui.ferme(); continue; } const [x, z, c] = R(); if (c) p.h.lance(p); MT.pas(1, x, z, 1 / 30); }
+                    return { n: N, etat: p.etat, mort: p.h.mort, temps: p.temps } })()"""
+                )
+                if t['etat'] == 'fini':
+                    break
             assert t['etat'] == 'fini', (i, t)
             if not t['mort']:
                 break
@@ -436,7 +440,51 @@ def boutons(b, u):
     g.ferme()
 
 
-ESSAIS = dict(premiere=premiere, sept=sept, defaite=defaite, heros=heros, reglages=reglages, retour=retour, horsligne=horsligne, ecrans=ecrans, boutons=boutons)
+def hasard(b, u):
+    """Des doigts au hasard, partout, pendant plusieurs minutes de jeu : rien ne casse, rien ne se bloque."""
+    import random
+
+    r = random.Random(int(os.environ.get('MT_GRAINE', '7')))
+    g = Jeu(b, u, sauve=sauve(4, tesselles=900, rangs=dict(zaya=3, himil=2, modeste=0)))
+    vus, suite = {}, 0
+    for k in range(260):
+        n = g.js("document.getElementById('ecran').className || (MT.app.partie ? 'partie' : 'accueil')")
+        vus[n] = vus.get(n, 0) + 1
+        l = g.js(
+            """() => [...document.querySelectorAll('#ui button[data-a]')].filter((b) => b.getClientRects().length && !/^(efface|effaceOui)$/.test(b.dataset.a)).map((b) => { const q = b.getBoundingClientRect(); return [q.x + q.width / 2, q.y + q.height / 2]; }).filter(([x, y]) => x > 0 && y > 0 && x < innerWidth && y < innerHeight)"""
+        )
+        if l and r.random() < (0.12 if n == 'partie' else 0.8):
+            g.p.touchscreen.tap(*r.choice(l))
+        elif r.random() < 0.7:
+            x, y = r.uniform(20, 380), r.uniform(120, 850)
+            g.pose(x, y)
+            for _ in range(r.randrange(1, 5)):
+                g.tire(r.uniform(-90, 90), r.uniform(-90, 90))
+                g.pas(r.randrange(10, 60))
+            g.leve()
+        else:
+            g.p.touchscreen.tap(r.uniform(5, 397), r.uniform(5, 869))
+        g.pas(r.randrange(1, 40))
+        e = g.js("(() => { const p = MT.app.partie; return p ? [p.h.x, p.h.z, p.h.vie, p.part, p.vue.camera.position.x].every(Number.isFinite) && p.monde.passe(p.h.x, p.h.z) !== undefined : true; })()")
+        assert e, (k, n, g.partie)
+        garde_ok(g, (k, n))
+    print('   écrans traversés :', vus)
+    # après tout cela, le jeu répond encore
+    for _ in range(12):
+        if g.js("!MT.app.passage && !!document.querySelector('.accueil')"):
+            break
+        for sel in ('[data-a=ferme]', '[data-a=don]', '[data-a=quitte]', '[data-a=continue]', '[data-a=prend]', '[data-a=accueil]', '[data-a=pause]'):
+            if g.js('(s) => { const e = document.querySelector(s); return !!e && e.getClientRects().length > 0 }', sel):
+                g.touche(sel)
+                break
+        time.sleep(1.2)
+        g.pas(200)
+    assert g.js("!!document.querySelector('.accueil')"), 'plus de retour à l’accueil : ' + g.js("document.getElementById('ui').innerText.slice(0,200)")
+    garde_ok(g)
+    g.ferme()
+
+
+ESSAIS = dict(premiere=premiere, sept=sept, defaite=defaite, heros=heros, reglages=reglages, retour=retour, horsligne=horsligne, ecrans=ecrans, boutons=boutons, hasard=hasard)
 
 if __name__ == '__main__':
     choix = sys.argv[1:] or list(ESSAIS)

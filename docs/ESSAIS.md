@@ -23,6 +23,7 @@
 | horsligne | relance et partie sans réseau |
 | ecrans | sept tailles, de 320 × 568 à 1280 × 800, en français et en anglais : rien ne déborde, rien ne se couvre |
 | boutons | chaque bouton du programme mène quelque part |
+| hasard | des doigts au hasard sur tous les écrans pendant plusieurs minutes de jeu : rien ne casse, rien ne se bloque |
 | passage (`test/e2e/passage.py`) | l'ancien jeu est ouvert quand le nouveau arrive : seul à l'écran, lent à s'ouvrir, dans deux onglets, ou quitté puis rouvert. Dans les quatre cas, le nouveau jeu prend la suite et se rouvre sans réseau |
 
 Un joueur mécanique (`test/robot.js`) termine les niveaux. Il voit ce que voit un joueur, avec un temps de réaction, et peut être réglé de maladroit à adroit. Il sert aussi à mesurer la difficulté.

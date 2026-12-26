@@ -71,8 +71,19 @@ class Jeu:
         fin = time.time() + delai
         while not self.js(x):
             if time.time() > fin:
-                raise AssertionError('attendu en vain : ' + (quoi or x) + ' ; ' + str(self.erreurs[:3]))
+                raise AssertionError('attendu en vain : ' + (quoi or x) + ' ; ' + str(self.erreurs[:3]) + ' ; ' + self.situation())
             time.sleep(0.04)
+
+    def situation(self):
+        """Ce que montre le jeu quand un essai échoue : écran, partie, relances après une perte de la 3D, journal du démarrage."""
+        try:
+            return str(
+                self.js(
+                    """() => [document.getElementById('ecran')?.className, document.getElementById('dessus')?.className, globalThis.MT?.app?.partie?.etat, Math.round(performance.now() / 1000) + ' s', JSON.stringify({ ...sessionStorage }).slice(0, 300), (globalThis.MT?.journal ?? []).join(' | ')]"""
+                )
+            )
+        except Exception as e:
+            return 'page injoignable : ' + str(e)[:120]
 
     def pas(self, n=1, x=None, z=0):
         """Avance de n images. Sans direction, c'est le doigt posé qui dirige."""
@@ -93,14 +104,23 @@ class Jeu:
         """Un vrai toucher au milieu de l'élément."""
         if attend:
             self.attend("!!document.querySelector(%s)" % json.dumps(sel), quoi=sel)
-        lit = lambda: self.js('(s) => { const r = document.querySelector(s)?.getBoundingClientRect(); return r ? [r.x + r.width / 2, r.y + r.height / 2] : null }', sel)
-        # un joueur attend que la feuille soit posée
-        a, fin = lit(), time.time() + 3
-        while time.time() < fin:
+        # un joueur attend que la feuille soit posée ; une machine lente met plusieurs secondes à l'amener
+        lit = """(s) => {
+          const e = document.querySelector(s);
+          if (!e) return null;
+          for (let n = e; n; n = n.parentElement)
+            for (const a of n.getAnimations()) if (a.playState === 'running' && a.effect.getComputedTiming().iterations !== Infinity) return null;
+          const r = e.getBoundingClientRect();
+          return [r.x + r.width / 2, r.y + r.height / 2];
+        }"""
+        a, fin = self.js(lit, sel), time.time() + 12
+        while True:
             time.sleep(0.05)
-            b = lit()
+            b = self.js(lit, sel)
             if a and b and abs(a[0] - b[0]) + abs(a[1] - b[1]) < 0.6:
                 break
+            if time.time() > fin:
+                raise AssertionError('jamais posé : %s ; %s' % (sel, self.situation()))
             a = b
         self.passages = self.js('globalThis.MT?.app?.ui.rideau.fois ?? 0')
         self.p.touchscreen.tap(*b)
