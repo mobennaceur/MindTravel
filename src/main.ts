@@ -52,6 +52,12 @@ const note = (quoi: string) => {
   bande.textContent = journal.slice(-8).join('\n');
   bande.setAttribute('aria-label', 'journal | ' + journal.join(' | '));
 };
+addEventListener('error', (e) =>
+  note(`erreur : ${e.message} (${e.filename?.split('/').pop()}:${e.lineno}:${e.colno})`),
+);
+addEventListener('unhandledrejection', (e) =>
+  note('refus : ' + String((e.reason as Error)?.message ?? e.reason).slice(0, 160)),
+);
 /** La 3D est perdue, ou n'a pas pu s'ouvrir : la page se relance seule, plus légère. Au quatrième échec, elle le dit. */
 let relancee = false;
 function relance(raison: string, compte = true) {
@@ -161,7 +167,9 @@ async function demarre() {
     g.dessine();
     if (voir && t - vu > 3000) {
       vu = t;
-      note(`${vue.cadence.images} images/s, finesse ${vue.cadence.finesse.toFixed(2)}`);
+      note(
+        `${vue.cadence.images} images/s, finesse ${vue.cadence.finesse.toFixed(2)}, son ${son.raison || son.etatSon()}`,
+      );
     }
   };
   const MT = {

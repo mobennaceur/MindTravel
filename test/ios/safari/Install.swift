@@ -8,6 +8,8 @@ final class Install: XCTestCase {
   let web = XCUIApplication(bundleIdentifier: "com.apple.webapp")
   let page = ProcessInfo.processInfo.environment["PAGE"] ?? "https://mobennaceur.github.io/MindTravel/"
   let title = "Mind Travel"
+  /// L'application s'ouvre avec son journal, et l'essai le recopie.
+  let journalise = !(ProcessInfo.processInfo.environment["JOURNAL"] ?? "").isEmpty
 
   /// Les mots de la page, puis ceux des menus du téléphone, dans une langue.
   struct Words { let pause, leave, settings, install, steps: String; let phone: [String] }
@@ -159,6 +161,9 @@ final class Install: XCTestCase {
   /// La page nomme les mots du téléphone : on vérifie qu'elle les affiche, puis qu'ils existent vraiment dans les menus.
   func follow(_ w: Words, _ tag: String, _ query: String) -> XCUIElement? {
     for k in 0..<3 {
+      // l'astuce de Safari couvre la page et avale les touchers : on la referme avant tout
+      _ = within(180) { self.button(self.safari, w.settings).exists || self.button(self.safari, w.pause).exists }
+      closeTip()
       // la machine d'essai perd parfois le réseau : la page est alors redemandée
       var here = chezSoi(safari, w)
       for n in 1...3 where !here {
@@ -177,6 +182,7 @@ final class Install: XCTestCase {
       rest(2)
       closeTip()
       if k == 0 { shot(tag + "-safari") }
+      if journalise { say("\(tag), Safari : \(journal(safari).suffix(700))") }
       XCTAssertTrue(reach(safari, w.settings, button(safari, w.install)), "\(tag) : les réglages ne s'ouvrent pas")
       XCTAssertTrue(reach(safari, w.install, text(safari, w.steps)), "\(tag) : la page des étapes ne s'ouvre pas")
       rest(1)
@@ -230,8 +236,9 @@ final class Install: XCTestCase {
 
   func testInstall() throws {
     continueAfterFailure = true
-    open("")
-    guard let add = follow(en, "en", "") else { return }
+    let q = journalise ? "?journal" : ""
+    open(q)
+    guard let add = follow(en, "en", q) else { return }
     add.tap()
     rest(4)
     let icon = home.icons[title]
@@ -244,9 +251,11 @@ final class Install: XCTestCase {
     shot("installe")
     say("ouvert depuis son icône, page \(web.webViews.firstMatch.frame), écran \(web.frame)")
     XCTAssertTrue(fillsScreen(), "le jeu s'arrête avant le bas de l'écran")
+    if journalise { say("installé, avant le premier toucher : \(journal(web).suffix(700)) ; \(lis(web).map { "\($0)" } ?? "?")") }
     pouce(web, 0, -1, 2)
     rest(1)
     shot("jeu")
+    if journalise { say("installé, après : \(journal(web).suffix(700)) ; \(lis(web).map { "\($0)" } ?? "?")") }
     XCTAssertTrue(chezSoi(web, en), "la partie ne se quitte pas")
     rest(6)
     shot("accueil")

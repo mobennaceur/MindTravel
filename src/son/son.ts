@@ -6,8 +6,34 @@ let ac: AudioContext | null = null,
   sec: GainNode,
   mus: GainNode,
   salle: GainNode,
-  enPause = false;
-const T: Record<string, AudioBuffer> = {};
+  enPause = false,
+  minuterie = 0,
+  pannes = 0;
+let T: Record<string, AudioBuffer> = {};
+/** Ce qui a cassé le son, pour le journal. */
+export let raison = '';
+/** Le son ne doit jamais empêcher de jouer. S'il casse, tout ce qui le concerne est jeté et le jeu continue ; le toucher suivant le remonte,
+    trois fois au plus. Vu sur un iPhone simulé : une erreur du son arrêtait le toucher qui l'avait réveillé, et plus rien ne répondait. */
+function sans_risque<A extends unknown[]>(f: (...a: A) => void) {
+  return (...a: A) => {
+    if (pannes > 3) return;
+    try {
+      f(...a);
+    } catch (e) {
+      pannes++;
+      raison = `son, panne ${pannes} : ${(e as Error)?.message ?? e}`;
+      clearInterval(minuterie);
+      const c = ac;
+      ac = null;
+      T = {};
+      try {
+        void c?.close().catch(() => {});
+      } catch {
+        /* déjà fermé */
+      }
+    }
+  };
+}
 /** Ce qui a été joué : les essais automatiques le lisent. */
 export const entendu: Record<string, number> = {};
 const dernier: Record<string, number> = {};
@@ -47,11 +73,18 @@ function fait(n: string) {
   if (m) for (let i = 0; i < x.length; i++) x[i] *= (0.9 / m) * Math.min(1, (x.length - i) / q);
   return (T[n] = t);
 }
+/** Une carte son peut annoncer une fréquence que le navigateur refuse ensuite pour ses propres sons : on lui en impose alors une. */
+function contexte() {
+  const c = new AudioContext({ latencyHint: 'interactive' });
+  if (c.sampleRate >= 8000 && c.sampleRate <= 96000) return c;
+  void c.close().catch(() => {});
+  return new AudioContext({ latencyHint: 'interactive', sampleRate: 48000 });
+}
 /** À appeler dans un geste : l'iPhone n'autorise le son qu'après un toucher. */
-export function debloque() {
+export const debloque = sans_risque(() => {
   if (!ac) {
     if (!globalThis.AudioContext) return;
-    const c = (ac = new AudioContext({ latencyHint: 'interactive' })),
+    const c = contexte(),
       sortie = c.createDynamicsCompressor(),
       plafond = c.createDynamicsCompressor(),
       niveau = c.createGain(),
@@ -94,29 +127,33 @@ export function debloque() {
     salle.gain.value = 0.16;
     salle.connect(v).connect(sortie);
     for (const g of [sec, mus]) (g.connect(sortie), g.connect(salle));
+    // tout est monté : à partir d'ici seulement, le reste du jeu peut s'en servir
+    ac = c;
     regle();
     const noms = Object.keys(RECETTES),
-      suite = () => {
+      suite = sans_risque(() => {
         const k = noms.shift();
-        if (!k) return;
+        if (!k || ac !== c) return;
         fait(k);
         setTimeout(suite, 14);
-      };
+      });
     setTimeout(suite, 30);
-    setInterval(joueMusique, 40);
+    clearInterval(minuterie);
+    minuterie = window.setInterval(joueMusique, 40);
   }
   if (ac.state !== 'running' && !enPause) void ac.resume().catch(() => {});
-}
-export function regle() {
+});
+export const regle = sans_risque(() => {
   if (!ac) return;
   sec.gain.setTargetAtTime(reglages.son ? 0.9 : 0, ac.currentTime, 0.03);
   mus.gain.setTargetAtTime(reglages.musique ? 0.5 : 0, ac.currentTime, 0.12);
-}
-const reveille = () => {
+});
+const reveille = sans_risque(() => {
   if (ac && !enPause && !document.hidden && ac.state !== 'running') void ac.resume().catch(() => {});
-};
+});
+const endort = sans_risque(() => void ac?.suspend().catch(() => {}));
 if (typeof document !== 'undefined') {
-  document.addEventListener('visibilitychange', () => (document.hidden ? void ac?.suspend() : reveille()));
+  document.addEventListener('visibilitychange', () => (document.hidden ? endort() : reveille()));
   // l'iPhone n'accorde le son qu'à la fin d'un toucher, et le coupe après un appel : on redemande à chaque doigt levé
   for (const n of ['pointerup', 'touchend', 'click', 'keydown'])
     document.addEventListener(
@@ -131,11 +168,14 @@ if (typeof document !== 'undefined') {
 /** v : force ; x : place entre -1 et 1 ; n : degré dans la gamme, pour les tesselles. */
 export function joue(nom: string, o: { v?: number; x?: number; n?: number; h?: number } = {}) {
   entendu[nom] = (entendu[nom] ?? 0) + 1;
+  bruit(nom, o);
+}
+const bruit = sans_risque((nom: string, o: { v?: number; x?: number; n?: number; h?: number }) => {
   if (!ac || ac.state !== 'running' || !RECETTES[nom] || !reglages.son) return;
   const t = ac.currentTime;
   if (t - (dernier[nom] ?? -9) < (ECART[nom] ?? 0.02)) return;
   dernier[nom] = t;
-  if (!T[nom] && nom !== 'bouton' && RECETTES[nom][0] > 1) return void setTimeout(() => ac && fait(nom), 0);
+  if (!T[nom] && nom !== 'bouton' && RECETTES[nom][0] > 1) return void setTimeout(plusTard, 0, nom);
   const s = ac.createBufferSource(),
     g = ac.createGain();
   s.buffer = fait(nom);
@@ -149,7 +189,8 @@ export function joue(nom: string, o: { v?: number; x?: number; n?: number; h?: n
   } else g.connect(sec);
   s.start();
   if (VIBRE[nom] && 'vibrate' in navigator) navigator.vibrate(VIBRE[nom]);
-}
+});
+const plusTard = sans_risque((nom: string) => void (ac && fait(nom)));
 /** Android seulement : une page n'a pas le droit de faire vibrer un iPhone. */
 const VIBRE: Record<string, number> = { onde: 40, stele: 60, ecrase: 40, choc: 30, aie: 25, pret: 12, atterrit: 25 };
 
@@ -337,7 +378,7 @@ function flute(t: number, demi: number, d: number, v: number) {
   g.connect(mus);
   for (const x of [o, o2, vib]) (x.start(t), x.stop(t + d + 0.05));
 }
-function joueMusique() {
+const joueMusique = sans_risque(() => {
   if (!ac || ac.state !== 'running' || !air || !reglages.musique) return void (quand = 0);
   const c = ac.currentTime;
   if (quand < c - 0.2) quand = c + 0.08;
@@ -376,10 +417,13 @@ function joueMusique() {
     pas = (pas + 1) % (a.pas * a.oud.length);
     quand += croche;
   }
-}
+});
 /** Une phrase jouée tout de suite, en degrés. */
 export function phrase(quoi: 'gagne' | 'perdu') {
   entendu[quoi] = (entendu[quoi] ?? 0) + 1;
+  chante(quoi);
+}
+const chante = sans_risque((quoi: 'gagne' | 'perdu') => {
   if (!ac || ac.state !== 'running' || !reglages.musique) return;
   const t = ac.currentTime + 0.05;
   if (quoi === 'gagne')
@@ -388,10 +432,10 @@ export function phrase(quoi: 'gagne' | 'perdu') {
     );
   else [4, 3, 2, 1, 0].forEach((d, i) => note('corde', t + i * 0.24, 0.5, gamme(d)));
   note('doum', t, 0.8);
-}
+});
 export function pause(oui: boolean) {
   enPause = oui;
-  if (oui) void ac?.suspend();
+  if (oui) endort();
   else reveille();
 }
 export const etatSon = () => ac?.state ?? 'aucun';

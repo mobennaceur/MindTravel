@@ -507,7 +507,38 @@ def hasard(b, u):
     g.ferme()
 
 
-ESSAIS = dict(premiere=premiere, sept=sept, defaite=defaite, heros=heros, reglages=reglages, retour=retour, horsligne=horsligne, ecrans=ecrans, boutons=boutons, hasard=hasard)
+PANNES = {
+    'pas de son du tout': "delete window.AudioContext; delete window.webkitAudioContext;",
+    'le contexte ne se crée pas': "window.AudioContext = class { constructor() { throw new Error('panne A') } };",
+    'une pièce manque au montage': "AudioContext.prototype.createConvolver = function () { throw new Error('panne B') };",
+    'un bruit ne part pas': "AudioContext.prototype.createBufferSource = function () { throw new Error('panne C') };",
+    'une fréquence impossible': "AudioContext.prototype.createBuffer = function () { throw new Error('panne D') };",
+}
+
+
+def sourd(b, u):
+    """Le son tombe en panne de cinq façons : le pouce et les boutons répondent toujours."""
+    for quoi, init in PANNES.items():
+        g = Jeu(b, u, sauve=NEUF, init=init)
+        g.pas(260)
+        z = g.partie['z']
+        g.pose(180, 560)
+        g.tire(0, -60)
+        g.pas(60)
+        g.leve()
+        assert g.partie['z'] < z - 2, (quoi, 'le pouce ne dirige plus', z, g.partie)
+        g.touche('[data-a=pause]')
+        g.attend("!!document.querySelector('.feuille [data-a=quitte]')", 6, quoi + ' : la pause ne répond plus')
+        g.touche('[data-a=quitte]')
+        g.rideau()
+        g.touche('[data-a=reglages]')
+        g.touche('[data-a=installe]')
+        g.attend("document.querySelector('.feuille').innerText.includes('Safari')", 6, quoi + ' : un bouton ne répond plus')
+        assert not g.erreurs, (quoi, g.erreurs[:2])
+        g.ferme()
+
+
+ESSAIS = dict(premiere=premiere, sept=sept, defaite=defaite, heros=heros, reglages=reglages, retour=retour, horsligne=horsligne, ecrans=ecrans, boutons=boutons, hasard=hasard, sourd=sourd)
 
 if __name__ == '__main__':
     choix = sys.argv[1:] or list(ESSAIS)
