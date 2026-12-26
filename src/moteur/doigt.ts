@@ -18,7 +18,10 @@ export class Doigt {
   /** Appelé au premier contact : le son en a besoin. */
   premier?: () => void;
   coup?: () => void;
-  constructor(toile: HTMLElement, boite: HTMLElement) {
+  constructor(
+    private toile: HTMLElement,
+    boite: HTMLElement,
+  ) {
     this.el = document.createElement('div');
     this.el.className = 'manche';
     this.bout = document.createElement('i');
@@ -26,19 +29,8 @@ export class Doigt {
     this.el.hidden = true;
     boite.append(this.el);
     toile.addEventListener('pointerdown', (e) => {
+      this.pose(e);
       this.premier?.();
-      if (!this.actif || this.id >= 0) return;
-      this.id = e.pointerId;
-      try {
-        toile.setPointerCapture(e.pointerId);
-      } catch {
-        /* doigt déjà levé */
-      }
-      this.ox = e.clientX;
-      this.oy = e.clientY;
-      this.tenu = true;
-      this.bouge(e.clientX, e.clientY);
-      this.el.hidden = false;
     });
     toile.addEventListener('pointermove', (e) => e.pointerId === this.id && this.bouge(e.clientX, e.clientY));
     for (const t of ['pointerup', 'pointercancel', 'lostpointercapture'] as const)
@@ -59,6 +51,20 @@ export class Doigt {
       this.touches.clear();
       this.leve();
     });
+  }
+  private pose(e: PointerEvent) {
+    if (!this.actif || this.id >= 0) return;
+    this.id = e.pointerId;
+    try {
+      this.toile.setPointerCapture(e.pointerId);
+    } catch {
+      /* doigt déjà levé */
+    }
+    this.ox = e.clientX;
+    this.oy = e.clientY;
+    this.tenu = true;
+    this.bouge(e.clientX, e.clientY);
+    this.el.hidden = false;
   }
   private clavier() {
     if (!this.actif || this.id >= 0) return;

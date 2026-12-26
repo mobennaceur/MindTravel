@@ -33,6 +33,7 @@ jobs:
       - name: Ouvrir le jeu dans Safari
         env:
           SEUL: ${{ matrix.essai }}
+          JOURNAL: ${{ matrix.essai == 'testInstall' && '1' || '' }}
           PAGE: http://localhost:8099/MindTravel/
           BRANCHE: captures-${{ matrix.essai }}-${{ matrix.mac }}
           GARDER: 'https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}'

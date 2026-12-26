@@ -17,7 +17,7 @@ un_essai() {
   for k in 1 2; do # une machine chargée ne lance pas toujours l'essai du premier coup
     r=0
     res="$OUT/$tag-$k.xcresult"
-    TEST_RUNNER_PAGE=$PAGE xcodebuild test -project test/ios/safari/Safari.xcodeproj -scheme Safari -destination "id=$ID" \
+    TEST_RUNNER_PAGE=$PAGE TEST_RUNNER_JOURNAL=$JOURNAL xcodebuild test -project test/ios/safari/Safari.xcodeproj -scheme Safari -destination "id=$ID" \
       -derivedDataPath "$OUT/saf" -resultBundlePath "$res" -only-testing:"SafariTests/Install/$essai" CODE_SIGN_IDENTITY=- > "$log" 2>&1 || r=$?
     grep -qE "Test Case.*(passed|failed)" "$log" && break
     echo "$tag : l'essai n'a pas démarré"
