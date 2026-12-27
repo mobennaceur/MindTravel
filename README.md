@@ -9,8 +9,8 @@ Un jeu d'action qui se joue d'un pouce. L'Oubli a changé Carthage et Pompéi en
 ## Installer sur l'iPhone
 
 1. Ouvrir l'adresse ci-dessus dans Safari.
-2. Toucher les trois points, puis Partager. Sur un iOS plus ancien, toucher directement le bouton Partager.
-3. Choisir « Sur l'écran d'accueil », puis Ajouter.
+2. Toucher Partager. Sur iOS 27, il est dans le menu à gauche de l'adresse ; sur iOS 26, derrière les trois points à droite.
+3. Faire défiler la liste, choisir « Sur l'écran d'accueil », puis Ajouter.
 
 Le jeu s'ouvre en plein écran et marche sans connexion. Il fonctionne aussi sur iPad, Android et ordinateur.
 

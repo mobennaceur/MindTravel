@@ -51,7 +51,19 @@ def coupe(g):
 # ---------------------------------------------------------------- essais
 def premiere(b, u):
     """Première ouverture : on joue tout de suite, le pouce dirige, le niveau s'apprend et se gagne sans lire de page."""
-    g = Jeu(b, u, sauve=NEUF)
+    g = Jeu(b, u, sauve=NEUF, horloge=False, entre=False)
+    # un premier toucher ouvre le jeu et réveille le son ; rien ne part avant lui
+    assert g.js("document.querySelector('#attente.pret b').textContent") == 'Touche pour jouer'
+    time.sleep(0.8)
+    t = g.js('[MT.app.partie.t, MT.son.etatSon()]')
+    time.sleep(0.6)
+    assert g.js('[MT.app.partie.t, MT.son.etatSon()]') == t and t[1] == 'aucun', ('le niveau n’attend pas', t)
+    g.p.screenshot(path=SORTIE + '/00-touche-pour-jouer.jpg', type='jpeg', quality=88)
+    g.entre()
+    g.attend("MT.son.etatSon() === 'running'", 5, 'le premier toucher donne le son')
+    g.attend('MT.app.partie.t > %f' % (t[0] + 0.1), 5, 'le niveau part')
+    g.js('MT.main = true')
+    g.horloge = True
     assert g.js("document.getElementById('ui').textContent.length") < 80, 'trop de texte au premier écran'
     g.pas(230)
     p = g.partie
@@ -571,6 +583,19 @@ def mains(b, u):
     g.tire(-120, 90)
     g.leve()
     assert not g.js('MT.app.enPause'), 'le bouton part alors que le doigt l’a quitté'
+    # le téléphone reprend le doigt aussitôt posé : c'était un toucher ; après un glissement, ce n'en est plus un
+    envoi = """([sel, dx]) => { const c = document.querySelector(sel), r = c.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2, o = { pointerId: 91, isPrimary: true, pointerType: 'touch', bubbles: true };
+      c.dispatchEvent(new PointerEvent('pointerdown', { ...o, clientX: x, clientY: y }));
+      c.dispatchEvent(new PointerEvent('pointercancel', { ...o, clientX: x + dx, clientY: y })); }"""
+    g.js(envoi, ['[data-a=pause]', 30])
+    assert not g.js('MT.app.enPause'), 'un glissement ne met pas en pause'
+    g.js(envoi, ['[data-a=pause]', 0])
+    assert g.js('MT.app.enPause'), 'un toucher repris par le téléphone compte'
+    g.touche('[data-a=reprend]')
+    g.attend('!MT.app.enPause')
+    refuse = "(s) => { const c = document.querySelector(s), e = new Event('touchstart', { bubbles: true, cancelable: true }); c.dispatchEvent(e); return e.defaultPrevented; }"
+    assert g.js(refuse, '[data-a=pause]'), 'le téléphone garde ses gestes sur un bouton'
+    assert not g.js("!!document.querySelector('.presse')"), 'un bouton reste enfoncé'
     if not WEBKIT:
         # un pouce court, l'autre main touche pause
         c = g.ctx.new_cdp_session(g.p)
@@ -583,6 +608,16 @@ def mains(b, u):
         envoie('touchEnd', (x, y, 2))
         g.attend('MT.app.enPause', 5, 'pause avec un pouce posé')
         envoie('touchEnd', (200, 545, 1))
+    g.pas(5)
+    if g.js('MT.app.enPause'):
+        g.touche('[data-a=quitte]')
+    else:
+        g.touche('[data-a=pause]')
+        g.touche('[data-a=quitte]')
+    g.rideau()
+    g.touche('[data-a=voyage]')
+    g.rideau()
+    assert not g.js(refuse, '.ile'), 'la carte ne défile plus quand le doigt part d’une île'
     garde_ok(g)
     g.ferme()
 

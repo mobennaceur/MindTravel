@@ -39,7 +39,7 @@ const panne = (e: unknown) => {
 /* Le journal du démarrage : ce que chaque étape a pris. Il s'affiche avec ?journal, pour les essais sur un vrai Safari. */
 const journal: string[] = [],
   voir = /[?&]journal\b/.test(location.search),
-  calme = /[?&]calme\b/.test(location.search);
+  calme = /[?&]calme(=net)?\b/.exec(location.search);
 let bande: HTMLElement | undefined;
 const note = (quoi: string) => {
   journal.push((performance.now() / 1000).toFixed(1) + ' ' + quoi);
@@ -78,6 +78,7 @@ if (voir) {
       true,
     );
   document.addEventListener('scroll', () => note('la page glisse de ' + Math.round(scrollY)));
+  note(/Version\/\S+/.exec(navigator.userAgent)?.[0] ?? navigator.userAgent.slice(-60));
 }
 /** La 3D est perdue, ou n'a pas pu s'ouvrir : la page se relance seule, plus légère. Au quatrième échec, elle le dit. */
 let relancee = false;
@@ -176,8 +177,9 @@ async function demarre() {
   }).observe(toile);
   let avant = performance.now(),
     vu = 0,
-    peint = 0;
-  if (calme) {
+    peint = 0,
+    attendu = false;
+  if (calme && !calme[1]) {
     vue.cadence.finesse = 0.4;
     vue.taille();
   }
@@ -185,12 +187,12 @@ async function demarre() {
     requestAnimationFrame(image);
     const ms = t - avant;
     avant = t;
-    if (relancee || document.hidden || MT.main) return;
+    if (relancee || document.hidden || MT.main || attendu) return;
     // une image en retard ralentit le jeu au lieu de le faire sauter
     g.avance(Math.min(Math.max(ms, 1) / 1000, 1 / 20));
     if (!g.visible) return;
     if (calme) {
-      // une machine d'essai sans carte graphique : deux images par seconde lui laissent de quoi répondre au doigt
+      // une machine d'essai s'étouffe à dessiner sans arrêt, et sa tâche se perd : deux images par seconde lui laissent de quoi répondre au doigt
       if (t - peint < 500) return;
       peint = t;
     } else vue.mesure(ms);
@@ -234,13 +236,14 @@ async function demarre() {
       const p = g.partie,
         f = (v: number) => v.toFixed(1),
         // la place des boutons selon la page : iOS annonce parfois mal celle des boutons d'une feuille
-        l = [...document.querySelectorAll<HTMLElement>('#ui button[data-a]')]
-          .filter((e) => e.getClientRects().length)
-          .map((e) => {
-            const r = e.getBoundingClientRect();
-            return `;${(e.getAttribute('aria-label') ?? e.innerText).trim().replace(/\s+/g, ' ')}@${Math.round(r.x + r.width / 2)},${Math.round(r.y + r.height / 2)}`;
-          })
-          .join('');
+        l =
+          [...document.querySelectorAll<HTMLElement>('#ui button[data-a]')]
+            .filter((e) => e.getClientRects().length)
+            .map((e) => {
+              const r = e.getBoundingClientRect();
+              return `;${(e.getAttribute('aria-label') ?? e.innerText).trim().replace(/\s+/g, ' ')}@${Math.round(r.x + r.width / 2)},${Math.round(r.y + r.height / 2)}`;
+            })
+            .join('') + (attendu ? `;${mot('touche')}@${innerWidth / 2},${innerHeight / 2}` : '');
       b.setAttribute(
         'aria-label',
         (p
@@ -249,8 +252,28 @@ async function demarre() {
       );
     }, 200);
   }
-  attente.style.opacity = '0';
-  setTimeout(() => relancee || attente.remove(), 500);
+  const ouvre = () => {
+    attendu = false;
+    avant = performance.now();
+    attente.classList.add('parti');
+    attente.style.opacity = '0';
+    attente.style.pointerEvents = 'none';
+    setTimeout(() => relancee || attente.remove(), 500);
+  };
+  if (!g.partie) ouvre();
+  else {
+    // l'iPhone ne donne le son qu'après un toucher, et glisser le pouce n'en est pas un : un niveau qui s'ouvre tout seul attend donc le premier
+    attendu = true;
+    attente.className = 'pret';
+    attente.querySelector('b')!.textContent = mot('touche');
+    attente.removeAttribute('aria-hidden');
+    attente.setAttribute('role', 'button');
+    attente.setAttribute('aria-label', mot('touche'));
+    attente.tabIndex = 0;
+    attente.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
+    for (const t of ['pointerup', 'click', 'keydown'] as const) attente.addEventListener(t, () => attendu && ouvre());
+    attente.focus({ preventScroll: true });
+  }
 }
 let suite: (() => void) | null = null;
 const lance = demarre().catch(panne);

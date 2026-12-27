@@ -33,8 +33,8 @@ def navigateur(p, nom=None):
 class Jeu:
     """Une page de jeu. `sauve` et `reglages` : ce que l'appareil a déjà retenu."""
 
-    def __init__(self, nav, url, w=402, h=874, dpr=1, langue='fr-FR', horloge=True, sauve=None, reglages=None, sw='block', init=None, attend=True):
-        self.url, self.erreurs, self.horloge, self.passages = url, [], horloge, 0
+    def __init__(self, nav, url, w=402, h=874, dpr=1, langue='fr-FR', horloge=True, sauve=None, reglages=None, sw='block', init=None, attend=True, entre=True):
+        self.url, self.erreurs, self.horloge, self.passages, self.touche_pour_jouer = url, [], horloge, 0, entre
         self.ctx = nav.new_context(viewport={'width': w, 'height': h}, device_scale_factor=dpr, locale=langue, has_touch=True, is_mobile=True, service_workers=sw)
         self.p = p = self.ctx.new_page()
         p.on('requestfailed', lambda r: self.erreurs.append('requête échouée ' + r.url))
@@ -63,6 +63,14 @@ class Jeu:
             time.sleep(0.05)
         if self.horloge:
             self.js('MT.main = true')
+        if self.touche_pour_jouer:
+            self.entre()
+
+    def entre(self):
+        """Le niveau qui s'ouvre tout seul attend un premier toucher, que l'iPhone exige pour donner le son."""
+        if self.js("!!document.querySelector('#attente.pret')"):
+            self.p.touchscreen.tap(self.p.viewport_size['width'] / 2, self.p.viewport_size['height'] / 2)
+            self.attend("!document.querySelector('#attente')", quoi='« Touche pour jouer » lance le niveau')
 
     def js(self, x, arg=None):
         return self.p.evaluate(x if x.lstrip().startswith(('(', 'async')) else '() => { const r = (%s); return r === undefined ? null : r; }' % x, arg)

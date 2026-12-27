@@ -102,7 +102,7 @@ if __name__ == '__main__':
     a.save(f'{D}/apercu.jpg', quality=86)
     A = os.path.join(R, 'ios/App/App/Assets.xcassets')
     i.save(f'{A}/AppIcon.appiconset/AppIcon-512@2x.png')
-    s = Image.new('RGB', (2732, 2732), '#1c5fb8')
+    s = Image.new('RGB', (2732, 2732), '#1c7ad8')
     d = ImageDraw.Draw(s)
     l = logo().resize((1080, 555), Image.LANCZOS)
     s.paste(l, (826, 1000), l)

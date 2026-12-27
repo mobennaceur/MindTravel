@@ -3,7 +3,7 @@
 ## Sur un iPhone ou un iPad
 
 1. Ouvrir <https://mobennaceur.github.io/MindTravel/> dans **Safari**.
-2. Toucher les trois points près de l'adresse, puis **Partager**. Sur un iOS plus ancien, toucher directement le bouton Partager.
+2. Toucher **Partager**. Sur iOS 27, il est dans le menu de la page, à gauche de l'adresse. Sur iOS 26, il est derrière les trois points, à droite. Avec des onglets en bas ou en haut, ou sur un iOS plus ancien, le bouton est déjà visible.
 3. Faire défiler la liste et choisir **Sur l'écran d'accueil**, puis **Ajouter**.
 4. Ouvrir le jeu depuis son icône.
 

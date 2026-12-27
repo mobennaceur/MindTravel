@@ -4,17 +4,17 @@
 
 | Travail | Ce qu'il fait |
 |---|---|
-| Site | mise en forme, types, 15 vérifications sans navigateur (règles, niveaux accessibles, page aussi haute que l'écran une fois installée, textes dans les deux langues, prix, mémoire, doigt), construction, publication |
+| Site | mise en forme, types, 16 vérifications sans navigateur (règles, niveaux accessibles, page aussi haute que l'écran une fois installée, étapes d'installation selon l'iOS, textes dans les deux langues, prix, mémoire, doigt), construction, publication |
 | Essais | joue la vraie application dans Chromium et dans WebKit, le moteur de Safari |
 | iPhone | compile l'application, la lance sur un iPhone simulé et joue |
-| Safari | sur la branche `essai`, avant de publier : ouvre le jeu dans Safari sur un iPhone simulé, y joue un niveau, et vérifie qu'une version 4 installée se remplace |
+| Safari | sur la branche `essai`, avant de publier, sur des iPhone simulés sous iOS 26 et iOS 27 : joue un niveau dans Safari, ajoute le jeu à l'écran d'accueil par les vrais menus, y joue, touche douze boutons de suite, change la langue, ferme et rouvre. Le jeu tient un journal (`?journal`) de ce que chaque doigt lui a envoyé |
 | Installation, à la demande | ouvre la page publiée dans Safari sur un iPhone simulé, l'ajoute à l'écran d'accueil, joue depuis l'icône, puis sans réseau |
 
 ## Ce que jouent les essais (`test/e2e/parcours.py`)
 
 | Essai | Contenu |
 |---|---|
-| premiere | première ouverture : le pouce dirige, le niveau s'apprend et se gagne avec de vrais touchers |
+| premiere | première ouverture : rien ne part avant « Touche pour jouer », qui donne aussi le son ; le pouce dirige, le niveau s'apprend et se gagne avec de vrais touchers |
 | sept | les sept niveaux d'affilée par les vrais écrans, défaites et nouveaux essais compris ; chaque victoire ouvre le suivant, Himil et Modeste se débloquent |
 | defaite | perdre, recommencer, partir, mettre en pause ; les tesselles ramassées restent |
 | heros | comparer, améliorer, choisir ; un héros encore figé ne se choisit pas, un achat trop cher se refuse en le disant |
@@ -25,6 +25,7 @@
 | boutons | chaque bouton du programme mène quelque part |
 | hasard | des doigts au hasard sur tous les écrans pendant plusieurs minutes de jeu : rien ne casse, rien ne se bloque |
 | sourd | le son tombe en panne de cinq façons : le pouce et les boutons répondent toujours |
+| mains | les boutons répondent sans le clic du navigateur, avec l'autre pouce déjà posé, et quand le téléphone reprend le doigt en route ; un doigt parti sans le dire ne bloque pas le suivant |
 | passage (`test/e2e/passage.py`) | l'ancien jeu est ouvert quand le nouveau arrive : seul à l'écran, lent à s'ouvrir, dans deux onglets, ou quitté puis rouvert. Dans les quatre cas, le nouveau jeu prend la suite et se rouvre sans réseau |
 
 Un joueur mécanique (`test/robot.js`) termine les niveaux. Il voit ce que voit un joueur, avec un temps de réaction, et peut être réglé de maladroit à adroit. Il sert aussi à mesurer la difficulté.

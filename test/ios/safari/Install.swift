@@ -12,9 +12,9 @@ final class Install: XCTestCase {
   let journalise = !(ProcessInfo.processInfo.environment["JOURNAL"] ?? "").isEmpty
 
   /// Les mots de la page, puis ceux des menus du téléphone, dans une langue.
-  struct Words { let pause, leave, settings, install, steps: String; let phone: [String] }
-  let en = Words(pause: "Pause", leave: "Leave", settings: "Settings", install: "Install", steps: "In Safari", phone: ["Share", "Add to Home Screen", "Add"])
-  let fr = Words(pause: "Pause", leave: "Quitter", settings: "Réglages", install: "Installer", steps: "Dans Safari", phone: ["Partager", "Sur l’écran d’accueil", "Ajouter"])
+  struct Words { let pause, leave, settings, install, steps, tap: String; let phone: [String] }
+  let en = Words(pause: "Pause", leave: "Leave", settings: "Settings", install: "Install", steps: "In Safari", tap: "Tap to play", phone: ["Share", "Add to Home Screen", "Add"])
+  let fr = Words(pause: "Pause", leave: "Quitter", settings: "Réglages", install: "Installer", steps: "Dans Safari", tap: "Touche pour jouer", phone: ["Partager", "Sur l’écran d’accueil", "Ajouter"])
   var count = 0
 
   // MARK: outils
@@ -158,18 +158,45 @@ final class Install: XCTestCase {
     }
     return safari.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: f.midX, dy: f.midY))
   }
+  /// Sur iOS 27, Partager est dans le menu de la page, à gauche de l'adresse, et les trois points ont disparu.
+  func menu() -> XCUICoordinate? {
+    guard ProcessInfo.processInfo.operatingSystemVersion.majorVersion >= 27 else { return dots() }
+    let h = safari.frame.height
+    for q in ["menu", "page"] {
+      for b in safari.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", q)).allElementsBoundByIndex {
+        guard let f = place(b), f.midY > h * 0.8, f.midX < safari.frame.width * 0.5 else { continue }
+        say("menu de la page : « \(b.label) » en \(Int(f.midX)),\(Int(f.midY))")
+        return safari.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: f.midX, dy: f.midY))
+      }
+    }
+    say("menu de la page cherché à sa place habituelle")
+    return safari.coordinate(withNormalizedOffset: CGVector(dx: 0.284, dy: 0.933))
+  }
   func steps(_ w: [String], _ tag: String) -> (XCUIElement?, String) {
-    guard let d = dots() else { return (nil, "pas de bouton à trois points") }
+    guard let d = menu() else { return (nil, "pas de bouton à trois points") }
     d.tap()
     rest(1.5)
     shot(tag + "-points")
-    let share = safari.buttons[w[0]].firstMatch
-    guard share.waitForExistence(timeout: 10) else { return (nil, "pas de « \(w[0]) » dans le menu") }
+    // hors de la page, qui porte les mêmes mots
+    let vu = NSPredicate(format: "label == %@", w[0])
+    let ou = [safari.buttons, safari.menuItems, safari.cells, safari.collectionViews.buttons].map { $0.matching(vu).firstMatch }
+    guard within(10, { ou.contains { $0.exists } }), let share = ou.first(where: { $0.exists }) else {
+      tree(safari, "menu")
+      return (nil, "pas de « \(w[0]) » dans le menu")
+    }
     share.tap()
     rest(4)
     shot(tag + "-partager")
     let row = safari.cells.matching(NSPredicate(format: "label == %@ OR label == %@", w[1], straight(w[1]))).firstMatch
-    _ = row.waitForExistence(timeout: 45)
+    _ = row.waitForExistence(timeout: 20)
+    // la liste est parfois repliée derrière un bouton « View More »
+    let plus = safari.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'view more' OR label CONTAINS[c] 'show more' OR label CONTAINS[c] 'voir plus' OR label CONTAINS[c] 'afficher plus'")).allElementsBoundByIndex.last
+    if !(row.exists && row.isHittable), let plus, let f = place(plus) {
+      say("bouton « \(plus.label) » en \(Int(f.midX)),\(Int(f.midY))")
+      safari.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: f.midX, dy: f.midY)).tap()
+      rest(2)
+      shot(tag + "-plus")
+    }
     for _ in 0..<8 where !(row.exists && row.isHittable) {
       safari.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.8)).press(forDuration: 0.05, thenDragTo: safari.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25)))
       rest(1.5)
@@ -252,9 +279,20 @@ final class Install: XCTestCase {
     let a = app.coordinate(withNormalizedOffset: CGVector(dx: 0.45, dy: 0.66))
     a.press(forDuration: 0.05, thenDragTo: a.withOffset(CGVector(dx: dx * 62, dy: dy * 62)), withVelocity: .fast, thenHoldForDuration: tient)
   }
+  /// « Touche pour jouer » : le niveau qui s'ouvre tout seul attend un premier toucher, n'importe où.
+  func entre(_ app: XCUIApplication) {
+    for _ in 0..<3 {
+      guard let w = [en, fr].first(where: { button(app, $0.tap).exists }) else { return }
+      app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+      let parti = within(8) { !self.button(app, w.tap).exists }
+      if journalise { rest(1); say("« \(w.tap) » touché, parti \(parti) : \(journal(app).suffix(200))") }
+      if parti { return }
+    }
+  }
   /// De la première partie, qui s'ouvre toute seule, à l'accueil : pause, puis quitter.
   func chezSoi(_ app: XCUIApplication, _ w: Words) -> Bool {
     guard within(180, { self.button(app, w.settings).exists || self.button(app, w.pause).exists }) else { return false }
+    entre(app)
     for _ in 0..<6 where !button(app, w.settings).exists {
       touch(app, button(app, w.pause), 10, nom: w.pause)
       if button(app, w.leave).waitForExistence(timeout: 12) { touch(app, button(app, w.leave), 10, nom: w.leave) }
@@ -263,9 +301,30 @@ final class Install: XCTestCase {
     return button(app, w.settings).exists
   }
 
+  /// Douze touchers de suite dans l'application installée, réglages ouverts puis fermés : aucun ne doit se perdre. Puis la carte.
+  func insiste() {
+    let ouverts = { self.etat(self.web).contains(";English@") }
+    let ferme = { self.web.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.15)).tap() }
+    var recus = 0
+    for k in 0..<12 {
+      let avant = ouverts()
+      if avant { ferme() } else { touch(web, button(web, "Réglages"), nom: "Réglages") }
+      if within(5, { ouverts() != avant }) { recus += 1 } else { say("toucher \(k) perdu : \(journal(web).suffix(260))") }
+    }
+    say("\(recus) touchers reçus sur 12")
+    XCTAssertEqual(recus, 12, "l'application installée perd des touchers")
+    if ouverts() { ferme(); rest(1) }
+    touch(web, button(web, "Voyage"), nom: "Voyage")
+    rest(5)
+    shot("carte")
+    touch(web, button(web, "Retour"), nom: "Retour")
+    rest(4)
+  }
+
   func testInstall() throws {
     continueAfterFailure = true
-    let q = journalise ? "?journal" + (ProcessInfo.processInfo.environment["JOURNAL"] == "calme" ? "&calme" : "") : ""
+    let quoi = ProcessInfo.processInfo.environment["JOURNAL"] ?? ""
+    let q = journalise ? "?journal" + (quoi.contains("calme") ? "&" + quoi : "") : ""
     open(q)
     guard let add = follow(en, "en", q) else { return }
     add.tap()
@@ -276,6 +335,9 @@ final class Install: XCTestCase {
     shot("icone")
     icon.tap()
     XCTAssertTrue(button(web, "Pause").waitForExistence(timeout: 150), "la version installée ne démarre pas")
+    rest(3)
+    shot("touche-pour-jouer")
+    entre(web)
     rest(8)
     shot("installe")
     say("ouvert depuis son icône, page \(web.webViews.firstMatch.frame), écran \(web.frame)")
@@ -294,6 +356,7 @@ final class Install: XCTestCase {
     XCTAssertTrue(text(web, "Réglages").waitForExistence(timeout: 20), "la langue ne change pas")
     rest(1)
     shot("reglages")
+    if journalise { insiste() }
     rest(20) // le temps que la copie hors ligne soit complète
 
     // fermer, rouvrir
@@ -333,10 +396,12 @@ final class Install: XCTestCase {
         if s == dernier || s.isEmpty { continue }
         dernier = s
         say("ouverture \(passe), \(Int(Date().timeIntervalSince(debut))) s : \(dernier.suffix(700))")
-        joue = dernier.contains("images/s")
+        joue = dernier.contains("images en")
       }
       closeTip()
       shot("demarrage-\(passe)")
+      entre(safari)
+      rest(4)
       XCTAssertTrue(joue, "ouverture \(passe) : le jeu ne démarre pas dans Safari")
       if let a = lis(safari), a.etat != "fini" {
         pouce(safari, 0, -1, 2)
@@ -357,6 +422,8 @@ final class Install: XCTestCase {
     XCTAssertTrue(within(300) { self.lis(self.safari) != nil }, "le jeu ne démarre pas dans Safari : \(journal(safari).suffix(500))")
     rest(3)
     closeTip()
+    entre(safari)
+    rest(4)
     say("journal : \(journal(safari).suffix(600))")
     // le chemin du quai : tout droit, le passage étroit, puis la stèle
     let route: [(Double, Double)] = [(6.5, 24), (5.5, 18), (7, 14), (7.5, 11), (7.3, 8.6)]
@@ -460,7 +527,9 @@ final class Install: XCTestCase {
     XCTAssertTrue(venu > 0, "l'icône ouvre toujours l'ancien jeu")
     XCTAssertEqual(pannes, 0, "l'échange des versions affiche une panne")
     guard venu > 0 else { return }
-    rest(10)
+    rest(4)
+    entre(web)
+    rest(6)
     pouce(web, 0, -1, 2)
     rest(1)
     shot("jeu")
@@ -483,11 +552,11 @@ final class Install: XCTestCase {
     for (k, c) in cas.enumerated() {
       safari.launch()
       safari.open(URL(string: c.0)!)
-      let la = within(240) { self.button(self.safari, self.en.settings).exists || self.button(self.safari, self.en.pause).exists }
+      let la = within(240) { self.button(self.safari, self.en.settings).exists || self.button(self.safari, self.fr.settings).exists || self.button(self.safari, self.en.pause).exists }
       rest(15)
       closeTip()
       let (add, why) = steps(en.phone, "cas\(k)")
-      guard let add else { say("cas \(k), page \(la) : \(why)"); shot("cas\(k)-arret"); safari.terminate(); continue }
+      guard let add else { say("cas \(k), page \(la) : \(why)"); tree(safari, "cas\(k)"); shot("cas\(k)-arret"); safari.terminate(); continue }
       rest(c.1)
       shot("cas\(k)-dessin")
       add.tap()
@@ -497,6 +566,11 @@ final class Install: XCTestCase {
       safari.terminate()
       rest(2)
     }
+    // l'icône définitive remplace parfois une lettre posée en attendant
+    rest(20)
+    XCUIDevice.shared.press(.home)
+    rest(2)
+    shot("ecran-final")
   }
 
   func testWords() throws { open("?mots"); _ = follow(fr, "fr", "?mots") }

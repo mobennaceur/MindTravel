@@ -6,6 +6,7 @@ import { NIVEAUX } from '../jeu/niveaux.ts';
 import { partDe, type Bilan, type Partie } from '../jeu/partie.ts';
 import { GEANTS } from '../jeu/geants.ts';
 import { cadres, carreaux } from './carreau.ts';
+import { etapes } from './etapes.ts';
 import { ic } from './icones.ts';
 import { ile } from './ile.ts';
 import { dit, k, mot } from './mots.ts';
@@ -25,6 +26,15 @@ const tete = (h: Hero, cl = '') => `<i class="tete ${h} ${cl}"></i>`;
 const trois = (e: readonly boolean[] | undefined, cl = '') =>
   `<span class="trois ${cl}">${[0, 1, 2].map((i) => ic('etoile', e?.[i] ? 'oui' : 'non')).join('')}</span>`;
 export const temps = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+/** Le ciel, la haute mer, le prune des panneaux, la mer autour de l'île. */
+const HAUT: Record<string, string> = { accueil: '#1c7ad8', voyage: '#0c4f74', jeu: '#24103d', fin: '#1d88af' };
+/** Le bouton est-il dans une liste qui défile vraiment ? */
+const defile = (e: HTMLElement) => {
+  for (let n: HTMLElement | null = e.parentElement; n; n = n.parentElement)
+    if (n.scrollHeight > n.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(n).overflowY)) return true;
+  return false;
+};
 
 export class Ui {
   readonly rideau = new Rideau();
@@ -56,40 +66,59 @@ export class Ui {
     this.ecoute();
   }
   /** Un bouton agit quand le doigt se lève dessus. On n'attend pas le « clic » que le navigateur fabrique ensuite : l'iPhone n'en donne pas quand
-      l'autre pouce est déjà posé, et le perd parfois quand la page est chargée. Le clic sert encore au clavier et à la lecture d'écran. */
+      l'autre pouce est déjà posé, et l'envoie parfois plus d'une seconde après. Le clic sert encore au clavier et à la lecture d'écran. */
   private ecoute() {
     const cible = (e: Event) => (e.target as Element).closest<HTMLElement>('[data-a]'),
-      poses = new Map<number, HTMLElement>();
+      poses = new Map<number, { c: HTMLElement; x: number; y: number; t: number; fait: boolean }>();
     let leve = -1e9,
       suit = false;
     addEventListener('pointerdown', () => (suit = false), true);
+    // l'iPhone n'a aucun geste à faire sur un bouton : sans ce refus, il lui arrive de reprendre le doigt en route (vu quatre fois de suite dans
+    // l'application installée, iOS 26.5). Dans une liste qui défile, il doit garder la main
+    this.racine.addEventListener(
+      'touchstart',
+      (e) => {
+        const c = cible(e);
+        if (c && e.cancelable && !defile(c)) e.preventDefault();
+      },
+      { passive: false },
+    );
     this.racine.addEventListener('pointerdown', (e) => {
       const c = cible(e);
       if (!c || e.button > 0) return;
-      if (c.dataset.a === 'coup') {
+      // le grand coup part dès que le doigt se pose
+      const fait = c.dataset.a === 'coup';
+      if (fait) {
         e.preventDefault();
         this.actions.coup?.('', c);
-      } else poses.set(e.pointerId, c);
+      }
+      c.classList.add('presse');
+      poses.set(e.pointerId, { c, x: e.clientX, y: e.clientY, t: performance.now(), fait });
     });
-    addEventListener('pointerup', (e) => {
-      const c = poses.get(e.pointerId);
-      if (!c) return;
+    const fin = (e: PointerEvent, repris: boolean) => {
+      const p = poses.get(e.pointerId);
+      if (!p) return;
       poses.delete(e.pointerId);
-      leve = performance.now();
-      suit = true;
-      const r = c.getBoundingClientRect(),
+      p.c.classList.remove('presse');
+      if (p.fait) return;
+      const t = performance.now(),
+        r = p.c.getBoundingClientRect(),
         m = 16;
+      // un doigt repris aussitôt, sans avoir bougé, était bien un toucher ; sinon la page glisse, ou le doigt est parti ailleurs
+      if (repris ? t - p.t > 350 || Math.hypot(e.clientX - p.x, e.clientY - p.y) > 8 : false) return;
+      leve = t;
+      suit = true;
       if (
-        c.isConnected &&
+        p.c.isConnected &&
         e.clientX > r.left - m &&
         e.clientX < r.right + m &&
         e.clientY > r.top - m &&
         e.clientY < r.bottom + m
       )
-        this.agit(c);
-    });
-    // la page glisse sous le doigt : ce n'était pas un toucher
-    addEventListener('pointercancel', (e) => poses.delete(e.pointerId));
+        this.agit(p.c);
+    };
+    addEventListener('pointerup', (e) => fin(e, false));
+    addEventListener('pointercancel', (e) => fin(e, true));
     this.racine.addEventListener('click', (e) => {
       const c = cible(e);
       // le clic qui suit le doigt arrive parfois sur l'écran suivant, ou une seconde plus tard : il ne compte pas
@@ -111,8 +140,20 @@ export class Ui {
     this.son('bouton');
     this.actions[c.dataset.a!]?.(v, c);
   }
+  /** La couleur que prend la bande de l'heure sur un iPhone : celle du haut de l'image, assombrie comme elle sous une feuille. */
+  private haut(ecran = this.bande, voile = false) {
+    this.bande = ecran;
+    const c = HAUT[ecran] ?? HAUT.accueil,
+      n = [1, 3, 5].map((i, k) => {
+        const v = parseInt(c.slice(i, i + 2), 16);
+        return Math.round(voile ? v * 0.45 + [36, 16, 61][k] * 0.55 : v);
+      });
+    document.documentElement.style.setProperty('--haut', `rgb(${n.join(', ')})`);
+  }
+  private bande = 'accueil';
   private pose(nom: string, html: string) {
     this.nom = nom;
+    this.haut(nom);
     this.ferme();
     this.hudEl.hidden = true;
     this.tait();
@@ -127,6 +168,7 @@ export class Ui {
   }
   /** Une feuille par-dessus l'écran. `fermable` : toucher le fond la ferme. */
   feuille(html: string, cl = '', fermable = false) {
+    this.haut(undefined, !/\bfin\b/.test(cl));
     this.dessus.className = 'voile ' + cl;
     this.dessus.innerHTML = `${fermable ? `<button class="fond" data-a="ferme" aria-label="${mot('retour')}"></button>` : ''}<section class="feuille" role="dialog">${html}</section>`;
     carreaux(this.dessus);
@@ -135,6 +177,7 @@ export class Ui {
     return !!this.dessus.firstChild;
   }
   ferme() {
+    this.haut();
     this.dessus.className = '';
     this.dessus.replaceChildren();
   }
@@ -254,6 +297,7 @@ ${
   hud(p: Partie) {
     this.vide();
     this.nom = 'jeu';
+    this.haut('jeu');
     this.ferme();
     this.tait();
     const h = this.hudEl;
@@ -423,6 +467,7 @@ ${
 
   // ---- fins
   victoire(x: Bilan, g: Gain) {
+    this.haut('fin');
     const n = NIVEAUX[x.niveau],
       l = [mot('e1'), `${mot('e2')} ${x.amis}/${x.amisMax}`, `${mot('e3')} ${Math.floor(x.part * 100)} %`];
     this.feuille(
@@ -490,7 +535,11 @@ ${
   }
   installe() {
     this.feuille(
-      `<h2>${mot('installer')}</h2><ol class="etapes"><li>${ic('partage')}<span>${mot('installeA')}</span></li><li>${ic('plus')}<span>${mot('installeB')}</span></li></ol><p class="vrai">${mot('installeDit')}</p>${b('ferme', 'or', ic('vu'), '', 'large', mot('retour'))}`,
+      `<h2>${mot('installer')}</h2><ol class="etapes">${etapes(navigator.userAgent)
+        .map((e) => `<li>${ic(e)}<span>${mot(`e_${e}`)}</span></li>`)
+        .join(
+          '',
+        )}</ol><p class="vrai">${mot('installeDit')}</p>${b('ferme', 'or', ic('vu'), '', 'large', mot('retour'))}`,
       'milieu',
       true,
     );

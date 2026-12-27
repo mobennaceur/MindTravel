@@ -33,7 +33,6 @@ ${
     ? `<link rel="manifest" href="manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Mind Travel">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
 <link rel="icon" href="icons/icon-192.png">
@@ -50,8 +49,9 @@ ${
 </head>
 <body>
 <canvas id="jeu" aria-label="Mind Travel" tabindex="-1"></canvas>
+<div id="haut" aria-hidden="true"></div>
 <div id="ui"></div>
-<div id="attente" aria-hidden="true"><img src="jeu/logo.webp" alt="" width="720" height="370"><i></i></div>
+<div id="attente" aria-hidden="true"><img src="jeu/logo.webp" alt="" width="720" height="370"><i></i><b></b></div>
 <div id="panne" role="alert" hidden><p>Le jeu n'a pas pu démarrer. Relance-le. Si cela recommence, mets ton appareil à jour.<br><span lang="en">The game could not start. Try again. If it keeps happening, update your device.</span></p><small></small><button class="bouton">Relancer / Restart</button></div>
 <noscript>Mind Travel a besoin de JavaScript. Mind Travel needs JavaScript.</noscript>
 <script src="secours.js${v}"></script>
@@ -124,8 +124,8 @@ for (const kind of ['pwa', 'ios']) {
         display: 'fullscreen',
         display_override: ['fullscreen', 'standalone'],
         orientation: 'portrait',
-        background_color: '#1c5fb8',
-        theme_color: '#1c5fb8',
+        background_color: '#1c7ad8',
+        theme_color: '#1c7ad8',
         categories: ['games'],
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },

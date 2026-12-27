@@ -10,6 +10,7 @@ import { etoiles, NB, neuve, ouvert, range, relit, suivant } from '../src/jeu/me
 import { NIVEAUX } from '../src/jeu/niveaux.ts';
 import { Cadence } from '../src/moteur/cadence.ts';
 import { hasard, suit, tourne } from '../src/moteur/calcul.ts';
+import { etapes } from '../src/ui/etapes.ts';
 import { tousLesMots } from '../src/ui/mots.ts';
 
 const DECORS = 'PYbCaxEMLIFRBcuoA';
@@ -200,6 +201,14 @@ test('une fois installée, la page couvre tout l’écran de l’iPhone', () => 
   );
   assert.ok(page.length > 40 && !/position:/.test(page), 'une page fixée perd la hauteur de la barre d’état');
   for (const id of ['#jeu', '#ui']) assert.match(css, new RegExp(id + ' \\{\\s*position: fixed;'), id);
+});
+test('les étapes d’installation suivent le Safari du téléphone', () => {
+  const ua = (v: string) =>
+    `Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) ${v} Mobile/15E148 Safari/604.1`;
+  assert.deepEqual(etapes(ua('Version/27.1')), ['menu', 'partage', 'plus']);
+  assert.deepEqual(etapes(ua('Version/26.5')), ['points', 'partage', 'plus']);
+  assert.deepEqual(etapes(ua('Version/18.6')), ['partage', 'plus']);
+  assert.deepEqual(etapes(ua('CriOS/143.0.7499.38')), ['partage', 'plus']);
 });
 test('les ombres se comparent à la main : la comparaison câblée éteint le soleil sur certaines puces', () => {
   assert.match(readFileSync('src/moteur/vue.ts', 'utf8'), /shadowMap\.type = T\.BasicShadowMap/);

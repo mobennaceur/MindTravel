@@ -37,6 +37,13 @@
   }
   const app = MT.app,
     toile = document.getElementById('jeu');
+  // « Touche pour jouer » : le niveau qui s'ouvre tout seul attend un premier toucher
+  const porte = document.querySelector('#attente.pret');
+  if (porte) {
+    await wait(1200);
+    porte.dispatchEvent(new PointerEvent('pointerup', { pointerId: 6, pointerType: 'touch', bubbles: true }));
+    await attend(() => !document.querySelector('#attente'));
+  }
   toile.addEventListener('webglcontextlost', () => {
     const entendu = { ...garde?.entendu, ...MT.son.entendu };
     sessionStorage.setItem('mt.suite', JSON.stringify({ etape, photos, entendu, fois: (garde?.fois ?? 0) + 1 }));

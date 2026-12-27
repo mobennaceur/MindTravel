@@ -11,7 +11,7 @@ Tout se joue d'un pouce, téléphone tenu debout.
 - **Glisser n'importe où** : le héros court. Il frappe tout seul ce qui est à sa portée.
 - **Le bouton rond** : le grand coup, quand sa jauge est pleine. Elle se remplit en rallumant des tesselles et en vainquant des Ternes.
 
-Le premier lancement ouvre directement le premier niveau. Une main montre le mouvement, quatre indications de trois ou quatre mots suivent, chacune au moment où elle sert.
+Au premier lancement, « Touche pour jouer » s'affiche sur le premier niveau : ce toucher le lance et réveille le son, que l'iPhone refuse avant lui. Une main montre le mouvement, quatre indications de trois ou quatre mots suivent, chacune au moment où elle sert.
 
 ## Une partie
 

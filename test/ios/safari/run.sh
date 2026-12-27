@@ -47,6 +47,8 @@ garder() {
   local d="$OUT/images"
   rm -rf "$d" && mkdir -p "$d" && cp "$OUT"/safari/*.png "$d/" 2>/dev/null || return 0
   cat "$OUT"/safari/*.log | grep -E "error: |^MINDTRAVEL|Test Case.*(passed|failed)" | sed -E 's#^/[^ ]*/##' > "$d/journal.txt" || true
+  # les boutons du téléphone là où un essai s'est arrêté : leurs noms changent d'un iOS à l'autre
+  cat "$OUT"/safari/*.log | sed -n '/^TREE /,/^<<< TREE/p' | grep -E "^TREE|Button|Cell|MenuItem|Toolbar" | cut -c1-200 | head -400 > "$d/arbre.txt" || true
   (cd "$d" && for f in *.png; do sips -Z 1000 "$f" > /dev/null; done
    git init -q -b "${BRANCHE:-captures-installation}" && git add . && git -c user.name=build -c user.email=build@users.noreply.github.com commit -q -m "Images de l'installation, $GITHUB_SHA" && git push -q -f "$GARDER" "${BRANCHE:-captures-installation}") || true
 }

@@ -92,4 +92,6 @@ GitHub Pages fait garder les fichiers dix minutes par le navigateur. Chaque vers
 | Aucun serveur | ni parties à plusieurs, ni classement, ni sauvegarde partagée entre deux appareils |
 | Safari ne fait pas vibrer l'iPhone | pas de retour dans la main sur la version web ; possible dans l'application compilée |
 | L'icône est copiée à l'installation | pour voir la nouvelle, supprimer l'ancienne et la reposer |
-| Le son attend un premier toucher | l'accueil est muet jusque-là |
+| Le son attend un premier toucher, et glisser le pouce n'en est pas un | un niveau qui s'ouvre tout seul attend « Touche pour jouer » ; l'accueil est muet jusqu'au premier bouton |
+| Une application installée qui passe sous l'heure a son haut flouté par iOS (26.1 et après) | la page commence sous l'heure ; `#haut` donne à cette bande la couleur de l'écran |
+| Le téléphone reprend parfois le doigt posé sur un bouton (`pointercancel`) | `ui.ts` refuse ce geste au téléphone, et compte un doigt repris aussitôt comme un toucher |
