@@ -1490,11 +1490,19 @@ header h1 {
     opacity: 0;
   }
 }
-.lecon.coup .doigt {
+.lecon.appuie {
+  /* la phrase et la main vont avec le bouton, à droite */
+  justify-items: end;
+}
+.lecon.appuie b {
+  padding-right: calc(var(--sd) + 22px);
+}
+.lecon.appuie .doigt {
+  /* le bout du doigt au milieu du bouton */
   display: block;
   position: absolute;
-  right: calc(var(--sd) + 22px);
-  bottom: -84px;
+  right: calc(var(--sd) + 26px);
+  bottom: -140px;
   animation: tape 0.6s infinite alternate;
   z-index: 1;
 }

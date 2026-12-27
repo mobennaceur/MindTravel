@@ -114,6 +114,11 @@ def premiere(b, u):
         if c or l == 'Appuie\u00a0!':
             g.leve()
             avant = p['charge']
+            m = g.js("""(() => { const r = (q) => document.querySelector(q).getBoundingClientRect(), b = r('#ui button.coup'), d = r('.lecon .doigt'), t = r('.lecon b');
+              return { pret: document.querySelector('#ui button.coup').classList.contains('pret'), main: [d.left + d.width / 2 - b.left - b.width / 2, d.top - b.top - b.height / 2], mot: [innerWidth - t.right, b.top - t.bottom] } })()""")
+            assert m['pret'], 'le bouton du grand coup ne s’allume pas quand il est prêt'
+            # la main se pose sur le bouton, la phrase est juste au-dessus de lui
+            assert l != 'Appuie\u00a0!' or (abs(m['main'][0]) < 20 and abs(m['main'][1]) < 35 and m['mot'][0] < 40 and 0 <= m['mot'][1] < 60), m
             g.touche('.coup')
             g.pas(3)
             assert g.partie['charge'] < avant, 'le grand coup part quand on touche son bouton'
@@ -161,7 +166,7 @@ def sept(b, u):
             for _ in range(20):
                 t = g.js(
                     """(() => { const p = MT.app.partie; let k = 0;
-                    while (p.etat !== 'fini' && k++ < 700) { N++; if (p.etat === 'don') { const l = p.offre; p.choisit(l[N % l.length]); MT.app.ui.ferme(); continue; } const [x, z, c] = R(); if (c) p.h.lance(p); MT.pas(1, x, z, 1 / 30); }
+                    while (p.etat !== 'fini' && k++ < 700) { N++; if (p.etat === 'don') { const l = p.offre; p.choisit(l[N % l.length]); MT.app.ui.ferme(); continue; } const [x, z, c] = R(); if (c) p.h.lance(p); MT.pas(1, x, z, 1 / 30); if (p.etat === 'joue' && document.querySelector('#ui button.coup').classList.contains('pret') !== p.h.charge >= 1) globalThis.FAUX = (globalThis.FAUX ?? 0) + 1; }
                     return { n: N, etat: p.etat, mort: p.h.mort, temps: p.temps } })()"""
                 )
                 if t['etat'] == 'fini':
@@ -173,6 +178,7 @@ def sept(b, u):
             g.touche('[data-a=recommence]')
             g.rideau()
         assert not t['mort'], 'niveau %d jamais gagné' % (i + 1)
+        assert not g.js('globalThis.FAUX ?? 0'), 'le bouton du grand coup ment : %s images' % g.js('FAUX')
         print('   niveau %d gagné en %d s' % (i + 1, t['temps']))
         g.attend("!!document.querySelector('.fin .feuille')")
         g.pose_('.fin .feuille')

@@ -377,11 +377,11 @@ ${
       void e.tess.offsetWidth;
       if (p.tesselles) e.tess.classList.add('saut');
     });
-    const c = Math.round(p.h.charge * 50) * 2;
-    this.change('coup', c, () => {
-      e.coupV.style.strokeDasharray = `${c} 100`;
-      e.coup.classList.toggle('pret', p.h.charge >= 1);
-    });
+    const c = Math.round(p.h.charge * 50) * 2,
+      plein = p.h.charge >= 1;
+    this.change('coup', c, () => (e.coupV.style.strokeDasharray = `${c} 100`));
+    // à part : l'anneau arrondi est plein un peu avant le coup
+    this.change('plein', plein, () => e.coup.classList.toggle('pret', plein));
     const g = p.geant;
     this.change('geant', !!g?.eveil, () => {
       e.geant.hidden = !g?.eveil;
@@ -411,7 +411,7 @@ ${
     l.hidden = t === null;
     l.className = 'lecon ' + cl;
     this.el.leconB.textContent = t ?? '';
-    this.el.coup.classList.toggle('montre', cl === 'coup');
+    this.el.coup.classList.toggle('montre', cl === 'appuie');
   }
   /** Une annonce à la fois : la suivante attend que la première soit lue. */
   annonce(t: string, cl = '') {

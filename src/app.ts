@@ -380,7 +380,7 @@ export class App {
     const pres = p.ternes.filter((m) => Math.hypot(m.x - h.x, m.z - h.z) < 8).length;
     if (h.charge >= 1 && !t.coup && (pres || p.steles.some((s) => s.eveil && Math.hypot(s.x - h.x, s.z - h.z) < 7))) {
       p.veutRalenti = 0.12;
-      return montre('coup', mot('appuie'), 'coup');
+      return montre('coup', mot('appuie'), 'appuie');
     }
     if (pres && t.frappe < 3) {
       t.frappe += 1 / 60;
