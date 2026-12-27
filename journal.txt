@@ -1,0 +1,2 @@
+MINDTRAVEL page publiée : posée, jouée, quittée, fermée, rouverte
+Test Case '-[SafariTests.Install testPublic]' passed (265.580 seconds).
