@@ -179,6 +179,14 @@ def sept(b, u):
             g.rideau()
         assert not t['mort'], 'niveau %d jamais gagné' % (i + 1)
         assert not g.js('globalThis.FAUX ?? 0'), 'le bouton du grand coup ment : %s images' % g.js('FAUX')
+        if i in (3, 6):
+            # où que soit le héros, le géant qui bondit sur lui retombe tout entier sur le sol
+            sauts = g.js("""(() => { const p = MT.app.partie, m = p.monde, r = p.geant.r, bon = []; let n = 0, k = 0;
+              for (let x = 0; x < m.L; x += 0.5) for (let z = 0; z < m.H; z += 0.5) if (m.ouvert(x, z)) { k++; if (m.tient(x, z, r)) bon.push({ x, z }); }
+              const sur = bon[bon.length >> 1];
+              for (let x = 0; x < m.L; x += 0.5) for (let z = 0; z < m.H; z += 0.5) if (m.ouvert(x, z)) { const q = m.retombe(x, z, r, sur); if (!m.tient(q.x, q.z, r * 0.8)) n++; }
+              return [k, bon.length, n]; })()""")
+            assert sauts[0] > 500 and sauts[1] and not sauts[2], ('le géant sort de l’arène', sauts)
         print('   niveau %d gagné en %d s' % (i + 1, t['temps']))
         g.attend("!!document.querySelector('.fin .feuille')")
         g.pose_('.fin .feuille')

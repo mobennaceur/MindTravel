@@ -480,12 +480,8 @@ export class Geant {
     this.veut.tasse = 0.8;
     p.son('grogne', { x: this.x });
     const D = this.fache ? 0.42 : 0.55;
-    let bx = p.h.x + p.h.vx * 0.25,
-      bz = p.h.z + p.h.vz * 0.25;
-    const q = { x: bx, z: bz };
-    p.monde.pousse(q, this.r);
-    bx = q.x;
-    bz = q.z;
+    // jamais hors du sol, même quand le héros longe le bord
+    const { x: bx, z: bz } = p.monde.retombe(p.h.x + p.h.vx * 0.25, p.h.z + p.h.vz * 0.25, this.r, this);
     yield* this.dure(D, (u, dt) => {
       this.a = suitAngle(this.a, Math.atan2(bx - this.x, bz - this.z), 12, dt);
       p.fx.trace(0, bx, bz, 0, 5, 5, u * 0.55, ROUGE, 0.95);

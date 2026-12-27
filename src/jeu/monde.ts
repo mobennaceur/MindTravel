@@ -354,6 +354,22 @@ export class Monde {
     return bute;
   }
   /** Repousse un rond hors des murs, du vide et des obstacles. */
+  /** Un corps de rayon r tient-il là tout entier, sur le sol ? */
+  tient(x: number, z: number, r: number) {
+    if (!this.ouvert(x, z)) return false;
+    for (let a = 0; a < 8; a++)
+      if (!this.ouvert(x + Math.cos(a * 0.7854) * r, z + Math.sin(a * 0.7854) * r)) return false;
+    return true;
+  }
+  /** L'endroit où retomber au plus près de (x, z), en revenant s'il le faut vers une place sûre. */
+  retombe(x: number, z: number, r: number, sur: { x: number; z: number }) {
+    for (let u = 0; u < 1; u += 0.08) {
+      const q = { x: x + (sur.x - x) * u, z: z + (sur.z - z) * u };
+      this.pousse(q, r);
+      if (this.tient(q.x, q.z, r * 0.85)) return q;
+    }
+    return { x: sur.x, z: sur.z };
+  }
   pousse(p: { x: number; z: number }, r: number, obstacles = true) {
     const P = PAR_METRE;
     let touche = false;

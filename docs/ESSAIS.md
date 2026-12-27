@@ -14,8 +14,8 @@
 
 | Essai | Contenu |
 |---|---|
-| premiere | première ouverture : rien ne part avant « Touche pour jouer », qui donne aussi le son ; le pouce dirige, le niveau s'apprend et se gagne avec de vrais touchers |
-| sept | les sept niveaux d'affilée par les vrais écrans, défaites et nouveaux essais compris ; chaque victoire ouvre le suivant, Himil et Modeste se débloquent |
+| premiere | première ouverture : rien ne part avant « Touche pour jouer », qui donne aussi le son ; le pouce dirige, la main montre le vrai bouton du grand coup, le niveau s'apprend et se gagne avec de vrais touchers |
+| sept | les sept niveaux d'affilée par les vrais écrans, défaites et nouveaux essais compris ; chaque victoire ouvre le suivant, Himil et Modeste se débloquent. Le bouton du grand coup s'allume exactement quand il est prêt ; un géant qui bondit retombe toujours dans l'arène |
 | defaite | perdre, recommencer, partir, mettre en pause ; les tesselles ramassées restent |
 | heros | comparer, améliorer, choisir ; un héros encore figé ne se choisit pas, un achat trop cher se refuse en le disant |
 | reglages | son, musique, langue, installation, crédits, effacement |

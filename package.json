@@ -1,6 +1,6 @@
 {
   "name": "mind-travel",
-  "version": "5.0.8",
+  "version": "5.0.9",
   "private": true,
   "type": "module",
   "description": "Mind Travel : un jeu d'action. Rends ses couleurs au passé.",
