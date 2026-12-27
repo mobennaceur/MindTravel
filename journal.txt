@@ -1,0 +1,6 @@
+Install.swift:497: error: -[SafariTests.Install testMiseAJour] : XCTAssertTrue failed - l'ancien jeu ne propose pas le nouveau
+MINDTRAVEL nouveau jeu proposé ou venu au bout de 144 s
+MINDTRAVEL nouveau jeu false, 307 s
+Install.swift:504: error: -[SafariTests.Install testMiseAJour] : XCTAssertTrue failed - l'ancien jeu reste affiché
+MINDTRAVEL journal : aucun | 299.8 19 images/s, finesse 0.24, son aucun | 302.9 18 images/s, finesse 0.24, son aucun | 305.9 18 images/s, finesse 0.24, son aucun | 309.0 22 images/s, finesse 0.24, son aucun | 312.0 20 images/s, finesse 0.24, son aucun | 315.0 19 images/s, finesse 0.24, son aucun | 318.2 18 images/s, finesse 0.24, son aucun | 321.2 23 images/s, finesse 0.24, son aucun | 324.3 23 images/s, finesse 0.24, son aucun | 327.4 17 images/s, finesse 0.24, son aucun | 331.1 21 images/s, finesse 0.24, son aucun
+Test Case '-[SafariTests.Install testMiseAJour]' failed (468.901 seconds).
