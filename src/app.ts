@@ -81,8 +81,22 @@ export class App {
   get enCite() {
     return this.ui.nom === 'cite';
   }
+  /** Gardées en mémoire, sinon le navigateur les oublie. */
+  private portraits: HTMLImageElement[] = [];
   async prepare(avance: (k: number) => void) {
+    // les images de l'interface partent en même temps que celles du monde : à la première ouverture, Zaya et les compteurs restaient vides un moment
+    this.portraits = ['zaya', 'habitant', 'r_ble', 'v_champ', 'v_canal', 'champ_noir', 'maison1', 'briqueterie1'].map(
+      (n) => {
+        const i = new Image();
+        i.src = `jeu/v/${n}.webp`;
+        return i;
+      },
+    );
     await this.p.charge(avance);
+    await Promise.race([
+      Promise.all(this.portraits.slice(0, 3).map((i) => i.decode().catch(() => {}))),
+      new Promise((r) => setTimeout(r, 4000)),
+    ]);
     const { c, o } = await signes();
     this.p.poseSignes(c, o);
     this.s = new Scene(this.p, this.cam, this.c, this.f);
