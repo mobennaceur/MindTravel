@@ -1,0 +1,9 @@
+MINDTRAVEL journal : journal | 11.1 Version/26.5 | 11.1 contexte | 20.7 images | 21.0 une image en 4 ms | 29.3 pointerdown 201,561 entre (page 0 0 714, bâtir -) | 29.8 pointerup 201,561 entre | 31.1 60 images/s, finesse 1.00, son running | 34.1 22 images/s, finesse 0.70, son running
+MINDTRAVEL 1 s, champ, blé 14
+MINDTRAVEL 23 s, abri, blé 10
+MINDTRAVEL 31 s, terre, blé 10
+MINDTRAVEL 120 s, moisson, blé 10
+MINDTRAVEL première mission en 1257 s, 5 gestes ; cite|0|moisson|0|1|4|10|2|0|402|714|;Civilisations@39,38;Skip to the next season@357,48;Swipe across the ripe wheat 0/9@153,108;Discoveries@41,672;Build@340,658
+Install.swift:462: error: -[SafariTests.Install testMission] : XCTAssertTrue failed - la première mission ne se termine pas dans Safari
+MINDTRAVEL journal : .29, son running | 1318.2 30 images/s, finesse 0.29, son running | 1321.3 53 images/s, finesse 0.29, son running | 1324.3 58 images/s, finesse 0.29, son running | 1327.3 61 images/s, finesse 0.29, son running | 1330.3 46 images/s, finesse 0.29, son running | 1333.3 61 images/s, finesse 0.29, son running | 1336.3 60 images/s, finesse 0.29, son running | 1339.3 61 images/s, finesse 0.34, son running
+Test Case '-[SafariTests.Install testMission]' failed (1375.459 seconds).
