@@ -1,0 +1,8 @@
+MINDTRAVEL menu de la page : « Menu de la page » en 114,816
+MINDTRAVEL application posée, prête true en 161 s
+MINDTRAVEL rien à toucher, « Jouer »
+MINDTRAVEL rien à toucher, « Jouer »
+MINDTRAVEL rien à toucher, « Jouer »
+MINDTRAVEL rien à toucher, « Jouer »
+Install.swift:616: error: -[SafariTests.Install testPublic] : XCTAssertTrue failed - la cité ne s'ouvre pas
+Test Case '-[SafariTests.Install testPublic]' failed (633.326 seconds).
