@@ -410,6 +410,32 @@ def horsligne(b, u):
     g.ferme()
 
 
+# Tous les dons, pour chacun des trois héros, trois par trois : le texte qui approche à moins de 8 points du bord de sa carte.
+DONS = """(() => {
+  const r = [], p = MT.app.partie, h = p.h, k0 = h.k;
+  for (const k of ['zaya', 'himil', 'modeste']) {
+    const l = MT.dons.filter((d) => d.sauf !== k);
+    h.k = k;
+    for (let i = 0; i < l.length; i += 3) {
+      MT.app.ui.dons([0, 1, 2].map((j) => l[(i + j) % l.length]), p);
+      for (const c of document.querySelectorAll('.dons .carte')) {
+        c.style.animation = 'none';
+        const q = c.getBoundingClientRect();
+        for (const e of c.querySelectorAll('b, span')) {
+          const g = document.createRange();
+          g.selectNodeContents(e);
+          const t = g.getBoundingClientRect();
+          if (Math.min(t.left - q.left, q.right - t.right, q.bottom - t.bottom) < 8) r.push(e.textContent);
+        }
+      }
+    }
+  }
+  h.k = k0;
+  MT.app.ui.dons(p.offre, p);
+  return [...new Set(r)];
+})()"""
+
+
 def ecrans(b, u):
     """Du petit téléphone à l'ordinateur : rien ne déborde, rien ne se couvre."""
     for n, w, h in (('petit', 320, 568), ('se', 375, 667), ('pro', 402, 874), ('max', 440, 956), ('ipad', 820, 1180), ('paysage', 874, 402), ('ordinateur', 1280, 800)):
@@ -446,6 +472,7 @@ def ecrans(b, u):
             g.pas(2)
             time.sleep(0.6)
             pb.append(('dons', dehors(g), coupe(g)))
+            pb.append(('tous les dons', g.js(DONS), []))
             if l == 'fr-FR':
                 g.photo(SORTIE + '/ecran-%s-dons.jpg' % n)
             g.touche('.dons .carte')
@@ -463,6 +490,57 @@ def ecrans(b, u):
             garde_ok(g, n)
             g.ferme()
         print('   ', n, w, 'x', h)
+
+
+# Chaque texte affiché : dans l'écran, dans son cadre ou son bouton. La feuille : entière à l'écran, sans défilement de côté.
+TEXTES = """(ou) => {
+  const r = [], ui = document.getElementById('ui'), w = document.createTreeWalker(ui, NodeFilter.SHOW_TEXT);
+  const plein = (c) => c.backgroundImage !== 'none' || !/rgba\\(0, 0, 0, 0\\)/.test(c.backgroundColor) || parseFloat(c.borderLeftWidth) > 2;
+  for (let n; (n = w.nextNode()); ) {
+    const e = n.parentElement, t = n.textContent.trim().slice(0, 40), g = document.createRange();
+    if (!t || !e.offsetParent || e.closest('[hidden], #annonces, .licences')) continue;
+    g.selectNodeContents(n);
+    const q = g.getBoundingClientRect();
+    if (!q.width) continue;
+    if (q.left < 1 || q.right > innerWidth - 1) r.push(ou + ' : « ' + t + ' » sort de l’écran');
+    let p = e;
+    while (p !== ui && !plein(getComputedStyle(p))) p = p.parentElement;
+    if (p === ui || p.classList.contains('voile')) continue;
+    const z = p.getBoundingClientRect();
+    if (Math.min(q.left - z.left, z.right - q.right) < 2) r.push(ou + ' : « ' + t + ' » sort de ' + (p.dataset.a ?? p.className));
+  }
+  const f = document.querySelector('.feuille'), z = f?.getBoundingClientRect();
+  if (f && (z.top < 0 || z.bottom > innerHeight + 1 || f.scrollWidth > f.clientWidth + 1)) r.push(ou + ' : la feuille dépasse');
+  return r;
+}"""
+
+
+def textes(b, u):
+    """Tous les textes du jeu, un par un, dans les deux langues, sur cinq tailles d'écran : aucun ne sort de son cadre."""
+    fige = "(() => { const s = document.createElement('style'); s.textContent = '*{animation:none!important;transition:none!important}'; document.head.append(s); })()"
+    pb = []
+    for w, h in ((320, 568), (375, 667), (402, 874), (428, 926), (874, 402)):
+        for l in ('fr-FR', 'en-GB'):
+            tard = sauve(6, tesselles=9999, rangs=dict(zaya=9, himil=10, modeste=9))
+            tot = sauve(1, tesselles=3, rangs=dict(zaya=1, himil=0, modeste=0))
+            for s in (tard, tot):
+                g = Jeu(b, u, w=w, h=h, langue=l, sauve=s)
+                g.js(fige)
+                bilan = "{niveau:%d,etoiles:[true,true,true],amis:5,amisMax:5,part:1,tesselles:388,temps:599}"
+                vues = [('heros %s' % q, "heros('%s')" % q) for q in ('zaya', 'himil', 'modeste')]
+                if s is tard:
+                    vues += [('niveau %d' % (i + 1), 'niveau(%d)' % i) for i in range(7)]
+                    vues += [(q, q + '()') for q in ('reglages', 'installe', 'credits', 'efface')]
+                    vues += [('victoire %d' % (i + 1), 'victoire(%s,{neuves:3,prime:60,heros:null,premiere:true})' % (bilan % i)) for i in range(7)]
+                    vues += [('défaite %s' % q, "defaite(%s,'%s')" % (bilan % 3, q)) for q in ('zaya', 'himil', 'modeste')]
+                    vues += [('nouveau %s' % q, "ferme(),MT.app.ui.nouveau('%s')" % q) for q in ('himil', 'modeste')]
+                    vues += [('voyage', 'voyage()'), ('mise à jour', 'majPrete()')]
+                for ou, v in vues:
+                    g.js('(MT.app.ui.%s, 0)' % v)
+                    pb += ['%d %s %s' % (w, l[:2], x) for x in g.p.evaluate(TEXTES, ou)]
+                garde_ok(g, (w, l))
+                g.ferme()
+    assert not pb, pb[:20]
 
 
 def boutons(b, u):
@@ -622,7 +700,7 @@ def mains(b, u):
     g.ferme()
 
 
-ESSAIS = dict(premiere=premiere, sept=sept, defaite=defaite, heros=heros, reglages=reglages, retour=retour, horsligne=horsligne, ecrans=ecrans, boutons=boutons, hasard=hasard, sourd=sourd, mains=mains)
+ESSAIS = dict(premiere=premiere, sept=sept, defaite=defaite, heros=heros, reglages=reglages, retour=retour, horsligne=horsligne, ecrans=ecrans, textes=textes, boutons=boutons, hasard=hasard, sourd=sourd, mains=mains)
 
 if __name__ == '__main__':
     choix = sys.argv[1:] or list(ESSAIS)

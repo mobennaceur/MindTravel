@@ -469,7 +469,7 @@ ${
   victoire(x: Bilan, g: Gain) {
     this.haut('fin');
     const n = NIVEAUX[x.niveau],
-      l = [mot('e1'), `${mot('e2')} ${x.amis}/${x.amisMax}`, `${mot('e3')} ${Math.floor(x.part * 100)} %`];
+      l = [mot('e1'), `${mot('e2')} ${x.amis}/${x.amisMax}`, `${mot('e3')} ${Math.floor(x.part * 100)}\u00a0%`];
     this.feuille(
       `<h2>${esc(dit(n.nom))}<small>${mot('gagne')}</small></h2><div class="grandes">${x.etoiles.map((o, i) => `<div class="${o ? 'oui' : ''}" style="--i:${i}">${ic('etoile', 'vide')}${ic('etoile', 'pleine')}<span>${l[i]}</span></div>`).join('')}</div><p class="vrai">${esc(dit(n.vrai))}</p><div class="recolte">${ic('tesselle')}<b data-de="0" data-a_="${x.tesselles + g.prime}">0</b>${g.prime ? `<small>+${g.prime} ${ic('etoile', 'oui')}</small>` : ''}<small class="t">${temps(x.temps)}</small></div><nav>${b('rejoue', 'turq', ic('refait'), '', 'rond', mot('rejouer'))}${b('continue', 'or', `<strong>${mot('continuer')}</strong>`, '', 'gros')}</nav>`,
       'fin',

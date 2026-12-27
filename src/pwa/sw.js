@@ -28,6 +28,11 @@ self.addEventListener('install', (e) =>
       .open(KEY)
       .then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' }))))
       .then(async () => {
+        // la toute première copie ne remplace rien : elle ne recharge jamais la page, même si le joueur part pendant qu'elle se range
+        if (!self.registration.active) {
+          pris = 'première';
+          return;
+        }
         // Plusieurs onglets : Safari relance la page demandée avec l'ancien programme, resté en mémoire (vu sur iOS 26.2).
         // L'ancien jeu garde alors la main, et son bouton « Mettre à jour » fait le travail.
         if ((await anciens()) && (await pages()).length === 1) {

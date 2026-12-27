@@ -7,7 +7,7 @@
 | Site | mise en forme, types, 16 vérifications sans navigateur (règles, niveaux accessibles, page aussi haute que l'écran une fois installée, étapes d'installation selon l'iOS, textes dans les deux langues, prix, mémoire, doigt), construction, publication |
 | Essais | joue la vraie application dans Chromium et dans WebKit, le moteur de Safari |
 | iPhone | compile l'application, la lance sur un iPhone simulé et joue |
-| Safari | sur la branche `essai`, avant de publier, sur des iPhone simulés sous iOS 26 et iOS 27 : joue un niveau dans Safari, ajoute le jeu à l'écran d'accueil par les vrais menus, y joue, touche douze boutons de suite, change la langue, ferme et rouvre. Le jeu tient un journal (`?journal`) de ce que chaque doigt lui a envoyé |
+| Safari | sur la branche `essai`, avant de publier, sur des iPhone simulés sous iOS 26 et iOS 27 : joue un niveau dans Safari, ajoute le jeu à l'écran d'accueil par les vrais menus, y joue, touche douze boutons de suite, change la langue, ferme et rouvre. Le jeu tient un journal (`?journal`) de ce que chaque doigt lui a envoyé. Avec `[public]` dans le message : la page déjà publiée, posée et jouée sur un téléphone en français |
 | Installation, à la demande | ouvre la page publiée dans Safari sur un iPhone simulé, l'ajoute à l'écran d'accueil, joue depuis l'icône, puis sans réseau |
 
 ## Ce que jouent les essais (`test/e2e/parcours.py`)
@@ -21,7 +21,8 @@
 | reglages | son, musique, langue, installation, crédits, effacement |
 | retour | fermer et rouvrir ; la 3D retirée en pleine partie, le jeu se relance et reprend le niveau |
 | horsligne | relance et partie sans réseau |
-| ecrans | sept tailles, de 320 × 568 à 1280 × 800, en français et en anglais : rien ne déborde, rien ne se couvre |
+| ecrans | sept tailles, de 320 × 568 à 1280 × 800, en français et en anglais : rien ne déborde, rien ne se couvre, les douze dons tiennent dans leur carte |
+| textes | tous les textes, un par un, dans les deux langues et sur cinq tailles d'écran : les trois héros, les sept niveaux, chaque victoire, chaque défaite, les réglages. Aucun ne sort de son cadre |
 | boutons | chaque bouton du programme mène quelque part |
 | hasard | des doigts au hasard sur tous les écrans pendant plusieurs minutes de jeu : rien ne casse, rien ne se bloque |
 | sourd | le son tombe en panne de cinq façons : le pouce et les boutons répondent toujours |

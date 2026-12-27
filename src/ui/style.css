@@ -1610,7 +1610,7 @@ header h1 {
   place-content: center;
   min-height: 2.1em;
   padding: 0 5px;
-  font-size: 18.5px;
+  font-size: clamp(16px, 4.6vw, 18.5px);
   line-height: 1.05;
   text-wrap: balance;
 }
@@ -1965,11 +1965,42 @@ body:has(> #attente.pret:not(.parti)) #ui {
     width: 82px;
     min-width: 0;
   }
+  .dons .carte span {
+    font-size: 13px;
+  }
+  .grandes {
+    width: 100%;
+  }
+  .grandes div {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+  }
+  .grandes span {
+    /* « Mosaïque 100 % » passe sur deux lignes au lieu de sortir du cadre */
+    white-space: normal;
+    text-wrap: balance;
+    line-height: 1.15;
+  }
+  .perdu .feuille nav .c > span {
+    font-size: 15.5px;
+    gap: 3px;
+  }
+  .perdu .feuille nav .ic {
+    width: 20px;
+    height: 20px;
+  }
   .accueil nav .gros {
     padding-inline: 12px;
   }
 }
 @media (max-width: 359px) {
+  .perdu .feuille nav .c {
+    padding-inline: 3px;
+  }
+  .perdu .feuille nav .c > span {
+    font-size: 14px;
+  }
   .accueil nav {
     gap: 6px;
   }
@@ -1993,15 +2024,6 @@ body:has(> #attente.pret:not(.parti)) #ui {
   }
   .dons .carte {
     padding-inline: 3px;
-  }
-  .dons .carte b {
-    font-size: 16px;
-  }
-  .dons .carte span {
-    font-size: 13px;
-  }
-  .grandes div {
-    width: 84px;
   }
   .grandes .ic {
     width: 58px;
@@ -2071,7 +2093,8 @@ body:has(> #attente.pret:not(.parti)) #ui {
     justify-content: space-around;
   }
   .lignes label {
-    gap: 10px;
+    gap: 7px;
+    font-size: 18px;
   }
   .milieu .c.large {
     min-height: 52px;

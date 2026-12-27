@@ -7,6 +7,7 @@ import { Vue } from './moteur/vue.ts';
 import * as son from './son/son.ts';
 import { mot } from './ui/mots.ts';
 import type { Etat } from './ui/ui.ts';
+import { DONS } from './jeu/dons.ts';
 
 declare const __KIND__: string, __VERSION__: string;
 const pose =
@@ -178,7 +179,12 @@ async function demarre() {
   let avant = performance.now(),
     vu = 0,
     peint = 0,
+    fige = false,
     attendu = false;
+  // au retour dans l'application, l'image arrêtée est redessinée : l'iPhone a pu la jeter
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && !relancee && (attendu || g.enPause)) g.dessine();
+  });
   if (calme && !calme[1]) {
     vue.cadence.finesse = 0.4;
     vue.taille();
@@ -191,6 +197,9 @@ async function demarre() {
     // une image en retard ralentit le jeu au lieu de le faire sauter
     g.avance(Math.min(Math.max(ms, 1) / 1000, 1 / 20));
     if (!g.visible) return;
+    // en pause, rien ne bouge derrière la feuille : une image suffit, et la batterie respire
+    if (g.enPause && fige) return;
+    fige = g.enPause;
     if (calme) {
       // une machine d'essai s'étouffe à dessiner sans arrêt, et sa tâche se perd : deux images par seconde lui laissent de quoi répondre au doigt
       if (t - peint < 500) return;
@@ -210,6 +219,7 @@ async function demarre() {
     vue,
     son,
     etat,
+    dons: DONS,
     /** Les essais tiennent l'horloge : la boucle s'arrête, `pas` avance de n images. */
     main: false,
     pas(n: number, x?: number, z?: number, dt = 1 / 60) {

@@ -573,5 +573,62 @@ final class Install: XCTestCase {
     shot("ecran-final")
   }
 
+  /// La page publiée, sur un téléphone en français, sans journal : la poser, l'ouvrir par son icône, jouer, quitter, fermer, rouvrir. Les images servent de preuve.
+  func testPublic() throws {
+    continueAfterFailure = false
+    let publiee = "https://mobennaceur.github.io/MindTravel/"
+    let la = { self.within(120) { self.button(self.safari, self.fr.tap).exists || self.button(self.safari, self.fr.settings).exists } }
+    safari.launch()
+    safari.open(URL(string: publiee)!)
+    if !la() {
+      // où s'est-elle arrêtée : l'image, les boutons de Safari, puis la même page avec son journal
+      shot("arret-safari")
+      tree(safari, "arret-safari")
+      safari.terminate()
+      rest(5)
+      safari.launch()
+      safari.open(URL(string: publiee + "?journal")!)
+      let deux = la()
+      say("la page publiée ne s'est pas ouverte du premier coup, puis \(deux) ; \(journal(safari))")
+      shot("arret-journal")
+      safari.open(URL(string: publiee)!)
+      XCTAssertTrue(la(), "la page publiée ne s'ouvre pas")
+    }
+    rest(6)
+    closeTip()
+    shot("safari")
+    let (add, why) = steps(fr.phone, "pose")
+    guard let add else { tree(safari, "pose"); XCTFail(why); return }
+    add.tap()
+    rest(6)
+    XCTAssertTrue(openIcon(), "l'icône ne se laisse pas toucher")
+    XCTAssertTrue(button(web, fr.tap).waitForExistence(timeout: 150), "la version installée ne démarre pas")
+    rest(4)
+    shot("touche-pour-jouer")
+    entre(web)
+    rest(3)
+    pouce(web, 0, -1, 1.6)
+    shot("jeu")
+    for (k, d) in [(0.3, -1.0), (-0.5, -0.8), (0.8, -0.4), (0.2, -1.0)].enumerated() { pouce(web, d.0, d.1, 1.4); if k > 1 { shot("jeu-\(k)") } }
+    touch(web, button(web, fr.pause))
+    XCTAssertTrue(button(web, fr.leave).waitForExistence(timeout: 12), "la pause ne s'ouvre pas")
+    rest(1)
+    shot("pause")
+    // la place de « Quitter » relevée par la page elle-même dans testInstall, sur ce même téléphone : celle qu'annonce iOS est fausse
+    web.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 527.0 / 874)).tap()
+    XCTAssertTrue(button(web, fr.settings).waitForExistence(timeout: 25), "la partie ne se quitte pas")
+    rest(5)
+    shot("accueil")
+    web.terminate()
+    XCUIDevice.shared.press(.home)
+    rest(3)
+    shot("icone")
+    XCTAssertTrue(openIcon(), "l'icône ne se laisse plus toucher")
+    XCTAssertTrue(button(web, fr.settings).waitForExistence(timeout: 120), "le jeu ne se rouvre pas")
+    rest(4)
+    shot("rouvert")
+    say("page publiée : posée, jouée, quittée, fermée, rouverte")
+  }
+
   func testWords() throws { open("?mots"); _ = follow(fr, "fr", "?mots") }
 }
