@@ -175,7 +175,8 @@
       const r = new ROBOT.Robot(3, app),
         vus = new Set();
       let k = 0;
-      for (let t = 0; t < 2400 && !(app.h.finie && !app.bilan && !app.ui.voilee); t++) {
+      // le joueur mécanique met sept à huit minutes de jeu : douze lui laissent de la marge
+      for (let t = 0; t < 6000 && !(app.h.finie && !app.bilan && !app.ui.voilee); t++) {
         if (!app.ui.voilee && !app.epreuve && t % 4 === 0) r.joue();
         pas(0.12);
         if (app.epreuve) {

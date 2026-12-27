@@ -9,7 +9,7 @@ final class Install: XCTestCase {
   let page = ProcessInfo.processInfo.environment["PAGE"] ?? "https://mobennaceur.github.io/MindTravel/"
   let title = "Mind Travel"
   /// L'application s'ouvre avec son journal, et l'essai le recopie.
-  let journalise = !(ProcessInfo.processInfo.environment["JOURNAL"] ?? "").isEmpty
+  var journalise = !(ProcessInfo.processInfo.environment["JOURNAL"] ?? "").isEmpty
 
   /// Les mots de la page, puis ceux des menus du téléphone, dans une langue.
   struct Words { let play, more, build, field, canal, place, done, world, settings, install, steps: String; let phone: [String] }
@@ -301,6 +301,21 @@ final class Install: XCTestCase {
     }
     return button(app, w.settings).exists
   }
+  /// Attend que les réglages annoncent la copie hors ligne : une machine lente met bien plus de vingt secondes à la ranger.
+  func copieFaite(_ app: XCUIApplication, _ w: Words) -> Bool {
+    let mot = w.play == "Play" ? "Ready to play offline" : "Prêt à jouer sans réseau"
+    guard chezSoi(app, w) else { return false }
+    for _ in 0..<14 {
+      touch(app, button(app, w.settings), 10, nom: w.settings)
+      rest(2)
+      let la = text(app, mot).exists
+      app.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.15)).tap()
+      rest(1)
+      if la { return true }
+      rest(12)
+    }
+    return false
+  }
   /// Bâtir, choisir, poser là où le jeu le propose.
   func pose(_ app: XCUIApplication, _ w: Words, _ quoi: String) {
     touch(app, button(app, w.build), 10, nom: w.build)
@@ -338,7 +353,7 @@ final class Install: XCTestCase {
     guard icon.waitForExistence(timeout: 8) else { shot("sans-icone"); XCTFail("pas d'icône sur l'écran d'accueil"); return }
     shot("icone")
     icon.tap()
-    XCTAssertTrue(button(web, en.settings).waitForExistence(timeout: 150), "la version installée ne démarre pas")
+    XCTAssertTrue(button(web, en.settings).waitForExistence(timeout: 420), "la version installée ne démarre pas") // la machine sans puce graphique a déjà mis cinq minutes à ouvrir la toute première application
     rest(4)
     shot("installe")
     say("ouvert depuis son icône, page \(web.webViews.firstMatch.frame), écran \(web.frame)")
@@ -397,6 +412,7 @@ final class Install: XCTestCase {
   /// Relève le journal du démarrage dans Safari, deux ouvertures de suite.
   func testDemarrage() throws {
     continueAfterFailure = true
+    journalise = true
     for passe in 1...2 {
       open("?journal")
       let debut = Date()
@@ -407,7 +423,7 @@ final class Install: XCTestCase {
         if s == dernier || s.isEmpty { continue }
         dernier = s
         say("ouverture \(passe), \(Int(Date().timeIntervalSince(debut))) s : \(dernier.suffix(700))")
-        joue = dernier.contains("images en")
+        joue = dernier.contains("une image en")
       }
       closeTip()
       shot("demarrage-\(passe)")
@@ -426,6 +442,7 @@ final class Install: XCTestCase {
   func testMission() throws {
     continueAfterFailure = true
     let quoi = ProcessInfo.processInfo.environment["JOURNAL"] ?? ""
+    journalise = true // la page dit où sont ses boutons : iOS 26.5 place ceux d'une feuille cent points trop haut
     open("?journal" + (quoi.contains("calme") ? "&" + quoi : ""))
     XCTAssertTrue(within(300) { self.button(self.safari, self.en.play).exists }, "le jeu ne démarre pas dans Safari : \(journal(safari).suffix(500))")
     rest(3)
@@ -435,7 +452,7 @@ final class Install: XCTestCase {
     say("journal : \(journal(safari).suffix(600))")
     let debut = Date()
     var gestes = 0, vus = Set<String>()
-    while Date().timeIntervalSince(debut) < 900 {
+    while Date().timeIntervalSince(debut) < 1800 {
       guard let p = lis(safari) else { rest(0.5); continue }
       if p.mission > 0 { break }
       if vus.insert(p.etape).inserted { shot(p.etape); say("\(Int(Date().timeIntervalSince(debut))) s, \(p.etape), blé \(p.ble)") }
@@ -474,14 +491,16 @@ final class Install: XCTestCase {
     safari.open(URL(string: page.replacingOccurrences(of: "MindTravel/", with: "bascule"))!)
     rest(5)
     safari.open(URL(string: page + "?journal")!)
-    let debut = Date(), b = button(safari, "Load it")
+    // deux onglets ouverts : l'ancien jeu garde la main et propose le nouveau. Son bouton s'appelait « Update » jusqu'à la version 5
+    let debut = Date()
+    let bouton = { ["Update", "Load it"].map { self.button(self.safari, $0) }.first { $0.exists } }
     let neuf = { self.text(self.safari, "Ancient Egypt").exists } // le jeu d'avant avait aussi un bouton « Play »
-    let propose = within(120) { b.exists || neuf() }
+    let propose = within(120) { bouton() != nil || neuf() }
     XCTAssertTrue(propose, "l'ancien jeu ne propose pas le nouveau")
     say("nouveau jeu proposé ou venu au bout de \(Int(Date().timeIntervalSince(debut))) s")
     rest(8)
     shot("propose")
-    if b.exists { say("touché : \(touch(safari, b))") }
+    if let b = bouton() { say("touché : \(touch(safari, b))") }
     let venu = within(150) { neuf() }
     say("nouveau jeu \(venu), \(Int(Date().timeIntervalSince(debut))) s")
     XCTAssertTrue(venu, "l'ancien jeu reste affiché")
@@ -532,7 +551,7 @@ final class Install: XCTestCase {
     rest(6)
     shot("jeu")
     XCTAssertTrue(fillsScreen(), "le jeu s'arrête avant le bas de l'écran")
-    rest(20) // le temps que la copie hors ligne soit complète
+    XCTAssertTrue(copieFaite(web, en), "la copie hors ligne ne se fait pas")
     web.terminate()
     safari.open(URL(string: page.replacingOccurrences(of: "MindTravel/", with: "coupe"))!)
     rest(5)
@@ -574,6 +593,7 @@ final class Install: XCTestCase {
   /// La page publiée, sur un téléphone en français, sans journal : la poser, l'ouvrir par son icône, jouer, quitter, fermer, rouvrir. Les images servent de preuve.
   func testPublic() throws {
     continueAfterFailure = false
+    journalise = false // la page publiée s'ouvre depuis son icône sans journal : les boutons se cherchent par iOS
     // dans Safari, le jeu dessine peu : la machine d'essai s'étouffe sinon. L'application posée, elle, s'ouvre comme chez un joueur
     let publiee = "https://mobennaceur.github.io/MindTravel/?calme=net", vieux = ProcessInfo.processInfo.operatingSystemVersion.majorVersion < 27
     let la = { self.within(120) { self.button(self.safari, self.fr.settings).exists } }
