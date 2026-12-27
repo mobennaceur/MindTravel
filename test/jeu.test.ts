@@ -1,277 +1,258 @@
-/* Essais rapides, sans navigateur : les plans, les chemins, la sauvegarde, les dons, les textes, la cadence. */
+/* Les règles, sans écran : la carte, l'eau, l'économie, la sauvegarde, et un robot qui joue les cinq missions. */
 import assert from 'node:assert/strict';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
-import { Chemin } from '../src/jeu/chemin.ts';
-import { DONS, mods, PALIERS, tire } from '../src/jeu/dons.ts';
-import { ALLIES, HEROS, parRang, prix, RANG_MAX } from '../src/jeu/heros.ts';
-import { etoiles, NB, neuve, ouvert, range, relit, suivant } from '../src/jeu/memoire.ts';
-import { NIVEAUX } from '../src/jeu/niveaux.ts';
-import { Cadence } from '../src/moteur/cadence.ts';
-import { hasard, suit, tourne } from '../src/moteur/calcul.ts';
-import { etapes } from '../src/ui/etapes.ts';
+import { DEFS, RES, TYPES, vignette } from '../src/monde/batiments.ts';
+import { altitude, FLEUVE, N, PLATEAU, pose, px, py, versCase, zone } from '../src/monde/carte.ts';
+import { Cite, cle, CRUES, MUR, NOIR, PYR, SEC, type Bat } from '../src/monde/cite.ts';
+import { CIVS } from '../src/monde/civs.ts';
+import { Foule } from '../src/monde/foule.ts';
+import { Histoire, MISSIONS } from '../src/monde/histoire.ts';
+import { LIVRE, SAVOIRS } from '../src/monde/savoirs.ts';
 import { tousLesMots } from '../src/ui/mots.ts';
+import { Robot } from './robot.ts';
 
-const DECORS = 'PYbCaxEMLIFRBcuoA';
-test('chaque plan est un rectangle, avec un départ, un but et des lettres connues', () => {
-  assert.equal(NIVEAUX.length, NB);
-  NIVEAUX.forEach((n, i) => {
-    const p = n.plan,
-      t = p.join('');
-    for (const l of p) assert.equal(l.length, p[0].length, `niveau ${i + 1}`);
-    assert.equal([...t].filter((c) => c === '@').length, 1, `départ du niveau ${i + 1}`);
-    assert.ok(n.geant ? t.includes('G') : t.includes('S'), `but du niveau ${i + 1}`);
-    assert.equal(t.includes('D'), t.includes('K'), `grille et treuil du niveau ${i + 1}`);
-    for (const c of t)
-      assert.ok((' .#@SGDK' + DECORS + Object.keys(ALLIES).join('') + '123456789').includes(c), `lettre « ${c} »`);
-    for (const k of Object.keys(n.vagues)) assert.ok(t.includes(k), `embuscade ${k} du niveau ${i + 1}`);
-    for (const c of t) if (/\d/.test(c)) assert.ok(n.vagues[c], `chiffre ${c} sans embuscade, niveau ${i + 1}`);
-    for (const v of [...Object.values(n.vagues), n.stele.quoi]) assert.match(v, /^[tcbe]+$/);
-    // le bord du plan reste vide : le sol ne touche jamais le bord de la carte
-    assert.ok(
-      !p[0].trim() && !p.at(-1)!.trim() && p.every((l) => l[0] === ' ' && l.at(-1) === ' '),
-      `marge du niveau ${i + 1}`,
-    );
-  });
-});
-test('du départ, on atteint chaque stèle et chaque habitant ; la grille ne ferme jamais tout', () => {
-  NIVEAUX.forEach((n, i) => {
-    const p = n.plan,
-      L = p[0].length,
-      H = p.length,
-      dur = 'PYCEMLIFRBcuS#',
-      murs = new Set<string>();
-    for (let z = 0; z < H; z++)
-      for (let x = 0; x < L; x++)
-        if ('MLI'.includes(p[z][x]))
-          for (let b = -1; b < 2; b++) for (let a = -1; a < 2; a++) murs.add(`${x + a},${z + b}`);
-    const D = p.findIndex((l) => l.includes('D')),
-      dx = D < 0 ? -9 : p[D].indexOf('D'),
-      ouvre = (ferme: boolean) => (x: number, z: number) =>
-        p[z][x] !== ' ' &&
-        !dur.includes(p[z][x]) &&
-        !murs.has(`${x},${z}`) &&
-        !(z === D && Math.abs(x - dx) === 2) &&
-        !(ferme && z === D && Math.abs(x - dx) <= 1),
-      ou = (c: string) => p.flatMap((l, z) => [...l].flatMap((q, x) => (q === c ? [[x + 0.5, z + 0.5]] : [])));
-    const libre = new Chemin(L, H, ouvre(false)),
-      ferme = new Chemin(L, H, ouvre(true)),
-      [d] = ou('@');
-    libre.calcule(d[0], d[1]);
-    ferme.calcule(d[0], d[1]);
-    const pres = (c: Chemin, x: number, z: number) =>
-      Math.min(
-        ...[
-          [0, 0],
-          [1, 0],
-          [-1, 0],
-          [0, 1],
-          [0, -1],
-        ].map(([a, b]) => c.distance(x + a, z + b)),
-      );
-    for (const c of ['S', 'G', 'f', 'p', 'm', 'K'])
-      for (const [x, z] of ou(c)) assert.ok(pres(libre, x, z) < 999, `${c} hors d'atteinte, niveau ${i + 1}`);
-    for (const [x, z] of ou('K')) assert.ok(pres(ferme, x, z) < 999, `treuil derrière sa grille, niveau ${i + 1}`);
-    if (D >= 0)
-      assert.ok(
-        ou('S').some(([x, z]) => pres(ferme, x, z) > 999),
-        `la grille du niveau ${i + 1} ne garde rien`,
-      );
-  });
-});
-test('le chemin contourne un mur, et sort d’un recoin', () => {
-  const m = ['.......', '.#####.', '.......'],
-    c = new Chemin(7, 3, (x, z) => m[z][x] === '.');
-  c.calcule(3.5, 0.5);
-  let x = 3.5,
-    z = 2.5,
-    n = 0;
-  while (c.distance(x, z) > 0 && n++ < 40) {
-    const [a, b] = c.pente(x, z)!;
-    x += a * 0.5;
-    z += b * 0.5;
-  }
-  assert.equal(c.distance(x, z), 0);
-  assert.ok(c.pente(3.5, 1.5), 'une case bouchée indique quand même une issue');
-});
-test('la sauvegarde se relit, même abîmée', () => {
-  for (const t of [
-    null,
-    '',
-    '{',
-    '[]',
-    '7',
-    '{"tesselles":-5,"rangs":{"zaya":99,"himil":"x"},"choisi":"modeste","niveaux":[{"e":[1]},4,null]}',
-  ]) {
-    const s = relit(t);
-    assert.equal(s.niveaux.length, NB);
-    assert.ok(s.tesselles >= 0 && s.rangs.zaya >= 1 && s.rangs.zaya <= RANG_MAX && s.rangs.himil === 0);
-    assert.equal(s.choisi, 'zaya');
-  }
-  const s = neuve();
-  s.tesselles = 42;
-  s.niveaux[0] = { e: [true, false, true], part: 0.9, t: 61 };
-  assert.deepEqual(relit(JSON.stringify(s)), s);
-});
-test('finir un niveau ouvre le suivant, paie une seule fois ses étoiles et réveille un héros', () => {
-  const s = neuve();
-  assert.equal(suivant(s), 0);
-  assert.ok(ouvert(0, s) && !ouvert(1, s));
-  let g = range(s, 0, [true, false, false], 0.5, 80, 30);
-  assert.deepEqual([g.neuves, g.premiere, g.heros], [1, true, null]);
-  const t = s.tesselles;
-  g = range(s, 0, [true, true, false], 0.4, 70, 10);
-  assert.equal(g.neuves, 1);
-  assert.equal(s.tesselles, t + 10 + g.prime);
-  assert.deepEqual(s.niveaux[0], { e: [true, true, false], part: 0.5, t: 70 });
-  assert.equal(range(s, 0, [true, true, false], 0.4, 90, 0).prime, 0);
-  assert.ok(ouvert(1, s) && !ouvert(2, s));
-  assert.equal(etoiles(s), 2);
-  g = range(s, 1, [true, true, true], 1, 60, 0, 'himil');
-  assert.equal(g.heros, 'himil');
-  assert.ok(s.rangs.himil >= 1);
-  assert.equal(range(s, 1, [true, true, true], 1, 60, 0, 'himil').heros, null);
-});
-test('les rangs coûtent et rapportent toujours plus', () => {
-  for (let r = 1; r < RANG_MAX; r++) {
-    assert.ok(prix(r) > (r > 1 ? prix(r - 1) : 0));
-    assert.ok(parRang(r + 1) > parRang(r));
-  }
-  assert.equal(prix(RANG_MAX), Infinity);
-});
-test('trois dons différents, jamais un don plein ni un don inutile à ce héros', () => {
-  const r = hasard(4);
-  for (const h of ['zaya', 'himil', 'modeste'] as const)
-    for (let i = 0; i < 200; i++) {
-      const l = tire({ force: 4, jets: 3 }, i % 2, h, r);
-      assert.equal(new Set(l.map((d) => d.id)).size, 3);
-      assert.ok(
-        !l.some((d) => d.id === 'force' || d.id === 'jets' || d.sauf === h || (d.id === 'escorte' && !(i % 2))),
-      );
-    }
-  const plein = Object.fromEntries(DONS.map((d) => [d.id, d.max]));
-  assert.equal(tire(plein, 2, 'zaya').length, 0);
-  for (const d of DONS) {
-    const a = mods(),
-      b = mods();
-    d.fait(b);
-    assert.notDeepEqual(a, b, d.id + ' ne change rien');
-  }
-  PALIERS.forEach((p, i) => i && assert.ok(p > PALIERS[i - 1]));
-});
-test('chaque texte existe dans les deux langues, court et sans tiret long', () => {
-  const l: [string, readonly string[]][] = [
-    ...Object.entries(tousLesMots),
-    ...DONS.flatMap((d) =>
-      [d, ...Object.values(d.pour ?? {})].flatMap((x, i): [string, readonly string[]][] => [
-        [d.id + i + 'n', x.nom],
-        [d.id + i + 'd', x.dit],
-      ]),
-    ),
-    ...NIVEAUX.flatMap((n, i): [string, readonly string[]][] => [
-      ['n' + i, n.nom],
-      ['v' + i, n.vrai],
-    ]),
-    ...Object.values(HEROS).flatMap((h): [string, readonly string[]][] => [
-      [h.nom + 's', h.style],
-      [h.nom + 'm', h.metier],
-      [h.nom + 'c', h.coup],
-      [h.nom + 'd', h.coupDit],
-    ]),
-  ];
-  for (const [k, p] of l) {
-    assert.equal(p.length, 2, k);
-    for (const t of p) {
-      assert.ok(t.trim(), k);
-      assert.ok(!/[—–]/.test(t), `tiret long : ${k}`);
-      assert.ok(!/'/.test(t), `apostrophe droite : ${k}`);
-      if (k !== 'creditsDit') assert.ok(t.length < 135, `trop long : ${k} (${t.length})`);
-    }
-  }
-  for (const n of NIVEAUX) for (const t of n.nom) assert.ok(t.length < 26, t);
-});
-test('une fois installée, la page couvre tout l’écran de l’iPhone', () => {
-  const css = readFileSync('src/ui/style.css', 'utf8'),
-    page = css.slice(css.indexOf('html,\nbody {'), css.indexOf('}', css.indexOf('html,\nbody {')));
-  assert.match(
-    css,
-    /@media \(display-mode: standalone\), \(display-mode: fullscreen\) \{\s*html \{\s*min-height: min\(100lvh, calc\(100% \+ env\(safe-area-inset-top, 0px\)\)\);/,
-    'la règle qui rend le bas de l’écran a disparu',
-  );
-  assert.ok(page.length > 40 && !/position:/.test(page), 'une page fixée perd la hauteur de la barre d’état');
-  for (const id of ['#jeu', '#ui']) assert.match(css, new RegExp(id + ' \\{\\s*position: fixed;'), id);
-});
-test('les étapes d’installation suivent le Safari du téléphone', () => {
-  const ua = (v: string) =>
-    `Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) ${v} Mobile/15E148 Safari/604.1`;
-  assert.deepEqual(etapes(ua('Version/27.1')), ['menu', 'partage', 'plus']);
-  assert.deepEqual(etapes(ua('Version/26.5')), ['points', 'partage', 'plus']);
-  assert.deepEqual(etapes(ua('Version/18.6')), ['partage', 'plus']);
-  assert.deepEqual(etapes(ua('CriOS/143.0.7499.38')), ['partage', 'plus']);
-});
-test('les ombres se comparent à la main : la comparaison câblée éteint le soleil sur certaines puces', () => {
-  assert.match(readFileSync('src/moteur/vue.ts', 'utf8'), /shadowMap\.type = T\.BasicShadowMap/);
-  for (const f of ['matiere', 'eau', 'tapis']) {
-    const s = readFileSync(`src/moteur/${f}.ts`, 'utf8');
-    assert.ok(!/getShadowMask|shadowmask_pars/.test(s) && /ombre\(\)/.test(s), f);
-  }
-});
-test('la chouette et les anciens jeux ont quitté le code, les images et les documents', () => {
-  const lit = (d: string): string[] =>
-    readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? lit(join(d, f)) : [join(d, f)]));
-  for (const f of [...lit('src'), ...lit('static'), ...lit('docs'), 'README.md', 'tools/build.mjs']) {
-    assert.ok(!/chouette|owl|glaux/i.test(f), f);
-    if (/\.(ts|css|js|mjs|md|html)$/.test(f)) assert.ok(!/chouette|\bowl\b|glaux/i.test(readFileSync(f, 'utf8')), f);
-  }
-});
-/** Un téléphone pendant deux minutes : `f` donne la durée d'une image selon la finesse. */
-const telephone = (f: (finesse: number, i: number, t: number) => number, repos?: number[]) => {
-  const k = new Cadence();
-  if (repos) k.repos(repos);
-  let t = 0,
-    floue = 0;
-  const vues: number[] = [];
-  for (let i = 0; t < 120000; i++) {
-    const ms = f(k.finesse, i, t);
-    t += ms;
-    k.note(ms);
-    if (k.finesse < 0.95) floue += ms / 1000;
-    if (t > 60000) vues.push(k.images);
-  }
-  // la cadence habituelle de la seconde minute
-  return { finesse: k.finesse, images: vues.sort((a, b) => a - b)[vues.length >> 1]!, floue };
+const passe = (c: Cite, s: number) => {
+  for (let i = 0; i < s * 30; i++) c.avance(1 / 30);
 };
-const V = 1000 / 60;
-/** L'écran n'affiche qu'à ses propres battements. */
-const cran = (ms: number, mini = V) => Math.max(mini, Math.ceil((ms - 0.2) / V) * V);
-test('la finesse baisse quand le dessin freine, et trouve la cadence', () => {
-  const lent = telephone((f) => cran(30 * f * f + 2));
-  assert.equal(lent.images, 60);
-  assert.ok(lent.finesse > 0.5 && lent.finesse < 0.75, String(lent.finesse));
-  const paquets = telephone((f, i) => (i % 6 === 5 ? 180 * f * f + 5 : 4));
-  assert.ok(paquets.images > 45, String(paquets.images));
+const champ = (c: Cite, bas: number, haut: number) => {
+  const p = c.cherche(
+    'champ',
+    34,
+    36,
+    (x, y) => altitude(x + 1.5, y + 1.5) > bas && altitude(x + 1.5, y + 1.5) < haut,
+  )!;
+  assert.ok(p, 'une place existe');
+  return c.met('champ', p[0], p[1], true);
+};
+
+test('la carte : du monde à l’écran et retour, plateau compris', () => {
+  let n = 0;
+  for (let y = 0; y < N; y++)
+    for (let x = 0; x < N; x++) {
+      const z = zone(x, y);
+      if (z === 0 || z === 1 || z === 6) continue;
+      const [a, b] = versCase(px(x + 0.5, y + 0.5), py(x + 0.5, y + 0.5));
+      assert.ok(
+        Math.floor(a) === x && Math.floor(b) === y,
+        `${x},${y} (zone ${z}) revient en ${a.toFixed(1)},${b.toFixed(1)}`,
+      );
+      n++;
+    }
+  assert.ok(n > 700);
+  assert.equal(pose(PYR.x + 4, PYR.y + 4), 1);
 });
-test('l’image reste nette quand le dessin n’y est pour rien', () => {
-  const bride = (f: number) => cran(9 * f * f + 2, 2 * V);
-  // mode économie d'énergie : 30 images par seconde quoi qu'on dessine
-  assert.deepEqual(telephone(bride, Array(20).fill(2 * V)), { finesse: 1, images: 30, floue: 0 });
-  const surprise = telephone((f, _, t) => (t < 30000 ? V : bride(f)));
-  assert.equal(surprise.finesse, 1);
-  assert.ok(surprise.floue < 10, String(surprise.floue));
-  // un accroc de temps en temps, un retour d'arrière-plan
-  assert.equal(telephone((_, i) => (i % 60 === 7 ? 900 : i === 200 ? 20000 : V)).floue, 0);
+
+test('la crue noircit les champs bas, pas les champs hauts ; un canal les sauve', () => {
+  const c = new Cite(),
+    bas = champ(c, 0.2, 0.5),
+    haut = champ(c, 1.03, 1.18);
+  c.saison = 0;
+  c.t = 0;
+  c.crue = CRUES.bonne;
+  passe(c, 15);
+  const tous = (b: Bat, e: number) => b.k!.every((k) => k === e);
+  assert.ok(tous(bas, NOIR));
+  assert.ok(tous(haut, SEC));
+  const r = new Robot();
+  r.c = c;
+  r.canal(haut);
+  assert.ok(c.irrigue(haut), 'l’eau arrive');
+  assert.ok(tous(haut, NOIR));
 });
-test('un démarrage chargé ne laisse pas une image floue', () => {
-  const r = telephone((_, __, t) => (t < 6000 ? 40 : V));
-  assert.equal(r.finesse, 1);
-  assert.ok(r.floue < 35, String(r.floue));
+
+test('un canal part toujours de l’eau', () => {
+  const c = new Cite();
+  assert.equal(c.creuse(30, 33), false);
+  let n = 0;
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (c.creusable(x, y)) n++;
+  assert.ok(n > 15);
 });
-test('petits calculs', () => {
-  assert.ok(
-    Math.abs(suit(0, 1, 5, 0.1) - suit(suit(0, 1, 5, 0.05), 1, 5, 0.05)) < 1e-9,
-    'même résultat à 30 ou 60 images',
+
+test('le blé pousse, mûrit, et la crue suivante emporte ce qui reste', () => {
+  const c = new Cite(),
+    b = champ(c, 0.2, 0.5);
+  c.saison = 0;
+  c.t = 0;
+  passe(c, 18 + 26);
+  assert.ok(b.k!.filter((k) => k === MUR).length >= 8, b.k!.join());
+  const a = c.res.ble;
+  assert.ok(c.coupe(b, b.k!.indexOf(MUR)));
+  assert.equal(c.res.ble, a + 2);
+  // sans bras, personne ne moissonne : l'eau emporte tout
+  c.hab = 0;
+  passe(c, 30 + 12);
+  assert.ok(!b.k!.includes(MUR));
+});
+
+test('une maison trop basse est trempée, et se répare', () => {
+  const c = new Cite(),
+    p = (() => {
+      for (let y = 20; y < N; y++)
+        for (let x = 20; x < N; x++)
+          if (c.juge('maison', x, y).mot === 'bas' && altitude(x + 1, y + 1) < 0.6) return [x, y] as const;
+      return null;
+    })()!,
+    b = c.met('maison', p[0], p[1], true);
+  c.saison = 0;
+  c.t = 0;
+  c.crue = CRUES.bonne;
+  passe(c, 14);
+  assert.equal(b.eau, true);
+  c.res.brique = 4;
+  assert.ok(c.repare(b));
+  assert.equal(b.eau, false);
+});
+
+test('sans blé, des familles partent ; elles reviennent quand il y en a', () => {
+  const c = new Cite();
+  for (let i = 0; i < 3; i++) {
+    const p = c.cherche('maison', 30, 31)!;
+    c.met('maison', p[0], p[1], true);
+  }
+  c.hab = 16;
+  c.res.ble = 4;
+  c.repas();
+  assert.ok(c.hab < 16 && c.hab >= 4);
+  c.res.ble = 40;
+  c.an++;
+  c.repas();
+  assert.equal(c.hab, 16);
+});
+
+test('la place de la pyramide reste libre', () => {
+  const c = new Cite();
+  assert.equal(c.juge('carriere', PYR.x + 1, PYR.y + 1).ok, false);
+  assert.equal(c.juge('pyramide', PYR.x, PYR.y).ok, true);
+  assert.equal(zone(PYR.x + 4, PYR.y + 4), PLATEAU);
+});
+
+for (const [graine, zele] of [
+  [1, 1],
+  [2, 0.6],
+  [3, 0.3],
+] as const)
+  test(`un robot termine les cinq missions (graine ${graine}, soin ${zele})`, () => {
+    const r = new Robot(graine);
+    r.zele = zele;
+    assert.ok(
+      r.jusquau((q) => q.h.finie, 5000),
+      `bloqué à la mission ${r.h.m + 1}, étape ${r.h.etape?.id}\n${r.journal.slice(-12).join('\n')}`,
+    );
+    assert.equal(r.c.le('pyramide')?.e, 8);
+    for (const s of [
+      'limon',
+      'canal',
+      'brique',
+      'grenier',
+      'maigre',
+      'tour',
+      'cedre',
+      'pain',
+      'carre',
+      'pente',
+      'batisseurs',
+      'nombres',
+      'corde',
+      'merer',
+    ])
+      assert.ok(r.c.sait(s), s + ' découvert');
+  });
+
+test('la sauvegarde rend la même cité, à n’importe quel moment', () => {
+  const r = new Robot(4);
+  for (const fin of [20, 90, 200, 330]) {
+    r.jusquau((q) => q.t > fin, 5000);
+    const o = JSON.parse(r.c.enTexte()),
+      c = Cite.relit(o)!,
+      h = Histoire.relit(JSON.parse(JSON.stringify(r.h.enTexte())), c, new Foule(c, () => 0.5));
+    assert.deepEqual(c.res, r.c.res);
+    assert.equal(c.bats.length, r.c.bats.length);
+    assert.deepEqual([...c.canaux].sort(), [...r.c.canaux].sort());
+    assert.equal(c.mouille.size, r.c.mouille.size);
+    assert.equal(h.m, r.h.m);
+    assert.equal(h.e, r.h.e);
+    assert.equal(h.valeur, r.h.valeur, `étape ${h.etape?.id}`);
+  }
+});
+
+test('une sauvegarde abîmée ne bloque rien', () => {
+  for (const o of [
+    null,
+    3,
+    {},
+    { bats: 4 },
+    { bats: [] },
+    { bats: [{ t: 'maison', x: 'a' }], hab: -4, res: { ble: 'x' } },
+    { bats: [{ t: 'maison', x: 24, y: 40 }], canaux: ['a', -4, 9e9], vert: 'zz', saison: 9 },
+  ]) {
+    const c = Cite.relit(o);
+    if (!c) continue;
+    passe(c, 80);
+    assert.ok(Number.isFinite(c.res.ble) && c.hab >= 0);
+  }
+});
+
+test('chaque bâtiment a un rôle, un prix payable et un nom dans les deux langues', () => {
+  for (const t of TYPES) {
+    const d = DEFS[t];
+    assert.ok(d.nom[0] && d.nom[1] && d.dit[0] && d.dit[1], t);
+    assert.ok(d.dit[0].length < 40, `${t} : « ${d.dit[0]} » est trop long`);
+    for (const p of d.prix) for (const r of Object.keys(p)) assert.ok(RES.includes(r as 'ble'), t);
+    assert.ok(
+      MISSIONS.some((m) => (m.ouvre as string[]).includes(t)) || ['pyramide', 'grenier', 'port'].includes(t),
+      t + ' s’obtient',
+    );
+  }
+});
+
+test('les objectifs et les découvertes tiennent en quelques mots', () => {
+  for (const m of MISSIONS)
+    for (const e of m.etapes) for (const t of e.dit) assert.ok(t.length <= 66, `« ${t} » : ${t.length} signes`);
+  for (const s of LIVRE) {
+    const q = SAVOIRS[s]!;
+    for (const t of q.dit) assert.ok(t.length <= 84, `« ${t} » : ${t.length} signes`);
+    for (const t of q.plus) assert.ok(t.length <= 270, `« ${t} » : ${t.length} signes`);
+  }
+});
+
+test('les images annoncées existent', () => {
+  const D = 'static/jeu/v/';
+  for (const s of LIVRE) assert.ok(existsSync(D + SAVOIRS[s]!.im + '.webp'), SAVOIRS[s]!.im);
+  for (const t of TYPES)
+    for (let n = 1; n <= DEFS[t].prix.length; n++) assert.ok(existsSync('static/' + vignette(t, n)), vignette(t, n));
+  for (const r of RES) assert.ok(existsSync(`${D}r_${r}.webp`), r);
+  for (const c of CIVS) assert.ok(existsSync(`${D}civ_${c.id}.webp`), c.id);
+  const o = JSON.parse(readFileSync('static/jeu/planches.json', 'utf8')) as { n: number };
+  for (let i = 0; i < o.n; i++) assert.ok(existsSync(`static/jeu/planche${i}.webp`));
+});
+
+test('les civilisations sont à leur date, une seule est annoncée jouable', () => {
+  assert.equal(CIVS.length, 8);
+  assert.deepEqual(
+    CIVS.filter((c) => c.jouable).map((c) => c.id),
+    ['egypte'],
   );
-  assert.ok(Math.abs(tourne(7) - (7 - Math.PI * 2)) < 1e-9);
-  assert.deepEqual(Array.from({ length: 5 }, hasard(3)), Array.from({ length: 5 }, hasard(3)));
+  for (let i = 1; i < CIVS.length; i++) assert.ok(CIVS[i]!.de > CIVS[i - 1]!.de);
+  for (const c of CIVS) assert.ok(c.a > c.de);
 });
+
+test('aucune chouette, nulle part', () => {
+  const lis = (d: string): string[] =>
+    readdirSync(d, { withFileTypes: true }).flatMap((f) =>
+      f.isDirectory() ? lis(`${d}/${f.name}`) : [`${d}/${f.name}`],
+    );
+  for (const f of [...lis('src'), ...lis('static')]) {
+    assert.ok(!/chouette|hibou|owl/i.test(f.split('/').pop()!), f);
+    if (/\.(ts|css|js|json)$/.test(f)) assert.ok(!/chouette|hibou|\bowl\b/i.test(readFileSync(f, 'utf8')), f);
+  }
+});
+
+test('les textes existent dans les deux langues, sans tiret long', () => {
+  for (const [k, [f, e]] of Object.entries(tousLesMots)) {
+    assert.ok(f && e, k);
+    assert.ok(!/—/.test(f + e), k);
+  }
+});
+void FLEUVE;
+void cle;

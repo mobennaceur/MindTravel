@@ -88,39 +88,31 @@ export function ton(e: HTMLElement, t: Ton) {
   peint(e);
 }
 
-/** Le cadre des panneaux : une bordure de mosaïque, comme au bord des niveaux. */
-export function cadres() {
-  const n = 6,
-    N = 7,
+/** La frise des feuilles : des blocs de couleur séparés de filets, comme au bord des tombes peintes. */
+export function frise() {
+  const c = document.createElement('canvas'),
     k = 3,
-    t = 21,
-    c = document.createElement('canvas');
-  c.width = c.height = t * n * k;
+    h = 14,
+    l = [22, 13, 13],
+    T = ['#1c9d93', '#d8432f', '#2a5fc4', '#f0b429'];
+  let w = 0;
+  for (let i = 0; i < 12; i++) w += l[i % 3]!;
+  c.width = w * k;
+  c.height = h * k;
   const g = c.getContext('2d')!;
   g.scale(k, k);
   g.fillStyle = '#24103d';
-  g.beginPath();
-  g.roundRect(0, 0, t * n, t * n, 9);
-  g.fill();
-  const rangs = ['#fff8e8', '*', '#2f6fe8', '#ffd23f'];
-  for (let y = 0; y < t; y++)
-    for (let x = 0; x < t; x++) {
-      const b = Math.min(x, y, t - 1 - x, t - 1 - y);
-      if (b >= rangs.length || (b === 0 && (x === 0 || x === t - 1) && (y === 0 || y === t - 1))) continue;
-      let q = rangs[b];
-      if (q === '*') q = (x + y) % 3 ? '#2f6fe8' : '#fff8e8';
-      g.fillStyle = q;
-      const e = 0.55,
-        v = h(x * 31 + y * 17);
-      g.globalAlpha = 1;
-      g.beginPath();
-      g.roundRect(x * n + e, y * n + e, n - e * 2, n - e * 2, 1.2);
-      g.fill();
-      g.globalAlpha = 0.16;
-      g.fillStyle = v > 0.5 ? '#fff' : '#1a0b30';
-      if (v > 0.72 || v < 0.28) g.fill();
-    }
-  g.globalAlpha = 1;
-  document.documentElement.style.setProperty('--cadre', `url(${c.toDataURL()})`);
-  document.documentElement.style.setProperty('--tranche', String(N * n * k));
+  g.fillRect(0, 0, w, h);
+  let x = 0;
+  for (let i = 0; i < 12; i++) {
+    const n = l[i % 3]!;
+    g.fillStyle = '#fff0cd';
+    g.fillRect(x + 0.7, 1.5, n - 1.4, h - 3.4);
+    g.fillStyle = T[(i * 5 + (i >> 2)) % 4]!;
+    g.fillRect(x + 1.9, 2.7, n - 3.8, h - 5.8);
+    g.fillStyle = 'rgba(255,255,255,.28)';
+    g.fillRect(x + 1.9, 2.7, n - 3.8, 1.6);
+    x += n;
+  }
+  document.documentElement.style.setProperty('--frise', `url(${c.toDataURL()})`);
 }

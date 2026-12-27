@@ -1,5 +1,5 @@
 /* Le moteur du son : démarre au premier toucher, joue les bruits, tient la musique. La musique gagne des instruments à mesure que la couleur revient. */
-import { reglages } from '../jeu/memoire.ts';
+import { reglages } from '../memoire.ts';
 import { RECETTES } from './sons.ts';
 
 let ac: AudioContext | null = null,
@@ -192,10 +192,10 @@ const bruit = sans_risque((nom: string, o: { v?: number; x?: number; n?: number;
 });
 const plusTard = sans_risque((nom: string) => void (ac && fait(nom)));
 /** Android seulement : une page n'a pas le droit de faire vibrer un iPhone. */
-const VIBRE: Record<string, number> = { onde: 40, stele: 60, ecrase: 40, choc: 30, aie: 25, pret: 12, atterrit: 25 };
+const VIBRE: Record<string, number> = { atterrit: 25, gong: 40, pelle: 10 };
 
 // ---- la musique
-/** Demi-tons de chaque degré. Carthage : hijaz sur ré. Pompéi : dorien sur ré. */
+/** Demi-tons de chaque degré : hijaz et dorien, sur ré. */
 const GAMMES = { hijaz: [0, 1, 4, 5, 7, 8, 10], dorien: [0, 2, 3, 5, 7, 9, 10] };
 type Air = {
   g: keyof typeof GAMMES;
@@ -209,103 +209,50 @@ type Air = {
 };
 /** Une ligne par mesure ; un signe par croche. Chiffres : degrés ; a, b, c… : degrés 10 et plus ; m, n : sous la tonique. */
 const AIRS: Record<string, Air> = {
-  carthage: {
-    g: 'hijaz',
-    bpm: 118,
+  // le fleuve : une harpe lente, une flûte de roseau qui répond
+  nil: {
+    g: 'dorien',
+    bpm: 76,
     pas: 8,
     oud: [
-      '0.2.3.4.',
-      '543.4...',
-      '4.3.2.1.',
-      '01210...',
-      '0.2.3.4.',
-      '5.434...',
-      '34543212',
-      '0...0...',
-      '7.6.5.4.',
-      '5.434...',
-      '4.3.4.5.',
-      '4.......',
-      '7.6.5.4.',
-      '34543...',
-      '2.1.2.1.',
+      '0.4.7.4.',
+      '2.4.6.4.',
+      '3.5.7.5.',
+      '2.4.7...',
+      '0.4.7.9.',
+      '7.6.4.2.',
+      '3.5.4.2.',
+      '0.4.0...',
+      '0.2.4.7.',
+      '6.4.2.4.',
+      '5.3.5.7.',
+      '4.2.4...',
+      '7.9.7.4.',
+      '5.4.2.3.',
+      '4.2.1.n.',
       '0.......',
     ],
     flute: [
       '........',
-      '....4.5.',
+      '........',
+      '7.....6.',
       '4.......',
       '........',
       '........',
-      '....4.5.',
-      '4...2...',
+      '5...4.2.',
       '0.......',
+      '........',
+      '4.....5.',
       '7.......',
+      '........',
+      '9...7...',
       '5...4...',
-      '5.......',
-      '4.......',
-      '7.......',
-      '5...3...',
       '2...1...',
       '0.......',
     ],
-    basse: ['0..00.4.', '0..00...', '3..33.4.', '0..00...'],
-    peau: ['DT.TD.T.', 'DT.TD.TT'],
-    riq: '..x...x.',
-  },
-  pompei: {
-    g: 'dorien',
-    bpm: 126,
-    pas: 6,
-    oud: [
-      '0.0234',
-      '4.3234',
-      '5.4323',
-      '2.0...',
-      '0.0234',
-      '4.5675',
-      '4.3212',
-      '0.....',
-      '7.7654',
-      '5.4345',
-      '6.5434',
-      '2.....',
-      '7.7654',
-      '5.4323',
-      '4.2n12',
-      '0.....',
-    ],
-    flute: [
-      '4.....',
-      '......',
-      '5.4...',
-      '2.....',
-      '4.....',
-      '7.....',
-      '4.3...',
-      '0.....',
-      '7.....',
-      '5.....',
-      '6.5...',
-      '4.....',
-      '7.....',
-      '5.4...',
-      '2.1...',
-      '0.....',
-    ],
-    basse: ['0..4..', '0..4..', '3..5..', '0..4..'],
-    peau: ['D.TT.T', 'D.TTTT'],
-    riq: 'x.xx.x',
-  },
-  geant: {
-    g: 'hijaz',
-    bpm: 150,
-    pas: 8,
-    oud: ['0.00.010', '0.00.210', '0.00.010', '3.2.1.0.', '4.44.454', '4.44.543', '2.22.321', '0.1.0...'],
-    flute: ['........', '........', '7.......', '5.......', '........', '4.......', '5...4...', '1.......'],
-    basse: ['00.00.00', '00.00.11', '00.00.00', '33.22.11'],
-    peau: ['D.DTD.T.', 'D.DTDTTT'],
-    riq: 'xxxxxxxx',
+    basse: ['0.......', '4.......', '3.......', '0.......'],
+    peau: ['D...T...', 'D...T.T.'],
+    riq: '........',
   },
   accueil: {
     g: 'hijaz',
@@ -322,8 +269,7 @@ let air: Air | null = null,
   veut: Air | null = null,
   pas = 0,
   quand = 0,
-  force = 0,
-  silence = 0;
+  force = 0;
 const gamme = (n: number, g = GAMMES[(air ?? AIRS.accueil).g]) => g[((n % 7) + 7) % 7] + 12 * Math.floor(n / 7);
 const degre = (c: string) => (c === '.' ? null : c === 'n' ? -1 : c === 'm' ? -3 : parseInt(c, 36));
 /** Change d'air au début de la mesure suivante. */
@@ -338,11 +284,8 @@ export function musique(n: keyof typeof AIRS | null) {
   }
 }
 /** Part de couleur, de 0 à 1 : elle fait entrer les instruments. */
+/** De 0 à 1 : la harpe, puis la flûte, puis les ornements. */
 export const intensite = (v: number) => (force = v);
-/** La musique s'efface un moment, pour une fin ou une révélation. */
-export function fait_silence(s: number) {
-  if (ac) silence = ac.currentTime + s;
-}
 function note(n: string, t: number, v: number, demi = 0, vers = mus) {
   const s = ac!.createBufferSource(),
     g = ac!.createGain();
@@ -394,25 +337,24 @@ const joueMusique = sans_risque(() => {
       continue;
     }
     const t = quand + (i % 2 ? croche * 0.06 : 0),
-      k = quand < silence ? 0.25 : 1,
       p = a.peau[m % a.peau.length][i];
-    if (p === 'D') note('doum', t, 0.62 * k);
-    if (p === 'T') note('tak', t, 0.3 * k * (0.8 + Math.random() * 0.3));
-    if (a.riq[i] === 'x' && force > 0.12) note('riq', t, 0.5 * k);
+    if (p === 'D') note('doum', t, 0.62);
+    if (p === 'T') note('tak', t, 0.3 * (0.8 + Math.random() * 0.3));
+    if (a.riq[i] === 'x' && force > 0.12) note('riq', t, 0.5);
     const b = degre(a.basse[m % a.basse.length][i]);
-    if (b !== null) note('basse', t, 0.5 * k, gamme(b));
+    if (b !== null) note('basse', t, 0.5, gamme(b));
     const o = degre(a.oud[m % a.oud.length][i]);
     if (o !== null && (force > 0.05 || m % 4 > 1)) {
-      note('corde', t, (0.34 + 0.2 * force) * k, gamme(o));
+      note('corde', t, 0.34 + 0.2 * force, gamme(o));
       // une ornementation, comme un doigt qui glisse
-      if (force > 0.35 && i % 4 === 2 && Math.random() < 0.35) note('corde', t + croche * 0.5, 0.2 * k, gamme(o + 1));
+      if (force > 0.35 && i % 4 === 2 && Math.random() < 0.35) note('corde', t + croche * 0.5, 0.2, gamme(o + 1));
     }
     const f = a.flute[m % a.flute.length],
       q = degre(f[i]);
     if (q !== null && force > 0.4) {
       let d = 1;
       while (i + d < a.pas && f[i + d] === '.') d++;
-      flute(t, gamme(q), d * croche * 0.95, 0.075 * k * Math.min(1, (force - 0.3) * 2));
+      flute(t, gamme(q), d * croche * 0.95, 0.075 * Math.min(1, (force - 0.3) * 2));
     }
     pas = (pas + 1) % (a.pas * a.oud.length);
     quand += croche;
@@ -440,4 +382,3 @@ export function pause(oui: boolean) {
 }
 export const etatSon = () => ac?.state ?? 'aucun';
 /** Calcule un bruit pour l'examiner hors du jeu. */
-export const recettes = RECETTES;

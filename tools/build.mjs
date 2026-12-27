@@ -9,13 +9,13 @@ process.chdir(new URL('..', import.meta.url).pathname);
 const V = JSON.parse(readFileSync('package.json', 'utf8')).version,
   dev = process.argv.includes('--dev');
 const COPIED = ['fonts', 'icons', 'licenses', 'jeu'],
-  LIBS = ['three'];
+  LIBS = [];
 const list = (d, b = '') =>
   readdirSync(d)
     .flatMap((f) => (statSync(join(d, f)).isDirectory() ? list(join(d, f), b + f + '/') : [b + f]))
     .sort();
 const SITE = 'https://mobennaceur.github.io/MindTravel/'; // l'aperçu d'un lien partagé demande des adresses complètes
-const DESC = "L'Oubli a tout changé en pierre grise. Cours, frappe et rends ses couleurs à Carthage et à Pompéi.";
+const DESC = 'Bâtis les cités des grandes civilisations. Première escale : les bords du Nil.';
 
 /** `v` suit le contenu du programme : une page neuve ne peut pas reprendre un vieux programme gardé dix minutes par le navigateur. */
 const html = (kind, v = '') => `<!DOCTYPE html>
@@ -26,7 +26,7 @@ const html = (kind, v = '') => `<!DOCTYPE html>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; media-src 'self' data: blob:; connect-src 'self' data: blob:; worker-src 'self'">
 <title>Mind Travel</title>
 <meta name="description" content="${DESC}">
-<meta name="theme-color" content="#1c7ad8">
+<meta name="theme-color" content="#17424f">
 <meta name="color-scheme" content="light">
 ${
   kind === 'pwa'
@@ -44,7 +44,7 @@ ${
 `
     : ''
 }<link rel="preload" href="fonts/caprasimo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="jeu/modeles.bin" as="fetch" crossorigin>
+<link rel="preload" href="jeu/planches.json" as="fetch" crossorigin>
 <link rel="stylesheet" href="app.css${v}">
 </head>
 <body>
@@ -124,8 +124,8 @@ for (const kind of ['pwa', 'ios']) {
         display: 'fullscreen',
         display_override: ['fullscreen', 'standalone'],
         orientation: 'portrait',
-        background_color: '#1c7ad8',
-        theme_color: '#1c7ad8',
+        background_color: '#17424f',
+        theme_color: '#17424f',
         categories: ['games'],
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },

@@ -1,87 +1,71 @@
 # Le jeu
 
-## Une phrase
+## La boucle
 
-Rendre ses couleurs à une ville en courant dessus, pendant que l'ennemi les efface.
+Une année du Nil dure un peu plus d'une minute, en trois saisons.
 
-## Le geste
-
-Tout se joue d'un pouce, téléphone tenu debout.
-
-- **Glisser n'importe où** : le héros court. Il frappe tout seul ce qui est à sa portée.
-- **Le bouton rond** : le grand coup, quand sa jauge est pleine. Elle se remplit en rallumant des tesselles et en vainquant des Ternes.
-
-Au premier lancement, « Touche pour jouer » s'affiche sur le premier niveau : ce toucher le lance et réveille le son, que l'iPhone refuse avant lui. Une main montre le mouvement, quatre indications de trois ou quatre mots suivent, chacune au moment où elle sert.
-
-## Une partie
-
-1. Le sol est une mosaïque éteinte. Courir la rallume, et ce qui est posé dessus reprend vie : palmiers, étals, fontaines, bateaux.
-2. Les **Ternes** sortent des stèles et éteignent ce qu'ils traversent.
-3. Rallumer et vaincre fait monter un palier. À chaque palier, le jeu s'arrête et propose trois **dons** ; on en garde un jusqu'à la fin de la partie.
-4. Un habitant changé en pierre se réveille quand on reste dans son cercle. Il suit alors le héros et se bat.
-5. Les stèles brisées ouvrent la suite : la grille et son cabestan, ou l'arène du géant.
-6. La dernière stèle tombée, la caméra monte et montre la mosaïque entière.
-
-On perd quand la vie tombe à zéro. Les tesselles ramassées restent acquises, même en perdant ou en partant.
-
-## Les trois héros
-
-| Héros | Il frappe | Grand coup | On l'obtient |
+| Saison | Durée | Ce qui se passe | Ce que fait le joueur |
 |---|---|---|---|
-| Zaya, mosaïste | de loin, vite | saute et fait déferler la couleur | dès le début |
-| Himil, capitaine punique | tout autour de lui, fort | fonce droit devant et renverse tout | en finissant le niveau 2 |
-| Modeste, boulanger de Pompéi | de loin, des pains qui explosent | pluie de pains, soigne toute l'équipe | en finissant le niveau 5 |
+| Crue | 18 s | l'eau monte dans la plaine, plus ou moins haut selon l'année | rappeler les gens, placer ses bâtiments au sec |
+| Pousse | 26 s | la terre mouillée est semée, le blé pousse | creuser des canaux, bâtir, ramasser |
+| Moisson | 30 s | le blé est mûr, puis chacun prélève sa part | moissonner en glissant le doigt, remplir le grenier |
 
-Un rang coûte des tesselles et ajoute 12 % de vie et de dégâts. Dix rangs par héros.
+Un champ ne donne du blé que si l'eau l'atteint : par la crue s'il est bas, par un canal s'il est haut. Chaque habitant mange deux blés par an. Quand le grain manque, des familles partent ; elles reviennent quand il y en a de nouveau. Une maison trop basse est trempée et se répare avec des briques. Toucher le cadran passe à la saison suivante.
 
-## Les Ternes
+Dès la deuxième mission, un hippopotame peut venir manger la récolte et un crocodile se glisser dans un canal. Quelques touchers les font repartir.
 
-Chaque attaque se voit au sol avant de tomber.
+## Les bâtiments
 
-| Ennemi | Ce qu'il fait | Ce qu'il faut faire |
+| Bâtiment | Fonction |
+|---|---|
+| Champ | donne du blé si l'eau y vient |
+| Canal | porte l'eau du fleuve jusqu'aux champs |
+| Maison (3 tailles) | loge des habitants, donc des bras |
+| Briqueterie (2) | moule des briques de boue |
+| Grenier (2) | garde le grain au sec, compte les réserves |
+| Potier (2) | tourne et cuit des jarres |
+| Port | envoie un navire échanger blé et jarres contre du cèdre |
+| Boulangerie | change le blé en pain pour les équipes |
+| Carrière | taille des blocs, sur le plateau |
+| Maison des scribes | annonce la hauteur de la prochaine crue |
+| Pyramide (8 étapes) | le monument |
+| Palmier, acacia, fleurs, bassin aux lotus | embellissent la cité |
+
+Un bâtiment sans habitants pour y travailler s'arrête, et le dit. À partir de la troisième mission, une flèche verte signale ceux qui peuvent grandir sans vider les réserves.
+
+## Les cinq missions d'Égypte
+
+| Mission | Époque | Ce qu'on y fait | Découvertes |
+|---|---|---|---|
+| Dompter le Nil | vers 3300 av. J.-C. | poser un champ, mettre les gens à l'abri de la crue, moissonner, creuser un canal | la terre noire, le canal |
+| Nourrir la cité | vers 3000 av. J.-C. | mouler des briques, loger des familles, remplir le grenier, passer une année de crue faible | la brique crue, le grenier, les années maigres |
+| Organiser le commerce | vers 2600 av. J.-C. | faire des jarres, ouvrir un port, troquer contre du cèdre | le tour de potier, le troc, le cèdre de Byblos |
+| Construire un monument | vers 2560 av. J.-C. | tracer un carré, choisir la pente, haler les blocs, poser la pointe | le carré, la pente, le sable mouillé, le pain, les bâtisseurs |
+| Développer les connaissances | vers 2500 av. J.-C. | compter les réserves, mesurer les champs, conduire une barge de calcaire | les nombres, la corde, le journal de Merer |
+
+La suite est libre : la cité continue de vivre et de grandir.
+
+## Les sept épreuves
+
+| Épreuve | Le geste | Comment on se trompe |
 |---|---|---|
-| le petit | court et mord, en nombre | reculer en frappant |
-| le cracheur | lance de loin, en cloche | sortir du cercle rouge |
-| le bélier | charge en ligne droite, puis reste sonné | s'écarter du couloir, frapper ensuite |
-| l'éteignoir | éteint tout autour de lui | le vaincre en premier |
+| Troc | charger son plateau jusqu'à ce que la balance penche | trop peu, et le marchand refuse |
+| Carré | tirer un piquet jusqu'à ce que les deux diagonales soient égales | le carré reste de travers |
+| Pente | tirer le sommet, puis bâtir | trop plate, fissurée, ou effondrée |
+| Halage | garder le doigt posé pour mouiller le sable | trop sec, l'équipe s'épuise ; trop mouillé, le traîneau s'enfonce |
+| Nombres | écrire un nombre avec des signes égyptiens | un signe de trop se retire |
+| Corde | tendre la corde jusqu'au bon nombre de nœuds | trop courte ou trop longue, elle ne prend pas |
+| Barge | glisser entre les bancs de sable et les hippopotames | la barge perd des blocs |
 
-## Les niveaux
-
-| N° | Lieu | Ce qui change |
-|---|---|---|
-| 1 | Le quai des dauphins, Kerkouane | apprendre |
-| 2 | Le marché de pourpre, Carthage | la grille et le cabestan |
-| 3 | Le port rond, Carthage | un anneau d'eau, des embuscades |
-| 4 | Le colosse gris | premier géant, un éléphant |
-| 5 | La rue des boulangers, Pompéi | la cendre, des ruelles, des toits |
-| 6 | Le forum de cendre | le plus peuplé |
-| 7 | Attention au chien | second géant, le chien de « Cave canem » |
-
-Un géant n'est pas tué. Chaque coup lui rend un carreau de couleur ; entièrement repeint, il redevient lui-même.
-
-## Les étoiles
-
-Une pour la victoire, une si tous les habitants sont réveillés, une si la mosaïque est rallumée à 90 % (50 % contre un géant).
+Une épreuve ratée se recommence tout de suite, sans pénalité.
 
 ## Direction artistique
 
-Une seule idée tient toute l'image : **la tesselle**. Le sol, les ennemis, les éclats, la monnaie, le logo, les boutons, les bordures et le passage d'un écran à l'autre sont faits de carreaux d'émail.
+Des bâtiments et des personnages modelés en 3D, photographiés sous un même soleil puis assemblés sur la carte. Terre ocre, plaine verte, fleuve turquoise, brique rose, bandes de faïence. L'interface a deux matières : l'émail pour ce qui se touche, le papyrus pour ce qui se lit, bordé d'une frise de tombe égyptienne. Le jeu se joue sans lire : une flèche montre l'endroit, une main montre le geste quand le joueur hésite. Les phrases tiennent en une ligne ; le détail se lit seulement si l'on touche « En savoir plus ».
 
-- **Deux états, jamais de demi-mesure.** Le monde éteint est gris violet, presque sans contraste. Le monde rallumé est saturé. L'écart entre les deux est la récompense.
-- **Personnages trapus, grosse tête, silhouette unique.** Chacun se reconnaît à son ombre : chignon et lunettes, barbe et ancre, toque et pelle. Sourcils, paupières et bouche changent avec l'action ; tresses, barbe et pans de veste suivent le mouvement.
-- **Émail et mortier.** Couleurs franches cernées de prune. Aucun noir pur, aucun gris neutre dans l'interface.
-- **Rien ne bouge sans raison.** Une tesselle se retourne parce qu'on marche dessus, un étal sursaute parce que son sol revient, l'image tremble parce qu'un géant frappe.
+Zaya, la voyageuse, présente les objectifs.
 
-Lettres : Caprasimo pour les titres et les nombres, Rubik pour le reste.
+## Ce qui n'existe pas encore
 
-## Règles de conception
-
-- Aucun texte n'est nécessaire pour jouer.
-- Aucune question, aucun score de connaissance. Une phrase vraie apparaît à la fin d'un niveau, sans bouton et sans obligation.
-- Un bouton affiché mène toujours quelque part. Un essai le vérifie.
-- Ni violence réaliste, ni sang : les Ternes éclatent en tesselles, les géants sont libérés.
-- Ni publicité, ni achat, ni compte.
-
-## La suite possible
-
-De nouvelles villes, sur le même moteur : un niveau est un plan de lettres et une mosaïque, tous deux dans le code. Le jeu n'a pas de serveur, donc ni parties à plusieurs ni classement en ligne ; il en faudrait un pour les ajouter.
+- Les sept autres civilisations : Grèce, Rome, Mali, Bagdad, Chine, Japon, Mésoamérique.
+- Les voix, les vibrations, le jeu à plusieurs.

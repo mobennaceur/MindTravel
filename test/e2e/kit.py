@@ -1,7 +1,7 @@
 """Ouvre la vraie application, telle qu'elle est publiée, et joue avec de vrais touchers.
-L'essai tient l'horloge du jeu (`MT.main`) : une minute de partie passe en quelques secondes, et l'image n'est dessinée que pour une photo."""
+L'essai tient l'horloge du jeu (`MT.main`) : une année du Nil passe en quelques secondes, et l'image n'est dessinée que pour une photo."""
 
-import functools, http.server, json, os, threading, time
+import functools, http.server, json, os, subprocess, tempfile, threading, time
 from playwright.sync_api import sync_playwright
 
 RACINE = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
@@ -30,20 +30,27 @@ def navigateur(p, nom=None):
     return p.webkit.launch() if nom == 'webkit' else p.chromium.launch(args=ARGS)
 
 
+def robot():
+    """Le joueur mécanique de test/robot.ts, prêt à entrer dans la page."""
+    f = os.path.join(tempfile.mkdtemp(), 'robot.js')
+    subprocess.run(['npx', 'esbuild', 'test/robot.ts', '--bundle', '--format=iife', '--global-name=ROBOT', '--outfile=' + f, '--log-level=error'], cwd=RACINE, check=True)
+    return '() => {' + open(f).read() + '; globalThis.ROBOT = ROBOT; }'
+
+
 class Jeu:
     """Une page de jeu. `sauve` et `reglages` : ce que l'appareil a déjà retenu."""
 
-    def __init__(self, nav, url, w=402, h=874, dpr=1, langue='fr-FR', horloge=True, sauve=None, reglages=None, sw='block', init=None, attend=True, entre=True):
-        self.url, self.erreurs, self.horloge, self.passages, self.touche_pour_jouer = url, [], horloge, 0, entre
+    def __init__(self, nav, url, w=402, h=874, dpr=1, langue='fr-FR', horloge=True, sauve=None, reglages=None, sw='block', init=None, attend=True):
+        self.url, self.erreurs, self.horloge, self.passages = url, [], horloge, 0
         self.ctx = nav.new_context(viewport={'width': w, 'height': h}, device_scale_factor=dpr, locale=langue, has_touch=True, is_mobile=True, service_workers=sw)
         self.p = p = self.ctx.new_page()
         p.on('requestfailed', lambda r: self.erreurs.append('requête échouée ' + r.url))
         p.on('response', lambda r: r.status >= 400 and self.erreurs.append('%s %s' % (r.status, r.url)))
         p.on('console', lambda m: self.erreurs.append(m.text) if m.type == 'error' and 'Failed to load resource' not in m.text else None)
         p.on('pageerror', lambda e: self.erreurs.append(str(e) + '\n' + (e.stack or '')))
-        for k, v in (('partie', sauve), ('reglages', reglages)):
+        for k, v in (('6.egypte', sauve), ('5.reglages', reglages)):
             if v is not None:
-                p.add_init_script("if(!sessionStorage.getItem('pose-%s')){sessionStorage.setItem('pose-%s','1');localStorage.setItem('mindtravel.5.%s',%s)}" % (k, k, k, json.dumps(json.dumps(v))))
+                p.add_init_script("if(!sessionStorage.getItem('pose-%s')){sessionStorage.setItem('pose-%s','1');localStorage.setItem('mindtravel.%s',%s)}" % (k, k, k, json.dumps(v if isinstance(v, str) else json.dumps(v))))
         if init:
             p.add_init_script(init)
         p.goto(url)
@@ -63,21 +70,22 @@ class Jeu:
             time.sleep(0.05)
         if self.horloge:
             self.js('MT.main = true')
-        if self.touche_pour_jouer:
-            self.entre()
-
-    def entre(self):
-        """Le niveau qui s'ouvre tout seul attend un premier toucher, que l'iPhone exige pour donner le son."""
-        if self.js("!!document.querySelector('#attente.pret')"):
-            self.p.touchscreen.tap(self.p.viewport_size['width'] / 2, self.p.viewport_size['height'] / 2)
-            self.attend("!document.querySelector('#attente')", quoi='« Touche pour jouer » lance le niveau')
 
     def js(self, x, arg=None):
         return self.p.evaluate(x if x.lstrip().startswith(('(', 'async')) else '() => { const r = (%s); return r === undefined ? null : r; }' % x, arg)
 
+    def essaie(self, x):
+        """Comme js, mais une page en train de se recharger répond « pas encore »."""
+        try:
+            return self.js(x)
+        except Exception as e:
+            if 'navigation' in str(e) or 'context was destroyed' in str(e):
+                return None
+            raise
+
     def attend(self, x, delai=15, quoi=''):
         fin = time.time() + delai
-        while not self.js(x):
+        while not self.essaie(x):
             if time.time() > fin:
                 raise AssertionError('attendu en vain : ' + (quoi or x) + ' ; ' + str(self.erreurs[:3]) + ' ; ' + self.situation())
             time.sleep(0.04)
@@ -87,15 +95,21 @@ class Jeu:
         try:
             return str(
                 self.js(
-                    """() => [document.getElementById('ecran')?.className, document.getElementById('dessus')?.className, globalThis.MT?.app?.partie?.etat, Math.round(performance.now() / 1000) + ' s', JSON.stringify({ ...sessionStorage }).slice(0, 300), (globalThis.MT?.journal ?? []).join(' | ')]"""
+                    """() => [globalThis.MT?.app?.ui?.nom, globalThis.MT?.app?.h?.m, globalThis.MT?.app?.h?.etape?.id, globalThis.MT?.app?.h?.valeur, document.querySelector('#dessus h2')?.textContent, Math.round(performance.now() / 1000) + ' s', JSON.stringify({ ...sessionStorage }).slice(0, 300), (globalThis.MT?.journal ?? []).join(' | ')]"""
                 )
             )
         except Exception as e:
             return 'page injoignable : ' + str(e)[:120]
 
-    def pas(self, n=1, x=None, z=0):
-        """Avance de n images. Sans direction, c'est le doigt posé qui dirige."""
-        self.js('MT.pas(%d)' % n if x is None else 'MT.pas(%d,%f,%f)' % (n, x, z))
+    def pas(self, s=1.0):
+        """Le jeu avance de s secondes."""
+        self.js('MT.pas(%d, 1 / 30)' % round(s * 30))
+
+    def jusqua(self, x, s=60, quoi=''):
+        """Le jeu avance jusqu'à ce que ce soit vrai, sans dépasser s secondes de jeu."""
+        n = self.js('() => { for (let i = 0; i < %d; i++) { if (%s) return i; MT.pas(1, 1 / 30); } return -1; }' % (round(s * 30), x))
+        assert n >= 0, ('jamais arrivé : ' + (quoi or x), self.situation(), self.erreurs[:3])
+        return n / 30
 
     def pose(self, x, y):
         self.doigt = (x, y)
@@ -107,6 +121,21 @@ class Jeu:
 
     def leve(self):
         self.p.mouse.up()
+
+    def case(self, x, y, z=0):
+        """Où est cette case à l'écran."""
+        return self.js('MT.app.ou(%f, %f, %f)' % (x, y, z))
+
+    def glisse(self, *pts, pas=14):
+        """Pose le doigt au premier point, passe par les autres, le lève."""
+        self.p.mouse.move(*pts[0])
+        self.p.mouse.down()
+        for q in pts[1:]:
+            self.p.mouse.move(*q, steps=pas)
+        self.p.mouse.up()
+
+    def pointe(self, x, y):
+        self.p.touchscreen.tap(x, y)
 
     def pose_(self, sel):
         """Attend que l'élément ne bouge plus, et répond son milieu."""
@@ -137,6 +166,8 @@ class Jeu:
         """Un vrai toucher au milieu de l'élément."""
         if attend:
             self.attend("!!document.querySelector(%s)" % json.dumps(sel), quoi=sel)
+        # une feuille plus haute que l'écran se fait défiler, comme au doigt
+        self.js("document.querySelector(%s).scrollIntoView({ block: 'nearest', inline: 'nearest' })" % json.dumps(sel))
         b = self.pose_(sel)
         self.passages = self.js('globalThis.MT?.app?.ui.rideau.fois ?? 0')
         self.p.touchscreen.tap(*b)
@@ -148,18 +179,20 @@ class Jeu:
     def rideau(self):
         """Attend le passage de tesselles demandé par le dernier toucher, puis sa fin. Une machine lente met parfois une seconde à le lancer."""
         self.attend("MT.app.ui.rideau.fois > %d" % self.passages, quoi='rideau lancé')
-        self.attend("!MT.app.passage && document.querySelector('.rideau').hidden", quoi='rideau ouvert')
+        self.attend("document.querySelector('.rideau').hidden", quoi='rideau ouvert')
         if self.horloge:
-            self.pas(2)
+            self.pas(0.1)
 
     def photo(self, f, dessine=True):
         if dessine:
-            self.js('MT.app.visible && MT.dessine()')
+            self.js('MT.app.enCite && MT.dessine()')
         self.p.screenshot(path=f, type='jpeg' if f.endswith('.jpg') else 'png', **({'quality': 88} if f.endswith('.jpg') else {}))
 
     @property
-    def partie(self):
-        return self.js("(() => { const p = MT.app.partie; return p && { etat: p.etat, te: p.te, t: p.t, temps: p.temps, x: p.h.x, z: p.h.z, vie: p.h.vie, vieMax: p.h.vieMax, charge: p.h.charge, part: p.part, tesselles: p.tesselles, ternes: p.ternes.length, tues: p.tues, niveau: p.niveau, steles: p.steles.filter((s) => !s.mort).length, amis: p.libres } })()")
+    def etat(self):
+        return self.js(
+            """(() => { const A = MT.app, h = A.h, c = A.c; return { ecran: A.ui.nom, m: h.m, e: h.etape?.id ?? '-', v: h.valeur, fini: h.finie, saison: c.saison, an: c.an, res: { ...c.res }, hab: c.hab, bats: c.bats.map((b) => b.t + b.n), canaux: c.canaux.size, savoirs: [...c.savoirs], voile: A.ui.voilee } })()"""
+        )
 
     def ferme(self):
         self.ctx.close()

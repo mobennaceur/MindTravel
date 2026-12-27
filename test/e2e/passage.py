@@ -50,10 +50,10 @@ with open(os.path.join(sourde, 'sw.js')) as f:
     t = f.read()
 open(os.path.join(sourde, 'sw.js'), 'w').write('WindowClient.prototype.navigate = () => new Promise(() => {});\n' + t)
 
-# une version 5 d'avant : la même page, avec une autre copie et une marque
+# une version 6 d'avant : la même page, avec une autre copie et une marque
 recente = os.path.join(tempfile.mkdtemp(), 'pwa')
 shutil.copytree(nouveau, recente)
-for f, a, z in (('sw.js', "KEY = 'mind-travel-", "KEY = 'mind-travel-5.0.0-avant-"), ('index.html', 'pierre grise', 'pierre  grise')):
+for f, a, z in (('sw.js', "KEY = 'mind-travel-", "KEY = 'mind-travel-6.0.0-avant-"), ('index.html', 'Première escale', 'Première  escale')):
     t = open(os.path.join(recente, f)).read()
     assert a in t, f
     open(os.path.join(recente, f), 'w').write(t.replace(a, z))
@@ -64,7 +64,7 @@ def dit(p):
     try:
         return p.evaluate(
             """async () => { const r = await navigator.serviceWorker.getRegistration(), c = navigator.serviceWorker.controller;
-            return { jeu: /pierre grise/.test(document.querySelector('meta[name=description]')?.content ?? '') ? 'nouveau' : 'ancien', copies: (await caches.keys()).join(' '), garde: c ? c.state : 'aucun', attend: !!r?.waiting } }"""
+            return { jeu: /Première escale/.test(document.querySelector('meta[name=description]')?.content ?? '') ? 'nouveau' : 'ancien', copies: (await caches.keys()).join(' '), garde: c ? c.state : 'aucun', attend: !!r?.waiting } }"""
         )
     except Exception as e:
         return {'jeu': '?', 'erreur': str(e).split('\n')[0][:120]}
@@ -134,7 +134,7 @@ def essaie(b, mode):
         time.sleep(8)  # rien ne vient plus le recharger
         d = dit(p)
         assert d['jeu'] == 'nouveau' and p.evaluate('() => !!globalThis.MT && !!MT.app'), d
-        assert 'mind-travel-4' not in d['copies'] and len(d['copies'].split()) == 1, d
+        assert 'mind-travel-5' not in d['copies'] and len(d['copies'].split()) == 1, d
         assert not pannes, pannes
         # le site n'est plus joignable : le jeu qui vient d'arriver se rouvre quand même
         serveur.terminate()

@@ -1,9 +1,9 @@
 {
   "name": "mind-travel",
-  "version": "5.0.9",
+  "version": "6.0.0",
   "private": true,
   "type": "module",
-  "description": "Mind Travel : un jeu d'action. Rends ses couleurs au passé.",
+  "description": "Mind Travel : bâtis les cités des grandes civilisations. Première escale, l'Égypte antique.",
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "node tools/essais.mjs",
@@ -14,15 +14,11 @@
     "format": "prettier --write \"src/**/*.{ts,css,js}\" \"test/**/*.{ts,js,mjs}\" \"tools/**/*.mjs\"",
     "format:check": "prettier --check \"src/**/*.{ts,css,js}\" \"test/**/*.{ts,js,mjs}\" \"tools/**/*.mjs\""
   },
-  "dependencies": {
-    "three": "^0.188.0"
-  },
   "devDependencies": {
     "@capacitor/cli": "^9.2.1",
     "@capacitor/core": "^9.2.1",
     "@capacitor/ios": "^9.2.1",
     "@types/node": "^26.6.12",
-    "@types/three": "^0.188.0",
     "esbuild": "^0.28.2",
     "prettier": "^3.10.3",
     "typescript": "^7.1.2"

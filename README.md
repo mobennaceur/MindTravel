@@ -1,8 +1,8 @@
 # Mind Travel
 
-![Le jeu en huit images : l'accueil, le marché de pourpre, le colosse gris, la carte des mosaïques, la rue des boulangers, le port rond, le gardien de cendre et la page des héros](docs/images/apercu.webp)
+![Cinq écrans du jeu : le choix de la civilisation, la cité et sa pyramide en chantier, la moisson, le traîneau, le troc avec Byblos](docs/images/apercu.webp)
 
-Un jeu d'action qui se joue d'un pouce. L'Oubli a changé Carthage et Pompéi en pierre grise. Tu cours, et le sol se retourne sous tes pas : chaque tesselle retrouve sa couleur. Les Ternes, faits de mosaïque morte, l'éteignent derrière toi. Brise leurs stèles, réveille les habitants, et découvre d'en haut la mosaïque géante que tu viens de rallumer.
+Un jeu de construction pour téléphone. Tu choisis une civilisation, tu reçois un bout de territoire, un fleuve et quelques habitants, et tu en fais une cité. Le jeu apprend ce qu'il fait faire : dompter une crue, garder du grain, commercer sans monnaie, monter une pyramide, compter en hiéroglyphes.
 
 **Jouer : <https://mobennaceur.github.io/MindTravel/>**
 
@@ -16,22 +16,23 @@ Le jeu s'ouvre en plein écran et marche sans connexion. Il fonctionne aussi sur
 
 Une icône posée avec une ancienne version garde son ancien dessin : l'iPhone le copie au moment de l'installation. La supprimer, puis refaire les trois étapes.
 
-## Ce que contient la version 5
+## Ce que contient la version 6
 
-- Sept niveaux, dont deux combats contre un géant.
-- Trois héros à débloquer et à améliorer, chacun avec sa façon de frapper et son grand coup.
-- Quatre sortes d'ennemis, trois sortes d'habitants qui rejoignent l'équipe, douze dons à choisir en cours de partie.
-- Trois étoiles par niveau, une monnaie, dix rangs par héros.
-- Français et anglais.
+- Huit civilisations sur la frise de l'accueil, chacune à ses dates. **Une seule est jouable : l'Égypte antique.** Les sept autres sont en argile et annoncées « pas encore jouables ».
+- Un territoire d'environ 1 100 cases, avec son fleuve, sa plaine, son village et son plateau de pierre. Les saisons y passent : crue, pousse, moisson.
+- Treize choses à bâtir ou à planter, plus les canaux, qui se creusent au doigt.
+- Six ressources, des habitants qui travaillent, fuient l'eau, fêtent et répondent quand on les touche.
+- Cinq missions, sept épreuves au doigt, seize découvertes.
+- Français et anglais. La cité est gardée sur l'appareil.
 
-La version 5 repart de zéro. Les précédentes restent consultables dans les branches [`version-1`](../../tree/version-1), [`version-2`](../../tree/version-2), [`version-3`](../../tree/version-3) et [`version-4`](../../tree/version-4).
+Les versions précédentes restent consultables dans les branches [`version-1`](../../tree/version-1) à [`version-5`](../../tree/version-5).
 
 ## Documents
 
-- [Le jeu](docs/JEU.md) : règles, héros, ennemis, niveaux, direction artistique
-- [Architecture](docs/ARCHITECTURE.md) : code, dépendances, ajouter un niveau, un don, un héros
+- [Le jeu](docs/JEU.md) : règles, missions, épreuves, direction artistique
+- [Architecture](docs/ARCHITECTURE.md) : code, dépendances, ajouter un bâtiment, une mission, une civilisation
 - [Essais](docs/ESSAIS.md) : ce qui est vérifié, ce qui ne l'est pas
-- [Sources](docs/SOURCES.md) : ce qui est vrai, ce qui est inventé
+- [Sources](docs/SOURCES.md) : ce qui est vrai, ce qui est discuté, ce qui est inventé
 - [Installation](docs/INSTALLATION.md) : iPhone, publication, Xcode, TestFlight, dépannage
 - [Ressources](docs/RESSOURCES.md) : ce qui vient d'ailleurs, ce que des professionnels amélioreraient
 

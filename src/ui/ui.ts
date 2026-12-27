@@ -1,67 +1,78 @@
 /* Les écrans. Ils ne savent rien des règles : ils montrent, et préviennent l'application quand on touche. */
-import { DONS, PALIERS, type Don } from '../jeu/dons.ts';
-import { ALLIES, HEROS, parRang, prix, RANG_MAX, type Hero } from '../jeu/heros.ts';
-import { etoiles, NB, ouvert, partie, reglages, suivant } from '../jeu/memoire.ts';
-import { NIVEAUX } from '../jeu/niveaux.ts';
-import { partDe, type Bilan, type Partie } from '../jeu/partie.ts';
-import { GEANTS } from '../jeu/geants.ts';
-import { cadres, carreaux } from './carreau.ts';
+import { reglages } from '../memoire.ts';
+import { DEFS, RES, TYPES, vignette, type Prix, type Res, type Type } from '../monde/batiments.ts';
+import { CIVS } from '../monde/civs.ts';
+import { altitude } from '../monde/carte.ts';
+import { CRUES, MUR, NOIR, SEC, type Bat, type Cite } from '../monde/cite.ts';
+import type { Etape, Mission } from '../monde/histoire.ts';
+import { LIVRE, SAVOIRS } from '../monde/savoirs.ts';
+import { carreaux, frise } from './carreau.ts';
 import { etapes } from './etapes.ts';
 import { ic } from './icones.ts';
-import { ile } from './ile.ts';
-import { dit, k, mot } from './mots.ts';
+import { dit, k, mot, type Mot } from './mots.ts';
 import { Rideau } from './rideau.ts';
 
-export type Gain = { neuves: number; prime: number; heros: Hero | null; premiere: boolean };
 export type Actions = Record<string, (v: string, e: HTMLElement) => void>;
 export type Etat = { pose: boolean; invite: (() => void) | null; horsLigne: boolean; version: string };
-const HEROS_L: Hero[] = ['zaya', 'himil', 'modeste'];
-export const COUPS: Record<Hero, string> = { zaya: 'onde', himil: 'ancre', modeste: 'pain' };
-const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
-const b = (a: string, ton: string, dedans: string, v = '', cl = '', label = '') =>
-  `<button class="c ${cl}" data-a="${a}" data-v="${v}" data-ton="${ton}"${label ? ` aria-label="${esc(label)}"` : ''}><span>${dedans}</span></button>`;
-const bourse = (n = partie.tesselles) =>
-  `<div class="bourse" role="img" aria-label="${n}">${ic('tesselle')}<b>${n}</b></div>`;
-const tete = (h: Hero, cl = '') => `<i class="tete ${h} ${cl}"></i>`;
-const trois = (e: readonly boolean[] | undefined, cl = '') =>
-  `<span class="trois ${cl}">${[0, 1, 2].map((i) => ic('etoile', e?.[i] ? 'oui' : 'non')).join('')}</span>`;
-export const temps = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
-
-/** Le ciel, la haute mer, le prune des panneaux, la mer autour de l'île. */
-const HAUT: Record<string, string> = { accueil: '#1c7ad8', voyage: '#0c4f74', jeu: '#24103d', fin: '#1d88af' };
-/** Le bouton est-il dans une liste qui défile vraiment ? */
+export const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+export const bouton = (a: string, ton: string, dedans: string, v = '', cl = '', label = '', non = false) =>
+  `<button class="c ${cl}" data-a="${a}" data-v="${v}" data-ton="${ton}"${label ? ` aria-label="${esc(label)}"` : ''}${non ? ' aria-disabled="true"' : ''}><span>${dedans}</span></button>`;
+const b = bouton;
+export const ressource = (r: Res) => `<img src="jeu/v/r_${r}.webp" alt="${esc(mot(r))}">`;
+const prix = (p: Prix, c: Cite) =>
+  `<span class="prix">${RES.filter((r) => p[r])
+    .map((r) => `<u class="${c.res[r] < p[r]! ? 'non' : ''}">${ressource(r)}${p[r]}</u>`)
+    .join('')}</span>`;
+/** Le ciel de l'accueil, le haut de la carte : la barre de l'heure prend cette couleur. */
+/** Le ciel de chaque escale : haut, milieu, horizon, soleil, dune lointaine, dune proche. */
+const CIEL: Record<string, string[]> = {
+  egypte: ['#1f6f8c', '#7cc0b0', '#ffd58a', '#fff1b8', '#eda85a', '#d9853f'],
+  grece: ['#2467a8', '#7fbfe0', '#f7e3c0', '#fffbe6', '#7f9fb4', '#5d7f98'],
+  rome: ['#5a3f7d', '#d98a8f', '#ffd0a0', '#ffeec4', '#b0646a', '#8c4753'],
+  mali: ['#8a3b2a', '#e58a4a', '#ffd98c', '#fff0bd', '#c46a35', '#9c4c2b'],
+  maya: ['#0f5a55', '#58b48b', '#e4eeb0', '#fbffd8', '#3f8d62', '#2a6b4d'],
+  bagdad: ['#22306f', '#7d6fb8', '#f6c4a6', '#fff0d2', '#8a62a0', '#634381'],
+  chine: ['#7d2f3f', '#dd7f66', '#ffdcab', '#fff3cf', '#a95a5b', '#7f4048'],
+  japon: ['#3b4f8f', '#b59ac8', '#ffd3d3', '#fff3ee', '#8f82b4', '#6a5f96'],
+};
+const HAUT: Record<string, string> = { accueil: '#1f6f8c', cite: '#c98a4b', epreuve: '#2b1240' };
 const defile = (e: HTMLElement) => {
-  for (let n: HTMLElement | null = e.parentElement; n; n = n.parentElement)
-    if (n.scrollHeight > n.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(n).overflowY)) return true;
+  for (let n: HTMLElement | null = e.parentElement; n; n = n.parentElement) {
+    const s = getComputedStyle(n);
+    if (
+      (n.scrollHeight > n.clientHeight + 2 && /auto|scroll/.test(s.overflowY)) ||
+      (n.scrollWidth > n.clientWidth + 2 && /auto|scroll/.test(s.overflowX))
+    )
+      return true;
+  }
   return false;
 };
 
 export class Ui {
   readonly rideau = new Rideau();
   private ecran: HTMLElement;
-  private dessus: HTMLElement;
-  private encoche: HTMLElement;
+  readonly dessus: HTMLElement;
   private annonces: HTMLElement;
-  private lue = 0;
-  private suivante: [string, string] | null = null;
   readonly hudEl: HTMLElement;
   nom = '';
   private av: Record<string, unknown> = {};
   private el: Record<string, HTMLElement> = {};
+  /** Un bâtiment tiré hors de l'étal suit le doigt. */
+  tire?: (t: string, x: number, y: number) => void;
+  tireFin?: () => void;
   constructor(
     readonly racine: HTMLElement,
     private actions: Actions,
     private son: (n: string) => void,
     readonly etat: Etat,
   ) {
-    cadres();
+    frise();
     racine.innerHTML =
-      '<div id="hud" hidden></div><div id="annonces" aria-live="polite"></div><div id="ecran"></div><div id="dessus"></div><i id="encoche"></i>';
+      '<div id="ecran"></div><div id="hud" hidden></div><div id="annonces" aria-live="polite"></div><div id="dessus"></div>';
     this.hudEl = racine.querySelector('#hud')!;
     this.annonces = racine.querySelector('#annonces')!;
     this.ecran = racine.querySelector('#ecran')!;
     this.dessus = racine.querySelector('#dessus')!;
-    this.encoche = racine.querySelector('#encoche')!;
     document.body.append(this.rideau.c);
     this.ecoute();
   }
@@ -69,7 +80,7 @@ export class Ui {
       l'autre pouce est déjà posé, et l'envoie parfois plus d'une seconde après. Le clic sert encore au clavier et à la lecture d'écran. */
   private ecoute() {
     const cible = (e: Event) => (e.target as Element).closest<HTMLElement>('[data-a]'),
-      poses = new Map<number, { c: HTMLElement; x: number; y: number; t: number; fait: boolean }>();
+      poses = new Map<number, { c: HTMLElement; x: number; y: number; t: number; tire: boolean }>();
     let leve = -1e9,
       suit = false;
     addEventListener('pointerdown', () => (suit = false), true);
@@ -86,26 +97,47 @@ export class Ui {
     this.racine.addEventListener('pointerdown', (e) => {
       const c = cible(e);
       if (!c || e.button > 0) return;
-      // le grand coup part dès que le doigt se pose
-      const fait = c.dataset.a === 'coup';
-      if (fait) {
-        e.preventDefault();
-        this.actions.coup?.('', c);
-      }
       c.classList.add('presse');
-      poses.set(e.pointerId, { c, x: e.clientX, y: e.clientY, t: performance.now(), fait });
+      poses.set(e.pointerId, { c, x: e.clientX, y: e.clientY, t: performance.now(), tire: false });
+    });
+    addEventListener('pointermove', (e) => {
+      const p = poses.get(e.pointerId);
+      if (!p) return;
+      if (p.tire) {
+        this.tire?.('', e.clientX, e.clientY);
+        return;
+      }
+      // tirer un bâtiment vers le haut le sort de l'étal
+      const v = p.c.dataset.v ?? '';
+      if (
+        p.c.dataset.a === 'choisit' &&
+        !p.c.hasAttribute('aria-disabled') &&
+        p.y - e.clientY > 34 &&
+        p.y - e.clientY > Math.abs(e.clientX - p.x) * 0.8
+      ) {
+        p.tire = true;
+        p.c.classList.remove('presse');
+        this.tire?.(v, e.clientX, e.clientY);
+      }
     });
     const fin = (e: PointerEvent, repris: boolean) => {
       const p = poses.get(e.pointerId);
       if (!p) return;
       poses.delete(e.pointerId);
       p.c.classList.remove('presse');
-      if (p.fait) return;
-      const t = performance.now(),
-        r = p.c.getBoundingClientRect(),
+      const t = performance.now();
+      if (p.tire) {
+        leve = t;
+        suit = true;
+        this.tireFin?.();
+        return;
+      }
+      const r = p.c.getBoundingClientRect(),
         m = 16;
       // un doigt repris aussitôt, sans avoir bougé, était bien un toucher ; sinon la page glisse, ou le doigt est parti ailleurs
       if (repris ? t - p.t > 350 || Math.hypot(e.clientX - p.x, e.clientY - p.y) > 8 : false) return;
+      // dans une liste, un doigt qui a glissé ne choisit rien
+      if (defile(p.c) && Math.hypot(e.clientX - p.x, e.clientY - p.y) > 12) return;
       leve = t;
       suit = true;
       if (
@@ -124,7 +156,7 @@ export class Ui {
       // le clic qui suit le doigt arrive parfois sur l'écran suivant, ou une seconde plus tard : il ne compte pas
       const double = performance.now() - leve < 700 || (suit && e.detail > 0);
       suit = false;
-      if (c && c.dataset.a !== 'coup' && !double) this.agit(c);
+      if (c && !double) this.agit(c);
     });
   }
   private agit(c: HTMLElement) {
@@ -140,397 +172,424 @@ export class Ui {
     this.son('bouton');
     this.actions[c.dataset.a!]?.(v, c);
   }
-  /** La couleur que prend la bande de l'heure sur un iPhone : celle du haut de l'image, assombrie comme elle sous une feuille. */
-  private haut(ecran = this.bande, voile = false) {
-    this.bande = ecran;
-    const c = HAUT[ecran] ?? HAUT.accueil,
-      n = [1, 3, 5].map((i, k) => {
-        const v = parseInt(c.slice(i, i + 2), 16);
-        return Math.round(voile ? v * 0.45 + [36, 16, 61][k] * 0.55 : v);
-      });
-    document.documentElement.style.setProperty('--haut', `rgb(${n.join(', ')})`);
+  private haut(n: string) {
+    document.documentElement.style.setProperty('--haut', HAUT[n] ?? '#17424f');
   }
-  private bande = 'accueil';
-  private pose(nom: string, html: string) {
-    this.nom = nom;
-    this.haut(nom);
-    this.ferme();
-    this.hudEl.hidden = true;
-    this.tait();
-    this.ecran.className = nom;
-    this.ecran.innerHTML = html;
-    carreaux(this.ecran);
-  }
-  vide() {
-    this.nom = '';
-    this.ecran.className = '';
-    this.ecran.replaceChildren();
-  }
-  /** Une feuille par-dessus l'écran. `fermable` : toucher le fond la ferme. */
-  feuille(html: string, cl = '', fermable = false) {
-    this.haut(undefined, !/\bfin\b/.test(cl));
-    this.dessus.className = 'voile ' + cl;
-    this.dessus.innerHTML = `${fermable ? `<button class="fond" data-a="ferme" aria-label="${mot('retour')}"></button>` : ''}<section class="feuille" role="dialog">${html}</section>`;
-    carreaux(this.dessus);
-  }
-  get feuilleOuverte() {
-    return !!this.dessus.firstChild;
-  }
-  ferme() {
-    this.haut();
-    this.dessus.className = '';
-    this.dessus.replaceChildren();
-  }
-
-  // ---- accueil
-  accueil() {
-    const i = suivant(),
-      n = NIVEAUX[i],
-      fini = partie.niveaux.every(Boolean);
-    this.pose(
-      'accueil',
-      `<header>${bourse()}<div class="bourse et">${ic('etoile', 'oui')}<b>${etoiles()}<small>/${NB * 3}</small></b></div><u></u>${b('reglages', 'prune', ic('reglages'), '', 'rond', mot('reglages'))}</header>
-<img class="logo" src="jeu/logo.webp" alt="Mind Travel" width="720" height="370">
-<button class="touche" data-a="salue" tabindex="-1" aria-label="${esc(HEROS[partie.choisi].nom)}"></button>
-<footer><div class="suivant"><small>${mot('niveau')} ${i + 1}</small><b>${esc(dit(n.nom))}</b>${fini ? trois(partie.niveaux[i]!.e) : ''}</div>
-<nav>${b('heros', 'turq', tete(partie.choisi) + `<em>${mot('heros')}</em>${this.peutMonter() ? '<s class="pastille">!</s>' : ''}`, '', 'cote')}${b('jouer', 'or', `<strong>${mot('jouer')}</strong>`, String(i), 'gros')}${b('voyage', 'bleu', ic('carte') + `<em>${mot('voyage')}</em>`, '', 'cote')}</nav></footer>`,
-    );
-  }
-  private peutMonter() {
-    return HEROS_L.some(
-      (h) => partie.rangs[h] > 0 && partie.rangs[h] < RANG_MAX && partie.tesselles >= prix(partie.rangs[h]),
-    );
-  }
-
-  // ---- la carte
-  voyage(vers = suivant()) {
-    const pas = 330,
-      H = NB * pas + 170;
-    let s = '',
-      d = '';
-    const X = [50, 58, 46, 54, 44, 57, 50],
-      y = (i: number) => H - 190 - i * pas;
-    for (let i = 0; i < NB; i++) {
-      const n = NIVEAUX[i],
-        f = partie.niveaux[i],
-        o = ouvert(i),
-        L = n.plan[0].length,
-        h = n.plan.length,
-        e = Math.min(8.4, 270 / h, 205 / (L * 0.86));
-      if (i)
-        d += `<path class="${o ? 'oui' : ''}" d="M${X[i - 1] * 4} ${y(i - 1) - 60}C${X[i - 1] * 4 + (i % 2 ? 90 : -90)} ${y(i - 1) - 150} ${X[i] * 4 + (i % 2 ? 70 : -70)} ${y(i) + 150} ${X[i] * 4} ${y(i) + 70}"/>`;
-      s += `<button class="ile ${f ? 'fini' : o ? 'ici' : 'clos'}" data-a="niveau" data-v="${i}" style="left:${X[i]}%;top:${y(i)}px;--l:${Math.round(L * e)}px" aria-label="${esc(dit(n.nom))}"><span class="carte" data-i="${i}"></span><span class="plaque"><b>${i + 1}</b>${o ? trois(f?.e) : ic('serrure')}</span>${n.gagne && !partie.rangs[n.gagne] ? `<span class="prix">${tete(n.gagne, 'gris')}</span>` : ''}${o && !f ? `<span class="fleche">${ic('monte')}</span>` : ''}</button>`;
-    }
-    this.pose(
-      'voyage',
-      `<header>${b('accueil', 'prune', ic('retour'), '', 'rond', mot('retour'))}<h1>${mot('voyage')}</h1>${bourse()}</header><div class="defile"><div class="mer" style="height:${H}px"><svg viewBox="0 0 400 ${H}" preserveAspectRatio="none" aria-hidden="true">${d}</svg>${s}</div></div>`,
-    );
-    const D = this.ecran.querySelector<HTMLElement>('.defile')!;
-    D.scrollTop = y(vers) - D.clientHeight * 0.52;
-    // les îles se dessinent une par une, la plus proche d'abord
-    const l = [...this.ecran.querySelectorAll<HTMLElement>('.carte')].sort(
-      (p, q) => Math.abs(+p.dataset.i! - vers) - Math.abs(+q.dataset.i! - vers),
-    );
-    const suite = () => {
-      const c = l.shift();
-      if (!c?.isConnected) return;
-      const i = +c.dataset.i!,
-        o = document.createElement('canvas'),
-        m = ile(i, !!partie.niveaux[i]);
-      o.width = m.width;
-      o.height = m.height;
-      o.getContext('2d')!.drawImage(m, 0, 0);
-      c.append(o);
-      requestAnimationFrame(suite);
-    };
-    suite();
-  }
-  niveau(i: number) {
-    const n = NIVEAUX[i],
-      f = partie.niveaux[i],
-      amis = n.plan.join('').replace(/[^fpm]/g, '').length,
-      but = n.geant ? mot(n.geant === 'elephant' ? 'butElephant' : 'butChien') : mot('butStele'),
-      l = (o: boolean | undefined, t: string) =>
-        `<li class="${o ? 'oui' : ''}">${ic('etoile', o ? 'oui' : 'non')}<span>${t}</span></li>`;
-    this.feuille(
-      `<h2><small>${mot('niveau')} ${i + 1}</small>${esc(dit(n.nom))}</h2><ul class="objectifs">${l(f?.e[0], but)}${l(f?.e[1], (k() ? 'Wake all villagers' : 'Réveille tous les habitants') + ` (${amis})`)}${l(f?.e[2], k() ? `Colour ${partDe(n) * 100}% of the mosaic` : `Colorie ${partDe(n) * 100} % de la mosaïque`)}</ul>${
-        f
-          ? `<p class="vrai">${esc(dit(n.vrai))}</p>`
-          : n.gagne && !partie.rangs[n.gagne]
-            ? `<p class="lot">${tete(n.gagne, 'gris')}<span>${k() ? `Wakes ${HEROS[n.gagne].nom}` : `Réveille ${HEROS[n.gagne].nom}`}</span></p>`
-            : ''
-      }${b('jouer', 'or', `<strong>${mot('jouer')}</strong>`, String(i), 'gros')}`,
-      'bas',
-      true,
-    );
-  }
-
-  // ---- les héros
-  heros(h: Hero) {
-    const f = HEROS[h],
-      r = partie.rangs[h],
-      a = r > 0,
-      m = parRang(Math.max(1, r)),
-      m2 = parRang(Math.min(RANG_MAX, r + 1)),
-      plein = r >= RANG_MAX,
-      p = prix(r),
-      jauge = (i: string, nom: string, v: number, max: number, txt: string, plus = 0) =>
-        `<li>${ic(i)}<span>${nom}</span><i style="--v:${Math.min(1, v / max)};--p:${Math.min(1, (v + plus) / max)}"></i><b>${txt}</b></li>`,
-      src = NIVEAUX.findIndex((n) => n.gagne === h);
-    this.pose(
-      'heros',
-      `<header>${b('accueil', 'prune', ic('retour'), '', 'rond', mot('retour'))}<h1>${esc(f.nom)}</h1>${bourse()}</header>
-<button class="touche" data-a="salue" tabindex="-1" aria-label="${esc(f.nom)}"></button>
-<footer><div class="choix">${HEROS_L.map((q) => `<button class="${q === h ? 'actif' : ''} ${partie.rangs[q] ? '' : 'clos'}" data-a="voir" data-v="${q}" aria-label="${HEROS[q].nom}">${tete(q, partie.rangs[q] ? '' : 'gris')}${partie.rangs[q] ? `<b>${partie.rangs[q]}</b>` : ic('serrure')}${q === partie.choisi ? `<s>${ic('vu')}</s>` : ''}</button>`).join('')}</div>
-<section class="fiche"><h2><small>${esc(dit(f.metier))}${a ? `, ${mot('niveau').toLowerCase()} ${r}` : ''}</small></h2><p>${esc(dit(f.style))}</p>
-<ul class="jauges">${jauge('vie', mot('vie'), f.vie * m, 380, String(Math.round(f.vie * m)), plein || !a ? 0 : f.vie * (m2 - m))}${jauge('force', mot('force'), (f.degats * m) / f.cadence, 66, String(Math.round((f.degats * m) / f.cadence)) + '/s', plein || !a ? 0 : (f.degats * (m2 - m)) / f.cadence)}${jauge('portee', mot('portee'), f.portee, 8, f.portee.toFixed(1).replace('.', k() ? '.' : ',') + ' m')}${jauge('vitesse', mot('vitesse'), f.vitesse, 6.4, f.vitesse.toFixed(1).replace('.', k() ? '.' : ','))}</ul>
-<div class="grandcoup"><i>${ic(COUPS[h])}</i><span><b>${esc(dit(f.coup))}</b>${esc(dit(f.coupDit))}</span></div>
-${
-  a
-    ? `<nav>${plein ? `<div class="plein">${ic('etoile', 'oui')}${mot('max')}</div>` : `<button class="c" data-a="monter" data-v="${h}" data-ton="${partie.tesselles >= p ? 'vert' : 'gris'}"${partie.tesselles >= p ? '' : ' aria-disabled="true"'}><span>${ic('monte')}<em>${mot('ameliorer')}</em><b>${ic('tesselle')}${p}</b></span></button>`}${h === partie.choisi ? `<div class="avec">${ic('vu')}${mot('choisi')}</div>` : b('choisir', 'or', `<em>${mot('choisir')}</em>`, h)}</nav>`
-    : `<p class="clos">${ic('serrure')}<span><b>${mot('pierre')}</b>${esc(mot('reveil', dit(NIVEAUX[src].nom)))}</span></p>`
-}</section></footer>`,
-    );
-  }
-
-  // ---- en jeu
-  hud(p: Partie) {
-    this.vide();
-    this.nom = 'jeu';
-    this.haut('jeu');
-    this.ferme();
-    this.tait();
-    const h = this.hudEl;
-    h.hidden = false;
-    h.className = '';
-    h.innerHTML = `<div class="haut"><div class="but"><i></i><span></span></div><div class="mosa" role="img"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19"/><circle class="v" cx="24" cy="24" r="19" pathLength="100"/><path d="M24 1.500v7" transform="rotate(${partDe(p.n) * 360} 24 24)"/></svg><b></b></div>${b('pause', 'prune', ic('pause'), '', 'rond', mot('pause'))}</div>
-<div class="xp"><b>1</b><i><u></u></i><span>${ic('tesselle')}<b>0</b></span></div>
-<div class="geant" hidden><b></b><i><s></s><u></u></i></div>
-<div class="rouge"></div>
-<button class="coup" data-a="coup" aria-label="${esc(dit(HEROS[p.h.k].coup))}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44"/><circle class="v" cx="50" cy="50" r="44" pathLength="100"/></svg><i>${ic(COUPS[p.h.k])}</i></button>
-<div class="lecon" hidden><i class="doigt">${ic('doigt')}</i><b></b></div>`;
-    carreaux(h);
-    const q = (s: string) => h.querySelector<HTMLElement>(s)!;
-    this.el = {
-      but: q('.but span'),
-      butI: q('.but i'),
-      mosa: q('.mosa'),
-      mosaB: q('.mosa b'),
-      mosaV: q('.mosa .v'),
-      xpN: q('.xp > b'),
-      xpV: q('.xp u'),
-      tess: q('.xp span'),
-      tessB: q('.xp span b'),
-      geant: q('.geant'),
-      geantB: q('.geant b'),
-      geantV: q('.geant u'),
-      geantR: q('.geant s'),
-      rouge: q('.rouge'),
-      coup: q('.coup'),
-      coupV: q('.coup .v'),
-      lecon: q('.lecon'),
-      leconB: q('.lecon b'),
-    };
-    this.av = {};
-    this.image(p);
-  }
+  /** N'écrit que ce qui change : la page reste légère à soixante images par seconde. */
   private change(c: string, v: unknown, f: () => void) {
     if (this.av[c] === v) return;
     this.av[c] = v;
     f();
   }
-  image(p: Partie) {
-    const e = this.el,
-      reste = p.steles.filter((s) => !s.mort).length,
-      but = p.but?.k ?? 'stele';
-    this.change('but', but + reste + reglages.langue, () => {
-      e.butI.innerHTML = ic(but === 'treuil' ? 'serrure' : but === 'geant' ? 'coeur' : 'stele');
-      const pl = p.steles.length;
-      e.but.innerHTML =
-        but === 'geant'
-          ? esc(mot(p.n.geant === 'elephant' ? 'butElephant' : 'butChien'))
-          : but === 'treuil'
-            ? esc(mot('butTreuil'))
-            : `${esc(pl > 1 ? mot('butStele') : mot('brise'))}${pl > 1 ? `<em>${p.steles.map((s) => `<u class="${s.mort ? 'oui' : ''}"></u>`).join('')}</em>` : ''}`;
+
+  // ------------------------------------------------------------ accueil
+  accueil(partie: boolean) {
+    this.nom = 'accueil';
+    this.haut('accueil');
+    this.hudEl.hidden = true;
+    this.ferme();
+    const a = -3500,
+      z = 2000,
+      p = (x: number) => (((x - a) / (z - a)) * 100).toFixed(2);
+    this.ecran.innerHTML = `<div class="accueil"><svg class="dunes" viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70C70 20 120 20 190 62S330 96 400 36V300H0z"/><path d="M0 150C60 128 130 96 220 134S350 168 400 118V300H0z"/></svg><img class="logo" src="jeu/logo.webp" alt="Mind Travel" width="720" height="370">${b('reglages', 'turq', ic('reglages'), '', 'rond reg', mot('reglages'))}<div class="frise">${CIVS.map(
+      (c) =>
+        `<section class="civ" data-civ="${c.id}"><img src="jeu/v/civ_${c.id}.webp" alt="" width="1200" height="1056"${c.jouable ? '' : ' loading="lazy"'}><h1>${esc(dit(c.nom))}</h1><em>${esc(dit(c.quand))}</em><div class="etat">${c.jouable ? b('entre', 'or', `<strong>${mot(partie ? 'continuer' : 'jouer')}</strong>`, c.id, 'gros') : `<small>${mot('bientot')}</small>`}</div></section>`,
+    ).join(
+      '',
+    )}</div>${b('defile', 'creme', ic('chevron'), '-1', 'croix fleche g', mot('avant'))}${b('defile', 'creme', ic('chevron'), '1', 'croix fleche d', mot('apres'))}<div class="temps" aria-hidden="true">${CIVS.map((c) => `<i data-civ="${c.id}" style="left:${p(c.de)}%;width:${(((c.a - c.de) / (z - a)) * 100).toFixed(2)}%"></i>`).join('')}${[
+      -3000, -2000, -1000, 1, 1000,
+    ]
+      .map((y) => `<span style="left:${p(y)}%">${y < 0 ? (k() ? `${-y} BC` : `−${-y}`) : k() ? `AD ${y}` : y}</span>`)
+      .join('')}</div></div>`;
+    carreaux(this.ecran);
+    const f = this.ecran.querySelector<HTMLElement>('.frise')!,
+      l = [...f.querySelectorAll<HTMLElement>('.civ')],
+      marque = () => {
+        const m = f.scrollLeft + f.clientWidth / 2;
+        let i = 0,
+          d = 1e9;
+        l.forEach((e, j) => {
+          const q = Math.abs(e.offsetLeft + e.offsetWidth / 2 - m);
+          if (q < d) {
+            d = q;
+            i = j;
+          }
+        });
+        this.ecran.querySelectorAll('.temps i').forEach((e, j) => e.classList.toggle('ici', j === i));
+        this.escale = i;
+        this.ecran.querySelector<HTMLElement>('.fleche.g')!.hidden = i === 0;
+        this.ecran.querySelector<HTMLElement>('.fleche.d')!.hidden = i === l.length - 1;
+        const fond = this.ecran.firstElementChild as HTMLElement;
+        CIEL[CIVS[i].id].forEach((c, j) => fond.style.setProperty('--c' + (j + 1), c));
+      };
+    f.addEventListener('scroll', marque, { passive: true });
+    marque();
+  }
+  private escale = 0;
+  /** Une civilisation plus loin, ou plus tôt. */
+  defile(n: number) {
+    this.ecran
+      .querySelectorAll('.civ')
+      [this.escale + n]?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  }
+
+  // ------------------------------------------------------------ cité
+  cite() {
+    this.nom = 'cite';
+    this.haut('cite');
+    this.ecran.innerHTML = '';
+    this.av = {};
+    const arc = (de: number, a: number, c: string) => {
+      const p = (t: number) => `${(41 * Math.sin(t * 6.2832)).toFixed(2)} ${(-41 * Math.cos(t * 6.2832)).toFixed(2)}`;
+      return `<path d="M${p(de)}A41 41 0 ${a - de > 0.5 ? 1 : 0} 1 ${p(a)}" stroke="${c}" stroke-width="13" fill="none"/>`;
+    };
+    this.hudEl.innerHTML = `<div class="haut">${b('civs', 'turq', ic('monde'), '', 'carre', mot('civs'))}<div class="jetons"></div><button class="cadran" data-a="vite" aria-label="${esc(mot('vite'))}"><svg viewBox="-54 -54 108 108"><circle r="52" fill="#24103d"/>${arc(0.012, 0.231, '#38a9f0')}${arc(0.255, 0.583, '#63c74d')}${arc(0.607, 0.988, '#ffc531')}<circle r="31" fill="#fff0cd" stroke="#24103d" stroke-width="4"/><g class="aiguille"><path d="M0 -29 L9.500 -44 A45 45 0 0 0 -9.500 -44z" fill="#fff" stroke="#24103d" stroke-width="4" stroke-linejoin="round"/></g><svg x="-21" y="-22" width="42" height="42" viewBox="0 0 48 48" class="saison"></svg></svg><b></b><span class="prevue" hidden></span></button></div><button class="but" data-a="but" hidden></button><div class="bas">${b('livre', 'bleu', ic('livre'), '', 'carre', mot('livre'))}${b('batir', 'orange', ic('marteau') + `<em>${mot('batir')}</em>`, '', 'batir')}</div>`;
+    this.hudEl.hidden = false;
+    for (const q of ['jetons', 'cadran', 'but', 'bas'] as const) this.el[q] = this.hudEl.querySelector('.' + q)!;
+    this.el.aiguille = this.hudEl.querySelector('.aiguille')!;
+    this.el.saison = this.hudEl.querySelector('.saison')!;
+    this.el.nomS = this.hudEl.querySelector('.cadran b')!;
+    this.el.prevue = this.hudEl.querySelector('.prevue')!;
+    carreaux(this.hudEl);
+  }
+  /** Compteurs : n'apparaissent que les choses déjà rencontrées. */
+  private montres: Partial<Record<Res | 'hab', number>> = {};
+  jetons(c: Cite) {
+    const l = RES.filter((r) => r === 'ble' || c.total[r] > 0 || c.res[r] > 0);
+    this.change('jetons', l.join() + reglages.langue, () => {
+      this.el.jetons!.innerHTML =
+        `<div class="jeton" data-r="hab" role="img" aria-label="${esc(mot('hab'))}"><img src="jeu/v/habitant.webp" alt=""><b></b></div>` +
+        l
+          .map(
+            (r) =>
+              `<div class="jeton" data-r="${r}" role="img" aria-label="${esc(mot(r))}">${ressource(r)}<b></b>${r === 'ble' ? '<i></i>' : ''}</div>`,
+          )
+          .join('');
+      for (const r of [...l, 'hab'] as const) {
+        this.el['j_' + r] = this.el.jetons!.querySelector(`[data-r=${r}]`)!;
+        this.av['j_' + r] = undefined;
+      }
+      this.el.but!.classList.toggle('court', l.length < 5);
     });
-    const part = Math.floor(p.part * 100);
-    this.change('part', part, () => {
-      e.mosaB.textContent = part + '';
-      e.mosaV.style.strokeDasharray = `${part} 100`;
-      e.mosa.classList.toggle('oui', p.part >= partDe(p.n));
-      e.mosa.setAttribute('aria-label', `${mot('e3')} ${part} %`);
-    });
-    this.change('niv', p.niveau, () => {
-      e.xpN.textContent = String(p.niveau + 1);
-      e.xpN.classList.remove('saut');
-      void e.xpN.offsetWidth;
-      if (p.niveau) e.xpN.classList.add('saut');
-    });
-    this.change(
-      'xp',
-      Math.round(p.palier * 100),
-      () => (e.xpV.style.transform = `scaleX(${p.niveau >= PALIERS.length ? 1 : p.palier})`),
-    );
-    this.change('tess', p.tesselles, () => {
-      e.tessB.textContent = String(p.tesselles);
-      e.tess.classList.remove('saut');
-      void e.tess.offsetWidth;
-      if (p.tesselles) e.tess.classList.add('saut');
-    });
-    const c = Math.round(p.h.charge * 50) * 2,
-      plein = p.h.charge >= 1;
-    this.change('coup', c, () => (e.coupV.style.strokeDasharray = `${c} 100`));
-    // à part : l'anneau arrondi est plein un peu avant le coup
-    this.change('plein', plein, () => e.coup.classList.toggle('pret', plein));
-    const g = p.geant;
-    this.change('geant', !!g?.eveil, () => {
-      e.geant.hidden = !g?.eveil;
-      if (g) e.geantB.textContent = dit(GEANTS[g.k].nom);
-    });
-    if (g?.eveil) {
-      this.change(
-        'gv',
-        Math.round((g.vie / g.vieMax) * 300),
-        () => (e.geantV.style.transform = `scaleX(${g.vie / g.vieMax})`),
-      );
-      this.change('gr', Math.round(g.recent * 300), () => (e.geantR.style.transform = `scaleX(${g.recent})`));
+    for (const r of l) {
+      // le nombre rattrape la valeur : on voit le butin entrer
+      const v = c.res[r],
+        a = this.montres[r] ?? v,
+        n = Math.abs(v - a) < 1 ? v : a + (v - a) * 0.16;
+      this.montres[r] = n;
+      const t = Math.round(n);
+      this.change('j_' + r, r === 'ble' ? `${t}/${c.coffre}` : t, () => {
+        const e = this.el['j_' + r]!;
+        e.querySelector('b')!.innerHTML = r === 'ble' ? `${t}<small>/${c.coffre}</small>` : String(t);
+        if (r === 'ble')
+          e.querySelector<HTMLElement>('i')!.style.setProperty('--p', Math.min(100, (t / c.coffre) * 100) + '%');
+      });
     }
-    this.change('danger', !p.h.mort && p.h.vie < p.h.vieMax * 0.3, () =>
-      e.rouge.classList.toggle('danger', !p.h.mort && p.h.vie < p.h.vieMax * 0.3),
-    );
+    this.change('j_hab', `${c.hab}/${c.places}`, () => {
+      this.el.j_hab!.querySelector('b')!.innerHTML = `${c.hab}<small>/${c.places}</small>`;
+    });
   }
-  blesse() {
-    const r = this.el.rouge;
-    r?.classList.remove('coupe');
-    void r?.offsetWidth;
-    r?.classList.add('coupe');
+  secoue(r: Res | 'hab', cl = 'gagne') {
+    const e = this.el['j_' + r];
+    if (!e) return;
+    e.classList.remove('gagne', 'manque');
+    void e.offsetWidth;
+    e.classList.add(cl);
   }
-  lecon(t: string | null, cl = '') {
-    const l = this.el.lecon;
-    if (!l) return;
-    l.hidden = t === null;
-    l.className = 'lecon ' + cl;
-    this.el.leconB.textContent = t ?? '';
-    this.el.coup.classList.toggle('montre', cl === 'appuie');
+  cadran(s: number, part: number, vite: boolean, prevue: number | null) {
+    const B = [0, 18 / 74, 44 / 74, 1],
+      a = B[s]! + (B[s + 1]! - B[s]!) * part;
+    this.el.aiguille!.setAttribute('transform', `rotate(${(a * 360).toFixed(1)})`);
+    this.change('saison', s + reglages.langue, () => {
+      this.el.nomS!.textContent = mot(('s' + s) as Mot);
+      const i = ic(['vague', 'pousse', 'epi'][s]!);
+      this.el.saison!.innerHTML = i.slice(i.indexOf('>') + 1, i.lastIndexOf('<'));
+      this.el.saison!.style.color = ['#2077d8', '#2f9a35', '#d98a00'][s]!;
+    });
+    this.change('vite', vite, () => this.el.cadran!.classList.toggle('vite', vite));
+    this.change('prevue', prevue, () => {
+      const e = this.el.prevue!;
+      e.hidden = prevue === null;
+      if (prevue !== null) {
+        e.innerHTML = [0, 1, 2].map((i) => ic('vague', i < prevue ? '' : 'non')).join('');
+        e.setAttribute('aria-label', mot((['crueBasse', 'crueBonne', 'crueForte'] as const)[prevue - 1]!));
+      }
+    });
   }
-  /** Une annonce à la fois : la suivante attend que la première soit lue. */
-  annonce(t: string, cl = '') {
-    if (this.lue) {
-      this.suivante = [t, cl];
+  objectif(e: Etape | null, v: number) {
+    const el = this.el.but!;
+    this.change('but', e ? e.id + reglages.langue : '', () => {
+      el.hidden = !e;
+      if (!e) return;
+      el.innerHTML = `<i class="zaya"></i><span>${esc(dit(e.dit))}<u class="prog"${e.n > 1 ? '' : ' hidden'}><i></i><em></em></u></span>`;
+      el.classList.remove('neuf', 'fait');
+      void el.offsetWidth;
+      el.classList.add('neuf');
+      this.av.butV = undefined;
+    });
+    if (e)
+      this.change('butV', v, () => {
+        el.querySelector<HTMLElement>('.prog i')!.style.setProperty('--p', (v / e.n) * 100 + '%');
+        el.querySelector('.prog em')!.textContent = `${v}/${e.n}`;
+      });
+  }
+  /** L'objectif vient d'être atteint : le papyrus verdit, puis le suivant arrive. */
+  coche() {
+    this.el.but?.classList.add('fait');
+  }
+  livrePlein(n: number) {
+    const e = this.hudEl.querySelector('[data-a=livre]')!;
+    e.querySelector('.pastille')?.remove();
+    if (n) e.insertAdjacentHTML('beforeend', `<i class="pastille">${n}</i>`);
+  }
+  appelleBatir(oui: boolean) {
+    this.change('appelle', oui, () => this.hudEl.querySelector('[data-a=batir]')?.classList.toggle('saute', oui));
+  }
+
+  // ------------------------------------------------------------ bâtir
+  etal(c: Cite, ouverts: Set<string>, missionDe: (t: string) => number, voulu: string | undefined) {
+    const lot = (t: Type | 'canal') => {
+        const d = t === 'canal' ? null : DEFS[t],
+          ouvert = ouverts.has(t),
+          deja = !!d?.seul && !!c.le(t as Type),
+          non = !ouvert || deja,
+          nom = d ? dit(d.nom) : mot('canal');
+        return `<button class="lot ${ouvert ? '' : 'ferme'} ${deja ? 'deja' : ''} ${voulu === t && !non ? 'voulu' : ''}" data-a="choisit" data-v="${t}"${non ? ' aria-disabled="true"' : ''}><i></i><img src="${vignette(t)}" alt="" draggable="false">${ouvert ? '' : ic('serrure', 'clef')}<b>${esc(nom)}</b>${
+          ouvert
+            ? deja
+              ? `<small>${mot('deja')}</small>`
+              : `<small>${esc(d ? dit(d.dit) : mot('canalDit'))}</small>${d ? prix(c.prix(t as Type), c) : ''}`
+            : `<small>${mot('ferme', missionDe(t))}</small>`
+        }</button>`;
+      },
+      l: (Type | 'canal')[] = ['champ', 'canal', ...TYPES.filter((t) => t !== 'champ' && t !== 'pyramide')];
+    this.ferme();
+    const e = document.createElement('div');
+    e.className = 'etal';
+    e.innerHTML = `${b('ferme', 'rouge', ic('ferme'), '', 'croix clos', mot('retour'))}<div class="fil">${l.map(lot).join('')}</div>`;
+    this.dessus.append(e);
+    carreaux(e);
+    this.hudEl.querySelector<HTMLElement>('.bas')!.hidden = true;
+    const v = e.querySelector<HTMLElement>('.voulu');
+    if (v) e.querySelector('.fil')!.scrollLeft = v.offsetLeft - innerWidth / 2 + 61;
+  }
+  /** La barre qui remplace les boutons pendant qu'on pose ou qu'on creuse. */
+  pose(o: { ok: boolean; bas?: boolean; dit: string; outil?: boolean } | null) {
+    let e = this.hudEl.querySelector<HTMLElement>('.pose');
+    if (!o) {
+      e?.remove();
+      this.av.pose = undefined;
+      const bas = this.hudEl.querySelector<HTMLElement>('.bas');
+      if (bas) bas.hidden = false;
       return;
     }
-    const e = document.createElement('b');
-    e.className = cl;
-    e.textContent = t;
-    this.annonces.replaceChildren(e);
-    setTimeout(() => e.remove(), 1700);
-    this.lue = window.setTimeout(() => {
-      this.lue = 0;
-      const s = this.suivante;
-      this.suivante = null;
-      if (s) this.annonce(...s);
-    }, 850);
+    if (!e) {
+      this.ferme();
+      this.hudEl.querySelector<HTMLElement>('.bas')!.hidden = true;
+      e = document.createElement('div');
+      e.className = 'pose';
+      e.innerHTML = `<b></b><nav>${o.outil ? '' : b('annule', 'rouge', ic('ferme'), '', '', mot('annuler'))}${b('valide', 'vert', ic('vu'), '', '', mot(o.outil ? 'fini' : 'poser'))}</nav>`;
+      this.hudEl.append(e);
+      carreaux(e);
+    }
+    this.change('pose', o.dit + o.ok + o.bas, () => {
+      e!.className = 'pose' + (o.ok ? (o.bas ? ' gue' : '') : ' non');
+      e!.querySelector('b')!.textContent = o.dit;
+      const v = e!.querySelector('[data-a=valide]')!;
+      if (o.ok) v.removeAttribute('aria-disabled');
+      else v.setAttribute('aria-disabled', 'true');
+    });
   }
-  private tait() {
-    clearTimeout(this.lue);
-    this.lue = 0;
-    this.suivante = null;
-    this.annonces.replaceChildren();
+  // ------------------------------------------------------------ feuilles
+  get ouverte() {
+    return this.dessus.childElementCount > 0;
   }
-  cacheHud() {
-    this.hudEl.classList.add('part');
-    this.tait();
+  /** Une feuille qui arrête le temps couvre la cité d'un voile. */
+  get voilee() {
+    return !!this.dessus.querySelector('.voile, .epreuve');
   }
-  dons(l: Don[], p: Partie) {
-    const h = p.h.k;
+  ferme() {
+    this.dessus.innerHTML = '';
+    const bas = this.hudEl.querySelector<HTMLElement>('.bas');
+    if (bas && !this.hudEl.querySelector('.pose')) bas.hidden = false;
+  }
+  feuille(html: string, cl = '', voile = true) {
+    this.ferme();
+    this.dessus.innerHTML =
+      // toucher à côté ferme aussi, quand la feuille se ferme sans choix à faire
+      (voile ? `<div class="voile"${html.includes('data-a="ferme"') ? ' data-a="ferme"' : ''}></div>` : '') +
+      `<div class="feuille ${cl}" role="dialog">${html}</div>`;
+    carreaux(this.dessus);
+    return this.dessus.querySelector<HTMLElement>('.feuille')!;
+  }
+  fiche(q: Bat, c: Cite, sur = false) {
+    const d = DEFS[q.t],
+      max = q.n >= d.prix.length,
+      p = max ? null : c.prix(q.t, q.n + 1);
+    if (sur) {
+      this.feuille(
+        `<h2>${mot('retirerSur')}</h2><p>${mot('retirerDit')}</p><nav>${b('choisi', 'turq', `<em>${mot('non')}</em>`)}${b('retireOui', 'rouge', `<em>${mot('retirer')}</em>`)}</nav>`,
+        'fiche',
+        false,
+      );
+      return;
+    }
+    let ligne = dit(d.dit),
+      alerte = '';
+    if (d.places) ligne = mot('loge', d.places[q.n - 1]!);
+    if (d.coffre) ligne = mot('garde', d.coffre[q.n - 1]!);
+    if (q.k)
+      ligne = q.k.includes(MUR)
+        ? mot('mur')
+        : q.k.includes(NOIR)
+          ? mot('noir')
+          : q.k.every((x) => x === SEC)
+            ? ''
+            : q.k.some((x) => x === 2 || x === 3)
+              ? mot('pousse')
+              : mot('chaume');
+    // un champ sec : l'eau viendra à la prochaine crue, ou jamais
+    if (q.k?.every((x) => x === SEC) && q.c <= 0) {
+      if (altitude(q.x + 1.5, q.y + 1.5) > CRUES.bonne) alerte = mot('sec');
+      else ligne = mot('attendCrue');
+    }
+    if (q.eau) alerte = mot('trempe');
+    else if (c.vide(q)) alerte = mot('vide', Math.max(1, c.brasDe(q) - c.libres));
+    if (q.t === 'port' && c.navire.e !== 'quai') ligne = mot(c.navire.e === 'byblos' ? 'aByblos' : 'enMer');
+    const agit = q.eau
+      ? b('repare', 'vert', `<em>${mot('reparer')}</em>${prix({ brique: 4 }, c)}`, '', '', '', c.res.brique < 4)
+      : q.t === 'port'
+        ? b('navire', 'or', ic('navire') + `<em>${mot('navire')}</em>`, '', '', '', c.navire.e !== 'quai' || c.vide(q))
+        : p
+          ? b('monte', 'or', `<em>${mot('ameliorer')}</em>${prix(p, c)}`, '', '', '', !c.peut(p) || q.c > 0)
+          : '';
     this.feuille(
-      `<h2>${mot('don')}</h2><div class="cartes">${l
-        .map((d, i) => {
-          const t = d.pour?.[h] ?? d,
-            n = p.pris[d.id] ?? 0;
-          return `<button class="carte" data-a="don" data-v="${d.id}" style="--i:${i}"><i>${ic(d.icone)}</i><b>${esc(dit(t.nom))}</b><span>${esc(dit(t.dit))}</span><em>${Array.from({ length: d.max }, (_, q) => `<u class="${q < n ? 'oui' : q === n ? 'neuf' : ''}"></u>`).join('')}</em></button>`;
-        })
-        .join('')}</div>`,
-      'dons',
+      `${b('ferme', 'rouge', ic('ferme'), '', 'croix clos', mot('retour'))}<div class="tetef"><img src="${vignette(q.t, q.n)}" alt=""><h2>${d.prix.length > 1 ? `<small>${mot('niveau', q.n)}</small>` : ''}${esc(dit(d.nom))}</h2><p>${esc(ligne)}</p></div>${alerte ? `<div class="alerte">${esc(alerte)}</div>` : ''}<nav>${b('deplace', 'turq', ic('bouge'), '', 'mince', mot('deplacer'))}${b('retire', 'rouge', ic('corbeille'), '', 'mince', mot('retirer'))}${agit}</nav>`,
+      'fiche',
+      false,
     );
   }
-  pause(p: Partie) {
-    const l = DONS.filter((d) => p.pris[d.id]);
+  ficheCanal() {
     this.feuille(
-      `<h2>${mot('pause')}</h2>${l.length ? `<ul class="pris">${l.map((d) => `<li title="${esc(dit(d.nom))}">${ic(d.icone)}${p.pris[d.id] > 1 ? `<b>${p.pris[d.id]}</b>` : ''}</li>`).join('')}</ul>` : ''}${b('reprend', 'or', ic('joue') + `<em>${mot('reprendre')}</em>`, '', 'large')}${b('recommence', 'turq', ic('refait') + `<em>${mot('recommencer')}</em>`, '', 'large')}${b('quitte', 'rouge', ic('maison') + `<em>${mot('quitter')}</em>`, '', 'large')}<div class="deux">${this.bascules()}</div>`,
+      `${b('ferme', 'rouge', ic('ferme'), '', 'croix clos', mot('retour'))}<div class="tetef"><img src="jeu/v/v_canal.webp" alt=""><h2>${mot('canal')}</h2><p>${mot('canalDit')}</p></div><nav>${b('rebouche', 'rouge', `<em>${mot('rebouche')}</em>`)}${b('creuse', 'or', ic('pelle') + `<em>${mot('canal')}</em>`)}</nav>`,
+      'fiche',
+      false,
+    );
+  }
+  decouverte(s: string, livre = false) {
+    const q = SAVOIRS[s]!;
+    this.feuille(
+      `<div class="soleil"><img src="jeu/v/${q.im}.webp" alt=""></div><h2><small>${mot('decouverte')}</small>${esc(dit(q.nom))}</h2><p>${esc(dit(q.dit))}</p><p class="petit" hidden>${esc(dit(q.plus))}</p>${q.doute ? `<span class="doute" hidden>${mot('doute')}</span>` : ''}<button class="lien" data-a="plus">${mot('plus')}</button>${b(livre ? 'livre' : 'su', 'or', `<strong>${mot(livre ? 'retour' : 'continuer')}</strong>`, s, 'large')}`,
       'milieu',
     );
   }
-  private bascules() {
-    return `${b('son', reglages.son ? 'turq' : 'gris', ic(reglages.son ? 'son' : 'muet'), '', 'rond', mot('son'))}${b('musique', reglages.musique ? 'turq' : 'gris', ic('musique'), '', 'rond' + (reglages.musique ? '' : ' barre'), mot('musique'))}`;
+  plus() {
+    const f = this.dessus.querySelector('.feuille');
+    if (!f) return;
+    const p = f.querySelector<HTMLElement>('.petit')!,
+      ouvre = p.hidden;
+    p.hidden = !ouvre;
+    const d = f.querySelector<HTMLElement>('.doute');
+    if (d) d.hidden = !ouvre;
+    f.querySelector('.lien')!.textContent = mot(ouvre ? 'moins' : 'plus');
   }
-
-  // ---- fins
-  victoire(x: Bilan, g: Gain) {
-    this.haut('fin');
-    const n = NIVEAUX[x.niveau],
-      l = [mot('e1'), `${mot('e2')} ${x.amis}/${x.amisMax}`, `${mot('e3')} ${Math.floor(x.part * 100)}\u00a0%`];
+  banniere(i: number, m: Mission) {
+    this.annonces.querySelector('.banniere')?.remove();
+    const e = document.createElement('div');
+    e.className = 'banniere';
+    e.innerHTML = `<small>${mot('mission', i + 1)}</small><b>${esc(dit(m.nom))}</b><em>${esc(dit(m.an))}${m.roi ? '<br>' + esc(dit(m.roi)) : ''}</em>`;
+    this.annonces.append(e);
+    setTimeout(() => e.remove(), 3150);
+  }
+  finMission(m: Mission, gains: (Type | 'canal')[], fin: boolean) {
     this.feuille(
-      `<h2>${esc(dit(n.nom))}<small>${mot('gagne')}</small></h2><div class="grandes">${x.etoiles.map((o, i) => `<div class="${o ? 'oui' : ''}" style="--i:${i}">${ic('etoile', 'vide')}${ic('etoile', 'pleine')}<span>${l[i]}</span></div>`).join('')}</div><p class="vrai">${esc(dit(n.vrai))}</p><div class="recolte">${ic('tesselle')}<b data-de="0" data-a_="${x.tesselles + g.prime}">0</b>${g.prime ? `<small>+${g.prime} ${ic('etoile', 'oui')}</small>` : ''}<small class="t">${temps(x.temps)}</small></div><nav>${b('rejoue', 'turq', ic('refait'), '', 'rond', mot('rejouer'))}${b('continue', 'or', `<strong>${mot('continuer')}</strong>`, '', 'gros')}</nav>`,
-      'fin',
-    );
-    const c = this.dessus.querySelector<HTMLElement>('.recolte b')!,
-      but = x.tesselles + g.prime,
-      t0 = performance.now() + 1300;
-    let dernier = -1;
-    const compte = () => {
-      if (!c.isConnected) return;
-      const u = Math.min(1, Math.max(0, (performance.now() - t0) / 900)),
-        v = Math.round(but * u);
-      if (v !== dernier) {
-        c.textContent = String(v);
-        if (dernier >= 0 && v % 3 === 0) this.son('compte');
-        dernier = v;
-      }
-      if (u < 1) requestAnimationFrame(compte);
-    };
-    compte();
-    x.etoiles.forEach((o, i) => o && setTimeout(() => c.isConnected && this.son('etoile' + i), 350 + i * 330));
-  }
-  /** Part de l'écran que la feuille laisse libre au-dessus d'elle. */
-  get libre() {
-    const f = this.dessus.querySelector<HTMLElement>('.feuille'),
-      h = this.racine.clientHeight || innerHeight;
-    return innerWidth > innerHeight ? 0.9 : Math.min(0.9, Math.max(0.3, ((f?.offsetTop ?? h) - 8) / h));
-  }
-  /** Part de la hauteur prise, en haut, par l'encoche et l'heure. */
-  get tete() {
-    return innerWidth > innerHeight ? 0 : this.encoche.offsetHeight / (this.racine.clientHeight || innerHeight);
-  }
-  /** Part de la largeur prise par la feuille quand elle se range à droite. */
-  get cote() {
-    const f = this.dessus.querySelector<HTMLElement>('.feuille');
-    return f && innerWidth > innerHeight ? (f.offsetWidth + 24) / innerWidth : 0;
-  }
-  defaite(x: Bilan, h: Hero) {
-    const r = partie.rangs[h],
-      monte = r < RANG_MAX && partie.tesselles >= prix(r);
-    this.feuille(
-      `<h2>${esc(mot(h === 'zaya' ? 'perdue' : 'perdu', HEROS[h].nom))}<small>${mot('perduDit')}</small></h2><div class="recolte">${ic('tesselle')}<b>+${x.tesselles}</b><small class="t">${ic('mosaique')}${Math.floor(x.part * 100)} %</small></div>${b('recommence', 'or', ic('refait') + `<strong>${mot('reessayer')}</strong>`, '', 'gros')}<nav>${monte ? b('ameliore', 'vert', ic('monte') + `<em>${mot('ameliorer')}</em>`, h) : ''}${b('quitte', 'prune', ic('maison') + `<em>${mot('quitter')}</em>`)}</nav>`,
-      'fin perdu',
+      fin
+        ? `<div class="soleil"><img src="jeu/v/pyr7.webp" alt=""></div><h2>${mot('fin')}</h2><p>${mot('finDit')}</p>${b('suite', 'or', `<strong>${mot('continuer')}</strong>`, '', 'large')}`
+        : `<h2><small>${mot('accomplie')}</small>${esc(dit(m.nom))}</h2>${gains.length ? `<p>${mot('gagne')}</p><div class="recompenses">${gains.map((t, i) => `<div style="--i:${i}"><img src="${vignette(t)}" alt="">${esc(t === 'canal' ? mot('canal') : dit(DEFS[t].nom))}</div>`).join('')}</div>` : ''}${b('suite', 'or', `<strong>${mot('continuer')}</strong>`, '', 'large')}`,
+      'milieu',
     );
   }
-  nouveau(h: Hero) {
-    this.pose(
-      'nouveau',
-      `<h1>${esc(mot('nouveau', HEROS[h].nom))}</h1><footer><p>${esc(dit(HEROS[h].style))}</p>${b('prend', 'or', `<strong>${mot('super')}</strong>`, h, 'gros')}</footer>`,
+  livre(c: Cite) {
+    this.feuille(
+      `${b('ferme', 'rouge', ic('ferme'), '', 'croix clos', mot('retour'))}<h2>${mot('livre')}<small>${c.savoirs.length}/${LIVRE.length}</small></h2>${c.savoirs.length ? '' : `<p>${mot('livreVide')}</p>`}<div class="livre">${LIVRE.map((s) => (c.sait(s) ? `<button data-a="relit" data-v="${s}"><img src="jeu/v/${SAVOIRS[s]!.im}.webp" alt="">${esc(dit(SAVOIRS[s]!.nom))}</button>` : `<div><img src="jeu/v/${SAVOIRS[s]!.im}.webp" alt="">?</div>`)).join('')}</div>`,
+      'milieu',
+    );
+  }
+  absence(l: { r: Res; n: number }[]) {
+    this.feuille(
+      `<h2>${mot('absence')}</h2><div class="recompenses">${l.map((q, i) => `<div style="--i:${i}">${ressource(q.r)}+${q.n} ${esc(mot(q.r))}</div>`).join('')}</div>${b('ferme', 'or', `<strong>${mot('continuer')}</strong>`, '', 'large')}`,
+      'milieu',
     );
   }
 
-  // ---- réglages
+  // ------------------------------------------------------------ messages
+  dit(t: string) {
+    this.annonces.querySelector('.message')?.remove();
+    const e = document.createElement('div');
+    e.className = 'message';
+    e.textContent = t;
+    this.annonces.append(e);
+    setTimeout(() => e.remove(), 2750);
+  }
+  /** Le butin part du sol et rejoint son compteur. */
+  vole(r: Res, n: number, x: number, y: number, fait?: () => void) {
+    const but = this.el['j_' + r]?.getBoundingClientRect();
+    if (!but || document.querySelectorAll('.vole').length > 22) {
+      fait?.();
+      return;
+    }
+    const q = Math.min(5, Math.max(1, Math.round(n / 2)));
+    for (let i = 0; i < q; i++) {
+      const e = document.createElement('img');
+      e.className = 'vole';
+      e.src = `jeu/v/r_${r}.webp`;
+      this.annonces.append(e);
+      const a = (i / q) * 6.28 + x,
+        ex = x + Math.cos(a) * (q > 1 ? 34 : 0),
+        ey = y + Math.sin(a) * (q > 1 ? 24 : 0) - 20,
+        X = but.left + 12,
+        Y = but.top + 14,
+        an = e.animate(
+          [
+            { transform: `translate(${x}px,${y}px) scale(.3)`, easing: 'cubic-bezier(.2,1.4,.4,1)' },
+            { transform: `translate(${ex}px,${ey}px) scale(1.05)`, offset: 0.32, easing: 'cubic-bezier(.6,0,.8,.6)' },
+            { transform: `translate(${X}px,${Y}px) scale(.75)` },
+          ],
+          { duration: 560 + i * 55, fill: 'both' },
+        );
+      an.onfinish = () => {
+        e.remove();
+        this.secoue(r);
+        if (!i) fait?.();
+      };
+    }
+  }
+  /** Une main montre le geste. */
+  doigt(p: { x: number; y: number; bas: boolean } | null) {
+    let e = this.el.main;
+    if (!p) {
+      if (e) e.hidden = true;
+      return;
+    }
+    if (!e) {
+      e = this.el.main = document.createElement('div');
+      e.className = 'main';
+      e.innerHTML = ic('doigt');
+      (e.firstElementChild as HTMLElement).style.cssText = 'width:100%;height:100%';
+      this.annonces.append(e);
+    }
+    e.hidden = false;
+    e.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) scale(${p.bas ? 0.9 : 1.06})`;
+  }
+
+  // ------------------------------------------------------------ réglages
   reglages() {
     const e = this.etat;
     this.feuille(
       `<h2>${mot('reglages')}</h2><div class="lignes"><label><span>${mot('son')}</span>${b('son', reglages.son ? 'turq' : 'gris', ic(reglages.son ? 'son' : 'muet'), '', 'rond', mot('son'))}</label><label><span>${mot('musique')}</span>${b('musique', reglages.musique ? 'turq' : 'gris', ic('musique'), '', 'rond' + (reglages.musique ? '' : ' barre'), mot('musique'))}</label><label><span>${mot('langue')}</span>${b('langue', 'bleu', `<em>${reglages.langue === 'fr' ? 'EN' : 'FR'}</em>`, '', 'rond', reglages.langue === 'fr' ? 'English' : 'Français')}</label></div>${
         e.pose ? '' : b('installe', 'orange', ic('plus') + `<em>${mot('installer')}</em>`, '', 'large')
-      }<div class="deux">${b('credits', 'creme', ic('info') + `<em>${mot('credits')}</em>`)}${b('efface', 'rouge', ic('corbeille') + `<em>${mot('zero')}</em>`)}</div><p class="version">Mind Travel ${e.version}${e.horsLigne ? `<br>${ic('vu')} ${mot('horsligne')}` : ''}</p>`,
+      }<nav>${b('credits', 'creme', ic('info') + `<em>${mot('credits')}</em>`)}${b('efface', 'rouge', ic('refait') + `<em>${mot('zero')}</em>`)}</nav>${b('ferme', 'or', ic('vu'), '', 'large', mot('retour'))}<p class="version">Mind Travel ${e.version}${e.horsLigne ? `<br>${ic('vu')} ${mot('horsligne')}` : ''}</p>`,
       'milieu',
-      true,
     );
   }
   installe() {
@@ -539,16 +598,14 @@ ${
         .map((e) => `<li>${ic(e)}<span>${mot(`e_${e}`)}</span></li>`)
         .join(
           '',
-        )}</ol><p class="vrai">${mot('installeDit')}</p>${b('ferme', 'or', ic('vu'), '', 'large', mot('retour'))}`,
+        )}</ol><p class="petit">${mot('installeDit')}</p>${b('ferme', 'or', ic('vu'), '', 'large', mot('retour'))}`,
       'milieu',
-      true,
     );
   }
   credits() {
     this.feuille(
-      `<h2>${mot('credits')}</h2><p class="vrai">${mot('creditsDit')}</p><pre class="licences" hidden></pre><div class="deux">${b('licences', 'creme', `<em>${mot('licences')}</em>`)}${b('reglages', 'prune', ic('retour'), '', '', mot('retour'))}</div>`,
+      `<h2>${mot('credits')}</h2><p class="petit">${mot('creditsDit')}</p><pre class="licences" hidden></pre><nav>${b('licences', 'creme', `<em>${mot('licences')}</em>`)}${b('reglages', 'turq', ic('retour'), '', '', mot('retour'))}</nav>`,
       'milieu',
-      true,
     );
   }
   licences(t: string) {
@@ -560,9 +617,8 @@ ${
   }
   efface() {
     this.feuille(
-      `<h2>${mot('zeroSur')}</h2><div class="deux">${b('reglages', 'turq', `<em>${mot('non')}</em>`)}${b('effaceOui', 'rouge', `<em>${mot('oui')}</em>`)}</div>`,
+      `<h2>${mot('zeroSur')}</h2><nav>${b('reglages', 'turq', `<em>${mot('non')}</em>`)}${b('effaceOui', 'rouge', `<em>${mot('oui')}</em>`)}</nav>`,
       'milieu',
-      true,
     );
   }
   majPrete() {
@@ -573,13 +629,4 @@ ${
     this.racine.append(m);
     carreaux(m);
   }
-  dit(t: string) {
-    const e = document.createElement('div');
-    e.className = 'bulle';
-    e.textContent = t;
-    this.racine.querySelector('.bulle')?.remove();
-    this.racine.append(e);
-    setTimeout(() => e.remove(), 3200);
-  }
 }
-export const nomAmi = (m: string) => dit(ALLIES[m as keyof typeof ALLIES].nom);

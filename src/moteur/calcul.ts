@@ -1,14 +1,10 @@
 /* Petits calculs partagés. */
 export const TAU = Math.PI * 2;
 export const borne = (x: number, a: number, b: number) => (x < a ? a : x > b ? b : x);
-export const mele = (a: number, b: number, t: number) => a + (b - a) * t;
 /** Rapproche a de b, quelle que soit la durée de l'image. */
 export const suit = (a: number, b: number, vite: number, dt: number) => b + (a - b) * Math.exp(-vite * dt);
 /** Le même angle, entre -π et π. */
 export const tourne = (a: number) => ((((a + Math.PI) % TAU) + TAU) % TAU) - Math.PI;
-export const suitAngle = (a: number, b: number, vite: number, dt: number) =>
-  a + tourne(b - a) * (1 - Math.exp(-vite * dt));
-export const lisse = (t: number) => ((t = borne(t, 0, 1)), t * t * (3 - 2 * t));
 export const sortie = (t: number) => 1 - (1 - borne(t, 0, 1)) ** 3;
 export const rebond = (t: number) => {
   t = borne(t, 0, 1);

@@ -82,6 +82,217 @@ const eclats = (x: X, sr: number, n: number, f0: number, f1: number, d: number, 
 };
 /** Durée, force d'écoute, recette. */
 export const RECETTES: Record<string, readonly [number, number, (x: X, sr: number) => void]> = {
+  // ---- la cité
+  gong: [
+    3.2,
+    0.7,
+    (x, sr) => {
+      choc(
+        x,
+        sr,
+        [
+          [98, 1, 1.5],
+          [147.2, 0.7, 1.3],
+          [221, 0.55, 1.1],
+          [331, 0.36, 0.9],
+          [447, 0.26, 0.6],
+          [702, 0.15, 0.35],
+        ],
+        0.25,
+        0.02,
+        0.4,
+      );
+      air(
+        x,
+        sr,
+        (t) => 2600 - t * 700,
+        (t) => 0.05 * Math.sin(Math.PI * Math.min(1, t / 1.6)) ** 2,
+        1,
+      );
+    },
+  ],
+  voix: [
+    0.24,
+    0.42,
+    (x, sr) => {
+      glisse(
+        x,
+        sr,
+        (t) => 178 + 90 * Math.sin(Math.min(1, t / 0.2) * 2.4),
+        (t) => Math.min(1, t / 0.02) * exp(0.09)(t),
+        0.7,
+      );
+      voix(x, sr, [
+        [620, 0.985],
+        [1180, 0.98],
+        [2500, 0.96],
+      ]);
+    },
+  ],
+  feuilles: [
+    0.42,
+    0.5,
+    (x, sr) =>
+      air(
+        x,
+        sr,
+        (t) => 3200 + Math.sin(t * 60) * 1500,
+        (t) => (0.5 + 0.5 * Math.sin(t * 46)) * exp(0.13)(t),
+        0.8,
+      ),
+  ],
+  marteau: [
+    0.62,
+    0.62,
+    (x, sr) => {
+      for (const [t, a] of [
+        [0, 0.8],
+        [0.17, 0.65],
+        [0.36, 1],
+      ] as const)
+        choc(
+          x,
+          sr,
+          [
+            [410, a, 0.05],
+            [930, a * 0.5, 0.03],
+            [1720, a * 0.22, 0.02],
+          ],
+          a * 0.5,
+          0.004,
+          0.7,
+          t,
+        );
+    },
+  ],
+  crue: [
+    2.6,
+    0.55,
+    (x, sr) => {
+      air(
+        x,
+        sr,
+        (t) => 380 + 520 * Math.sin((Math.PI * t) / 2.6) + 90 * Math.sin(t * 9),
+        (t) => 0.8 * Math.sin(Math.PI * Math.min(1, t / 2.6)) ** 1.4,
+        0.8,
+      );
+      for (let i = 0; i < 16; i++) {
+        const f = 420 + R() * 700;
+        glisse(
+          x,
+          sr,
+          (t) => f * (1 + t * 7),
+          (t) => 0.16 * exp(0.03)(t),
+          0,
+          0.3 + R() * 1.9,
+          0.12,
+        );
+      }
+    },
+  ],
+  epis: [
+    1.5,
+    0.5,
+    (x, sr) => {
+      air(
+        x,
+        sr,
+        (t) => 4200 + 900 * Math.sin(t * 8),
+        (t) => 0.35 * Math.sin(Math.PI * Math.min(1, t / 1.1)) ** 2,
+        0.7,
+      );
+      for (const [i, f] of [587.3, 740, 880].entries())
+        choc(x, sr, cloche(f, 0.5, 0.5), 0.05, 0.002, 1, 0.12 + i * 0.12);
+    },
+  ],
+  pelle: [
+    0.22,
+    0.6,
+    (x, sr) => {
+      choc(
+        x,
+        sr,
+        [
+          [118, 0.9, 0.05],
+          [205, 0.4, 0.03],
+        ],
+        0.5,
+        0.012,
+        0.35,
+      );
+      eclats(x, sr, 6, 900, 2600, 0.15, 0.3);
+    },
+  ],
+  source: [
+    1.7,
+    0.62,
+    (x, sr) => {
+      for (let i = 0; i < 30; i++) {
+        const f = 500 + R() * 1300;
+        glisse(
+          x,
+          sr,
+          (t) => f * (1 + t * 9),
+          (t) => 0.3 * exp(0.022)(t),
+          0,
+          (i / 30) * 1.35 + R() * 0.06,
+          0.1,
+        );
+      }
+      for (const [i, f] of [587.3, 740, 880, 1174.7].entries())
+        choc(x, sr, cloche(f, 0.34, 0.5), 0, 0.002, 1, 0.2 + i * 0.14);
+    },
+  ],
+  plouf: [
+    0.5,
+    0.55,
+    (x, sr) => {
+      air(
+        x,
+        sr,
+        (t) => 1500 * Math.exp(-t * 5) + 260,
+        (t) => exp(0.09)(t),
+        0.9,
+      );
+      glisse(
+        x,
+        sr,
+        (t) => 210 + 900 * t,
+        (t) => 0.7 * exp(0.06)(t),
+        0,
+        0.05,
+        0.3,
+      );
+      glisse(
+        x,
+        sr,
+        (t) => 420 + 1700 * t,
+        (t) => 0.32 * exp(0.03)(t),
+        0,
+        0.17,
+        0.2,
+      );
+    },
+  ],
+  voile: [
+    0.9,
+    0.5,
+    (x, sr) => {
+      for (const [t, a] of [
+        [0, 0.6],
+        [0.2, 1],
+        [0.42, 0.5],
+      ] as const)
+        air(
+          x,
+          sr,
+          (u) => 620 + 300 * u,
+          (u) => a * Math.min(1, u / 0.02) * exp(0.075)(u),
+          0.6,
+          t,
+        );
+    },
+  ],
   // ---- frapper
   jet: [
     0.12,
@@ -107,47 +318,6 @@ export const RECETTES: Record<string, readonly [number, number, (x: X, sr: numbe
         1.5,
       ),
   ],
-  lobe: [
-    0.2,
-    0.4,
-    (x, sr) => {
-      air(
-        x,
-        sr,
-        (t) => 500 + t * 5000,
-        (t) => Math.sin(Math.PI * Math.min(1, t / 0.18)) * 0.8,
-        1.4,
-      );
-      glisse(
-        x,
-        sr,
-        (t) => 210 + t * 900,
-        (t) => 0.5 * exp(0.05)(t),
-      );
-    },
-  ],
-  touche: [
-    0.16,
-    0.55,
-    (x, sr) => {
-      glisse(
-        x,
-        sr,
-        (t) => 90 + 210 * exp(0.018)(t),
-        (t) => exp(0.035)(t),
-      );
-      choc(
-        x,
-        sr,
-        [
-          [1250, 0.3, 0.012],
-          [2350, 0.22, 0.01],
-        ],
-        0.7,
-        0.004,
-      );
-    },
-  ],
   casse: [
     0.5,
     0.75,
@@ -160,20 +330,6 @@ export const RECETTES: Record<string, readonly [number, number, (x: X, sr: numbe
       );
       choc(x, sr, [], 0.9, 0.018, 0.7);
       eclats(x, sr, 14, 1500, 6200, 0.26);
-    },
-  ],
-  cassegros: [
-    0.8,
-    0.95,
-    (x, sr) => {
-      glisse(
-        x,
-        sr,
-        (t) => 60 + 190 * exp(0.035)(t),
-        (t) => 1.2 * exp(0.1)(t),
-      );
-      choc(x, sr, [], 1, 0.05, 0.4);
-      eclats(x, sr, 26, 900, 5200, 0.45, 0.7);
     },
   ],
   pierre: [
@@ -193,23 +349,6 @@ export const RECETTES: Record<string, readonly [number, number, (x: X, sr: numbe
         0.004,
       ),
   ],
-  geanttouche: [
-    0.24,
-    0.6,
-    (x, sr) =>
-      choc(
-        x,
-        sr,
-        [
-          [180, 1, 0.06],
-          [420, 0.7, 0.05],
-          [1190, 0.4, 0.035],
-          [2600, 0.2, 0.02],
-        ],
-        0.7,
-        0.006,
-      ),
-  ],
   pain: [
     0.36,
     0.7,
@@ -222,104 +361,6 @@ export const RECETTES: Record<string, readonly [number, number, (x: X, sr: numbe
       );
       choc(x, sr, [], 0.9, 0.05, 0.25);
       eclats(x, sr, 10, 400, 1800, 0.12, 0.4);
-    },
-  ],
-  onde: [
-    1.3,
-    1.15,
-    (x, sr) => {
-      glisse(
-        x,
-        sr,
-        (t) => 42 + 210 * exp(0.045)(t),
-        (t) => 1.5 * exp(0.2)(t),
-      );
-      choc(x, sr, [], 1, 0.12, 0.22);
-      eclats(x, sr, 26, 1400, 6000, 0.7, 0.4);
-      [587, 740, 880, 1175].forEach((f, i) => choc(x, sr, cloche(f, 0.32, 0.4), 0, 0.001, 1, 0.05 + i * 0.05));
-    },
-  ],
-  coup: [
-    0.6,
-    0.8,
-    (x, sr) => {
-      air(
-        x,
-        sr,
-        (t) => 260 + 3400 * (t / 0.5) ** 2,
-        (t) => Math.min(1, t * 6) * Math.max(0, 1 - t / 0.55),
-        2,
-      );
-      glisse(
-        x,
-        sr,
-        (t) => 220 + 700 * t,
-        (t) => 0.35 * Math.min(1, t * 10) * Math.max(0, 1 - t / 0.5),
-        0.5,
-      );
-    },
-  ],
-  choc: [
-    0.6,
-    1,
-    (x, sr) => {
-      glisse(
-        x,
-        sr,
-        (t) => 48 + 150 * exp(0.03)(t),
-        (t) => 1.3 * exp(0.11)(t),
-      );
-      choc(
-        x,
-        sr,
-        [
-          [320, 0.5, 0.05],
-          [870, 0.35, 0.04],
-        ],
-        1,
-        0.03,
-        0.4,
-      );
-    },
-  ],
-  // ---- subir
-  aie: [
-    0.24,
-    0.75,
-    (x, sr) => {
-      glisse(
-        x,
-        sr,
-        (t) => 330 - 420 * t,
-        (t) => Math.min(1, t * 60) * Math.max(0, 1 - t / 0.2),
-        0.8,
-      );
-      voix(x, sr, [
-        [760, 0.985],
-        [1250, 0.98],
-        [2600, 0.97],
-      ]);
-      choc(x, sr, [[140, 0.5, 0.05]], 0.3, 0.01, 0.4);
-    },
-  ],
-  petrifie: [
-    1.1,
-    0.9,
-    (x, sr) => {
-      for (let i = 0; i < 9; i++) choc(x, sr, cloche(1760 * 2 ** (-i / 6), 0.35, 0.12), 0.2, 0.002, 1, i * 0.055);
-      choc(
-        x,
-        sr,
-        [
-          [130, 1, 0.16],
-          [260, 0.6, 0.1],
-        ],
-        0.9,
-        0.09,
-        0.25,
-        0.42,
-      );
-      eclats(x, sr, 10, 500, 2200, 0.5, 0.4);
     },
   ],
   // ---- les Ternes
@@ -338,167 +379,6 @@ export const RECETTES: Record<string, readonly [number, number, (x: X, sr: numbe
         0.5,
         0.003,
       ),
-  ],
-  nait: [
-    0.5,
-    0.6,
-    (x, sr) => {
-      choc(x, sr, [[95, 0.9, 0.12]], 0.8, 0.14, 0.12);
-      eclats(x, sr, 9, 300, 1300, 0.3, 0.5);
-    },
-  ],
-  vise: [
-    0.34,
-    0.5,
-    (x, sr) =>
-      glisse(
-        x,
-        sr,
-        (t) => (t < 0.15 ? 520 : 780),
-        (t) => (t % 0.17 < 0.13 ? 0.7 : 0),
-        0.35,
-      ),
-  ],
-  charge: [
-    0.6,
-    0.8,
-    (x, sr) => {
-      air(
-        x,
-        sr,
-        (t) => 300 + 900 * t,
-        (t) => Math.min(1, t * 9) * Math.max(0, 1 - t / 0.58),
-        1.1,
-      );
-      glisse(
-        x,
-        sr,
-        (t) => 120 - 40 * t,
-        (t) => 0.6 * Math.max(0, 1 - t / 0.5),
-        0.9,
-      );
-    },
-  ],
-  crache: [
-    0.26,
-    0.7,
-    (x, sr) => {
-      air(
-        x,
-        sr,
-        (t) => 1500 * exp(0.06)(t) + 180,
-        (t) => exp(0.06)(t),
-        1.4,
-      );
-      glisse(
-        x,
-        sr,
-        (t) => 130 + 320 * exp(0.03)(t),
-        (t) => 0.8 * exp(0.05)(t),
-      );
-    },
-  ],
-  tombe: [
-    0.4,
-    0.75,
-    (x, sr) => {
-      glisse(
-        x,
-        sr,
-        (t) => 55 + 170 * exp(0.03)(t),
-        (t) => exp(0.08)(t),
-      );
-      choc(x, sr, [], 0.8, 0.06, 0.2);
-      eclats(x, sr, 7, 300, 1500, 0.12, 0.5);
-    },
-  ],
-  souffle: [
-    0.9,
-    0.55,
-    (x, sr) => {
-      air(
-        x,
-        sr,
-        (t) => 900 * exp(0.3)(t) + 120,
-        (t) => Math.min(1, t * 8) * Math.max(0, 1 - t / 0.85),
-        2.2,
-      );
-      glisse(
-        x,
-        sr,
-        (t) => 92 - 30 * t,
-        (t) => 0.5 * Math.max(0, 1 - t / 0.8),
-        0.4,
-      );
-    },
-  ],
-  eveil: [
-    1.2,
-    0.8,
-    (x, sr) => {
-      glisse(
-        x,
-        sr,
-        () => 73.4,
-        (t) => 0.7 * Math.min(1, t * 5) * Math.max(0, 1 - t / 1.1),
-        0.8,
-      );
-      glisse(
-        x,
-        sr,
-        () => 77.8,
-        (t) => 0.7 * Math.min(1, t * 5) * Math.max(0, 1 - t / 1.1),
-        0.8,
-      );
-      voix(x, sr, [
-        [220, 0.99],
-        [520, 0.985],
-        [900, 0.97],
-      ]);
-    },
-  ],
-  stele: [
-    1.7,
-    1.2,
-    (x, sr) => {
-      glisse(
-        x,
-        sr,
-        (t) => 36 + 200 * exp(0.06)(t),
-        (t) => 1.6 * exp(0.28)(t),
-      );
-      choc(x, sr, [], 1.1, 0.16, 0.25);
-      eclats(x, sr, 46, 700, 6500, 0.9, 0.6);
-      [440, 554, 659, 880, 1109, 1319].forEach((f, i) =>
-        choc(x, sr, cloche(f, 0.34, 0.5), 0, 0.001, 1, 0.12 + i * 0.07),
-      );
-    },
-  ],
-  // ---- les géants
-  barrit: [
-    1.5,
-    1,
-    (x, sr) => {
-      glisse(
-        x,
-        sr,
-        (t) => (260 + 420 * Math.min(1, t * 3.2) - 190 * Math.max(0, t - 0.85)) * (1 + 0.035 * Math.sin(t * 46)),
-        (t) => Math.min(1, t * 14) * Math.max(0, 1 - t / 1.4) ** 0.6,
-        1,
-      );
-      air(
-        x,
-        sr,
-        () => 2200,
-        (t) => 0.3 * Math.min(1, t * 10) * Math.max(0, 1 - t / 1.3),
-        1,
-      );
-      voix(x, sr, [
-        [820, 0.98],
-        [1500, 0.978],
-        [2900, 0.97],
-      ]);
-    },
   ],
   hurle: [
     1.5,
@@ -543,57 +423,6 @@ export const RECETTES: Record<string, readonly [number, number, (x: X, sr: numbe
       ]);
     },
   ],
-  aboie: [
-    0.3,
-    1.1,
-    (x, sr) => {
-      glisse(
-        x,
-        sr,
-        (t) => 260 * exp(0.16)(t) + 70,
-        (t) => Math.min(1, t * 90) * Math.max(0, 1 - t / 0.22) ** 1.4,
-        1,
-      );
-      air(
-        x,
-        sr,
-        () => 1300,
-        (t) => 0.7 * exp(0.05)(t),
-        1.1,
-      );
-      voix(x, sr, [
-        [620, 0.975],
-        [1180, 0.97],
-        [2400, 0.96],
-      ]);
-    },
-  ],
-  inspire: [
-    0.7,
-    0.6,
-    (x, sr) =>
-      air(
-        x,
-        sr,
-        (t) => 260 + 1900 * (t / 0.7) ** 2,
-        (t) => (t / 0.7) ** 1.2 * Math.min(1, (0.7 - t) * 12),
-        2,
-      ),
-  ],
-  ecrase: [
-    1,
-    1.25,
-    (x, sr) => {
-      glisse(
-        x,
-        sr,
-        (t) => 32 + 120 * exp(0.05)(t),
-        (t) => 1.7 * exp(0.22)(t),
-      );
-      choc(x, sr, [], 1.2, 0.14, 0.2);
-      eclats(x, sr, 18, 250, 1900, 0.5, 0.6);
-    },
-  ],
   pas: [
     0.4,
     0.8,
@@ -606,23 +435,6 @@ export const RECETTES: Record<string, readonly [number, number, (x: X, sr: numbe
       );
       choc(x, sr, [], 0.5, 0.05, 0.12);
     },
-  ],
-  // ---- la couleur
-  tesselle: [
-    0.4,
-    0.34,
-    (x, sr) =>
-      choc(
-        x,
-        sr,
-        [
-          [880, 0.8, 0.09],
-          [2640, 0.35, 0.045],
-          [4750, 0.14, 0.02],
-        ],
-        0.25,
-        0.002,
-      ),
   ],
   ramasse: [
     0.3,
@@ -640,30 +452,6 @@ export const RECETTES: Record<string, readonly [number, number, (x: X, sr: numbe
       eclats(x, sr, 10, 2000, 6000, 0.4, 0.25);
     },
   ],
-  deferle: [
-    3,
-    0.9,
-    (x, sr) => {
-      const g = [0, 1, 4, 5, 7, 8, 10, 12];
-      for (let i = 0; i < 46; i++)
-        choc(
-          x,
-          sr,
-          cloche(293.7 * 2 ** ((g[i % 8] + 12 * Math.floor(i / 16)) / 12), 0.26, 0.3),
-          0.1,
-          0.002,
-          1,
-          (i / 46) ** 0.8 * 2.1,
-        );
-      air(
-        x,
-        sr,
-        (t) => 300 + 1500 * Math.sin(Math.min(1, t / 2.6) * Math.PI),
-        (t) => 0.55 * Math.sin(Math.min(1, t / 2.8) * Math.PI) ** 1.5,
-        0.9,
-      );
-    },
-  ],
   atterrit: [
     0.7,
     1,
@@ -676,26 +464,6 @@ export const RECETTES: Record<string, readonly [number, number, (x: X, sr: numbe
       );
       choc(x, sr, [], 0.8, 0.06, 0.3);
       [587, 880].forEach((f, i) => choc(x, sr, cloche(f, 0.3, 0.3), 0, 0.001, 1, 0.04 + i * 0.07));
-    },
-  ],
-  // ---- objets
-  amphore: [
-    0.6,
-    0.85,
-    (x, sr) => {
-      choc(
-        x,
-        sr,
-        [
-          [310, 0.9, 0.05],
-          [720, 0.7, 0.045],
-          [1460, 0.5, 0.04],
-        ],
-        1,
-        0.012,
-        0.8,
-      );
-      eclats(x, sr, 20, 900, 4200, 0.34, 0.7);
     },
   ],
   caisse: [
@@ -734,52 +502,12 @@ export const RECETTES: Record<string, readonly [number, number, (x: X, sr: numbe
         0.003,
       ),
   ],
-  grille: [
-    1.5,
-    0.9,
-    (x, sr) => {
-      for (let i = 0; i < 22; i++)
-        choc(
-          x,
-          sr,
-          [
-            [900 + R() * 1500, 0.4, 0.03],
-            [240 + R() * 80, 0.6, 0.04],
-          ],
-          0.35,
-          0.004,
-          1,
-          0.05 + i * 0.05 + R() * 0.02,
-        );
-      glisse(
-        x,
-        sr,
-        (t) => 62 + 10 * t,
-        (t) => 0.5 * Math.sin(Math.min(1, t / 1.3) * Math.PI),
-        0.9,
-      );
-      choc(x, sr, [[70, 1.4, 0.18]], 0.9, 0.05, 0.3, 1.18);
-    },
-  ],
   mange: [
     0.7,
     0.75,
     (x, sr) => {
       for (const t of [0, 0.09, 0.17]) choc(x, sr, [[380, 0.3, 0.02]], 0.9, 0.022, 0.35, t);
       [523, 659, 784].forEach((f, i) => choc(x, sr, cloche(f, 0.35, 0.3), 0, 0.001, 1, 0.16 + i * 0.05));
-    },
-  ],
-  tambour: [
-    0.5,
-    0.9,
-    (x, sr) => {
-      glisse(
-        x,
-        sr,
-        (t) => 92 + 90 * exp(0.02)(t),
-        (t) => 1.1 * exp(0.13)(t),
-      );
-      choc(x, sr, [], 0.4, 0.01, 0.4);
     },
   ],
   pret: [

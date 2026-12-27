@@ -7,13 +7,13 @@
 3. Faire défiler la liste et choisir **Sur l'écran d'accueil**, puis **Ajouter**.
 4. Ouvrir le jeu depuis son icône.
 
-iOS 16.4 ou plus récent est nécessaire. La première ouverture demande une connexion et charge environ 4,5 Mo. Ensuite, le jeu s'ouvre en avion comme dans le métro.
+iOS 16.4 ou plus récent est nécessaire. La première ouverture demande une connexion et charge environ 6 Mo. Ensuite, le jeu s'ouvre en avion comme dans le métro.
 
-**La partie est enregistrée sur l'appareil.** La version installée et la page dans Safari ont chacune leur sauvegarde : mieux vaut installer avant de commencer. Supprimer l'icône efface la partie.
+**La cité est enregistrée sur l'appareil.** La version installée et la page dans Safari ont chacune leur sauvegarde : mieux vaut installer avant de commencer. Supprimer l'icône efface la cité.
 
-**Mise à jour.** Le jeu cherche une nouvelle version à chaque ouverture avec une connexion. Un bandeau la propose, jamais pendant un combat. Sans y toucher, il suffit de quitter le jeu un instant : elle s'installe pendant ce temps.
+**Mise à jour.** Le jeu cherche une nouvelle version à chaque ouverture avec une connexion. Un bandeau la propose. Sans y toucher, il suffit de quitter le jeu un instant : elle s'installe pendant ce temps.
 
-**Venir d'une ancienne version.** L'ancien jeu s'ouvre parfois une dernière fois, puis le nouveau prend sa place. Le dessin de l'icône, lui, ne change pas : l'iPhone le copie au moment de l'installation et ne le relit plus ([bogue WebKit 216197](https://bugs.webkit.org/show_bug.cgi?id=216197)). Pour voir la nouvelle, supprimer l'icône et refaire les étapes 1 à 3. La partie des versions 1 à 4 n'est pas reprise, le jeu n'est plus le même.
+**Venir d'une ancienne version.** L'ancien jeu s'ouvre parfois une dernière fois, puis le nouveau prend sa place. Le dessin de l'icône, lui, ne change pas : l'iPhone le copie au moment de l'installation et ne le relit plus ([bogue WebKit 216197](https://bugs.webkit.org/show_bug.cgi?id=216197)). Pour voir la nouvelle, supprimer l'icône et refaire les étapes 1 à 3. La partie des versions 1 à 5 n'est pas reprise, le jeu n'est plus le même.
 
 ## Sur Android ou un ordinateur
 
@@ -68,6 +68,6 @@ npm run e2e                           parcours complets, environ 10 minutes
 
 **Aucun son.** Vérifier le bouton silence de l'iPhone, puis les réglages, sous la roue dentée de l'accueil. Après un appel, toucher l'écran relance le son.
 
-**Le jeu ralentit, ou l'image devient floue.** Le jeu baisse sa finesse quand le téléphone ne suit pas. La cadence et la netteté s'affichent en bas des réglages : ce sont les deux chiffres à relever. En mode économie d'énergie (batterie jaune), l'iPhone limite toute page à 30 images par seconde : le couper double la fluidité.
+**Le jeu ralentit, ou l'image devient floue.** Le jeu baisse sa finesse quand le téléphone ne suit pas. En mode économie d'énergie (batterie jaune), l'iPhone limite toute page à 30 images par seconde : le couper double la fluidité.
 
 **L'icône ouvre une ancienne version.** L'ouvrir avec une connexion, attendre une vingtaine de secondes, la fermer complètement (glisser vers le haut, puis faire partir la carte) et la rouvrir.

@@ -1,13 +1,13 @@
-/* Démarrage : la 3D, les modèles, le premier écran, la boucle d'images, puis la copie hors ligne. */
+/* Démarrage : la puce graphique, les images, l'accueil, la boucle, puis la copie hors ligne. */
 import { App } from './app.ts';
-import { reglages } from './jeu/memoire.ts';
+import { reglages } from './memoire.ts';
 import { pertes, souffle } from './moteur/depart.ts';
-import { chargeModeles } from './moteur/modeles.ts';
-import { Vue } from './moteur/vue.ts';
+import { Cadence } from './moteur/cadence.ts';
+import { reprises } from './rendu/gl.ts';
+import { Peintre } from './rendu/peintre.ts';
 import * as son from './son/son.ts';
 import { mot } from './ui/mots.ts';
 import type { Etat } from './ui/ui.ts';
-import { DONS } from './jeu/dons.ts';
 
 declare const __KIND__: string, __VERSION__: string;
 const pose =
@@ -67,12 +67,12 @@ if (voir) {
     addEventListener(
       t,
       (e) => {
-        const r = document.querySelector('[data-a=pause]')?.getBoundingClientRect(),
+        const r = document.querySelector('[data-a=batir]')?.getBoundingClientRect(),
           v = visualViewport;
         note(
           `${t} ${Math.round((e as PointerEvent).clientX)},${Math.round((e as PointerEvent).clientY)} ${nom(e.target as Element)}` +
             (t === 'pointerdown'
-              ? ` (page ${Math.round(scrollY)} ${Math.round(v?.offsetTop ?? 0)} ${Math.round(v?.height ?? 0)}, pause ${r ? Math.round(r.x + r.width / 2) + ',' + Math.round(r.y + r.height / 2) : '-'})`
+              ? ` (page ${Math.round(scrollY)} ${Math.round(v?.offsetTop ?? 0)} ${Math.round(v?.height ?? 0)}, bâtir ${r ? Math.round(r.x + r.width / 2) + ',' + Math.round(r.y + r.height / 2) : '-'})`
               : ''),
         );
       },
@@ -111,9 +111,10 @@ async function demarre() {
     // l'iPhone reprend la puce graphique à une page en arrière-plan : ce n'est pas un échec
     relance('webgl : 3D perdue', !document.hidden);
   });
-  let vue: Vue;
+  let vue: Peintre;
+  const cadence = new Cadence(leger ? 0.8 : 1);
   try {
-    vue = new Vue(toile, leger);
+    vue = new Peintre(toile, leger);
   } catch (e) {
     relance(String((e as Error)?.message ?? e));
     return;
@@ -130,45 +131,48 @@ async function demarre() {
     requestAnimationFrame(attend);
   };
   requestAnimationFrame(attend);
-  part(0.15);
-  await Promise.all([
-    chargeModeles('jeu/modeles.bin').then(() => part(0.55)),
-    Promise.all(['30px Titre', '500 16px Texte', '700 16px Texte'].map((f) => document.fonts.load(f, 'Éà0'))).catch(
-      () => null,
-    ),
-  ]);
-  charge = false;
-  vue.cadence.repos(ecarts);
-  note('modèles');
-  part(0.6);
-  await souffle();
+  part(0.1);
+  await Promise.all(['30px Titre', '500 16px Texte', '700 16px Texte'].map((f) => document.fonts.load(f, 'Éà0'))).catch(
+    () => null,
+  );
   const boite = document.getElementById('ui')!,
     g = (app = new App(vue, toile, boite, etat, {
       installe: () => (etat.invite ? etat.invite() : g.ui.installe()),
       maj: () => suite?.(),
     }));
   try {
-    await g.prepare();
-    part(0.85);
+    await g.prepare((k) => part(0.1 + k * 0.8));
+    charge = false;
+    cadence.repos(ecarts);
+    note(reprises ? `images, ${reprises} renvoyées` : 'images');
     await souffle();
-    g.commence();
-    g.avance(1 / 60);
+    // une image entière, comptée : elle dit la finesse que ce téléphone peut tenir
+    const gl = vue.gl,
+      px1 = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+    g.s.avance(1 / 60);
+    g.s.dessine();
+    if (vue.noir()) {
+      note('sol noir au démarrage : terrain renvoyé');
+      await vue.terrain(undefined, true);
+      g.s.dessine();
+    }
     const t = performance.now();
-    g.dessine();
-    // lire un point force la puce à finir : on sait ce que coûte une image entière
-    const gl = vue.rendu.getContext();
-    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
-    g.dessine();
-    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
-    note(`deux images en ${Math.round(performance.now() - t)} ms, ${vue.rendu.info.programs!.length} programmes`);
+    g.s.dessine();
+    px1();
+    const ms = performance.now() - t;
+    cadence.commence(ms);
+    vue.finesse = cadence.finesse;
+    g.taille();
+    note(`une image en ${Math.round(ms)} ms`);
+    g.commence();
   } catch (e) {
-    if (!/webgl/i.test(String((e as Error)?.message)) && !vue.rendu.getContext().isContextLost()) throw e;
+    if (!/webgl/i.test(String((e as Error)?.message)) && !vue.gl.isContextLost()) throw e;
     relance(String((e as Error)?.message ?? e));
     return;
   }
   part(1);
-  let tw = vue.w,
-    th = vue.h;
+  let tw = toile.clientWidth,
+    th = toile.clientHeight;
   new ResizeObserver(() => {
     if (toile.clientWidth === tw && toile.clientHeight === th) return;
     tw = toile.clientWidth;
@@ -178,39 +182,36 @@ async function demarre() {
   }).observe(toile);
   let avant = performance.now(),
     vu = 0,
-    peint = 0,
-    fige = false,
-    attendu = false;
+    peint = 0;
   // au retour dans l'application, l'image arrêtée est redessinée : l'iPhone a pu la jeter
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && !relancee && (attendu || g.enPause)) g.dessine();
+    if (!document.hidden && !relancee && g.visible) g.dessine();
   });
   if (calme && !calme[1]) {
-    vue.cadence.finesse = 0.4;
-    vue.taille();
+    vue.finesse = 0.4;
+    g.taille();
   }
   const image = (t: number) => {
     requestAnimationFrame(image);
     const ms = t - avant;
     avant = t;
-    if (relancee || document.hidden || MT.main || attendu) return;
+    if (relancee || document.hidden || MT.main) return;
     // une image en retard ralentit le jeu au lieu de le faire sauter
     g.avance(Math.min(Math.max(ms, 1) / 1000, 1 / 20));
-    if (!g.visible) return;
-    // en pause, rien ne bouge derrière la feuille : une image suffit, et la batterie respire
-    if (g.enPause && fige) return;
-    fige = g.enPause;
+    if (!g.enCite) return;
     if (calme) {
       // une machine d'essai s'étouffe à dessiner sans arrêt, et sa tâche se perd : deux images par seconde lui laissent de quoi répondre au doigt
       if (t - peint < 500) return;
       peint = t;
-    } else vue.mesure(ms);
+    } else if (cadence.note(ms)) {
+      vue.finesse = cadence.finesse;
+      g.taille();
+    }
     g.dessine();
+    if (g.controle()) note('sol noir : terrain renvoyé');
     if (voir && t - vu > 3000) {
       vu = t;
-      note(
-        `${vue.cadence.images} images/s, finesse ${vue.cadence.finesse.toFixed(2)}, son ${son.raison || son.etatSon()}`,
-      );
+      note(`${cadence.images} images/s, finesse ${cadence.finesse.toFixed(2)}, son ${son.raison || son.etatSon()}`);
     }
   };
   const MT = {
@@ -219,18 +220,11 @@ async function demarre() {
     vue,
     son,
     etat,
-    dons: DONS,
+    cadence,
     /** Les essais tiennent l'horloge : la boucle s'arrête, `pas` avance de n images. */
     main: false,
-    pas(n: number, x?: number, z?: number, dt = 1 / 60) {
-      for (let i = 0; i < n; i++) {
-        // sans direction donnée, c'est le vrai doigt posé sur l'écran qui dirige
-        if (x !== undefined) {
-          g.doigt.x = x;
-          g.doigt.z = z ?? 0;
-        }
-        g.avance(dt);
-      }
+    pas(n: number, dt = 1 / 60) {
+      for (let i = 0; i < n; i++) g.avance(dt);
     },
     dessine: () => g.dessine(),
   };
@@ -243,47 +237,26 @@ async function demarre() {
     b.style.cssText = 'position:fixed;left:0;top:0;width:3px;height:3px;pointer-events:none';
     document.body.append(b);
     setInterval(() => {
-      const p = g.partie,
-        f = (v: number) => v.toFixed(1),
+      const h = g.h,
         // la place des boutons selon la page : iOS annonce parfois mal celle des boutons d'une feuille
-        l =
-          [...document.querySelectorAll<HTMLElement>('#ui button[data-a]')]
-            .filter((e) => e.getClientRects().length)
-            .map((e) => {
-              const r = e.getBoundingClientRect();
-              return `;${(e.getAttribute('aria-label') ?? e.innerText).trim().replace(/\s+/g, ' ')}@${Math.round(r.x + r.width / 2)},${Math.round(r.y + r.height / 2)}`;
-            })
-            .join('') + (attendu ? `;${mot('touche')}@${innerWidth / 2},${innerHeight / 2}` : '');
+        l = [...document.querySelectorAll<HTMLElement>('#ui button[data-a]')]
+          .filter((e) => e.getClientRects().length)
+          .map((e) => {
+            const r = e.getBoundingClientRect();
+            return `;${(e.getAttribute('aria-label') ?? e.innerText).trim().replace(/\s+/g, ' ')}@${Math.round(r.x + r.width / 2)},${Math.round(r.y + r.height / 2)}`;
+          })
+          .join('');
       b.setAttribute(
         'aria-label',
-        (p
-          ? `partie|${p.etat}|${f(p.h.x)}|${f(p.h.z)}|${f(p.h.charge)}|${f(p.h.vie)}|${f(p.part * 100)}|${p.ternes.length}|${g.enPause ? 1 : 0}|${innerWidth}|${innerHeight}`
+        (g.enCite
+          ? `cite|${h.m}|${h.etape?.id ?? '-'}|${h.valeur}|${g.c.saison}|${g.c.hab}|${g.c.res.ble}|${g.c.bats.length}|${g.epreuve ? 1 : 0}|${innerWidth}|${innerHeight}|${g.aFaire().flat().map(Math.round).join(',')}`
           : `ecran|${g.ui.nom}`) + l,
       );
     }, 200);
   }
-  const ouvre = () => {
-    attendu = false;
-    avant = performance.now();
-    attente.classList.add('parti');
-    attente.style.opacity = '0';
-    attente.style.pointerEvents = 'none';
-    setTimeout(() => relancee || attente.remove(), 500);
-  };
-  if (!g.partie) ouvre();
-  else {
-    // l'iPhone ne donne le son qu'après un toucher, et glisser le pouce n'en est pas un : un niveau qui s'ouvre tout seul attend donc le premier
-    attendu = true;
-    attente.className = 'pret';
-    attente.querySelector('b')!.textContent = mot('touche');
-    attente.removeAttribute('aria-hidden');
-    attente.setAttribute('role', 'button');
-    attente.setAttribute('aria-label', mot('touche'));
-    attente.tabIndex = 0;
-    attente.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
-    for (const t of ['pointerup', 'click', 'keydown'] as const) attente.addEventListener(t, () => attendu && ouvre());
-    attente.focus({ preventScroll: true });
-  }
+  avant = performance.now();
+  attente.style.opacity = '0';
+  setTimeout(() => relancee || attente.remove(), 500);
 }
 let suite: (() => void) | null = null;
 const lance = demarre().catch(panne);

@@ -14,6 +14,7 @@ en_francais() {
   xcrun simctl shutdown "$ID"
   xcrun simctl boot "$ID"
   xcrun simctl bootstatus "$ID" -b | tail -1
+  sleep 75 # un téléphone qui redémarre travaille encore longtemps : le premier Safari en perdait l'adresse demandée
 }
 xcrun simctl boot "$ID" 2>/dev/null || true
 xcrun simctl bootstatus "$ID" -b | tail -1
