@@ -1,0 +1,28 @@
+Install.swift:300: error: -[SafariTests.Install testInstall] : XCTAssertTrue failed - la version installée ne démarre pas
+Install.swift:199: error: -[SafariTests.Install testInstall] : XCTAssertTrue failed - icone : la roue n'attend pas le doigt ; [:]
+MINDTRAVEL icone : puce ?, coin de la page (0.0, 62.0)
+Install.swift:209: error: -[SafariTests.Install testInstall] : XCTAssertTrue failed - icone : on ne peut pas partir
+Install.swift:212: error: -[SafariTests.Install testInstall] : XCTAssertTrue failed - icone : la nuit ne commence pas
+Install.swift:213: error: -[SafariTests.Install testInstall] : XCTAssertTrue failed - icone : la barque n'attend pas le doigt
+Install.swift:261: error: -[SafariTests.Install testInstall] : XCTAssertTrue failed - icone : personne ne monte à bord ; [:]
+Install.swift:218: error: -[SafariTests.Install testInstall] : XCTAssertTrue failed - icone : la barque ne rentre pas au quai ; [:]
+Install.swift:226: error: -[SafariTests.Install testInstall] : XCTAssertTrue failed - icone : le jalon ne suit pas le doigt : -1.0 pour une eau à 0.0
+Install.swift:229: error: -[SafariTests.Install testInstall] : XCTAssertTrue failed - icone : le voyage suivant ne commence pas
+Install.swift:261: error: -[SafariTests.Install testInstall] : XCTAssertTrue failed - icone : personne ne monte à bord ; [:]
+Install.swift:218: error: -[SafariTests.Install testInstall] : XCTAssertTrue failed - icone : la barque ne rentre pas au quai ; [:]
+Install.swift:226: error: -[SafariTests.Install testInstall] : XCTAssertTrue failed - icone : le jalon ne suit pas le doigt : -1.0 pour une eau à 0.0
+Install.swift:229: error: -[SafariTests.Install testInstall] : XCTAssertTrue failed - icone : le voyage suivant ne commence pas
+Install.swift:261: error: -[SafariTests.Install testInstall] : XCTAssertTrue failed - icone : personne ne monte à bord ; [:]
+Install.swift:218: error: -[SafariTests.Install testInstall] : XCTAssertTrue failed - icone : la barque ne rentre pas au quai ; [:]
+Install.swift:226: error: -[SafariTests.Install testInstall] : XCTAssertTrue failed - icone : le jalon ne suit pas le doigt : -1.0 pour une eau à 0.0
+Install.swift:229: error: -[SafariTests.Install testInstall] : XCTAssertTrue failed - icone : le voyage suivant ne commence pas
+MINDTRAVEL icone : ? personnes au quai, ? trempées, images par seconde ?
+Install.swift:234: error: -[SafariTests.Install testInstall] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(9)") - icone : tout le monde n'est pas rentré
+Install.swift:238: error: -[SafariTests.Install testInstall] : XCTAssertTrue failed - icone : la deuxième mission ne s'ouvre pas
+Install.swift:239: error: -[SafariTests.Install testInstall] : XCTAssertTrue failed - icone : le champ n'attend pas le doigt
+Install.swift:248: error: -[SafariTests.Install testInstall] : XCTAssertTrue failed - icone : le champ ne se vide pas ; [:]
+MINDTRAVEL icone : premier champ semé en ? jours
+MINDTRAVEL bas de l'écran : 54 teintes
+Install.swift:313: error: -[SafariTests.Install testInstall] : XCTAssertTrue failed - la langue ne change pas
+MINDTRAVEL posé, joué, fermé, rouvert sans réseau
+Test Case '-[SafariTests.Install testInstall]' failed (2515.671 seconds).
