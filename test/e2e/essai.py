@@ -1,0 +1,31 @@
+"""Joue avec de vrais touchers dans un navigateur, en tenant l'horloge du jeu. Usage dans un script : from essai import *"""
+import functools, http.server, os, threading, time, json
+from playwright.sync_api import sync_playwright
+R = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')); TYPES = {'.webmanifest': 'application/manifest+json', '.js': 'text/javascript', '.woff2': 'font/woff2', '.webp': 'image/webp'}
+class M(http.server.SimpleHTTPRequestHandler):
+    extensions_map = {**http.server.SimpleHTTPRequestHandler.extensions_map, **TYPES}
+    def log_message(self, *a): pass
+def sert(d=None):
+    s = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(M, directory=d or os.path.join(R, 'dist', 'pwa'))); threading.Thread(target=s.serve_forever, daemon=True).start(); return s
+ARGS = ['--use-gl=angle', '--use-angle=swiftshader', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required']
+class Jeu:
+    def __init__(s, w=402, h=874, dpr=2, langue='fr-FR', sauve=None, tient=True, reglages=None):
+        s.pw = sync_playwright().start(); s.nav = s.pw.chromium.launch(args=ARGS); s.srv = sert(); s.err = []
+        s.ctx = s.nav.new_context(viewport={'width': w, 'height': h}, device_scale_factor=dpr, locale=langue, has_touch=True, is_mobile=True, service_workers='block'); s.p = s.ctx.new_page()
+        s.p.on('pageerror', lambda e: s.err.append(str(e) + '\n' + (e.stack or '')[:900])); s.p.on('console', lambda m: m.type == 'error' and s.err.append(m.text)); s.p.on('response', lambda r: r.status >= 400 and s.err.append('%s %s' % (r.status, r.url)))
+        for k, v in (('partie', sauve), ('reglages', reglages)):
+            if v: s.p.add_init_script("if(!sessionStorage.p%s){sessionStorage.p%s=1;localStorage.setItem('mindtravel.7.%s',%s)}" % (k, k, k, json.dumps(json.dumps(v))))
+        s.p.goto('http://127.0.0.1:%d/' % s.srv.server_port); s.p.wait_for_function('globalThis.MT||globalThis.PANNE', timeout=90000)
+        if s.p.evaluate('globalThis.PANNE'): raise SystemExit(s.p.evaluate('globalThis.PANNE'))
+        s.cdp = s.ctx.new_cdp_session(s.p)
+        if tient: s.p.evaluate('MT.tiens()')
+    def av(s, t, pas=1/60): s.p.evaluate('([t,p])=>MT.avance(t,p)', [t, pas]); s.p.wait_for_timeout(5)
+    def e(s): return s.p.evaluate('MT.etat()')
+    def photo(s, f): s.p.evaluate('MT.dessine()'); s.p.wait_for_timeout(420); s.p.screenshot(path=f)
+    def t(s, sorte, x=0, y=0): s.cdp.send('Input.dispatchTouchEvent', {'type': sorte, 'touchPoints': [] if sorte == 'touchEnd' else [{'x': x, 'y': y}]})
+    def glisse(s, a, b, n=8, garde=False, dt=.03):
+        s.t('touchStart', *a); s.av(.02)
+        for i in range(1, n + 1): s.t('touchMove', a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n); s.av(dt)
+        if not garde: s.t('touchEnd'); s.av(.02)
+    def bouton(s, txt): s.p.get_by_role('button', name=txt).first.tap(timeout=5000)
+    def fin(s): print('erreurs', s.err[:4]); s.nav.close(); s.pw.stop()

@@ -1,9 +1,9 @@
 {
   "name": "mind-travel",
-  "version": "6.0.1",
+  "version": "7.0.0",
   "private": true,
   "type": "module",
-  "description": "Mind Travel : bâtis les cités des grandes civilisations. Première escale, l'Égypte antique.",
+  "description": "MindTravel : apprendre chez ceux qui ont inventé. Première escale, l'Égypte d'Amenemhat III.",
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "node tools/essais.mjs",

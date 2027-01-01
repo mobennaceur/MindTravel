@@ -8,14 +8,14 @@ import { join } from 'node:path';
 process.chdir(new URL('..', import.meta.url).pathname);
 const V = JSON.parse(readFileSync('package.json', 'utf8')).version,
   dev = process.argv.includes('--dev');
-const COPIED = ['fonts', 'icons', 'licenses', 'jeu'],
+const COPIED = ['fonts', 'icons', 'licenses', 'gens', 'ville'],
   LIBS = [];
 const list = (d, b = '') =>
   readdirSync(d)
     .flatMap((f) => (statSync(join(d, f)).isDirectory() ? list(join(d, f), b + f + '/') : [b + f]))
     .sort();
 const SITE = 'https://mobennaceur.github.io/MindTravel/'; // l'aperçu d'un lien partagé demande des adresses complètes
-const DESC = 'Bâtis les cités des grandes civilisations. Première escale : les bords du Nil.';
+const DESC = 'Pars apprendre chez ceux qui ont inventé. Première escale : l’Égypte, un an avant la grande crue.';
 
 /** `v` suit le contenu du programme : une page neuve ne peut pas reprendre un vieux programme gardé dix minutes par le navigateur. */
 const html = (kind, v = '') => `<!DOCTYPE html>
@@ -24,36 +24,34 @@ const html = (kind, v = '') => `<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; media-src 'self' data: blob:; connect-src 'self' data: blob:; worker-src 'self'">
-<title>Mind Travel</title>
+<title>MindTravel</title>
 <meta name="description" content="${DESC}">
-<meta name="theme-color" content="#17424f">
-<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#12163A">
+<meta name="color-scheme" content="dark">
 ${
   kind === 'pwa'
     ? `<link rel="manifest" href="manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Mind Travel">
+<meta name="apple-mobile-web-app-title" content="MindTravel">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
 <link rel="icon" href="icons/icon-192.png">
-<meta property="og:title" content="Mind Travel">
+<meta property="og:title" content="MindTravel">
 <meta property="og:description" content="${DESC}">
 <meta property="og:url" content="${SITE}">
 <meta property="og:image" content="${SITE}icons/apercu.jpg">
 <meta name="twitter:card" content="summary_large_image">
 `
     : ''
-}<link rel="preload" href="fonts/caprasimo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="jeu/planches.json" as="fetch" crossorigin>
+}<link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="app.css${v}">
 </head>
 <body>
-<canvas id="jeu" aria-label="Mind Travel" tabindex="-1"></canvas>
-<div id="haut" aria-hidden="true"></div>
+<canvas id="jeu" aria-label="MindTravel" tabindex="-1"></canvas>
 <div id="ui"></div>
-<div id="attente" aria-hidden="true"><img src="jeu/logo.webp" alt="" width="720" height="370"><i></i><b></b></div>
+<div id="attente" aria-hidden="true"></div>
 <div id="panne" role="alert" hidden><p>Le jeu n'a pas pu démarrer. Relance-le. Si cela recommence, mets ton appareil à jour.<br><span lang="en">The game could not start. Try again. If it keeps happening, update your device.</span></p><small></small><button class="bouton">Relancer / Restart</button></div>
-<noscript>Mind Travel a besoin de JavaScript. Mind Travel needs JavaScript.</noscript>
+<noscript>MindTravel a besoin de JavaScript. MindTravel needs JavaScript.</noscript>
 <script src="secours.js${v}"></script>
 <script type="module" src="app.js${v}"></script>
 </body>
@@ -114,8 +112,8 @@ for (const kind of ['pwa', 'ios']) {
     JSON.stringify(
       {
         id: './',
-        name: 'Mind Travel',
-        short_name: 'Mind Travel',
+        name: 'MindTravel',
+        short_name: 'MindTravel',
         description: DESC,
         lang: 'fr',
         dir: 'ltr',
@@ -124,9 +122,9 @@ for (const kind of ['pwa', 'ios']) {
         display: 'fullscreen',
         display_override: ['fullscreen', 'standalone'],
         orientation: 'portrait',
-        background_color: '#17424f',
-        theme_color: '#17424f',
-        categories: ['games'],
+        background_color: '#12163A',
+        theme_color: '#12163A',
+        categories: ['games', 'education'],
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
