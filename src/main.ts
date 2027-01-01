@@ -8,6 +8,8 @@ import { Bassins } from './missions/bassins.ts';
 import { Marques } from './missions/marques.ts';
 import { Son } from './son/son.ts';
 import { Ui } from './ui/ui.ts';
+import { Vallee } from './vallee.ts';
+import { Ville } from './ville.ts';
 
 declare const __VERSION__: string;
 declare const __KIND__: string;
@@ -23,13 +25,13 @@ async function lance() {
     e.taille(w, h, dpr);
     if (ecran) { ecran.cam.w = w; ecran.cam.h = h; ecran.cam.calcule(t); ecran.taille?.(); }
   };
-  const ecrans: Record<NomEcran, (o: Outils) => Ecran> = { ville: (o) => new Bassins(o), marques: (o) => new Marques(o), bassins: (o) => new Bassins(o), savoirs: (o) => new Bassins(o), retour: (o) => new Bassins(o) };
+  const ecrans: Record<NomEcran, (o: Outils, k?: number) => Ecran> = { ville: (o) => new Ville(o), vallee: (o) => new Vallee(o), marques: (o) => new Marques(o), bassins: (o, k) => new Bassins(o, k) };
   const outils: Outils = { e, ui, son, partie, garde: () => gardePartie(partie), va };
-  function va(n: NomEcran) {
+  function va(n: NomEcran, k?: number) {
     ecran?.ferme?.();
     ui.vide();
     nom = n;
-    ecran = ecrans[n](outils);
+    ecran = ecrans[n](outils, k);
     e.ombresSales = true;
     taille();
   }
@@ -42,7 +44,7 @@ async function lance() {
 
   const avance = (dt: number) => { t += dt; ecran!.cam.avance(dt, t); ecran!.avance(dt, t); };
   const dessine = () => e.rend(ecran!.scene, ecran!.cam, t);
-  va((new URLSearchParams(location.search).get('va') as NomEcran | null) ?? (partie.faits.includes('marques') ? 'bassins' : 'marques'));
+  va('ville');
   await document.fonts?.load('800 20px BG').catch(() => {});
   avance(0.016);
   dessine();
@@ -62,7 +64,7 @@ async function lance() {
   };
   const boucle = (x: number) => {
     requestAnimationFrame(boucle);
-    if (main || document.hidden) return;
+    if (main || document.hidden || ui.couvert) { av = 0; return; }
     const d = av ? (x - av) / 1000 : 0.016;
     av = x;
     mesure(d);

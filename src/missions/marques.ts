@@ -86,8 +86,10 @@ export class Marques implements Ecran {
     this.v.monte(0);
     this.scene.voile = 1;
     ui.vide();
+    ui.sortie(() => void ui.noir(() => o.va('ville')));
   }
   ferme() {
+    this.o.ui.sortie(null);
     this.fil.vide();
     for (const l of [...this.scene.fixes, ...this.scene.vifs]) l.jette();
   }
@@ -241,7 +243,7 @@ export class Marques implements Ecran {
     });
     dit(7.6, () => { son.juste(); ui.parle('meryt', 'nuit5'); });
     dit(11.6, () => ui.parle('khety', 'nuit6'));
-    dit(13.2, () => ui.boutons([{ t: mot('continuer'), c: 'c1', f: () => void ui.noir(() => this.o.va('bassins')) }]));
+    dit(13.2, () => ui.boutons([{ t: mot('arreter'), c: 'c2', f: () => void ui.noir(() => this.o.va('ville')) }, { t: mot('continuer'), c: 'c1', f: () => void ui.noir(() => this.o.va('bassins', this.o.partie.champ > 3 ? 0 : undefined)) }]));
   }
   avance(dt: number, t: number) {
     this.te += dt;

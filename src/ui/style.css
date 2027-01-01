@@ -423,3 +423,268 @@ svg.i {
     animation: none;
   }
 }
+
+/* ta ville : le titre du jeu, un bouton, trois liens */
+.logo {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  top: calc(var(--h) + 26px);
+  transition: opacity 0.45s;
+}
+.logo.parti {
+  opacity: 0;
+}
+.logo h1 {
+  display: flex;
+  align-items: flex-end;
+  font-size: clamp(46px, 15.6vw, 84px);
+  line-height: 0.78;
+  letter-spacing: -0.012em;
+  filter: drop-shadow(0 2px 0 var(--encre));
+}
+.logo svg {
+  width: 0.3em;
+  height: 0.98em;
+  overflow: visible;
+  margin: 0 0.02em 0 0.015em;
+  transform: translateY(0.02em);
+}
+.logo p {
+  margin-top: 15px;
+  font-weight: 600;
+  font-size: 17px;
+  color: #d9e4fb;
+}
+.pied {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--b) + 16px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+.pied .lacher {
+  min-width: min(66vw, 330px);
+}
+.liens {
+  display: flex;
+  gap: 26px;
+}
+.lien {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 6px;
+  font-weight: 650;
+  font-size: 16.5px;
+}
+.panne {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-weight: 700;
+  font-size: 15.5px;
+}
+.haut p,
+.logo p {
+  text-wrap: balance;
+}
+.sortie {
+  width: 44px;
+  height: 44px;
+  margin: -4px 0 0 -12px;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.bas.deux {
+  padding: 0 18px;
+  gap: 14px;
+}
+.bas.deux .lacher {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 260px;
+  height: 66px;
+  padding: 0 10px 2px;
+  font-size: clamp(22px, 6.6vw, 30px);
+  white-space: nowrap;
+}
+
+/* un lieu de la vallée : le doigt passe au travers, c'est la scène qui répond */
+#ui .lieu {
+  pointer-events: none;
+}
+.lieu {
+  text-shadow:
+    0 0 2px var(--nuit),
+    0 0 3px var(--nuit),
+    0 0 4px var(--nuit),
+    0 0 6px var(--nuit),
+    0 0 12px var(--nuit);
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  max-width: 46vw;
+  text-align: center;
+}
+.lieu b {
+  font-size: 22px;
+  text-wrap: balance;
+}
+.lieu span {
+  font-weight: 650;
+  font-size: 14.5px;
+}
+.lieu.fait span {
+  color: var(--or);
+}
+.lieu.clos {
+  color: #a9b8e2;
+}
+.lieu.clos b {
+  font-size: 18px;
+}
+
+/* une page entière */
+.page {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  pointer-events: auto;
+  background: var(--nuit);
+  padding: 0 24px calc(var(--b) + 40px);
+}
+.tete2 {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 -24px 2px;
+  padding: calc(var(--h) + 16px) 24px 12px;
+  background: linear-gradient(var(--nuit) 88%, rgba(18, 22, 58, 0));
+}
+.tete2 .sortie {
+  margin: 0 0 0 -12px;
+}
+.tete2 h1 {
+  font-size: clamp(32px, 9.6vw, 46px);
+}
+.note {
+  font-weight: 550;
+  font-size: 16px;
+  line-height: 1.4;
+  color: #c4d2f3;
+  max-width: 34em;
+}
+.savoir {
+  display: grid;
+  grid-template-columns: 138px 1fr;
+  column-gap: 14px;
+  align-items: center;
+  margin-top: 30px;
+  max-width: 560px;
+}
+.savoir > :not(img, .nom) {
+  grid-column: 1 / -1;
+}
+.savoir img {
+  width: 138px;
+  height: 138px;
+  object-fit: contain;
+}
+.savoir h2 {
+  font-size: 33px;
+}
+.savoir .nom b {
+  font-weight: 650;
+  font-size: 16px;
+}
+.crans {
+  display: flex;
+  gap: 5px;
+  margin: 10px 0 8px;
+}
+.crans i {
+  width: 32px;
+  height: 8px;
+  background: #2a3168;
+  transform: skewX(-22deg);
+}
+.crans .oui {
+  background: var(--or);
+}
+.savoir .loi {
+  font-weight: 650;
+  font-size: 18.5px;
+  line-height: 1.35;
+  margin-top: 6px;
+}
+.savoir h3 {
+  margin-top: 18px;
+  font-size: 15px;
+  font-weight: 650;
+  color: #c4d2f3;
+}
+.courbe {
+  width: 100%;
+  margin-top: 6px;
+  overflow: visible;
+}
+.vrai {
+  margin-top: 10px;
+  font-size: 15.5px;
+  line-height: 1.42;
+  font-weight: 500;
+  color: #c4d2f3;
+}
+.ligne {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 26px;
+  font-weight: 650;
+  font-size: 19px;
+  max-width: 480px;
+}
+.ligne.seule {
+  flex-direction: column;
+  align-items: flex-start;
+  margin: 44px 0 34px;
+}
+.ligne p {
+  font-size: 17px;
+  line-height: 1.35;
+}
+.choix {
+  display: flex;
+  gap: 12px;
+}
+.b.petit {
+  --c: var(--c2);
+  height: 50px;
+  min-width: 74px;
+  padding: 0 18px 2px;
+  font-size: 22px;
+}
+.b.off {
+  --k: #2a3168;
+  color: #d9e4fb;
+}
+.b.rouge {
+  --k: var(--rouge);
+  color: var(--gypse);
+}

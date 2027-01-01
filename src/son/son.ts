@@ -7,6 +7,7 @@ export class Son {
   private bruit!: AudioBuffer;
   private eauG: GainNode | null = null;
   private eauF: BiquadFilterNode | null = null;
+  private pluieG: GainNode | null = null;
   /** À appeler au premier toucher : les navigateurs attendent un geste. */
   reveille() {
     if (this.c) { if (this.c.state !== 'running') void this.c.resume().catch(() => {}); return; }
@@ -25,6 +26,10 @@ export class Son {
       const s = c.createBufferSource(), f = (this.eauF = c.createBiquadFilter()), g = (this.eauG = c.createGain());
       s.buffer = this.bruit; s.loop = true; f.type = 'bandpass'; f.frequency.value = 480; f.Q.value = 0.5; g.gain.value = 0.012;
       s.connect(f).connect(g).connect(this.m); s.start();
+      // la pluie : un souffle clair, haut dans l'aigu
+      const s2 = c.createBufferSource(), f2 = c.createBiquadFilter(), g2 = (this.pluieG = c.createGain());
+      s2.buffer = this.bruit; s2.loop = true; s2.playbackRate.value = 0.83; f2.type = 'highpass'; f2.frequency.value = 2600; g2.gain.value = 0;
+      s2.connect(f2).connect(g2).connect(this.m); s2.start();
       // une nappe grave, presque rien
       const n = c.createGain(); n.gain.value = 0.02; n.connect(this.m);
       for (const [h, v] of [[73.4, 0.6], [110, 0.35], [146.8, 0.16]] as const) { const o = c.createOscillator(), q = c.createGain(), l = c.createOscillator(), w = c.createGain(); o.type = 'sine'; o.frequency.value = h; q.gain.value = v; l.frequency.value = 0.05 + h / 2600; w.gain.value = v * 0.5; l.connect(w).connect(q.gain); o.connect(q).connect(n); o.start(); l.start(); }
@@ -39,6 +44,11 @@ export class Son {
     this.eauG!.gain.setTargetAtTime(0.012 + 0.16 * k, this.c.currentTime, 0.12);
     this.eauF!.frequency.setTargetAtTime(420 + 900 * k, this.c.currentTime, 0.2);
   }
+  pluie(k: number) { if (this.c) this.pluieG!.gain.setTargetAtTime(0.05 * k, this.c.currentTime, 0.4); }
+  /** Un quartier s'éteint ; une roue se bloque. */
+  eteint(i: number) { this.note(150 - i * 14, 0.5, 0.3, 0, 'sine', 0.45); this.souffle(500 - i * 50, 0.35, 0.3, 0, 0.9, 90); }
+  grince(k: number) { this.souffle(240 + 160 * k, 0.09, 0.1, 0, 9, 210 + 120 * k); }
+  bloque() { this.note(74, 0.5, 0.5, 0, 'sine', 0.7); this.note(311, 0.28, 0.12, 0, 'square', 0.96); this.note(466, 0.2, 0.07, 0.01, 'square', 0.97); this.souffle(1700, 0.16, 0.35, 0, 2, 500); }
   note(f: number, d = 0.5, v = 0.16, t = 0, o: N = 'triangle', gl = 1) {
     const c = this.c; if (!c) return;
     const a = c.currentTime + t, s = c.createOscillator(), g = c.createGain();

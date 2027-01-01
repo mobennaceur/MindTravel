@@ -61,7 +61,7 @@ export class Bassins implements Ecran {
   private dernier: { b: number; h: number; d: number } | null = null;
   private retour: (() => void) | null = null;
   private fil = new Fil();
-  constructor(private o: Outils) {
+  constructor(private o: Outils, k?: number) {
     this.foule = new Foule(o.e);
     this.scene = scene({ essaims: this.foule.essaims });
     this.cam = new Camera({ de: [0, -30, 30], a: [0, 20, 0], f: 22.5 });
@@ -70,9 +70,11 @@ export class Bassins implements Ecran {
     this.bateau = o.e.lot(B);
     this.lj = o.e.lot();
     this.doigt = { debut: (x, y) => this.debut(x, y), bouge: (x, y) => this.bouge(x, y), fin: () => this.lacheDoigt() };
-    this.pose(Math.min(3, o.partie.champ));
+    o.ui.sortie(() => void o.ui.noir(() => o.va('ville')));
+    this.pose(k ?? Math.min(3, o.partie.champ));
   }
   ferme() {
+    this.o.ui.sortie(null);
     this.fil.vide();
     this.vide();
     this.bateau.jette();
@@ -350,7 +352,7 @@ export class Bassins implements Ecran {
     this.fil.apres(1.5, () => {
       if (this.etape !== 'fini') return;
       ui.parle(this.n === 3 ? 'khety' : 'meryt', this.n === 0 ? 'sec1' : this.n === 1 ? 'sec2' : this.n === 2 ? 'sec3' : S === 6 ? 'sec4' : 'sec5', 'haut');
-      ui.boutons([{ t: mot('continuer'), c: 'c1', f: () => void ui.noir(() => (this.n < 3 ? this.pose(this.n + 1) : this.o.va('ville'))) }]);
+      ui.boutons(this.n < 3 ? [{ t: mot('arreter'), c: 'c2', f: () => void ui.noir(() => this.o.va('ville')) }, { t: mot('continuer'), c: 'c1', f: () => void ui.noir(() => this.pose(this.n + 1)) }] : [{ t: mot('chezToi'), c: 'c1', f: () => void ui.noir(() => this.o.va('ville')) }]);
     });
   }
   // ——— quand ça déborde

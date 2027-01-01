@@ -25,7 +25,7 @@ export function ecoute(e: HTMLElement, a: () => Doigt | null) {
   e.addEventListener('pointerup', fin);
   e.addEventListener('pointercancel', fin);
   // ni loupe, ni menu, ni défilement
-  for (const n of ['touchstart', 'touchmove', 'gesturestart', 'contextmenu', 'dblclick']) document.addEventListener(n, (v) => (v.target as HTMLElement).closest?.('button,a,input') || v.preventDefault(), { passive: false });
+  for (const n of ['touchstart', 'touchmove', 'gesturestart', 'contextmenu', 'dblclick']) document.addEventListener(n, (v) => (v.target as HTMLElement).closest?.('button,a,input,.page') || v.preventDefault(), { passive: false });
 }
 /** Un petit coup dans la main, là où l'appareil le permet. */
 export const tape = (ms = 8) => { try { navigator.vibrate?.(ms); } catch { /* sans vibreur */ } };

@@ -32,6 +32,19 @@ export class Ui {
     this.haut.append(this.ou);
     this.racine.append(this.haut, this.ec, this.bas, this.voile);
   }
+  /** Une page couvre la scène : inutile de la dessiner. */
+  couvert = false;
+  private so: HTMLElement | null = null;
+  /** La flèche qui ramène chez soi. */
+  sortie(f: (() => void) | null) {
+    this.so?.remove();
+    this.so = null;
+    if (!f) return;
+    const b = (this.so = el('button', 'sortie om', icone('retour', 26)));
+    b.setAttribute('aria-label', mot('retour'));
+    b.onclick = f;
+    this.haut.prepend(b);
+  }
   /** Passe la scène au noir, change de décor, rallume. */
   async noir(f: () => void | Promise<void>, t = 450) {
     this.voile.classList.add('la');
@@ -68,6 +81,7 @@ export class Ui {
   }
   boutons(L: { t: string; f: () => void; c?: string; i?: string; pulse?: boolean }[]) {
     this.bas.classList.toggle('cache', !L.length);
+    this.bas.classList.toggle('deux', L.length > 1);
     if (!L.length) return;
     this.bas.replaceChildren(
       ...L.map((x) => {

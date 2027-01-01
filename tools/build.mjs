@@ -8,7 +8,7 @@ import { join } from 'node:path';
 process.chdir(new URL('..', import.meta.url).pathname);
 const V = JSON.parse(readFileSync('package.json', 'utf8')).version,
   dev = process.argv.includes('--dev');
-const COPIED = ['fonts', 'icons', 'licenses', 'gens', 'ville'],
+const COPIED = ['fonts', 'icons', 'licenses', 'gens', 'objets'],
   LIBS = [];
 const list = (d, b = '') =>
   readdirSync(d)

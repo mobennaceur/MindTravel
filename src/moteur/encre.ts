@@ -98,12 +98,14 @@ export type Scene = {
   voileC: string;
   vif: number;
   vifC: [number, number, number, number];
+  /** La pluie, de 0 à 1. */
+  pluie: number;
   /** Remous à la surface : x, y, rayon, force. */
   ecumes: [number, number, number, number][];
 };
 export const scene = (o: Partial<Scene> = {}): Scene => ({
   soleil: [-0.62, -0.3, 0.52], ombres: { c: [0, 0, 0], r: 60 }, pal: { ...PALETTE }, fixes: [], vifs: [], essaims: [], foyers: [], jour: 1,
-  lampes: [], lampeC: '#FFB85A', voile: 0, voileC: '#12163A', vif: 0, vifC: [1, 0.96, 0.86, 0], ecumes: [], ...o,
+  lampes: [], lampeC: '#FFB85A', voile: 0, voileC: '#12163A', vif: 0, vifC: [1, 0.96, 0.86, 0], pluie: 0, ecumes: [], ...o,
 });
 
 const OF = 2048,
@@ -381,6 +383,7 @@ export class Encre {
     gl.uniform1i(e.u.nlamp!, Math.min(4, s.lampes.length));
     gl.uniform1f(e.u.jour!, s.jour);
     gl.uniform1f(e.u.voile!, s.voile);
+    gl.uniform1f(e.u.pluie!, s.pluie);
     gl.uniform1f(e.u.etoiles!, pal.etoiles);
     gl.uniform1f(e.u.hach!, pal.hach);
     gl.uniform1i(e.u.vif!, s.vif);

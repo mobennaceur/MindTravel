@@ -74,7 +74,7 @@ export const FS_ENCRE = `${COMMUN}
 uniform sampler2D TE;uniform vec3 oeil,ombre,encre,air,nFond,nTrait,nAir,c0,c1,c2;uniform vec2 dist,dir;uniform vec4 reg;uniform vec3 horizon;
 uniform vec4 foyers[8];uniform int nfoy;uniform float jour,voile,etoiles,hach;uniform vec3 voileC;
 uniform vec4 lampes[4];uniform int nlamp;uniform vec3 lampeC;
-uniform int vif;uniform vec4 vifC;uniform vec4 ecumes[8];uniform int necu;
+uniform float pluie;uniform int vif;uniform vec4 vifC;uniform vec4 ecumes[8];uniform int necu;
 out vec4 o;
 #define L(a,b,x) smoothstep(a,b,x)
 float bru(vec2 p){return texture(TB,p).r;}
@@ -96,6 +96,8 @@ float onde(vec2 X,float z,float pas,float g,float casse){
   return r*L(casse,casse+.06,br);
 }
 float h1(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float gouttes(float c,float v,float g,float l){vec2 p=gl_FragCoord.xy/k;p.x+=p.y*.20;float i=floor(p.x/c),h=h1(vec2(i,g)),y=(p.y+t*v*(.85+.3*h))/l+h*37.,j=floor(y),b=h1(vec2(i+g*7.,j));
+  float w=abs(fract(p.x/c)-.15-.7*h1(vec2(j,i*1.7+g)))*c;return step(.42,b)*(1.-L(.30,.85,w))*(1.-L(.08+.12*b,.10+.12*b,fract(y)));}
 void main(){
   ivec2 q=ivec2(gl_FragCoord.xy);float d=texelFetch(TZ,q,0).r;vec4 a=texelFetch(T0,q,0),g=texelFetch(T1,q,0),x=texelFetch(T2,q,0);
   float cf=-9.,cn=-9.;
@@ -147,6 +149,7 @@ void main(){
   // la lisière entre ce qu'on sait et ce qu'on ignore
   if(jour<1.){float e=abs(px);co+=exp(-e/(k*6.))*.15*vec3(1.,.8,.42);co=mix(co,vec3(1.,.965,.863),1.-L(k*.43,k*1.25,e));}
   if(cl==5.&&!ciel){co=mix(mix(vec3(.72,.137,.059),vec3(.941,.243,.114),L(.10,.30,li)),vec3(.29,.05,.07),T*.85);}
+  if(pluie>0.){float g=max(max(gouttes(31.,820.,1.,190.),gouttes(23.,640.,5.,150.)*.75),gouttes(17.,470.,9.,120.)*.5);co=mix(co,mix(vec3(.79,.85,.97),vec3(.87,.93,.99),m),g*mix(.42,.34,m)*pluie);}
   if(vif>0&&!ciel&&ID(x)==uint(vif)){co=mix(co,vifC.rgb,vifC.a*(1.-T*.6));}
   co+=(h1(gl_FragCoord.xy*.731+fract(t)*7.)-.5)*.018;
   o=vec4(mix(co,voileC,voile),1.);
