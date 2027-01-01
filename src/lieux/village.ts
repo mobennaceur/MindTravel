@@ -61,7 +61,7 @@ export class Village {
         '#A3502E',
         { id: numero(), lisse: true },
       );
-      const A = new Tas(numero(), CL.jalon),
+      const A = new Tas(numero(), CL.lueur),
         m: [number, number][] = [
           f(-l / 2 - 0.1, -p / 2 - 0.1),
           f(l / 2 + 0.1, -p / 2 - 0.1),
@@ -70,12 +70,12 @@ export class Village {
         ];
       for (let s = 0; s < 4; s++) {
         const [P, Q] = [m[s]!, m[(s + 1) % 4]!],
-          N = 9;
+          N = 6;
         for (let j = 0; j < N; j++) {
           const t0 = (j + 0.18) / N,
             t1 = (j + 0.82) / N,
             B = (t: number, v: number): V3 => [P[0] + (Q[0] - P[0]) * t, P[1] + (Q[1] - P[1]) * t, v];
-          A.aj({ V: [B(t0, -0.12), B(t1, -0.12), B(t1, 0.12), B(t0, 0.12)], F: [[0, 1, 2, 3]] }, COUL.rouge);
+          A.aj({ V: [B(t0, -0.19), B(t1, -0.19), B(t1, 0.19), B(t0, 0.19)], F: [[0, 1, 2, 3]] }, COUL.rouge);
         }
       }
       const anneau = e.lot(A);

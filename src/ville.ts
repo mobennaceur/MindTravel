@@ -214,6 +214,7 @@ export class Ville implements Ecran {
     this.etape = 'bloque';
     partie.vu = true;
     garde();
+    ui.oublie('main');
     ui.titre(mot('bloquee'), mot('eux'));
     ui.boutons([{ t: mot('rejoindre'), c: 'c1', f: () => this.embarque('marques') }]);
   }
@@ -243,6 +244,7 @@ export class Ville implements Ecran {
         this.te = 0;
         this.cran = 0;
         ui.titre(mot('arrete'), mot('arreteDit'));
+        this.cam.va({ de: [-3.4, -66, 15], a: [-3.4, 20, 20], f: 24, large: 37 }, 1.1);
       }
     }
     if (this.etape === 'vit') s.jour = 1;

@@ -102,7 +102,7 @@ def ecrans():
         j.p.evaluate("MT.va('marques')"); j.p.wait_for_timeout(60); j.av(7.4); photo(j, 'e-%s-3' % n); e = j.e(); vrai(not dehors(), '%s, nuit : %s' % (n, dehors())); vrai(all(0 < t['p'][0] < w and 40 < t['p'][1] < h for t in e['toits']) and 0 < e['barque'][0] < w and 0 < e['quai'][1] < h, '%s : tous les toits se voient : %s' % (n, e)); vrai(not j.fin(), 'sans erreur')
 def sans_reseau():
     """Le jeu installé s'ouvre et se joue sans réseau."""
-    j = Jeu(sw='allow', tient=True); j.p.wait_for_function("navigator.serviceWorker.controller || navigator.serviceWorker.ready.then(() => true)", timeout=30000); j.p.wait_for_timeout(1500); j.ctx.set_offline(True); j.p.reload(); j.pret(); j.av(1); vrai(j.e()['etape'] == 'vit', 'le jeu s’ouvre sans réseau'); j.p.evaluate("MT.partie.vu = true; MT.va('marques')"); j.p.wait_for_timeout(80); j.av(7); photo(j, '34-sans-reseau'); vrai(j.p.evaluate("[...document.images].every(i => i.naturalWidth)"), 'les portraits sont là'); j.ctx.set_offline(False); return j
+    j = Jeu(sw='allow', tient=True); j.p.evaluate("navigator.serviceWorker.ready.then(() => true)"); j.p.wait_for_timeout(2500); j.ctx.set_offline(True); j.p.reload(); j.pret(); j.av(1); vrai(j.e()['etape'] == 'vit', 'le jeu s’ouvre sans réseau'); j.p.evaluate("MT.partie.vu = true; MT.va('marques')"); j.p.wait_for_timeout(80); j.av(7); photo(j, '34-sans-reseau'); vrai(j.p.evaluate("[...document.images].every(i => i.naturalWidth)"), 'les portraits sont là'); j.ctx.set_offline(False); return j
 
 ESSAIS = [entier, nuit_perdue, eau_perdue, retour, anglais, ecrans, sans_reseau]
 rate = 0
@@ -115,5 +115,8 @@ for f in ESSAIS:
         print('ok     %s (%d s)' % (f.__name__, time.time() - t), flush=True)
     except BaseException as x:
         rate += 1; print('ÉCHEC  %s : %s' % (f.__name__, str(x)[:900]), flush=True); traceback.print_exc()
+        for j in Jeu.ouverts[:]:
+            try: j.fin()
+            except Exception: pass
         if os.environ.get('GITHUB_ACTIONS'): print('::error title=%s::%s' % (f.__name__, str(x)[:700].replace('\n', ' ')), flush=True)
 print('mesures', json.dumps(mesures, ensure_ascii=False)); sys.exit(1 if rate else 0)

@@ -120,7 +120,7 @@ void main(){
       b=mix(b,vec3(.49,.729,.839),(1.-L(.25,1.5,cote))*.5);b=mix(b,vec3(.071,.247,.502),onde(X+vec2(3.1,.2),z,6.5*k,7.,.58)*.75);
       b=mix(b,vec3(.796,.906,.925),onde(X,z,6.5*k,1.,.52)*.85);b=mix(b,vec3(.078,.208,.435),(1.-clair)*.55);
       b=mix(vec3(.36,.25,.22),b,L(.0,.22,pr));
-      float fz=clamp(zref/z,.22,1.),e=cote/max(length(vec2(dFdx(cote),dFdy(cote))),lar*.35)/(k*fz);b=mix(b,vec3(.953,.98,.957),(1.-L(.8,1.5,abs(e-2.5+.9*sin(t*1.1+X.x*1.3+X.y*.9))))*step(pr,2.9));for(int i=0;i<necu;i++){vec2 v=X-ecumes[i].xy;float r=length(v*vec2(1.,1.15)),w=ecumes[i].z,s=ecumes[i].w;if(w<=0.||r>w*1.5)continue;float an=atan(v.y,v.x),q=abs(fract(r*1.15-t*1.5+.25*sin(an*5.+t*2.)+bru(v*.09)*.7)-.5)*2.;b=mix(b,vec3(.957,.984,.965),max(L(.62,.74,q),1.-L(w*.28,w*.42,r+bru(v*.2+t*.13)*w*.25))*s*(1.-L(w*.75,w*1.35,r)));}
+      float fz=clamp(zref/z,.22,1.),e=cote/max(length(vec2(dFdx(cote),dFdy(cote))),lar*.35)/(k*fz);b=mix(b,vec3(.953,.98,.957),(1.-L(.8,1.5,abs(e-2.5+.9*sin(t*1.1+X.x*1.3+X.y*.9))))*step(pr,2.9));for(int i=0;i<necu;i++){vec2 v=X-ecumes[i].xy;float r=length(v*vec2(1.,1.15)),w=ecumes[i].z,s=ecumes[i].w;if(w<=0.||r>w*1.5)continue;vec2 dv=v/max(r,.05);float q=abs(fract(r*1.15-t*1.5+1.1*(bru(dv*.13+ecumes[i].xy*.03)-.5)+.5*bru(v*.09))-.5)*2.;b=mix(b,vec3(.957,.984,.965),max(L(.62,.74,q),1.-L(w*.28,w*.42,r+bru(v*.2+t*.13)*w*.25))*s*(1.-L(w*.75,w*1.35,r)));}
       C=b;
     }else if(cl==4.){float s=bru(vec2(x.b*.34+.02*sin(x.a*9.-t*6.),x.a*.085-t*.17)),s2=fin(vec2(x.b*.5,x.a*.06-t*.21));C=mix(vec3(.29,.57,.77),vec3(.957,.984,.965),max(L(.44,.54,s),L(.62,.70,s2)));C=mix(C,vec3(.957,.984,.965),L(.80,.98,x.a+.25*(s-.5)));C=mix(C,vec3(.114,.086,.22),T*.9);}
     else if(cl==6.){C=mix(a.rgb,encre,T*.8);}
