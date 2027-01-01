@@ -8,7 +8,9 @@ import { barque, rocher } from './choses.ts';
 
 const MURS = ['#C9A27A', '#B98A6A', '#8FA2B8', '#D8C3A0', '#A9707A', '#7F93AE', '#C7B08A', '#9C8AA8'],
   ETEINT = '#2B3560',
-  ALLUME = '#FFD36A';
+  CHAUD = ['#FFD36A', '#FFC04E', '#FFE3A0', '#FFB45A'];
+/** Les quartiers qui s'allument et s'éteignent ensemble. */
+export const QUARTIER = { ville: 0, signe: 1, force: 2, ciel: 3, vivres: 4, eau: 5, toi: 6, milieu: 7 } as const;
 export const ROUE: V3 = [-3.5, -3.4, 20.9],
   R_ROUE = 2.5,
   JALON_V: V3 = [12.2, -0.7, -1];
@@ -23,11 +25,12 @@ export class Cite {
   charge: Lot;
   constructor(e: Encre) {
     const T = new Tas(),
+      Q = new Tas(),
       q = hasard(21),
       entre = (a: number, b: number) => a + q() * (b - a),
       entier = (a: number, b: number) => Math.floor(entre(a, b + 0.999)),
       parmi = <X>(L: readonly X[]) => L[Math.floor(q() * L.length)]!;
-    const immeuble = (x: number, y: number, z: number, l: number, p: number, h: number, o: { c?: string; pente?: boolean; a?: number } = {}) => {
+    const immeuble = (x: number, y: number, z: number, l: number, p: number, h: number, o: { c?: string; pente?: boolean; a?: number; quartier?: number } = {}) => {
       const c = o.c ?? parmi(MURS),
         a = o.a ?? 0,
         id = numero(),
@@ -42,7 +45,8 @@ export class Cite {
       const nx = Math.max(1, Math.floor((l - 1) / tr)),
         nz = Math.max(1, Math.floor((h - 3.6) / et)),
         V = (A: [number, number], B: [number, number], k: number) => {
-          const zz = z + 3.9 + k * et;
+          const zz = z + 3.9 + k * et,
+            lit = q() < 0.52;
           T.aj(
             {
               V: [
@@ -53,8 +57,8 @@ export class Cite {
               ],
               F: [[0, 1, 2, 3]],
             },
-            q() < 0.16 ? ALLUME : ETEINT,
-            { id: idf },
+            lit ? parmi(CHAUD) : ETEINT,
+            lit ? { id: idf, cl: CL.vitre, ext: () => [o.quartier ?? 0, 0] } : { id: idf },
           );
         };
       for (let i = 0; i < nx; i++)
@@ -110,7 +114,11 @@ export class Cite {
         const l = entre(8, 14),
           m = x + l / 2;
         if (!(r === 0 && m > -12 && m < 13) && !(r === 1 && m > -26 && m < -9) && !(r === 2 && m > 9 && m < 25))
-          immeuble(m, y + entre(-2, 2), z - 1, l - 0.8, entre(9, 13), entre(h0, h1), { pente: q() < 0.33, a: entre(-0.05, 0.05) });
+          immeuble(m, y + entre(-2, 2), z - 1, l - 0.8, entre(9, 13), entre(h0, h1), {
+            pente: q() < 0.33,
+            a: entre(-0.05, 0.05),
+            quartier: r === 0 ? QUARTIER.eau : r === 1 ? QUARTIER.milieu : QUARTIER.ville,
+          });
         x += l + entre(0.2, 2.2);
       }
       T.aj(
@@ -137,8 +145,8 @@ export class Cite {
       [-90, -10.5],
       [3.5, 90],
     ] as const)
-      T.aj(bloc((x0 + x1) / 2, 9, -8, x1 - x0, 18, 14.4, 0.3), '#B9AFA6', { id: numero() });
-    T.aj(
+      Q.aj(bloc((x0 + x1) / 2, 9, -8, x1 - x0, 18, 14.4, 0.3), '#B9AFA6', { id: numero() });
+    Q.aj(
       {
         V: [
           [-90, 0, 6.4],
@@ -152,13 +160,13 @@ export class Cite {
       { id: numero() },
     );
     for (const x of [-12, 5]) {
-      T.aj(bloc(x, -1.2, -7, 4.6, 7, 25, 0.5), '#D9CDBB', { id: numero() });
-      T.aj(bloc(x, -1.2, 18, 5.6, 8, 1.4, 0.1), '#C9BBA6', { id: numero() });
-      T.aj(bloc(x, -1.2, 19.4, 3.6, 4.6, 3.2, 0.1), '#8FA2B8', { id: numero() });
+      Q.aj(bloc(x, -1.2, -7, 4.6, 7, 25, 0.5), '#D9CDBB', { id: numero() });
+      Q.aj(bloc(x, -1.2, 18, 5.6, 8, 1.4, 0.1), '#C9BBA6', { id: numero() });
+      Q.aj(bloc(x, -1.2, 19.4, 3.6, 4.6, 3.2, 0.1), '#8FA2B8', { id: numero() });
     }
-    T.aj(bloc(-3.5, -1.2, 16.4, 13.4, 3.4, 2), '#C9BBA6', { id: numero() });
+    Q.aj(bloc(-3.5, -1.2, 16.4, 13.4, 3.4, 2), '#C9BBA6', { id: numero() });
     for (const x of [-7.8, 0.8])
-      T.aj(
+      Q.aj(
         tube(
           [
             [x, -1.6, 15.4],
@@ -172,9 +180,9 @@ export class Cite {
       );
     // l'échelle des hauteurs
     const ide = numero();
-    for (let i = 0; i < 13; i++) T.aj(bloc(9.6, -0.05, -0.8 + i * 0.56, i % 5 === 0 ? 1.5 : 0.8, 0.12, 0.11), '#FFF6DC', { id: ide });
+    for (let i = 0; i < 13; i++) Q.aj(bloc(9.6, -0.05, -0.8 + i * 0.56, i % 5 === 0 ? 1.5 : 0.8, 0.12, 0.11), '#FFF6DC', { id: ide });
     for (const x of LAMPES) {
-      T.aj(
+      Q.aj(
         tube(
           [
             [x, 4, 6.4],
@@ -187,24 +195,27 @@ export class Cite {
         '#2B3560',
         { id: numero() },
       );
-      T.aj(
+      Q.aj(
         tour(
           [
             [0.34, 0],
-            [0.42, 0.3],
-            [0.2, 0.5],
+            [0.46, 0.3],
+            [0.2, 0.55],
           ],
           8,
           x + 0.55,
           2.8,
-          11.8,
+          11.7,
         ),
-        ALLUME,
-        { id: numero() },
+        '#FFD98A',
+        { id: numero(), cl: CL.vitre, ext: () => [x === LAMPES[LA_TIENNE] ? QUARTIER.toi : QUARTIER.eau, 0] },
       );
     }
+    // deux feux sur la vanne
+    for (const x of [-12, 5])
+      Q.aj(bloc(x, -5.15, 13.2, 1.1, 0.5, 1.5, 0.08), '#FFD98A', { id: numero(), cl: CL.vitre, ext: () => [QUARTIER.eau, 0] });
     ([-19.6, -25, 29, 34] as const).forEach((x, i) => {
-      T.aj(
+      Q.aj(
         tube(
           [
             [x, 8, 6.4],
@@ -216,8 +227,8 @@ export class Cite {
         '#6B4A2C',
         { id: numero() },
       );
-      rocher(T, x, 8, 12.2, 3, '#4E8C5A', 0.9, 60 + i);
-      rocher(T, x + 1.6, 8.4, 11, 2.1, '#5E9C62', 0.9, 70 + i);
+      rocher(Q, x, 8, 12.2, 3, '#4E8C5A', 0.9, 60 + i);
+      rocher(Q, x + 1.6, 8.4, 11, 2.1, '#5E9C62', 0.9, 70 + i);
     });
     // la grue
     const [gx, gy, gz] = [2.5, 100, 30],
@@ -305,6 +316,10 @@ export class Cite {
         '#8C93A6',
       );
     T.aj(bloc(gx - 11, gy, zg - 3.6, 3.6, 3, 3.4), '#8C93A6', { id: numero() });
+    const feu = (x: number, y: number, z: number, r: number, c: string, k: number) =>
+      T.aj(bloc(x, y, z, r, r, r, 0.05), c, { id: numero(), cl: CL.vitre, ext: () => [k, 0] });
+    for (let k = 0; k < 6; k++) feu(gx - 9 + k * 8.6, gy - 1.5, zg - 1.5, 1.5, '#FFD36A', QUARTIER.force);
+    feu(gx, gy, zg + 9, 1.9, '#FF6A3C', QUARTIER.force);
     const H = new Tas(numero());
     H.aj(
       tube(
@@ -364,7 +379,11 @@ export class Cite {
       ),
       ZC = hz + 42.9,
       idh = numero();
-    T.aj({ V: face.V.map(([a, b, c]): V3 => [hx + a, hy - 4.55 - c, ZC + b]), F: face.F }, '#F6EAD0', { id: numero() });
+    T.aj({ V: face.V.map(([a, b, c]): V3 => [hx + a, hy - 4.55 - c, ZC + b]), F: face.F }, '#FFEFC4', {
+      id: numero(),
+      cl: CL.vitre,
+      ext: () => [QUARTIER.ciel, 0],
+    });
     T.aj(
       tube(
         [...Array(33)].map((_, i): V3 => [hx + 3.3 * Math.cos((i * Math.PI) / 16), hy - 4.9, ZC + 3.3 * Math.sin((i * Math.PI) / 16)]),
@@ -390,12 +409,14 @@ export class Cite {
         '#2B2238',
         { id: idh },
       );
-    for (let i = 0; i < 5; i++) T.aj(bloc(hx, hy - 4.6, hz + 8 + i * 5.4, 1.5, 0.3, 3), ETEINT, { id: idh });
+    for (let i = 0; i < 5; i++) T.aj(bloc(hx, hy - 4.6, hz + 8 + i * 5.4, 1.5, 0.3, 3), CHAUD[i % 4]!, { id: idh, cl: CL.vitre, ext: () => [QUARTIER.ciel, 0] });
     // l'antenne
     const [ax, ay, az] = [17, 73, 21],
       zt = az + 27.5,
       ida = numero();
-    immeuble(ax, ay, az, 13, 11, 27, { c: '#8FA2B8' });
+    immeuble(ax, ay, az, 13, 11, 27, { c: '#8FA2B8', quartier: QUARTIER.signe });
+    feu(ax, ay, zt + 49.4, 1.9, '#FF6A3C', QUARTIER.signe);
+    feu(ax, ay - 1.6, zt + 21, 1.5, '#FF6A3C', QUARTIER.signe);
     for (let k = 0; k < 9; k++) {
       const A = C(ax, ay, zt + k * 4.4, 2.6 * (1 - k / 10)),
         B = C(ax, ay, zt + (k + 1) * 4.4, 2.6 * (1 - (k + 1) / 10));
@@ -453,9 +474,9 @@ export class Cite {
       V.push([x - R, 9, 6.4], [x + R, 9, 6.4]);
       for (let k = 0; k < n - 1; k++) F.push([2 * k, 2 * k + 2, 2 * k + 3, 2 * k + 1]);
       F.push([2 * n, 2 * n + 1, ...[...Array(n).keys()].reverse().map((k) => 2 * k)]);
-      T.aj({ V, F }, '#7FA07A', { id: numero() });
+      Q.aj({ V, F }, '#7FA07A', { id: numero() });
       const idw = numero();
-      for (const u of [-1.5, 0, 1.5]) T.aj(bloc(x + u, 8.95, 7, 0.9, 0.1, u ? 3.2 : 4), ETEINT, { id: idw });
+      for (const u of [-1.5, 0, 1.5]) Q.aj(bloc(x + u, 8.95, 7, 0.9, 0.1, u ? 3.2 : 4), CHAUD[2]!, { id: idw, cl: CL.vitre, ext: () => [QUARTIER.vivres, 0] });
     }
     // des nuages lourds, plats dessous : des feuilles découpées, très loin
     for (const [y, z, l, h, s, x] of [
@@ -476,7 +497,9 @@ export class Cite {
       }
       T.aj({ V, F: [...Array(n).keys()].map((i) => [2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1]) }, '#1E3A78', { id: numero(), cl: CL.lisse });
     }
-    this.fixes.push(e.lot(T));
+    const fond = e.lot(T);
+    fond.ombre = false;
+    this.fixes.push(fond, e.lot(Q));
     // une péniche à l'amarre
     const P = new Tas();
     barque(P, 13, false, 0.15, '#7A4B52');
@@ -529,9 +552,8 @@ export class Cite {
     this.roue = e.lot(R);
     const W = new Tas(numero(), CL.eau);
     W.aj(
-      grille(() => 0, -240, 240, -110, -0.2, 60, 30),
+      grille(() => 0, -400, 400, -130, -0.2, 10, 6),
       '#2A5E9C',
-      { lisse: true, ext: (p) => [255, Math.max(0, Math.min(255, ((-5 + (p[1] > -3 ? 4.6 : 0) + 6) / 16) * 255))] },
     );
     this.eau = e.lot(W);
     this.eau.ombre = false;
@@ -564,4 +586,6 @@ function tourneY(M: M4, c: number, s: number, p: V3) {
   M[14] = p[2];
   M[15] = 1;
 }
-export const LAMPES = [-22, -17.2, 9.4, 18, 24, 36] as const;
+export const LAMPES = [-22, -17.2, 9.4, 17.6, 24, 36] as const;
+/** Le lampadaire près de toi : il ne s'éteint jamais. */
+export const LA_TIENNE = 3;

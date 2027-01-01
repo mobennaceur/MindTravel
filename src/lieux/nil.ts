@@ -23,53 +23,75 @@ export class Nil {
       Y0 = -46,
       Y1 = 196,
       loin = (x: number, y: number) => Math.abs(x - lit(y));
+    // la hauteur du sol, selon la distance au milieu du fleuve
     const h = (x: number, y: number) => {
-      const d = loin(x, y),
-        b = borne((d - 4.1) / 0.9, 0, 1),
-        r = Math.abs(x);
-      return (
-        -1.6 +
-        2.3 * b * b * (3 - 2 * b) +
-        borne((r - 19) / 5, 0, 1) * 1.4 +
-        borne((r - 25) / 4, 0, 1) ** 0.6 * (7 + 2.5 * bruit(y * 0.05, x > 0 ? 3 : 9, 2)) +
-        0.12 * bruit(x * 0.3, y * 0.3, 4)
-      );
-    };
-    const vert = (x: number) => Math.abs(x) < 17.5;
-    T.aj(
-      grille(h, -60, 60, Y0, Y1, 110, 190, (x) => vert(x)),
-      '#88A65E',
-      { id: numero(), lisse: true, cl: CL.lisse },
+        const d = loin(x, y),
+          b = borne((d - 4.1) / 0.9, 0, 1),
+          r = Math.abs(x);
+        return (
+          -1.6 +
+          2.3 * b * b * (3 - 2 * b) +
+          borne((r - 19) / 6, 0, 1) * 0.9 +
+          borne((r - 24) / 7, 0, 1) ** 0.8 * (5.5 + 2.5 * bruit(y * 0.05, x > 0 ? 3 : 9, 2)) +
+          0.12 * bruit(x * 0.3, y * 0.3, 4)
+        );
+      },
+      // la lisière du désert ondule ; les mailles suivent la berge, pour qu'elle reste nette
+      lisiere = (y: number, s: number) => 17.4 + 1.9 * bruit(y * 0.085, s > 0 ? 5 : 11, 3),
+      YS = [...Array(203)].map((_, j) => Y0 + ((Y1 - Y0) * j) / 202),
+      idt = numero(),
+      sol = (X: ((y: number) => number)[], c: string, lisse: boolean) => {
+        const V: V3[] = [],
+          F: number[][] = [],
+          n = X.length;
+        for (const y of YS)
+          for (const x of X) {
+            const u = x(y);
+            V.push([u, y, h(u, y)]);
+          }
+        for (let j = 0; j < YS.length - 1; j++)
+          for (let i = 0; i < n - 1; i++) {
+            const k = j * n + i;
+            F.push([k, k + 1, k + n + 1, k + n]);
+          }
+        T.aj({ V, F }, c, { id: idt, lisse, cl: CL.lisse });
+      };
+    sol(
+      [
+        ...[1, 0.8, 0.6, 0.4, 0.2].map((t) => (y: number) => (lit(y) - 7) * (1 - t) - lisiere(y, -1) * t),
+        ...[-7, -6, -5.3, -5, -4.8, -4.6, -4.4, -4.2, -3.6, 0, 3.6, 4.2, 4.4, 4.6, 4.8, 5, 5.3, 6, 7].map((o) => (y: number) => lit(y) + o),
+        ...[0.2, 0.4, 0.6, 0.8, 1].map((t) => (y: number) => (lit(y) + 7) * (1 - t) + lisiere(y, 1) * t),
+      ],
+      '#86A653',
+      true,
     );
-    T.aj(
-      grille(h, -60, 60, Y0, Y1, 110, 190, (x) => !vert(x)),
-      '#E0AC66',
-      { id: numero(), lisse: true },
-    );
-    // des parcelles le long de l'eau
-    for (let y = Y0 + 4; y < Y1 - 4; y += 5.2)
-      for (const s of [-1, 1])
+    for (const s of [-1, 1]) {
+      const X = [0, 1.6, 3.4, 5.4, 7.6, 10, 13, 17, 24, 34, 60].map((o) => (y: number) => s * (lisiere(y, s) + o));
+      sol(s > 0 ? X : X.reverse(), '#E9C07E', true);
+    }
+    // des parcelles qui suivent la berge
+    for (const s of [-1, 1])
+      for (let y = Y0 + 4; y < Y1 - 8; ) {
+        const p = 3.6 + q() * 2.6;
         for (let k = 0; k < 3; k++) {
-          const x0 = lit(y) + s * (5.6 + k * 3.1),
-            x1 = x0 + s * 2.8,
-            m = (x0 + x1) / 2;
-          if (Math.abs(x1) > 17 || q() < 0.34 || LIEUX.some((l) => Math.hypot(m - l.x, (y + 1.6 - l.y) * 0.9) < 8.4)) continue;
-          const c = ['#6F9150', '#9DB36A', '#5D3F38', '#C2B46A', '#3E86B4', '#7FA85A', '#7C9B54'][(q() * 7) | 0]!,
-            z = 0.78;
-          T.aj(
-            {
-              V: [
-                [Math.min(x0, x1), y, z],
-                [Math.max(x0, x1), y, z],
-                [Math.max(x0, x1), y + 4.7, z],
-                [Math.min(x0, x1), y + 4.7, z],
-              ],
-              F: [[0, 1, 2, 3]],
-            },
-            c,
-            { id: numero() },
-          );
+          const o0 = 5.7 + k * 3.3,
+            o1 = o0 + 3.05,
+            m = lit(y + p / 2) + (s * (o0 + o1)) / 2;
+          if (Math.abs(m) + 1.7 > lisiere(y, s) - 0.6 || q() < 0.3 || LIEUX.some((l) => Math.hypot(m - l.x, (y + p / 2 - l.y) * 0.9) < 8.6)) continue;
+          const c = ['#6F9349', '#A7BF63', '#7FA650', '#C9BC6C', '#4E93C4', '#93B159', '#5F8745'][(q() * 7) | 0]!,
+            V: V3[] = [],
+            F: number[][] = [];
+          for (let j = 0; j < 5; j++) {
+            const v = y + 0.15 + ((p - 0.3) * j) / 4,
+              a = lit(v) + s * o0,
+              b = lit(v) + s * o1;
+            V.push([Math.min(a, b), v, h(a, v) + 0.06], [Math.max(a, b), v, h(b, v) + 0.06]);
+          }
+          for (let j = 0; j < 4; j++) F.push([2 * j, 2 * j + 1, 2 * j + 3, 2 * j + 2]);
+          T.aj({ V, F }, c, { id: idt, cl: CL.lisse });
         }
+        y += p;
+      }
     for (let i = 0; i < 34; i++) {
       const y = Y0 + 8 + i * 6.6,
         s = i % 2 ? 1 : -1,
@@ -218,18 +240,12 @@ export class Nil {
       ] as const)
         maison(T, E2.x + dx + u, E2.y + dy + v, z + 1.1, l, l * 0.85, k, 0.1);
     }
-    // au bout de la vue, les falaises et le ciel
-    for (let i = 0; i < 24; i++) {
-      const s = i % 2 ? 1 : -1;
-      rocher(T, s * (23 + q() * 10), Y0 + 10 + q() * 220, 2 + q() * 3, 1.2 + q() * 2, '#D2A070', 0.75, 70 + i);
-    }
     void tour;
     this.fixes.push(e.lot(T));
     const W = new Tas(numero(), CL.eau);
     W.aj(
       grille(() => 0, -13, 13, Y0, Y1, 30, 190),
       '#1E5FA0',
-      { lisse: true, ext: (p) => [borne((4.9 - loin(p[0], p[1])) / 2.55, 0, 1) * 255, 255 * borne((6 + Math.min(0.2, h(p[0], p[1]))) / 16, 0, 1)] },
     );
     const w = e.lot(W);
     w.ombre = false;

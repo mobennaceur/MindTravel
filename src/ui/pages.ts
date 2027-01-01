@@ -14,12 +14,9 @@ const el = (c: string, h = '', n: keyof HTMLElementTagNameMap = 'div') => {
 };
 const JALON =
   '<svg viewBox="0 0 34 100" aria-hidden="true"><path d="M9 101V21L6 21 13.500 1 21 21 18 21 18 24C24 20 27 30 37 26L34 45C27 49 24 39 18 44V101z" fill="#F03E1D" stroke="#1D1638" stroke-width="3" stroke-linejoin="round"/></svg>';
-export type Panne = 'eau' | 'force' | 'ciel' | 'signe' | 'vivres';
-const TEINTE: Record<Panne, string> = { eau: '#8FC3F0', force: '#F0A24A', ciel: '#FFE9A8', signe: '#7FCB98', vivres: '#CFA4EC' };
 let logo: HTMLElement | null = null,
   bas: HTMLElement | null = null,
-  page: HTMLElement | null = null,
-  etiquettes: [Panne, HTMLElement][] = [];
+  page: HTMLElement | null = null;
 /** Une page entière ; la flèche ramène à la ville. */
 function ouvre(ui: Ui, titre: string, X: HTMLElement[]) {
   page?.remove();
@@ -85,19 +82,6 @@ export const pages = {
     );
     bas.append(go, L);
     ui.racine.insertBefore(bas, ui.racine.lastChild);
-    etiquettes = (Object.keys(TEINTE) as Panne[]).map((k) => {
-      const x = el('panne om', mot(k));
-      x.style.color = TEINTE[k];
-      ui.racine.insertBefore(x, bas);
-      return [k, x];
-    });
-  },
-  place(f: (k: Panne) => [number, number]) {
-    for (const [k, x] of etiquettes) {
-      const p = f(k),
-        m = x.offsetWidth / 2 + 8;
-      x.style.transform = `translate(${Math.max(m, Math.min(innerWidth - m, p[0])).toFixed(1)}px,${p[1].toFixed(1)}px) translate(-50%,-50%)`;
-    }
   },
   savoirs(ui: Ui, o: Outils) {
     const vus = SAVOIRS.filter((k) => o.partie.preuves.some((p) => p.s === k.s)),
@@ -198,9 +182,7 @@ export const pages = {
     logo?.remove();
     bas?.remove();
     page?.remove();
-    for (const [, x] of etiquettes) x.remove();
     logo = bas = page = null;
-    etiquettes = [];
   },
 };
 declare const __VERSION__: string;

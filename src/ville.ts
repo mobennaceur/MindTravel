@@ -1,6 +1,6 @@
-/* Ta ville. La première fois, elle s'arrête sous tes yeux. Ensuite c'est l'accueil : la ville est au trait, sous la pluie, et ce que tu sais lui rend ses couleurs. */
+/* Ta ville, la nuit, sous la pluie. La première fois, ses lumières s'éteignent sous tes yeux. Ensuite c'est l'accueil : ce que tu sais faire les rallume. */
 import type { Ecran, Outils } from './ecran.ts';
-import { Cite, LAMPES, PANNES, R_ROUE, ROUE, JALON_V } from './lieux/cite.ts';
+import { Cite, LA_TIENNE, LAMPES, QUARTIER, R_ROUE, ROUE, JALON_V } from './lieux/cite.ts';
 import { jalon } from './lieux/choses.ts';
 import { Foule, quelquun } from './lieux/gens.ts';
 import { CHAMPS } from './missions/eau.ts';
@@ -9,23 +9,21 @@ import { Camera, type Cadrage } from './moteur/camera.ts';
 import { tape, type Doigt } from './moteur/doigt.ts';
 import { PALETTE, scene, type Lot, type Scene } from './moteur/encre.ts';
 import { Fil } from './moteur/fil.ts';
-import { bloc, CL, coul, numero, Tas, tour, tube } from './moteur/formes.ts';
+import { CL, coul, numero, Tas, tour, tube } from './moteur/formes.ts';
 import { pose, type V3 } from './moteur/maths.ts';
 import type { Partie } from './memoire.ts';
 import { pages } from './ui/pages.ts';
 import { mot } from './ui/mots.ts';
 
 type Etape = 'vit' | 'eteint' | 'roue' | 'bloque' | 'part' | 'accueil';
-/** L'ordre des pannes, et la zone de chacune. */
-const ZONES: [number, number, number, number][] = [
-  [0, 130, 40, 330],
-  [17, 73, 55, 62],
-  [20, 100, 75, 80],
-  [-17.5, 47, 42, 62],
-  [18, 9, 11, 40],
+/** L'ordre des pannes : à chaque coup, ces quartiers s'éteignent. */
+const COUPS: number[][] = [[QUARTIER.ville], [QUARTIER.signe, QUARTIER.milieu], [QUARTIER.force], [QUARTIER.ciel], [QUARTIER.vivres], [QUARTIER.eau]];
+/** Ce qui est rallumé après zéro, une ou deux missions : d'abord le quai, puis les maisons qui le bordent. */
+const RENDU: number[][] = [
+  [0, 0, 0, 0, 0, 0, 1, 0],
+  [0, 0, 0, 0, 0, 1, 1, 0],
+  [0, 0, 0, 0, 0, 1, 1, 1],
 ];
-/** Où poser le nom de chaque panne, à côté de ce qu'il désigne. */
-const MOTS = { eau: [-3.5, -3, 5], force: [9.5, 99, 90], ciel: [-6.5, 46, 62], signe: [7.5, 73, 64], vivres: [19.5, 9, 15.6] } as const;
 /** La suite de l'aventure. */
 export const suite = (p: Partie) => (!p.faits.includes('marques') ? 'marques' : p.champ < CHAMPS.length ? 'bassins' : null);
 export class Ville implements Ecran {
@@ -44,13 +42,15 @@ export class Ville implements Ecran {
   private vr = 0;
   private eau = 0;
   private eauBut = 0;
-  private zones: number[] = [];
+  /** La lumière de chaque quartier, et celle qu'elle doit atteindre. */
+  private zones = [0, 0, 0, 0, 0, 0, 0, 0];
+  private but = this.zones;
+  private torche = 0;
   private prise = false;
   private a0 = 0;
   private r0 = 0;
   private coups = 0;
   private guide = 0;
-  private gate = 0;
   private cran = 0;
   private loin: Cadrage = { de: [-1.5, -92, 17], a: [-1.5, 40, 33.5], f: 24, large: 52 };
   constructor(private o: Outils) {
@@ -58,37 +58,37 @@ export class Ville implements Ecran {
     this.c = new Cite(e);
     this.foule = new Foule(e);
     this.scene = scene({
-      soleil: [-0.62, -0.55, 0.5],
+      soleil: [-0.5, -0.62, 0.52],
       ombres: { c: [0, 55, 20], r: 125, cv: [0, 0, 8], rv: 30 },
       essaims: this.foule.essaims,
       pluie: 1,
-      lampeC: '#FFC766',
+      nuit: 1,
+      lampeC: '#FFB45A',
       pal: {
         ...PALETTE,
-        ombre: '#251F55',
-        encre: '#17122F',
-        air: '#2F4C86',
-        dist: [150, 330],
-        nuit: '#161937',
-        nuitAir: '#222858',
-        ciel: ['#16265E', '#27488A', '#4F7DB0'],
-        horizon: [0.42, 0.1],
-        zref: 95,
-        force: 0.74,
-        pasN: 6.6,
+        encre: '#120F28',
+        air: '#8FA3BE',
+        nuitAir: '#2A3C72',
+        dist: [60, 330],
+        amb: '#33427E',
+        lune: '#54699F',
+        cielNuit: ['#0B1030', '#1A2A5E', '#41588F'],
+        haut: 0.62,
+        zref: 78,
       },
     });
     // toi, sur le quai, un parapluie à la main
-    const toi = quelquun({ p: [8.0, 0.9, 6.4], az: -0.35, ech: 1.55, robe: true, pagne: coul('#3A4A7C'), peau: coul('#C08A62'), pose: 'attend' });
+    const ou: V3 = [19.2, 0.9, 6.42],
+      toi = quelquun({ p: ou, az: 2.6, ech: 2.15, robe: true, pagne: coul('#D8472E'), peau: coul('#C08A62'), pose: 'attend' });
     this.foule.gens = [toi];
     const P = new Tas();
     P.aj(
       tube(
         [
-          [0.42, 0, 1.4],
-          [0.42, 0, 4.1],
+          [0.5, 0, 1.9],
+          [0.5, 0, 5.4],
         ],
-        0.05,
+        0.07,
         6,
       ),
       '#2B2238',
@@ -97,21 +97,20 @@ export class Ville implements Ecran {
     P.aj(
       tour(
         [
-          [1.75, 0],
-          [1.2, 0.5],
-          [0.05, 0.85],
+          [2.35, 0],
+          [1.65, 0.7],
+          [0.05, 1.15],
         ],
         10,
-        0.42,
+        0.5,
         0,
-        3.4,
+        4.4,
       ),
-      '#F2A72E',
+      (k) => (k % 2 ? '#F7C04A' : '#F2A72E'),
       { id: numero() },
     );
-    P.aj(bloc(0.42, 0, 4.2, 0.08, 0.08, 0.3), '#2B2238', { id: numero() });
     this.para = e.lot(P);
-    pose([8.0, 0.9, 6.4], 0, 1, this.para.MO);
+    pose(ou, 0, 1, this.para.MO);
     this.lj = e.lot();
     this.scene.fixes = this.c.fixes;
     this.scene.vifs = [...this.c.vifs, this.lj, this.para];
@@ -123,8 +122,8 @@ export class Ville implements Ecran {
       this.accueil();
     } else {
       this.etape = 'vit';
-      this.zones = ZONES.map((z) => z[3]);
-      this.gate = 60;
+      this.zones = this.zones.map(() => 1);
+      this.but = this.zones;
       this.cam.pose({ de: [2, -70, 9], a: [-1, 40, 22], f: 24, large: 44 });
       this.cam.va(this.loin, 5.2);
       pages.logo(ui, '');
@@ -141,10 +140,22 @@ export class Ville implements Ecran {
     const { ui, partie } = this.o,
       n = suite(partie),
       k = partie.faits.includes('bassins') ? 2 : partie.faits.includes('marques') ? 1 : 0;
-    this.gate = [9, 14, 21][k]!;
+    // ce qu'on vient d'apprendre rallume un quartier, sous tes yeux
+    const avant = Math.min(k, partie.lumieres);
+    this.zones = RENDU[avant]!.slice();
+    this.but = RENDU[avant]!;
+    if (k > avant) {
+      partie.lumieres = k;
+      this.o.garde();
+      this.fil.apres(1.1, () => {
+        this.but = RENDU[k]!;
+        this.o.son.juste();
+        tape(24);
+      });
+    }
     this.eau = this.eauBut = 2.6;
     pages.logo(ui, mot((['ville0', 'ville1', 'ville2'] as const)[k]!));
-    pages.accueil(ui, this.o, { t: mot('repartir'), f: () => (n ? this.embarque(n) : void ui.noir(() => this.o.va('vallee'))) });
+    pages.accueil(ui, this.o, { t: mot(k < 2 ? 'jouerVille' : 'rejouer'), f: () => (n ? this.embarque(n) : void ui.noir(() => this.o.va('vallee'))) });
   }
   private embarque(n: 'marques' | 'bassins') {
     if (this.etape === 'part') return;
@@ -192,6 +203,7 @@ export class Ville implements Ecran {
     }
   }
   private lache() {
+    if (this.prise && Math.abs(this.r) < 0.12) this.coince();
     this.prise = false;
   }
   private coince() {
@@ -200,7 +212,7 @@ export class Ville implements Ecran {
     this.cam.secousse = 0.22;
     son.bloque();
     tape(70);
-    this.vr = -Math.sign(this.r) * 9;
+    this.vr = -(Math.sign(this.r) || 1) * 9;
     if (this.etape === 'bloque') return;
     this.etape = 'bloque';
     this.te = 0;
@@ -231,9 +243,10 @@ export class Ville implements Ecran {
     }
     if (this.etape === 'eteint') {
       // les quartiers s'éteignent l'un après l'autre
-      const k = Math.min(5, Math.floor(this.te / 0.52));
+      const k = Math.min(6, Math.floor(this.te / 0.45));
       if (k > this.cran) {
         this.cran = k;
+        this.but = this.but.map((z, i) => (COUPS[k - 1]!.includes(i) ? 0 : z));
         son.eteint(k);
         this.cam.secousse = 0.12;
         tape(18);
@@ -247,12 +260,8 @@ export class Ville implements Ecran {
         this.cam.va({ de: [-3.4, -66, 15], a: [-3.4, 20, 20], f: 24, large: 37 }, 1.1);
       }
     }
-    if (this.etape === 'vit') s.jour = 1;
-    else {
-      s.jour = 0;
-      if (this.zones.length) this.zones = this.zones.map((r, i) => (this.etape === 'eteint' && this.te < i * 0.52 + 0.12 ? r : suit(r, 0, 7, dt)));
-      if (this.etape === 'eteint' && this.te > 2.5) this.gate = suit(this.gate, 17, 3, dt);
-    }
+    this.zones = this.zones.map((z, i) => (Math.abs(z - this.but[i]!) < 0.01 ? this.but[i]! : suit(z, this.but[i]!, this.etape === 'accueil' ? 2.4 : 11, dt)));
+    s.zones = this.zones;
     if (this.etape === 'roue' && !this.prise && this.te > 0.5) {
       // la main montre le tour à faire
       this.guide += dt / 2.3;
@@ -273,12 +282,17 @@ export class Ville implements Ecran {
     }
     this.eau = suit(this.eau, this.eauBut, 0.6, dt);
     this.c.pose(this.eau + 0.1 * Math.sin(t * 0.8), this.r, 0.9 * this.r * 0.4, t);
-    s.foyers = [
-      [PANNES.eau[0], PANNES.eau[1], PANNES.eau[2] + 3, this.gate],
-      ...this.zones.map((r, i): [number, number, number, number] => [ZONES[i]![0], ZONES[i]![1], ZONES[i]![2], r]).filter((z) => z[3] > 0.5),
-    ];
-    const L = LAMPES.slice(1, 4).map((x): [number, number, number, number] => [x + 0.55, 1.9, 12, 2.6 + 0.1 * Math.sin(t * 7 + x)]);
-    s.lampes = this.etape === 'vit' ? L : this.gate > 12 ? [L[0]!, L[1]!] : [];
+    s.miroir = this.eau;
+    this.torche = suit(this.torche, this.etape === 'roue' || this.etape === 'bloque' ? 1 : 0, 5, dt);
+    // les lampadaires du quai éclairent vraiment ; celui près de toi ne s'éteint jamais
+    const feu = (x: number, y: number, z: number, r: number, k: number): [number, number, number, number] => [x, y, z, r * k * (1 + 0.02 * Math.sin(t * 9 + x))];
+    s.lampes = [
+      ...LAMPES.map((x, i) => feu(x + 0.55, 2.6, 11.6, 4.6, this.zones[i === LA_TIENNE ? QUARTIER.toi : QUARTIER.eau]!)),
+      feu(-12, -7.6, 13.2, 3, this.zones[QUARTIER.eau]!),
+      feu(5, -7.6, 13.2, 3, this.zones[QUARTIER.eau]!),
+      // ta lampe de poche, sur la roue
+      feu(ROUE[0] - 1, ROUE[1] - 4, ROUE[2] + 0.5, 5, this.torche),
+    ].filter((l) => l[3] > 0.1);
     this.tj.vide();
     jalon(this.tj, 11.4, 7.5, t, 1, 0.045);
     this.lj.charge(this.tj, true);
@@ -286,11 +300,6 @@ export class Ville implements Ecran {
     this.foule.anime(t, dt);
     son.pluie(this.etape === 'part' ? 0.3 : 1);
     son.eau(0.15);
-    if (this.etape === 'accueil')
-      pages.place((k) => {
-        const p = this.cam.ecran([...MOTS[k]] as V3);
-        return [p[0], p[1]];
-      });
   }
   etat() {
     const c = this.cam.ecran(ROUE),

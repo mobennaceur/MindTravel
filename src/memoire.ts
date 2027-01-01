@@ -34,8 +34,8 @@ export const gardeReglages = () => ecrit(CLE_R, JSON.stringify(reglages));
 export type NomSavoir = 'marque' | 'bassin' | 'sol';
 /** Une prévision : l'écart, en unités de la mission ; neuf : un cas jamais vu ; aide : quelqu'un a soufflé. */
 export type Preuve = { s: NomSavoir; m: string; e: number; neuf: boolean; aide: boolean; t: number };
-export type Partie = { v: 7; vu: boolean; faits: string[]; champ: number; preuves: Preuve[]; applique: NomSavoir[]; /** Le plus petit nombre de jours, champ par champ. */ mieux: Record<string, number> };
-const neuve = (): Partie => ({ v: 7, vu: false, faits: [], champ: 0, preuves: [], applique: [], mieux: {} });
+export type Partie = { v: 7; vu: boolean; faits: string[]; champ: number; preuves: Preuve[]; applique: NomSavoir[]; /** Le plus petit nombre de jours, champ par champ. */ mieux: Record<string, number>; /** Ce que la ville a déjà rallumé. */ lumieres: number };
+const neuve = (): Partie => ({ v: 7, vu: false, faits: [], champ: 0, preuves: [], applique: [], mieux: {}, lumieres: 0 });
 export function lisPartie(): Partie {
   try {
     const o = JSON.parse(lit(CLE) ?? 'null') as Partie | null;

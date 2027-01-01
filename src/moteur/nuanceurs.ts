@@ -95,7 +95,7 @@ vec3 peint(vec3 a,vec3 n,float clair,float demi){
   return mix(j,mix(a,vec3(v),.72)*amb*(.74+.26*n.z)+mix(a,vec3(v),.55)*lune*clair*(1.-.34*demi),nuit);
 }
 float feux(vec3 n,vec3 P,float plat){
-  float s=0.;for(int i=0;i<nlamp;i++){vec3 v=lampes[i].xyz-P;float l=max(length(v),.01),r=lampes[i].w,a=clamp(dot(n,v)/l*.72+.40,0.,1.)/(1.+pow(l/r,3.2));s+=mix(a,floor(a*5.+.5)/5.,plat);}
+  float s=0.;for(int i=0;i<nlamp;i++){vec3 v=lampes[i].xyz-P;float l=max(length(v),.01),r=lampes[i].w,a=clamp(dot(n,v)/l*.72+.40,0.,1.)/(1.+pow(l/r,3.2));float b=a*5.;s+=mix(a,(floor(b)+L(.25,.75,fract(b)))/5.,plat);}
   return min(s,1.5);
 }
 `;

@@ -29,10 +29,10 @@ export class Vallee implements Ecran {
       fini = (k: Lieu['k']) => partie.faits.includes(k);
     this.n = new Nil(e, fini);
     this.scene = scene({
-      soleil: [-0.6, -0.5, 0.62],
+      soleil: [-0.42, -0.5, 0.76],
       ombres: { c: [0, 70, 0], r: 130 },
-      jour: 0,
-      pal: { ...PALETTE, dist: [90, 190], zref: 62, etoiles: 0, horizon: [0.95, 0.1] },
+      miroir: 0,
+      pal: { ...PALETTE, ombre: '#5C62A0', air: '#E3CDA8', dist: [110, 260], zref: 44, ciel: ['#1E62A4', '#5AA6CE', '#D6E6D2'] },
     });
     this.scene.fixes = this.n.fixes;
     this.scene.vifs = this.n.vifs;
@@ -43,6 +43,7 @@ export class Vallee implements Ecran {
       );
     this.y = this.but = LIEUX[i]!.y;
     this.cam = new Camera(this.cadre());
+    ui.lumiere(true);
     ui.titre(mot('laVallee'), mot('laValleeDit'));
     ui.sortie(() => void ui.noir(() => o.va('ville')));
     this.L = LIEUX.map((l, j) => {
@@ -120,6 +121,7 @@ export class Vallee implements Ecran {
   ferme() {
     for (const b of this.L) b.remove();
     this.o.ui.sortie(null);
+    this.o.ui.lumiere(false);
     for (const l of [...this.scene.fixes, ...this.scene.vifs]) l.jette();
   }
   avance(dt: number, t: number) {
@@ -138,14 +140,7 @@ export class Vallee implements Ecran {
       if (m >= 0 && m !== this.choix) this.choisit(m, false);
     }
     this.cam.calcule(t);
-    const { partie, son } = this.o;
-    this.scene.foyers = LIEUX.flatMap((l, j): [number, number, number, number][] =>
-      partie.faits.includes(l.k)
-        ? [[l.x, l.y, 1, 11]]
-        : this.ouvert(l.k)
-          ? [[l.x, l.y, 1, (j === this.choix ? 9.4 : 7) + 0.35 * Math.sin(t * 2.2)]]
-          : [],
-    );
+    const { son } = this.o;
     const by = this.y - 9 + 5 * Math.sin(t * 0.13),
       bx = Nil.lit(by);
     pose([bx, by, 0.05 + 0.03 * Math.sin(t * 1.4)], Math.PI / 2 - Math.atan(Nil.lit(by + 1) - bx), 1, this.n.bateau.MO);
