@@ -1,55 +1,52 @@
 # Essais
 
-## Ce qui est vérifié à chaque envoi
+Un essai joue le vrai jeu avec de vrais touchers. Il dit que le jeu marche, pas qu'il est bon : le plaisir et la compréhension demandent des joueurs.
 
-| Travail | Ce qu'il fait                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Site    | mise en forme, types, 18 vérifications sans navigateur (carte, crue, canaux, familles, grenier, histoire jouée en entier par trois joueurs mécaniques, sauvegarde à dix moments, textes dans les deux langues, images, dates), construction, publication                                                                                                                                                                           |
-| Essais  | joue la vraie application dans Chromium et dans WebKit, le moteur de Safari                                                                                                                                                                                                                                                                                                                                                        |
-| Passage | un téléphone qui a la version 5 : la version 6 doit prendre sa place, page ouverte                                                                                                                                                                                                                                                                                                                                                 |
-| iPhone  | compile l'application, la lance sur un iPhone simulé et joue les cinq missions                                                                                                                                                                                                                                                                                                                                                     |
-| Safari  | sur la branche `essai`, avant de publier, sur des iPhone simulés : joue la première mission dans Safari avec un vrai doigt, ajoute le jeu à l'écran d'accueil par les vrais menus, pose un champ, touche douze boutons de suite, change la langue, ferme et rouvre. Le jeu tient un journal (`?journal`) de ce que chaque doigt lui a envoyé. Avec `[public]` dans le message : la page déjà publiée, sur un téléphone en français |
+## À chaque envoi
 
-## Ce que jouent les essais (`test/e2e/parcours.py`)
+- **Site** (`main`) : mise en forme, types, onze vérifications des règles, construction, publication.
+- **Essais** (`main` et `essai`) : la partie entière dans Chromium et dans WebKit, le moteur de Safari.
+- **Passage** (`main` et `essai`) : un téléphone qui a la version 6 reçoit la version 7. Seul à l'écran, lent, dans deux onglets, ou quitté puis rouvert : le nouveau jeu prend sa place, sans rien demander et jamais au milieu d'une mission.
+- **iPhone** (`main`) : compile l'application, la lance sur un iPhone simulé et joue l'ouverture, la nuit et le premier champ.
+- **Safari** (`essai`) : sur des iPhone simulés, avec un doigt simulé par Xcode. Jouer dans Safari ; poser le jeu par les vrais menus, l'ouvrir par son icône, le jouer, le rouvrir sans réseau ; retrouver la version 7 derrière l'icône de la version 6.
 
-| Essai                           | Contenu                                                                                                                                                                                           |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| premiere                        | la première mission entière au doigt : une place refusée, une bonne place, les villageois à rappeler, la terre noire, la moisson en glissant, un canal creusé d'un geste                          |
-| entiere                         | les cinq missions dans l'application, chaque feuille fermée au doigt ; puis fermer, rouvrir, tout retrouver                                                                                       |
-| epreuves                        | les épreuves : une pente trop raide s'effondre, une trop plate est refusée, la bonne tient ; un halage à sec échoue, puis réussit ; un troc, un nombre, et la croix qui ramène toujours à la cité |
-| gestes                          | faire glisser la carte, pincer, toucher un habitant, agrandir, déplacer et retirer une maison, chasser un hippopotame                                                                             |
-| garde                           | une heure d'absence : la cité est là, les ateliers ont travaillé. Trois sauvegardes abîmées : le jeu repart sur une cité neuve sans se bloquer                                                    |
-| reglages                        | langue, sons, licences, étapes d'installation, effacement                                                                                                                                         |
-| horsligne                       | relance et partie sans réseau                                                                                                                                                                     |
-| ecrans                          | sept tailles, de 320 × 568 à 1280 × 800 : accueil, cité, étal, fiches, découverte, livre, sept épreuves. Rien ne déborde, rien ne se couvre                                                       |
-| textes                          | chaque objectif et chaque découverte, dans les deux langues, sur le plus petit téléphone                                                                                                          |
-| retour                          | la 3D retirée en pleine partie : la page se relance seule et la cité est là                                                                                                                       |
-| passage (`test/e2e/passage.py`) | l'ancien jeu est ouvert quand le nouveau arrive : seul à l'écran, lent à s'ouvrir, dans deux onglets, ou quitté puis rouvert                                                                      |
+Dans le message d'un envoi sur `essai`, `[sans mac]` saute Safari et `[vite]` n'en garde qu'un essai sur une machine.
 
-Un joueur mécanique (`test/robot.ts`) bâtit la cité avec les mêmes règles qu'un joueur : il place, ramasse, moissonne, échange et attend. Il ne connaît pas les épreuves : elles se jouent seules pendant l'essai entier, et au doigt dans l'essai « epreuves ».
+## Les parties jouées (`test/e2e/parcours.py`)
+
+| Essai | Ce qui est joué |
+| --- | --- |
+| entier | du premier lancement au retour chez soi : la roue, la nuit, les quatre champs, les savoirs, la vallée |
+| nuit_perdue | partir au mauvais toit, être repêché, reprendre le même voyage |
+| eau_perdue | la digue qui déborde, la saison finie, revenir en touchant un soleil |
+| retour | quitter au milieu, revenir, retrouver sa place ; les réglages |
+| anglais | le même début en anglais |
+| ecrans | sept tailles, de 320 × 568 à une tablette couchée : rien ne sort de l'écran, tout se touche |
+| sans_reseau | fermer, couper le réseau, rouvrir, jouer |
 
 ```
-npm run build && npm run e2e
-python3 test/e2e/parcours.py premiere epreuves     quelques essais seulement
-MT_BROWSER=webkit npm run e2e                      avec le moteur de Safari
+npm test                                       les règles, sans navigateur
+npm run build && npm run e2e                   toutes les parties
+python3 test/e2e/parcours.py entier ecrans     quelques-unes
+MT_BROWSER=webkit npm run e2e                  avec le moteur de Safari
 ```
 
-## Durée mesurée
+## Ce que disent les mesures
 
-Le joueur mécanique termine les cinq missions en sept à huit minutes de jeu, sans jamais hésiter. Un joueur humain qui lit, explore et se trompe mettra nettement plus longtemps ; cette durée-là n'a pas été mesurée.
+- Premier geste utile : 5,9 secondes après l'ouverture. La cible était de dix.
+- Mots à l'écran : quatorze au plus, devant la stèle du premier voyage, bouton compris. La cible était de douze.
+- Jouer au hasard : une partie gagnée sur 27 au deuxième champ, moins d'une sur cent au troisième, moins d'une sur mille au quatrième.
+- Dessin : de 19 000 à 74 000 triangles par image, et moins de 0,4 milliseconde de calcul sur la machine d'essai.
+- Sons : aucun ne sature.
 
-## Résultats sur iPhone simulés, le 27 décembre 2026
+## Ce qu'un iPhone simulé a montré
 
-| Système                        | Vérifié                                                                                                                                                                                                                                  | Non passé                                                                                                          |
-| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| iOS 26.2                       | la première mission au doigt dans Safari ; l'ancien jeu ouvert dans un autre onglet, remplacé par son bouton « Mettre à jour » ; l'icône posée avec la version 5, qui ouvre la version 6 à la première ouverture puis marche sans réseau |                                                                                                                    |
-| iOS 26.2, application compilée | démarrage, encoche, champ posé au doigt, sons, sauvegarde                                                                                                                                                                                | la partie entière : l'essai s'arrêtait trop tôt, sa durée est corrigée                                             |
-| iOS 26.5                       | l'icône posée avec la version 5, comme ci-dessus                                                                                                                                                                                         | la première mission : l'essai touchait à côté du bouton, il est corrigé, mais GitHub n'avait plus de machine libre |
-| iOS 27.2                       | l'ajout à l'écran d'accueil par les vrais menus, douze touchers sur douze, la langue, la cité retrouvée après fermeture ; la première mission au doigt ; la page publiée installée depuis Safari en français, ouverte sur son accueil    | la suite de cette dernière partie, faute de machine libre                                                          |
+Le 1er janvier 2027, sur iOS 26.5, toutes les faces éclairées sortaient dans l'ombre. La puce simulée oriente les faces ou compare les profondeurs autrement que les autres. Le jeu ne dépend plus de l'un ni de l'autre : il oriente ses faces lui-même, et il vérifie au démarrage que la comparaison de profondeur donne le bon résultat, sinon il la fait à la main. Les images prises ensuite sont justes.
 
 ## Ce qui n'est pas vérifié
 
-- **La fluidité sur un vrai iPhone.** Les iPhone simulés n'ont pas la même puce.
-- **Le son à l'oreille.** Les sons sont contrôlés en niveau et en durée ; personne ne les a écoutés avant publication.
-- **Le plaisir de jouer** : seul un joueur peut le dire.
-- L'envoi à TestFlight, faute de compte Apple Developer.
+- **La fluidité sur un vrai iPhone.** La simulation n'a pas la même puce. Le jeu mesure sa cadence. Sous 49 images par seconde, il cherche la plus grande finesse de dessin qui en tienne soixante. Si dessiner moins n'y change rien, c'est que le téléphone se bride (économie d'énergie) : il garde alors toute sa finesse. Cette règle est vérifiée sur des puces imaginaires, pas sur de vraies. La page Réglages affiche la cadence et la finesse relevées.
+- **Les sons à l'oreille.** Leur niveau est mesuré, personne ne les a écoutés.
+- **Le plaisir, et ce que les joueurs retiennent.** Il faut huit personnes et trois questions, avec les seuils du dossier de conception.
+- **L'histoire.** Les sources sont dans [SOURCES.md](SOURCES.md) ; aucun égyptologue ne les a relues.
+- **TestFlight**, faute de compte Apple Developer.

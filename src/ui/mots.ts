@@ -73,6 +73,7 @@ const M = {
     'Made up for the game: the layout of these basins and every number.',
   ],
   tonEcart: ['Ton écart, essai après essai', 'Your gap, try after try'],
+  sousRouge: ['Sous le trait rouge, c’est juste.', 'Below the red line, it’s right.'],
   ecartMarque: ['en paumes', 'in palms'],
   ecartBassin: ['en marques', 'in notches'],
   comment: [
@@ -90,7 +91,7 @@ const M = {
   effacerOui: ['Effacer', 'Erase'],
   garder: ['Garder', 'Keep'],
   version: ['Version', 'Version'],
-  fluidite: ['Sur cet appareil : {a} images par seconde.', 'On this device: {a} frames per second.'],
+  fluidite: ['Sur cet appareil : {a} images par seconde, dessin à {b} %.', 'On this device: {a} frames per second, drawing at {b}%.'],
   // l'écart
   doigt: ['Au doigt près !', 'To the finger!'],
   presque: ['Presque.', 'Almost.'],

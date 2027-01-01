@@ -109,7 +109,7 @@ export const pages = {
         el(
           'savoir',
           `<img src="objets/${k.s}_${n >= 2 ? 'jour' : 'nuit'}.webp" alt="" width="150" height="150"><div class="nom"><h2 class="t">${mot(k.n)}</h2><div class="crans">${[1, 2, 3, 4].map((i) => `<i class="${i <= n ? 'oui' : ''}"></i>`).join('')}</div><b>${mot(('etat' + n) as Mot)}</b></div>
-        <p class="loi">${mot(k.loi)}</p><h3>${mot('tonEcart')}, ${mot(k.u)}</h3>${courbe(P, JUSTE[k.s])}<p class="vrai">${mot(k.vrai)}</p><p class="vrai">${mot(k.faux)}</p>`,
+        <p class="loi">${mot(k.loi)}</p><h3>${mot('tonEcart')}, ${mot(k.u)}. ${mot('sousRouge')}</h3>${courbe(P, JUSTE[k.s])}<p class="vrai">${mot(k.vrai)}</p><p class="vrai">${mot(k.faux)}</p>`,
           'section',
         ),
       );
@@ -182,7 +182,7 @@ export const pages = {
       el(
         'note',
         (aPoser() ? mot('poser') + '<br><br>' : '') +
-          `MindTravel, ${mot('version').toLowerCase()} ${__VERSION__}${o.fluide().ips ? `<br>${mot('fluidite', { a: o.fluide().ips })}` : ''}`,
+          `MindTravel, ${mot('version').toLowerCase()} ${__VERSION__}${o.fluide().ips ? `<br>${mot('fluidite', { a: o.fluide().ips, b: o.fluide().part })}` : ''}`,
         'p',
       ),
     ]);

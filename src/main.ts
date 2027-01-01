@@ -2,6 +2,7 @@
 import { pertes, souffle } from './moteur/depart.ts';
 import { ecoute } from './moteur/doigt.ts';
 import { Encre } from './moteur/encre.ts';
+import { Finesse } from './moteur/finesse.ts';
 import type { Ecran, NomEcran, Outils } from './ecran.ts';
 import { gardePartie, lisPartie } from './memoire.ts';
 import { Bassins } from './missions/bassins.ts';
@@ -47,7 +48,7 @@ async function lance() {
     marques: (o) => new Marques(o),
     bassins: (o, k) => new Bassins(o, k),
   };
-  const outils: Outils = { e, ui, son, partie, garde: () => gardePartie(partie), va, fluide: () => ({ ips: 0, finesse: dpr }) };
+  const outils: Outils = { e, ui, son, partie, garde: () => gardePartie(partie), va, fluide: () => ({ ips: 0, part: 100 }) };
   function va(n: NomEcran, k?: number) {
     ecran?.ferme?.();
     ui.vide();
@@ -86,29 +87,10 @@ async function lance() {
   document.getElementById('attente')?.classList.add('parti');
   (document.querySelector('.noir') as HTMLElement).classList.remove('la');
 
-  // la finesse : on vise soixante images par seconde, et on ne remonte qu'une fois
   let av = 0,
-    main = false,
-    lent = 0,
-    n = 0,
-    somme = 0;
-  outils.fluide = () => ({ ips: Math.round(ips), finesse: dpr });
-  let ips = 0;
-  const mesure = (d: number) => {
-    if (d > 0.1) return;
-    somme += d;
-    if (++n < 50) return;
-    const m = somme / n;
-    n = somme = 0;
-    ips = 1 / m;
-    if (m > 0.0205 && dpr > 1.2) {
-      if (++lent >= 2) {
-        lent = 0;
-        dpr = Math.max(1.15, dpr * 0.84);
-        taille();
-      }
-    } else lent = 0;
-  };
+    main = false;
+  const fin = new Finesse(FINE);
+  outils.fluide = () => ({ ips: Math.round(fin.ips), part: Math.round((100 * dpr) / FINE) });
   const boucle = (x: number) => {
     requestAnimationFrame(boucle);
     if (main || document.hidden || ui.couvert) {
@@ -117,7 +99,10 @@ async function lance() {
     }
     const d = av ? (x - av) / 1000 : 0.016;
     av = x;
-    mesure(d);
+    if (fin.image(d)) {
+      dpr = fin.dpr;
+      taille();
+    }
     avance(Math.min(calme ? 0.25 : 0.05, d));
     if (!calme || ++vues % 12 === 0) dessine();
   };
@@ -134,7 +119,8 @@ async function lance() {
     j.style.cssText = 'position:fixed;left:0;top:0;width:6px;height:6px;opacity:.01';
     document.body.append(j);
     setInterval(
-      () => j.setAttribute('aria-label', 'etat|' + JSON.stringify({ nom, ips: Math.round(ips), puce: e.puce, ...(ecran?.etat?.() as object) })),
+      () =>
+        j.setAttribute('aria-label', 'etat|' + JSON.stringify({ nom, ips: Math.round(fin.ips), dpr, puce: e.puce, ...(ecran?.etat?.() as object) })),
       400,
     );
   }

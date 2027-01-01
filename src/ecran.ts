@@ -23,6 +23,6 @@ export type Outils = {
   partie: Partie;
   garde: () => void;
   va: (n: NomEcran, k?: number) => void;
-  /** Images par seconde mesurées sur cet appareil, et finesse du dessin. */ fluide: () => { ips: number; finesse: number };
+  /** Images par seconde mesurées sur cet appareil, et part de la pleine finesse, sur cent. */ fluide: () => { ips: number; part: number };
 };
 export type NomEcran = 'ville' | 'vallee' | 'marques' | 'bassins';

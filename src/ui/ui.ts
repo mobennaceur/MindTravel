@@ -132,7 +132,7 @@ export class Ui {
   }
   ecart(x: { n: string; t: string } | null) {
     this.ec.classList.toggle('parti', !x);
-    if (x) this.ec.innerHTML = `<b class="om">${x.n}</b><span class="om">${x.t}</span>`;
+    if (x) this.ec.innerHTML = `<b class="om${x.n.length > 4 ? ' long' : ''}">${x.n}</b><span class="om">${x.t}</span>`;
   }
 
   private eti = el('div', 'eti t');
@@ -181,20 +181,20 @@ export class Ui {
   }
   /** Un mot court accroché à la scène. */
   ecrit(nom: string, p: P, t: string, c = '#FFF6DC', ancre: 'start' | 'end' | 'middle' = 'start', taille = 22) {
-    const e = this.trait(nom, 'text', {
+    const o = {
       x: p[0].toFixed(1),
       y: p[1].toFixed(1),
-      fill: c,
-      stroke: '#1D1638',
-      'stroke-width': 6,
-      'stroke-linejoin': 'round',
-      'paint-order': 'stroke',
       'text-anchor': ancre,
       'dominant-baseline': 'middle',
       'font-size': taille,
       class: 't',
-    });
-    if (e.textContent !== t) e.textContent = t;
+    };
+    // le contour dessous, en entier : Safari le peint lettre par lettre et mord sur la voisine
+    const e = [
+      this.trait(nom + '.a', 'text', { ...o, fill: 'none', stroke: '#1D1638', 'stroke-width': 6, 'stroke-linejoin': 'round', 'aria-hidden': 'true' }),
+      this.trait(nom + '.b', 'text', { ...o, fill: c }),
+    ];
+    for (const x of e) if (x.textContent !== t) x.textContent = t;
   }
   /** La mesure entre la prévision et l'eau. */
   mesure(nom: string, a: P, b: P, c = '#FFD36A') {

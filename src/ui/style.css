@@ -386,6 +386,9 @@ svg.i {
   line-height: 0.9;
   color: var(--or);
 }
+.ecart .long {
+  font-size: clamp(50px, 16.5vw, 84px);
+}
 .ecart span {
   display: inline-block;
   margin-top: 8px;

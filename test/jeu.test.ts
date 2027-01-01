@@ -6,6 +6,7 @@ import { GAGNE, noye, PLACES, TOITS } from '../src/missions/nuit.ts';
 import { etat, JUSTE } from '../src/savoirs.ts';
 import { lisPartie, type Partie, type Preuve } from '../src/memoire.ts';
 import { hasard } from '../src/moteur/calcul.ts';
+import { Finesse } from '../src/moteur/finesse.ts';
 import { TEXTES } from '../src/ui/mots.ts';
 
 /** Cinq jours, comme en jeu : au soixantième de seconde. */
@@ -157,3 +158,23 @@ test('les textes : deux langues, des phrases courtes, pas de tiret long', () => 
     }
 });
 void TIENT;
+
+test('la finesse suit la puce, et reconnaît un téléphone en économie d’énergie', () => {
+  /** `k` : le temps d'une image au point près ; `bride` : la cadence que le téléphone ne dépasse pas. Les images n'arrivent qu'au rythme de l'écran. */
+  const joue = (k: number, bride = 0, f = new Finesse(2.5), images = 3000) => {
+    let change = 0;
+    for (let i = 0; i < images; i++) if (f.image(Math.max(bride, Math.ceil(k * f.dpr ** 2 * 60 - 1e-6) / 60))) change++;
+    return { f, change, dpr: f.dpr, ips: Math.round(f.ips) };
+  };
+  const rapide = joue(0.002);
+  assert.deepEqual([rapide.dpr, rapide.ips, rapide.change], [2.5, 60, 0]);
+  const lent = joue(0.005); // tient soixante images jusqu'à 1,83
+  assert.ok(lent.dpr > 1.55 && lent.dpr <= 1.83 && lent.ips === 60 && lent.change <= 6, JSON.stringify([lent.dpr, lent.ips, lent.change]));
+  const bride = joue(0.002, 1 / 30);
+  assert.deepEqual([bride.dpr, bride.ips, bride.change], [2.5, 30, 2], 'une seule tentative, puis la pleine finesse');
+  const libre = joue(0.002, 0, bride.f);
+  assert.deepEqual([libre.dpr, libre.ips, libre.change], [2.5, 60, 0]);
+  const deux = joue(0.008, 1 / 30); // tient trente images jusqu'à 2,04
+  assert.ok(deux.dpr > 1.75 && deux.dpr <= 2.05 && deux.ips === 30, JSON.stringify([deux.dpr, deux.ips, deux.change]));
+  assert.equal(joue(0.05).dpr, 1.15, 'au pire, la plus petite finesse');
+});
