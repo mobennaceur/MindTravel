@@ -1,0 +1,6 @@
+MINDTRAVEL safari : puce {
+MINDTRAVEL safari : la roue a cédé 1 fois
+MINDTRAVEL safari : 9 personnes au quai, 0 trempées, images par seconde 19
+MINDTRAVEL safari : premier champ semé en 5.22 jours
+Install.swift:70: error: -[SafariTests.Install testDemarrage] : Failed to launch com.apple.mobilesafari: Timed out attempting to launch app.
+Test Case '-[SafariTests.Install testDemarrage]' failed (258.530 seconds).
