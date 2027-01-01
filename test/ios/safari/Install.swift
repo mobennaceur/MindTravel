@@ -42,7 +42,8 @@ final class Install: XCTestCase {
     var f: CGPoint?, avant: CGRect?
     _ = within(seconds) {
       let r = place(e)
-      if let r, r == avant, all.contains(CGPoint(x: r.midX, y: r.midY)) { f = CGPoint(x: r.midX, y: r.midY); return true }
+      // un bouton qui respire change de taille sans changer de place : on compare les milieux
+      if let r, let a = avant, abs(r.midX - a.midX) < 2, abs(r.midY - a.midY) < 2, all.contains(CGPoint(x: r.midX, y: r.midY)) { f = CGPoint(x: r.midX, y: r.midY); return true }
       avant = r
       return false
     }

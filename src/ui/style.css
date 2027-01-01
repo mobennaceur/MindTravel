@@ -63,6 +63,7 @@ body {
 #ui {
   position: absolute;
   inset: 0;
+  isolation: isolate;
   pointer-events: none;
 }
 #ui button {
@@ -106,13 +107,23 @@ svg.i {
   gap: 10px;
   align-items: flex-start;
 }
-#ui::before {
+/* le voile qui rend le titre lisible ; absent de la ville */
+#ui::before,
+#ui::after {
   content: '';
   position: absolute;
   inset: 0 0 auto 0;
+  z-index: -1;
+}
+#ui::before {
   height: calc(var(--h) + 200px);
   background: linear-gradient(rgba(18, 22, 58, 0.78), rgba(18, 22, 58, 0.5) 45%, rgba(18, 22, 58, 0));
   transition: opacity 0.5s;
+}
+/* l'iPhone garde pour l'heure une bande unie, de la couleur de la page : le dessin en sort en fondu, sans marche visible */
+#ui::after {
+  height: calc(var(--h) + 64px);
+  background: linear-gradient(var(--nuit) var(--h), rgba(18, 22, 58, 0.55) calc(var(--h) + 24px), rgba(18, 22, 58, 0));
 }
 #ui.clair::before {
   opacity: 0;
@@ -501,7 +512,7 @@ svg.i {
   font-weight: 700;
   font-size: 15.5px;
 }
-.haut p,
+.haut :is(h1, p),
 .logo p {
   text-wrap: balance;
 }

@@ -162,7 +162,10 @@ export class Bassins implements Ecran {
       this.annonce();
     });
     o.ui.vide();
-    o.ui.titre(mot(TITRES[n]!), mot(BUTS[n]!));
+    this.titre();
+  }
+  private titre() {
+    this.o.ui.titre(mot(TITRES[this.n]!), mot(BUTS[this.n]!));
     this.affiche();
   }
   private cadre() {
@@ -265,6 +268,9 @@ export class Bassins implements Ecran {
         this.jal = { b: b.i, h: Math.round(p.h0 * 2) / 2 };
         this.cam.va(this.pres(b), 0.42);
         this.o.son.cran();
+        // devant le mur, une seule question
+        this.o.ui.titre(mot('ouEau5'), '');
+        this.o.ui.soleils(0, 0);
         if (this.n === 0 && this.lacher === 0) this.o.ui.parle('meryt', 'hautBas');
       }
       return;
@@ -307,6 +313,7 @@ export class Bassins implements Ecran {
     } else if (p.b >= 0) {
       this.o.son.plante();
       tape(14);
+      this.titre();
       this.retour = () => this.cam.va(this.large, 0.6);
       this.fil.apres(0.42, () => {
         if (this.etape === 'prepare' && !this.prise) this.retour?.();

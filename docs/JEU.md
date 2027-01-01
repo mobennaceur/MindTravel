@@ -48,4 +48,4 @@ Les seuils sont des valeurs de départ, à régler avec des joueurs.
 
 Ce qu'on ne sait pas est une nuit d'indigo, au trait clair. Ce qu'on comprend prend ses pigments : ocre, lin, bleu, vert, cerné d'encre et ombré de hachures. Le rouge n'appartient qu'au jalon. Deux états du même monde, dessinés en temps réel, et une lisière qui avance.
 
-Aucune fenêtre, aucune monnaie, aucune barre d'énergie, aucune publicité. Une phrase à la fois : celui qui parle prend la place du titre.
+Aucune fenêtre, aucune monnaie, aucune barre d'énergie, aucune publicité. Une phrase à la fois : celui qui parle prend la place du titre. Devant le mur, quand on règle le jalon, il ne reste qu'une question.
