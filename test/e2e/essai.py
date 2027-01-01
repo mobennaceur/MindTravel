@@ -27,5 +27,12 @@ class Jeu:
         s.t('touchStart', *a); s.av(.02)
         for i in range(1, n + 1): s.t('touchMove', a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n); s.av(dt)
         if not garde: s.t('touchEnd'); s.av(.02)
-    def bouton(s, txt): s.p.get_by_role('button', name=txt).first.tap(timeout=5000)
+    def bouton(s, txt):
+        a = b = None
+        for _ in range(60):
+            b = s.p.evaluate("t=>{const b=[...document.querySelectorAll('button')].find(b=>(b.textContent.trim()===t||b.getAttribute('aria-label')===t)&&b.offsetParent);if(!b)return null;const r=b.getBoundingClientRect();return r.top<innerHeight-10?[r.x+r.width/2,r.y+r.height/2]:null}", txt)
+            if b and a and abs(a[1] - b[1]) < .5: break
+            a = b; s.p.wait_for_timeout(70)
+        if not b: raise AssertionError('bouton absent : ' + txt)
+        s.t('touchStart', *b); s.p.wait_for_timeout(40); s.t('touchEnd'); s.p.wait_for_timeout(40)
     def fin(s): print('erreurs', s.err[:4]); s.nav.close(); s.pw.stop()

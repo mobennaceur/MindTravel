@@ -30,6 +30,8 @@ export class Terrasse {
   X: number[];
   Y: number[];
   private n: P2[][] = [];
+  /** Le dernier mur, tout au fond, par colonne. */
+  private dos: P2[][] = [];
   private T = new Tas();
   haut: number;
   constructor(
@@ -59,6 +61,7 @@ export class Terrasse {
       V: P2[][][] = []; // digues en long, V[i][j]
     for (let i = 0; i < cols; i++) H.push([...Array(rangs + 1)].map((_, j) => chemin(N[i]![j]!, N[i + 1]![j]!, 25)));
     for (let i = 0; i <= cols; i++) V.push([...Array(rangs)].map((_, j) => chemin(N[i]![j]!, N[i]![j + 1]!, 25)));
+    for (let i = 0; i < cols; i++) this.dos.push(H[i]![rangs]!);
     const num = (i: number, j: number) => j * cols + i,
       fond = (j: number) => j * MARCHE * MARQUE;
     for (let j = 0; j < rangs; j++)
@@ -197,11 +200,10 @@ export class Terrasse {
   }
   /** Un point sur le mur du fond d'un bassin : t le long du mur, h en marques au-dessus du fond. */
   mur(b: Bassin, t: number, h: number, avance = 0.06): V3 {
-    const { cols } = this.plan, d = this.digues.find((x) => x.b === b.i && x.n[1] === -1), P = d ? d.P : [this.n[b.col]![b.rang + 1]!, this.n[b.col + 1]![b.rang + 1]!],
+    const d = this.digues.find((x) => x.b === b.i && x.n[1] === -1), P = d ? d.P : this.dos[b.col]!,
       u = borne(t, 0, 1) * (P.length - 1), i = Math.min(P.length - 2, Math.floor(u)), p = vers([...P[i]!, 0] as V3, [...P[i + 1]!, 0] as V3, u - i), z = b.fond + h * MARQUE;
     // au dernier rang, le mur du fond penche vers nous ; aux autres, c'est le devant de la marche suivante
     const crete = d ? d.crete : b.fond + TIENT * MARQUE + 0.25, r = d ? 0.35 + (crete - b.fond) * 0.11 : 0.55 + (crete - b.fond) * 0.14, k = borne((crete - z) / (crete - b.fond), 0, 1);
-    void cols;
     return [p[0], p[1] - 0.78 - r * k - avance, z];
   }
   /** Redessine une digue si son passage a bougé, avec son échelle de marques. */
@@ -218,15 +220,15 @@ export class Terrasse {
     const T = new Tas();
     const bande = (f: (u: number, h: number) => V3, h0: number, h1: number, id: number) => {
       const q = (u0: number, u1: number, a: number, b: number): Forme => ({ V: [f(u0, a), f(u1, a), f(u1, b), f(u0, b)], F: [[0, 1, 2, 3]] });
-      T.aj(q(-0.62, 0.62, h0 + 0.1, h1), '#EADBB6', { id });
+      T.aj(q(-0.85, 0.85, h0 + 0.1, h1), '#EADBB6', { id });
       for (let h = Math.ceil(h0 + 0.5); h < h1; h++) {
-        const g = (u: number, a: number): V3 => { const p = f(u, a); return [p[0], p[1] - 0.03, p[2]]; }, l = h % 5 === 0 ? 0.62 : 0.34;
-        T.aj({ V: [g(-0.62, h - 0.07), g(-0.62 + l * 2, h - 0.07), g(-0.62 + l * 2, h + 0.07), g(-0.62, h + 0.07)], F: [[0, 1, 2, 3]] }, '#3A2740', { id: id + 0 });
+        const g = (u: number, a: number): V3 => { const p = f(u, a); return [p[0], p[1] - 0.03, p[2]]; }, l = h % 5 === 0 ? 0.85 : 0.42;
+        T.aj({ V: [g(-0.85, h - 0.09), g(-0.85 + l * 2, h - 0.09), g(-0.85 + l * 2, h + 0.09), g(-0.85, h + 0.09)], F: [[0, 1, 2, 3]] }, '#3A2740', { id: id + 0 });
       }
     };
     for (const b of this.bassins) {
       const L = this.X[1]! - this.X[0]!;
-      bande((u, h) => this.mur(b, 0.8 + u / L, h, 0.05), 0, TIENT, numero());
+      bande((u, h) => this.mur(b, 0.68 + u / L, h, 0.05), 0, TIENT, numero());
     }
     return this.e.lot(T);
   }
@@ -272,11 +274,11 @@ export class Terrasse {
     const V: V3[] = [], E: P2[] = [], F: number[][] = [], n = 16, m = 7, l = d.larg * (0.55 + 0.4 * q), [nx, ny] = [d.n[0] * sens, d.n[1] * sens], [x, y] = d.P[12]!, tx = -ny, ty = nx,
       av = sens > 0 ? 0.35 + (d.crete - d.hautB) * 0.11 + 0.9 : 1.9, zs = Math.max(d.zs + 0.12, zHaut - 0.1), h = Math.max(0, zs - zBas);
     for (let i = 0; i < n; i++) {
-      const t = i / (n - 1), u = -1.5 + (av + 1.5 + Math.min(2.2, h * 0.28)) * t, k = borne((u - 0.5) / (av + Math.min(2.2, h * 0.28) - 0.5), 0, 1), z = zs - h * k * k * (1.15 - 0.15 * k) + 0.05;
+      const t = i / (n - 1), fin = av + Math.min(2.2, h * 0.28), u = -0.45 + (fin + 0.45) * t, k = borne((u - 0.35) / (fin - 0.35), 0, 1), z = zs - h * k * k * (1.15 - 0.15 * k) + 0.03;
       for (let j = 0; j < m; j++) {
         const s = j / (m - 1) - 0.5, e = l * (1 + 0.45 * k * k);
-        V.push([x + nx * u + tx * s * e, y + ny * u + ty * s * e, z + 0.07 * Math.cos(s * 6)]);
-        E.push([(j / (m - 1)) * 255, t * 255]);
+        V.push([x + nx * u + tx * s * e, y + ny * u + ty * s * e, z + 0.05 * k * Math.cos(s * 6)]);
+        E.push([(j / (m - 1)) * 255, borne(1 - (1 - t) * borne(h / 2.2, 0.5, 2.6), 0, 1) * 255 * (h > 0.9 ? 1 : 0.78)]);
       }
     }
     for (let i = 0; i < n - 1; i++) for (let j = 0; j < m - 1; j++) F.push([i * m + j, i * m + j + 1, (i + 1) * m + j + 1, (i + 1) * m + j]);

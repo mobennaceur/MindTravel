@@ -95,7 +95,7 @@ export class Eau {
 }
 export const CHAMPS: Champ[] = [
   { cols: 1, rangs: 1, eau: [5], fleuve: 3, equipes: 1, lachers: 3, but: 1, graine: 12 },
-  { cols: 1, rangs: 2, eau: [5, 5], fleuve: 1.5, equipes: 1, lachers: 4, but: 2, graine: 7 },
+  { cols: 1, rangs: 2, eau: [5, 5], fleuve: 1.5, equipes: 1, lachers: 3, but: 2, graine: 7 },
   { cols: 1, rangs: 3, eau: [5, 5, 5], fleuve: 4.5, equipes: 2, lachers: 5, but: 3, graine: 21 },
   { cols: 2, rangs: 3, eau: [5, 5, 5, 5, 5, 5], fleuve: 6, equipes: 3, lachers: 6, village: 1, supporte: 6.3, but: 5, graine: 4 },
 ];

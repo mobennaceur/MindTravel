@@ -5,6 +5,7 @@ import { Encre } from './moteur/encre.ts';
 import type { Ecran, NomEcran, Outils } from './ecran.ts';
 import { gardePartie, lisPartie } from './memoire.ts';
 import { Bassins } from './missions/bassins.ts';
+import { Marques } from './missions/marques.ts';
 import { Son } from './son/son.ts';
 import { Ui } from './ui/ui.ts';
 
@@ -22,7 +23,7 @@ async function lance() {
     e.taille(w, h, dpr);
     if (ecran) { ecran.cam.w = w; ecran.cam.h = h; ecran.cam.calcule(t); ecran.taille?.(); }
   };
-  const ecrans: Record<NomEcran, (o: Outils) => Ecran> = { ville: (o) => new Bassins(o), marques: (o) => new Bassins(o), bassins: (o) => new Bassins(o), savoirs: (o) => new Bassins(o), retour: (o) => new Bassins(o) };
+  const ecrans: Record<NomEcran, (o: Outils) => Ecran> = { ville: (o) => new Bassins(o), marques: (o) => new Marques(o), bassins: (o) => new Bassins(o), savoirs: (o) => new Bassins(o), retour: (o) => new Bassins(o) };
   const outils: Outils = { e, ui, son, partie, garde: () => gardePartie(partie), va };
   function va(n: NomEcran) {
     ecran?.ferme?.();
@@ -41,7 +42,7 @@ async function lance() {
 
   const avance = (dt: number) => { t += dt; ecran!.cam.avance(dt, t); ecran!.avance(dt, t); };
   const dessine = () => e.rend(ecran!.scene, ecran!.cam, t);
-  va('bassins');
+  va((new URLSearchParams(location.search).get('va') as NomEcran | null) ?? (partie.faits.includes('marques') ? 'bassins' : 'marques'));
   await document.fonts?.load('800 20px BG').catch(() => {});
   avance(0.016);
   dessine();

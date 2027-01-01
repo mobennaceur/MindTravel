@@ -6,6 +6,7 @@ import { Foule, quelquun, type Quelquun } from '../lieux/gens.ts';
 import { MARQUE, Terrasse, type Bassin, type Digue } from '../lieux/terrasse.ts';
 import { JUSTE } from '../savoirs.ts';
 import { borne, sortie, suit } from '../moteur/calcul.ts';
+import { Fil } from '../moteur/fil.ts';
 import { Camera, type Cadrage } from '../moteur/camera.ts';
 import { tape, type Doigt } from '../moteur/doigt.ts';
 import { scene, type Lot, type Scene } from '../moteur/encre.ts';
@@ -59,6 +60,7 @@ export class Bassins implements Ecran {
   private guide = 0; // où en est la main qui montre, au premier champ
   private dernier: { b: number; h: number; d: number } | null = null;
   private retour: (() => void) | null = null;
+  private fil = new Fil();
   constructor(private o: Outils) {
     this.foule = new Foule(o.e);
     this.scene = scene({ essaims: this.foule.essaims });
@@ -71,6 +73,7 @@ export class Bassins implements Ecran {
     this.pose(Math.min(3, o.partie.champ));
   }
   ferme() {
+    this.fil.vide();
     this.vide();
     this.bateau.jette();
     this.lj.jette();
@@ -247,7 +250,7 @@ export class Bassins implements Ecran {
       this.o.son.plante();
       tape(14);
       this.retour = () => this.cam.va(this.large, 0.6);
-      setTimeout(() => { if (this.etape === 'prepare' && !this.prise) this.retour?.(); this.retour = null; }, 420);
+      this.fil.apres(0.42, () => { if (this.etape === 'prepare' && !this.prise) this.retour?.(); this.retour = null; });
       if (this.n === 0 && this.lacher === 0) this.o.ui.parle('meryt', 'vasy');
     }
     this.pret();
@@ -257,8 +260,8 @@ export class Bassins implements Ecran {
     this.o.ui.boutons(this.jal && !(this.n === 0 && this.lacher === 0 && !this.equipes.some((e) => e.ou >= 0)) ? [{ t: mot('lacher'), f: () => this.lache(), i: icone('main', 30), pulse: true }] : []);
   }
   private pres(b: Bassin): Cadrage {
-    const m = this.ter.mur(b, 0.5, 3.2);
-    return { de: [m[0] * 0.9, m[1] - 15.5, b.fond + 11.5], a: [m[0], m[1], b.fond + 0.2], f: 23, large: this.c.cols === 2 ? 15 : 18.5 };
+    const m = this.ter.mur(b, 0.52, 3.2);
+    return { de: [m[0] * 0.96, m[1] - 10.5, b.fond + 7.6], a: [m[0], m[1], b.fond + 1.1], f: 23, large: 8.6 };
   }
   // ——— le lâcher
   lache() {
@@ -321,6 +324,11 @@ export class Bassins implements Ecran {
     this.te = 0;
     this.annonce();
   }
+  /** La caméra se relève : la couleur gagne toute la vallée. */
+  private ample(): Cadrage {
+    const l = this.large;
+    return { de: [l.de[0] - 2, l.de[1] - 4, l.de[2] + 5], a: [0, l.a[1] + 34, l.a[2] + 2], f: 23, large: l.large! + 8 };
+  }
   private gagne() {
     const { ui, son, partie } = this.o, S = this.eau.secs;
     this.etape = 'fini';
@@ -332,17 +340,18 @@ export class Bassins implements Ecran {
     for (const g of this.foule.gens) this.foule.pose(g, 'joie');
     for (const e of this.equipes) for (const g of e.g) g.outil = null;
     this.foyerBut = 900;
+    this.cam.va(this.ample(), 2.4);
     partie.champ = Math.max(partie.champ, this.n + 1);
     if (this.n === 3) {
       if (!partie.faits.includes('bassins')) partie.faits.push('bassins');
       if (!partie.applique.includes('bassin')) partie.applique.push('bassin');
     }
     this.o.garde();
-    setTimeout(() => {
+    this.fil.apres(1.5, () => {
       if (this.etape !== 'fini') return;
       ui.parle(this.n === 3 ? 'khety' : 'meryt', this.n === 0 ? 'sec1' : this.n === 1 ? 'sec2' : this.n === 2 ? 'sec3' : S === 6 ? 'sec4' : 'sec5', 'haut');
       ui.boutons([{ t: mot('continuer'), c: 'c1', f: () => void ui.noir(() => (this.n < 3 ? this.pose(this.n + 1) : this.o.va('ville'))) }]);
-    }, 1500);
+    });
   }
   // ——— quand ça déborde
   private rompt(i: number) {
@@ -357,18 +366,15 @@ export class Bassins implements Ecran {
     this.brise = village ? -1 : (this.ter.digues.find((d) => d.a === i && d.b < i && d.n[1] === -1)?.k ?? -1);
     for (const g of this.badauds) this.foule.pose(g, 'peur');
     // combien arrivait, combien tenait : la raison, en deux nombres
-    const e = H.eau.copie(), d0 = e.d[i]!, lim = e.limite(i);
-    let m = 0;
-    e.limite = () => 1e9;
-    for (let k = 0; k < 20; k++) { e.avance(LACHER / 20, this.ouvert); m = Math.max(m, e.d[i]! - d0); }
+    const d0 = H.eau.d[i]!, lim = H.eau.limite(i), m = this.ter.digues.filter((d) => this.ouvert[d.k] && (d.b === i || (d.a === i && d.b < 0 && H.eau.fleuve > d0))).length * LACHER;
     ui.titre(mot('deborde'), '');
     const b = this.ter.bassins[i]!;
     this.cam.va({ de: [b.c[0] * 0.7, b.c[1] - 25, b.fond + 20], a: [b.c[0], b.c[1] - 1, b.fond], f: 23, large: 20 }, 0.5);
-    setTimeout(() => {
+    this.fil.apres(1.1, () => {
       if (this.etape !== 'deborde') return;
       ui.parle(village ? 'khety' : 'meryt', village ? 'villageDit' : { texte: mot('debordeDit', { a: Math.round(m), b: Math.round(lim - d0) }) });
       ui.boutons([{ t: mot('reprendre'), c: 'c1', i: icone('rembobine', 28), f: () => this.remonte(this.lacher) }]);
-    }, 1100);
+    });
   }
   /** Remonte le temps jusqu'au matin du lâcher i. */
   remonte(i: number) {
@@ -411,6 +417,7 @@ export class Bassins implements Ecran {
   avance(dt: number, t: number) {
     this.tt = t;
     this.te += dt;
+    this.fil.avance(dt);
     const { e, ui, son } = this.o, s = this.scene;
     if (this.etape === 'coule') {
       const avant = this.eau.deborde;
@@ -487,7 +494,7 @@ export class Bassins implements Ecran {
   }
   private personnes(dt: number, t: number) {
     const { cam } = this, zr = this.eau.fleuve * MARQUE, w = cam.w, h = cam.h, loin = cam.c !== this.large;
-    if (!loin) {
+    if (!loin && this.etape !== 'fini') {
       // la barque des équipes attend au bas de l'écran, quel que soit l'appareil
       const a = cam.sol(w * 0.12, h * 0.845, zr), b = cam.sol(w * 0.88, h * 0.845, zr);
       this.bat = [(a[0] + b[0]) / 2, a[1], zr];
@@ -495,7 +502,7 @@ export class Bassins implements Ecran {
     }
     const roule = Math.sin(t * 1.1) * 0.06, E = this.batE;
     this.bat[2] = zr + roule;
-    pose(this.bat, 0, [E, E * 1.25, E * 1.1], this.bateau.MO);
+    pose(this.bat, 0, [E, E * 1.15, E * 1.1], this.bateau.MO);
     const n = this.equipes.length;
     this.equipes.forEach((e, k) => {
       const tenue = this.prise?.q === 'equipe' && this.prise.k === k, d = e.ou >= 0 ? this.ter.digues[e.ou]! : null;
@@ -504,7 +511,7 @@ export class Bassins implements Ecran {
         const c = this.cible >= 0 ? this.ter.digues[this.cible]! : null, z = c ? c.milieu[2] + 1.3 : this.ter.haut * 0.55 + 2, p = cam.sol(this.x, this.y - 46, z);
         but = c ? [p[0] * 0.35 + c.milieu[0] * 0.65, p[1] * 0.35 + c.milieu[1] * 0.65, z] : p;
       } else if (d) but = [d.milieu[0], d.milieu[1], d.milieu[2]];
-      else but = [this.bat[0] + E * ((k - (n - 1) / 2) * 3.6 - 1.4), this.bat[1], this.bat[2] + 0.62 * E];
+      else but = [this.bat[0] + E * ((k - (n - 1) / 2) * 3.6 - 1.4), this.bat[1], this.bat[2] + 0.55 * E];
       const v = tenue ? 16 : 11;
       e.x = [suit(e.x[0], but[0], v, dt), suit(e.x[1], but[1], v, dt), suit(e.x[2], but[2], v, dt)];
       const arrive = Math.hypot(e.x[0] - but[0], e.x[1] - but[1], e.x[2] - but[2]) < 0.5;
@@ -517,11 +524,11 @@ export class Bassins implements Ecran {
           g.ech = 1.5;
           this.foule.pose(g, q);
         } else {
-          const u = (i - 1) * 1.05 * (tenue ? 0.9 : E);
+          const u = (i - 1) * 1.15 * (tenue ? 1 : E);
           g.p = [e.x[0] + u, e.x[1] - (i === 1 ? 0.45 : 0), e.x[2] + (tenue ? Math.sin(t * 7 + i * 2) * 0.12 - 1.2 : 0)];
           g.az = tenue ? Math.PI + Math.sin(t * 5 + i) * 0.3 : Math.PI + (i - 1) * 0.3;
           g.outil = tenue ? null : 'houe';
-          g.ech = tenue ? 1.6 : 1.5 * Math.max(1, E * 0.95);
+          g.ech = tenue ? 1.9 : 1.75 * Math.max(1, E);
           this.foule.pose(g, tenue || !arrive ? 'pend' : this.etape === 'fini' ? 'joie' : 'attend');
         }
       });
@@ -540,7 +547,7 @@ export class Bassins implements Ecran {
   private jalonDessine(t: number) {
     const j = this.jal, p = this.prise, E = this.batE;
     let but: V3, h = 4.6, g = 3.4;
-    if (j) { const m = this.ter.mur(this.ter.bassins[j.b]!, 0.36, j.h, 0.35); but = m; h = 3.4; g = 3; }
+    if (j) { const m = this.ter.mur(this.ter.bassins[j.b]!, 0.4, j.h, 0.35); but = m; h = 3.4; g = 3; }
     else if (p?.q === 'jalon') but = this.cam.sol(this.x, this.y - 30, this.ter.haut * 0.5 + 1);
     else if (this.etape === 'coule' || this.etape === 'deborde') { but = [this.bat[0] + 6.1 * E, this.bat[1], this.bat[2] + 0.7 * E]; h = 4.2 * E; g = 3 * E; }
     else { but = [this.bat[0] + 6.1 * E, this.bat[1], this.bat[2] + 0.7 * E]; h = 4.2 * E; g = 3 * E; }
@@ -549,6 +556,9 @@ export class Bassins implements Ecran {
     jalon(this.tj, h, g, t);
     this.lj.charge(this.tj, true);
     pose(but, 0, 1, this.lj.MO);
+    const regle = p?.q === 'jalon' && j && !this.cam.enRoute ? Math.round((j.h - this.eau.d[j.b]!) * 2) / 2 : null;
+    if (regle === null) this.o.ui.etiquette(null);
+    else { const q = this.ecranDe(this.ter.mur(this.ter.bassins[j!.b]!, 0.4, j!.h, 0.35)), v = Math.abs(regle), n = (v < 1 && v > 0 ? '' : String(Math.floor(v))) + (v % 1 ? '½' : ''); this.o.ui.etiquette([q[0] - 16, q[1]], regle === 0 ? '=' : (regle < 0 ? '−' : '+') + n); }
     // la ligne prévue sur le mur, et la ligne d'eau quand on mesure
     const { ui } = this.o;
     if (j && (this.etape === 'prepare' || this.etape === 'coule' || this.etape === 'mesure')) {
@@ -557,7 +567,7 @@ export class Bassins implements Ecran {
       if (this.etape === 'mesure' && this.te > 0.45) {
         const d = this.dernier!.d;
         ui.ligne('eau', L(d), '#FFF6DC', false, 4);
-        const k = sortie((this.te - 0.7) / 0.35), x = 0.58, a = this.ecranDe(this.ter.mur(b, x, j.h, 0.1)), c = this.ecranDe(this.ter.mur(b, x, j.h + (d - j.h) * k, 0.1));
+        const k = sortie((this.te - 0.7) / 0.35), x = 0.54, a = this.ecranDe(this.ter.mur(b, x, j.h, 0.1)), c = this.ecranDe(this.ter.mur(b, x, j.h + (d - j.h) * k, 0.1));
         if (Math.abs(d - j.h) > 0.3 && k > 0) ui.mesure('ecart', a, c);
       }
     } else { ui.oublie('prevu'); ui.oublie('eau'); ui.oublie('ecart'); }

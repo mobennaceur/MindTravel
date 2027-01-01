@@ -46,13 +46,16 @@ export class Ui {
     this.boutons([]);
     this.tais();
     this.ecart(null);
+    this.etiquette(null);
     this.sansTraits();
   }
   titre(a: string, b: string) {
     this.h1.textContent = a;
     this.p.textContent = b;
+    this.racine.classList.toggle('clair', !a && !b);
   }
-  soleils(total: number, passes: number, touche?: (i: number) => void) {
+  soleils(total: number, passes: number, touche?: (i: number) => void, sorte = '') {
+    this.sol.className = 'soleils ' + sorte;
     this.sol.replaceChildren(
       ...[...Array(total)].map((_, i) => {
         const b = el('button', i < passes ? 'passe' : i === passes ? 'ici' : '', '<i></i>');
@@ -105,8 +108,16 @@ export class Ui {
     if (x) this.ec.innerHTML = `<b class="om">${x.n}</b><span class="om">${x.t}</span>`;
   }
 
+  private eti = el('div', 'eti t');
+  /** Un nombre accroché à un point de la scène. */
+  etiquette(p: P | null, t = '') {
+    if (!p) { if (this.eti.isConnected) this.eti.remove(); return; }
+    if (!this.eti.isConnected) this.racine.insertBefore(this.eti, this.bas);
+    if (this.eti.textContent !== t) this.eti.textContent = t;
+    this.eti.style.transform = `translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px) translate(-100%,-50%)`;
+  }
   // ——— traits par-dessus le monde
-  private trait(nom: string, sorte: 'path' | 'g', a: Record<string, string | number>) {
+  private trait(nom: string, sorte: 'path' | 'g' | 'text', a: Record<string, string | number>) {
     let e = this.T.get(nom);
     if (!e) {
       e = document.createElementNS(SVG, sorte);
@@ -134,11 +145,20 @@ export class Ui {
     this.trait(nom + '.a', 'path', { ...o, stroke: pointille ? '#FFF6DC' : '#1D1638', 'stroke-width': w + 4 });
     this.trait(nom + '.b', 'path', { ...o, stroke: c, 'stroke-width': w });
   }
+  /** Une surface vue à travers l'eau. */
+  forme(nom: string, L: P[], c: string, o = 1) {
+    this.trait(nom, 'path', { d: 'M' + L.map((p) => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L') + 'Z', fill: c, opacity: o.toFixed(2) });
+  }
+  /** Un mot court accroché à la scène. */
+  ecrit(nom: string, p: P, t: string, c = '#FFF6DC', ancre: 'start' | 'end' | 'middle' = 'start', taille = 22) {
+    const e = this.trait(nom, 'text', { x: p[0].toFixed(1), y: p[1].toFixed(1), fill: c, stroke: '#1D1638', 'stroke-width': 6, 'stroke-linejoin': 'round', 'paint-order': 'stroke', 'text-anchor': ancre, 'dominant-baseline': 'middle', 'font-size': taille, class: 't' });
+    if (e.textContent !== t) e.textContent = t;
+  }
   /** La mesure entre la prévision et l'eau. */
-  mesure(nom: string, a: P, b: P) {
+  mesure(nom: string, a: P, b: P, c = '#FFD36A') {
     const d = `M${a[0] - 9} ${a[1]}h18M${a[0]} ${a[1]}L${b[0]} ${b[1]}M${b[0] - 9} ${b[1]}h18`;
     this.trait(nom + '.a', 'path', { d, fill: 'none', stroke: '#1D1638', 'stroke-width': 10, 'stroke-linecap': 'round' });
-    this.trait(nom + '.b', 'path', { d, fill: 'none', stroke: '#FFD36A', 'stroke-width': 5, 'stroke-linecap': 'round' });
+    this.trait(nom + '.b', 'path', { d, fill: 'none', stroke: c, 'stroke-width': 5, 'stroke-linecap': 'round' });
   }
   /** Des chevrons qui avancent dans le sens où l'eau passera. */
   chevrons(nom: string, a: P, b: P, t: number, force: number) {

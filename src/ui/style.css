@@ -106,6 +106,17 @@ svg.i {
   gap: 10px;
   align-items: flex-start;
 }
+#ui::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: calc(var(--h) + 200px);
+  background: linear-gradient(rgba(18, 22, 58, 0.78), rgba(18, 22, 58, 0.5) 45%, rgba(18, 22, 58, 0));
+  transition: opacity 0.5s;
+}
+#ui.clair::before {
+  opacity: 0;
+}
 .haut .ou {
   flex: 1;
   min-width: 0;
@@ -155,6 +166,26 @@ svg.i {
 }
 .soleils .ici i {
   animation: bat 1s ease-in-out infinite alternate;
+}
+/* des têtes : pleines quand la personne est sauvée */
+.soleils.gens button {
+  width: 25px;
+  height: 34px;
+}
+.soleils.gens i {
+  width: 15px;
+  height: 22px;
+  border-radius: 8px 8px 3px 3px;
+  background: rgba(18, 22, 58, 0.55);
+  box-shadow:
+    inset 0 0 0 2.5px var(--gypse),
+    0 0 0 2px var(--encre);
+  animation: none;
+}
+.soleils.gens .passe i {
+  background: var(--or);
+  box-shadow: 0 0 0 2.5px var(--encre);
+  transform: none;
 }
 @keyframes bat {
   to {
@@ -297,12 +328,24 @@ svg.i {
   }
 }
 
+/* un nombre accroché au jalon */
+.eti {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 5px 13px 8px;
+  background: var(--rouge);
+  color: var(--gypse);
+  font-size: 38px;
+  clip-path: polygon(0 4%, 98% 0, 100% 96%, 3% 100%);
+}
+
 /* l'écart, en grand */
 .ecart {
   position: absolute;
   left: 0;
   right: 0;
-  top: 22%;
+  top: 57%;
   text-align: center;
   transition:
     opacity 0.25s,
