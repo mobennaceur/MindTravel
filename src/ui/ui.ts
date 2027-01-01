@@ -238,10 +238,6 @@ export class Ui {
     this.trait(nom + '.a', 'path', { ...o, stroke: pointille ? '#FFF6DC' : '#1D1638', 'stroke-width': w + 4 });
     this.trait(nom + '.b', 'path', { ...o, stroke: c, 'stroke-width': w });
   }
-  /** Une surface vue à travers l'eau. */
-  forme(nom: string, L: P[], c: string, o = 1) {
-    this.trait(nom, 'path', { d: 'M' + L.map((p) => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L') + 'Z', fill: c, opacity: o.toFixed(2) });
-  }
   /** Un mot court accroché à la scène. */
   ecrit(nom: string, p: P, t: string, c = '#FFF6DC', ancre: 'start' | 'end' | 'middle' = 'start', taille = 22) {
     const o = {

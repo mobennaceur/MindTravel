@@ -106,6 +106,7 @@ export class Marques implements Ecran {
     this.mousse = e.lot(ecumeBarque());
     this.mousse.ombre = false;
     this.lj = e.lot();
+    this.lj.ombre = false; // le fanion ondule trop près de la pierre : son ombre y ferait des taches
     this.scene.fixes = [...this.v.fixes];
     this.scene.vifs = [...this.v.vifs, this.bateau, this.mousse, this.lj];
     this.meryt = quelquun({ p: [0, 0, 0], robe: true, ech: 1.42, outil: 'torche', pose: 'montre', peau: [138, 82, 48], pagne: [242, 234, 214] });
@@ -335,7 +336,7 @@ export class Marques implements Ecran {
     this.fil.apres(6.4, () =>
       ui.boutons([
         { t: mot('arreter'), c: 'c2', f: () => void ui.noir(() => this.o.va('ville')) },
-        { t: mot('continuer'), c: 'c1', f: () => void ui.noir(() => this.o.va('bassins', this.o.partie.champ > 3 ? 0 : undefined)) },
+        { t: mot('continuer'), c: 'r c1', f: () => void ui.noir(() => this.o.va('bassins', this.o.partie.champ > 3 ? 0 : undefined)) },
       ]),
     );
   }
@@ -616,13 +617,12 @@ export class Marques implements Ecran {
     if (this.etape !== 'monte' && this.etape !== 'prevoit') {
       if (!this.vus) return;
       for (let i = 0; i < this.vus; i++) ui.oublie('m' + i);
-      for (const n of ['pierre', 'gain', 'gainT']) ui.oublie(n);
+      for (const n of ['gain', 'gainT']) ui.oublie(n);
       this.vus = 0;
       return;
     }
     const loin = this.etape === 'monte' ? borne((this.te - 0.45) / 0.35, 0, 1) : 1;
     if (!loin) return;
-    ui.forme('pierre', [E(-1.3, this.L), E(1.3, this.L), E(1.3, -1.1), E(-1.3, -1.1)], '#FFF6DC', 0.22 * loin);
     this.vus = Math.max(this.vus, this.marques.length);
     this.marques.forEach((m, i) => {
       const k = i === this.marques.length - 1 && this.etape === 'monte' && i ? sortie((this.te - 2.15) / 0.3) : 1;

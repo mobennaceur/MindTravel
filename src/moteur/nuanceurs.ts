@@ -44,7 +44,7 @@ void main(){
   vec3 n=normalize(vN),g=cross(dFdx(vP),dFdy(vP));if(dot(g,oeil-vP)<0.)g=-g;if(dot(n,g)<0.)n=-n;
   float l=max(dot(n,S),0.);
   vec3 b=vP+n*.06+S*.05;
-  if(l>0.){float o=pcf(SF,(OF*vec4(b,1.)).xyz*.5+.5,pf);o=min(o,pcf(SV,(OV*vec4(b,1.)).xyz*.5+.5,pv));l*=o;}
+  if(l>0.){float o=pcf(SF,(OF*vec4(b,1.)).xyz*.5+.5,pf);o=min(o,pcf(SV,(OV*vec4(b,1.)).xyz*.5+.5,pv));l*=smoothstep(.22,.62,o);}
   o0=vC;o1=vec4(n*.5+.5,l);o2=vec4(float(vI&255u)/255.,float(vI>>8u)/255.,vX);
 }`;
 export const FS_OMBRE = `void main(){}`;
@@ -131,7 +131,7 @@ float gouttes(float c,float v,float g,float l){vec2 p=gl_FragCoord.xy/k;p.x+=p.y
   float w=abs(fract(p.x/c)-.15-.7*h1(vec2(j,i*1.7+g)))*c;return step(.42,b)*(1.-L(.30,.85,w))*(1.-L(.08+.12*b,.10+.12*b,fract(y)));}
 /** Le ciel dans une direction : des bandes peintes, des étoiles, un astre. */
 vec3 ciel(vec3 d,bool net){
-  float az=atan(d.x,d.y),y=clamp(d.z/disque.y,0.,1.),g=y*9.+1.1*(bru(vec2(az*.55,d.z*.6+.2))-.5);y=clamp(mix(y,(floor(g)+.5)/9.,.8),0.,1.);
+  float az=atan(d.x,d.y),y=max(d.z/disque.y,0.),g=y*9.+1.1*(bru(vec2(az*.55,d.z*.6+.2))-.5);y=clamp(mix(y,(floor(g)+.5)/9.,.8),0.,1.);
   vec3 c=mix(y<.5?mix(c2,c1,y*2.):mix(c1,c0,y*2.-1.),y<.5?mix(n2,n1,y*2.):mix(n1,n0,y*2.-1.),nuit);
   if(etoiles>0.&&d.z>0.){vec2 s=vec2(az,d.z)*46.,q=floor(s);float h=h1(q);vec2 r=vec2(h1(q+3.1),h1(q+7.7))*.7+.15;c+=vec3(.80,.87,1.)*step(.66,h)*(1.-L(.02,.05+.06*h1(q+1.7),length(fract(s)-r)))*etoiles*L(0.,.05,d.z)*(.6+.4*sin(t*1.7+h*40.));}
   if(disque.x>0.){float a=acos(clamp(dot(d,astre),-1.,1.)),e=net?.0012:.02;vec3 l=mix(vec3(1.,.93,.72),net?vec3(.97,.95,.82):vec3(.60,.72,.98),nuit);float q=1.-L(disque.x-e,disque.x+e,a);c+=l*.16*(1.-q)*exp(-max(a-disque.x,0.)/(disque.x*1.6));c=mix(c,l,q);}
