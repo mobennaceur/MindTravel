@@ -1,0 +1,4 @@
+MINDTRAVEL ouverture 1 : nouveau jeu false
+MINDTRAVEL ouverture 2 : nouveau jeu true
+MINDTRAVEL bas de l'écran : 50 teintes
+Test Case '-[SafariTests.Install testIcone]' passed (403.417 seconds).
