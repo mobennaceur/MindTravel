@@ -4,7 +4,7 @@ import { hasard } from './calcul.ts';
 import { cadre, programme, texture, type Gl, type Prog } from './gl.ts';
 import { ident, mul, ortho, regarde, unit, fois, plus, type M4, type V3 } from './maths.ts';
 import type { Tas } from './formes.ts';
-import { FS_BORDS, FS_ENCRE, FS_ETALE, FS_MONDE, FS_OMBRE, VS_MONDE, VS_PLEIN } from './nuanceurs.ts';
+import { FS_BORDS, FS_ENCRE, FS_ETALE, FS_MONDE, FS_OMBRE, FS_EPREUVE, VS_MONDE, VS_PLEIN } from './nuanceurs.ts';
 
 const hex = (c: string): V3 => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255) as V3;
 /** Une forme chargée sur la carte. `MO` la place ; `Q` change sa couleur si Q[3] > 0. */
@@ -186,18 +186,53 @@ export class Encre {
     }) as Gl | null;
     if (!gl) throw Error('webgl2 absent');
     this.gl = gl;
-    this.monde = programme(gl, VS_MONDE, FS_MONDE);
-    this.mondeI = programme(gl, VS_MONDE, FS_MONDE, '#define INST\n');
+    this.vide = gl.createVertexArray()!;
+    this.puce = this.epreuve();
+    const main = this.puce.ombres ? '' : '#define OMBRE_MAIN\n';
+    this.monde = programme(gl, VS_MONDE, FS_MONDE, main);
+    this.mondeI = programme(gl, VS_MONDE, FS_MONDE, main + '#define INST\n');
     this.omb = programme(gl, VS_MONDE, FS_OMBRE);
     this.ombI = programme(gl, VS_MONDE, FS_OMBRE, '#define INST\n');
-    this.vide = gl.createVertexArray()!;
     const o = (n: number) => {
-      const t = texture(gl, n, n, 'ombre');
+      const t = texture(gl, n, n, this.puce.ombres ? 'ombre' : 'profondeur');
       return { t, f: cadre(gl, [], t) };
     };
     this.oF = o(OF);
     this.oV = o(OV);
     this.bruit = this.grain();
+  }
+  /** Ce que cette carte graphique sait faire, mesuré au démarrage. Certaines comparent mal les profondeurs : tout serait à l'ombre. */
+  puce: { ombres: boolean; face: boolean };
+  private epreuve() {
+    const gl = this.gl,
+      p = programme(gl, VS_PLEIN, FS_EPREUVE),
+      t = texture(gl, 4, 4, 'ombre'),
+      f = cadre(gl, [], t),
+      i = texture(gl, 1, 1, 'image'),
+      g = cadre(gl, [i]),
+      d = new Uint8Array(4),
+      lit = (fond: number) => {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+        gl.clearDepth(fond);
+        gl.clear(gl.DEPTH_BUFFER_BIT);
+        gl.clearDepth(1);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, g);
+        gl.viewport(0, 0, 1, 1);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, t);
+        gl.useProgram(p.p);
+        gl.uniform1i(p.u.T0!, 0);
+        gl.bindVertexArray(this.vide);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, d);
+        return [d[0]!, d[1]!];
+      },
+      [a, face] = lit(1),
+      [b] = lit(0.2);
+    for (const x of [t, i]) gl.deleteTexture(x);
+    for (const x of [f, g]) gl.deleteFramebuffer(x);
+    gl.deleteProgram(p.p);
+    return { ombres: a! > 200 && b! < 50, face: face! > 200 };
   }
   /** Une tuile de bruit qui se répète sans couture. */
   private grain() {
@@ -378,6 +413,7 @@ export class Encre {
     for (const p of [this.monde, this.mondeI]) {
       gl.useProgram(p.p);
       gl.uniform3fv(p.u.S!, S);
+      gl.uniform3fv(p.u.oeil!, cam.c.de);
       gl.uniformMatrix4fv(p.u.OF!, false, this.mF);
       gl.uniformMatrix4fv(p.u.OV!, false, this.mV);
       gl.uniform1i(p.u.SF!, 0);

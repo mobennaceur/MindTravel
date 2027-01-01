@@ -131,9 +131,12 @@ async function lance() {
   if (Q.has('journal')) {
     const j = document.createElement('div');
     j.setAttribute('role', 'img');
-    j.style.cssText = 'position:fixed;left:0;bottom:0;width:6px;height:6px;opacity:.01';
+    j.style.cssText = 'position:fixed;left:0;top:0;width:6px;height:6px;opacity:.01';
     document.body.append(j);
-    setInterval(() => j.setAttribute('aria-label', 'etat|' + JSON.stringify({ nom, ips: Math.round(ips), ...(ecran?.etat?.() as object) })), 400);
+    setInterval(
+      () => j.setAttribute('aria-label', 'etat|' + JSON.stringify({ nom, ips: Math.round(ips), puce: e.puce, ...(ecran?.etat?.() as object) })),
+      400,
+    );
   }
   // l'horloge des essais : elle arrête le temps réel, avance à la demande et ne dessine que pour une photo
   Object.assign(globalThis, {

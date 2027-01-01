@@ -4,8 +4,10 @@ import { Encre, scene } from '../../src/moteur/encre.ts';
 import { Foule, quelquun, type Pose } from '../../src/lieux/gens.ts';
 import { Terrasse } from '../../src/lieux/terrasse.ts';
 const q = new URLSearchParams(location.search),
-  n = (k: string, d: number) => Number(q.get(k) ?? d),
-  toile = document.querySelector('canvas')!,
+  n = (k: string, d: number) => Number(q.get(k) ?? d);
+// « main=1 » : comme sur une puce qui ne compare pas les profondeurs
+if (q.has('main')) Object.assign(Encre.prototype, { epreuve: () => ({ ombres: false, face: true }) });
+const toile = document.querySelector('canvas')!,
   e = new Encre(toile),
   w = innerWidth,
   h = innerHeight;

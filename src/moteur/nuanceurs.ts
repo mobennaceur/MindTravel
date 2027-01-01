@@ -25,17 +25,27 @@ void main(){
 export const FS_MONDE = `
 in vec3 vN;in vec3 vP;in vec2 vX;flat in vec4 vC;flat in uint vI;
 layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;layout(location=2) out vec4 o2;
-uniform vec3 S;uniform mat4 OF,OV;uniform sampler2DShadow SF,SV;uniform float pf,pv;
-float pcf(sampler2DShadow s,vec3 q,float e){if(any(lessThan(q,vec3(0)))||any(greaterThan(q,vec3(1))))return 1.;
-  return .25*(texture(s,q+vec3(-e,-e*.4,0))+texture(s,q+vec3(e*.4,-e,0))+texture(s,q+vec3(e,e*.4,0))+texture(s,q+vec3(-e*.4,e,0)));}
+#ifdef OMBRE_MAIN
+#define CARTE sampler2D
+float voit(sampler2D s,vec3 q){return step(q.z,texture(s,q.xy).r);}
+#else
+#define CARTE sampler2DShadow
+float voit(sampler2DShadow s,vec3 q){return texture(s,q);}
+#endif
+uniform vec3 S,oeil;uniform mat4 OF,OV;uniform CARTE SF,SV;uniform float pf,pv;
+float pcf(CARTE s,vec3 q,float e){if(any(lessThan(q,vec3(0)))||any(greaterThan(q,vec3(1))))return 1.;
+  return .25*(voit(s,q+vec3(-e,-e*.4,0))+voit(s,q+vec3(e*.4,-e,0))+voit(s,q+vec3(e,e*.4,0))+voit(s,q+vec3(-e*.4,e,0)));}
 void main(){
-  vec3 n=normalize(vN);if(!gl_FrontFacing)n=-n;
+  // la face tournée vers nous, sans gl_FrontFacing : des puces l'annoncent à l'envers quand on dessine dans une texture
+  vec3 n=normalize(vN),g=cross(dFdx(vP),dFdy(vP));if(dot(g,oeil-vP)<0.)g=-g;if(dot(n,g)<0.)n=-n;
   float l=max(dot(n,S),0.);
   vec3 b=vP+n*.06+S*.05;
   if(l>0.){float o=pcf(SF,(OF*vec4(b,1.)).xyz*.5+.5,pf);o=min(o,pcf(SV,(OV*vec4(b,1.)).xyz*.5+.5,pv));l*=o;}
   o0=vC;o1=vec4(n*.5+.5,l);o2=vec4(float(vI&255u)/255.,float(vI>>8u)/255.,vX);
 }`;
 export const FS_OMBRE = `void main(){}`;
+/** Une carte d'ombre vide doit répondre « éclairé » ; et le sens des faces, pour le savoir. */
+export const FS_EPREUVE = `uniform sampler2DShadow T0;out vec4 o;void main(){o=vec4(texture(T0,vec3(.5)),gl_FrontFacing?1.:0.,0.,1.);}`;
 export const VS_PLEIN = `void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0.,1.);}`;
 
 const COMMUN = `

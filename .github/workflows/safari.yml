@@ -11,9 +11,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mac: [macos-15-intel, macos-26]
+        # « [vite] » dans le message : une seule machine, un seul essai
+        mac: ${{ fromJSON(contains(github.event.head_commit.message, '[vite]') && '["macos-26"]' || '["macos-15-intel","macos-26"]') }}
         # jouer dans Safari ; poser le jeu, l'ouvrir par son icône, le rouvrir sans réseau ; retrouver la version 7 derrière l'icône de la version 6
-        essai: [testDemarrage, testInstall, testIcone]
+        essai: ${{ fromJSON(contains(github.event.head_commit.message, '[vite]') && '["testDemarrage"]' || '["testDemarrage","testInstall","testIcone"]') }}
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 70
     steps:

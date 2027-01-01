@@ -181,21 +181,24 @@ final class Install: XCTestCase {
   func etat(_ app: XCUIApplication) -> [String: Any]? {
     let e = app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "etat|")).firstMatch
     guard let s = try? e.snapshot(), let d = s.label.dropFirst(5).data(using: .utf8) else { return nil }
+    coin = s.frame.origin // le coin de la page : dans Safari, elle commence sous la barre d'état
     return (try? JSONSerialization.jsonObject(with: d)) as? [String: Any]
   }
+  var coin = CGPoint.zero
   func mot(_ app: XCUIApplication, _ k: String) -> String { etat(app)?[k] as? String ?? "?" }
   func nombres(_ app: XCUIApplication, _ k: String) -> [Double] { (etat(app)?[k] as? [Any])?.compactMap { ($0 as? NSNumber)?.doubleValue } ?? [] }
   /// D'un point de la page à un point de l'écran.
   func point(_ app: XCUIApplication, _ x: Double, _ y: Double) -> XCUICoordinate {
-    let f = app.webViews.firstMatch.frame
-    return app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: f.minX + x - app.frame.minX, dy: f.minY + y - app.frame.minY))
+    app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: coin.x + x - app.frame.minX, dy: coin.y + y - app.frame.minY))
   }
   func attend(_ app: XCUIApplication, _ k: String, _ v: [String], _ s: Double = 120) -> Bool { within(s) { v.contains(self.mot(app, k)) } }
 
   /// L'ouverture et le premier voyage en barque, avec un vrai doigt.
   func joue(_ app: XCUIApplication, _ tag: String) {
     XCTAssertTrue(attend(app, "etape", ["roue", "bloque"], 200), "\(tag) : la roue n'attend pas le doigt ; \(etat(app) ?? [:])")
+    rest(1.5) // la caméra s'approche de la roue
     shot(tag + "-roue")
+    say("\(tag) : puce \(etat(app)?["puce"] ?? "?"), coin de la page \(coin)")
     let r = nombres(app, "roue")
     if mot(app, "etape") == "roue", r.count == 3 {
       point(app, r[0] - r[2] * 1.5, r[1] - r[2] * 0.9).press(forDuration: 0.1, thenDragTo: point(app, r[0] + r[2] * 1.7, r[1] - r[2] * 0.7), withVelocity: .slow, thenHoldForDuration: 0.2)
