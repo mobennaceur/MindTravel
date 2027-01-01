@@ -157,7 +157,7 @@ export class Village {
       ruban(E, rond(x, y, 0.24), 0.1, 0.5);
       if (y < 30) this.murs.push({ x, y, l: 0.5, p: 0.5, a: 0 });
     }
-    this.berge(T, E, q);
+    this.berge(T, A, E, q);
     this.lointain(A, q);
     const arbres = e.lot(A);
     arbres.ombre = false;
@@ -338,7 +338,7 @@ export class Village {
     return { ...m, h, anneau, lisere, feu, flamme };
   }
   /** Le quai, ses marches, ses lampes, et la stèle. */
-  private berge(T: Tas, E: Tas, q: () => number) {
+  private berge(T: Tas, A: Tas, E: Tas, q: () => number) {
     const pierre = ['#DCC79A', '#D6BF90', '#E1CDA2', '#D9C395'];
     const g = QUAI[0] - LARGE,
       d = QUAI[0] + LARGE;
@@ -361,8 +361,10 @@ export class Village {
         id: numero(),
       });
     for (const x of [g - 0.32, d + 0.32]) {
-      T.aj(bloc(x, -4.8, -3, 0.62, 7.0, HAUT + 3.3, 0.03), '#E1CDA2', { id: numero() });
-      T.aj(bloc(x, -1.55, HAUT + 0.34, 0.86, 0.86, 0.3, 0.05), '#CDB584', { id: numero() });
+      // le muret de droite ne jette pas d'ombre : elle couperait la stèle en deux
+      const M = x > 0 ? A : T;
+      M.aj(bloc(x, -4.8, -3, 0.62, 7.0, HAUT + 3.3, 0.03), '#E1CDA2', { id: numero() });
+      M.aj(bloc(x, -1.55, HAUT + 0.34, 0.86, 0.86, 0.3, 0.05), '#CDB584', { id: numero() });
       this.quai.push(lampe(T, x, -1.55, HAUT + 0.6, 1.25));
     }
     // ce qu'on a sauvé des maisons

@@ -192,7 +192,4 @@ export class Son {
     });
     for (let i = 0; i < 8; i++) this.souffle(2600, 0.05, 0.12, i * 0.15, 2);
   }
-  rembobine() {
-    this.souffle(300, 0.6, 0.7, 0, 1.2, 1900);
-  }
 }

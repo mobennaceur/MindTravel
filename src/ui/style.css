@@ -146,60 +146,32 @@ svg.i {
   line-height: 1.25;
   max-width: 21em;
 }
-.rond {
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  flex: none;
-}
-.soleils {
+/* ce qu'on a : des personnes sauvées, des équipes libres */
+.jetons {
   position: absolute;
   left: 15px;
   top: var(--rang, calc(var(--h) + 107px));
   transition: top 0.25s;
   display: flex;
   gap: 1px;
+  pointer-events: none;
 }
-.soleils button {
-  width: 32px;
-  height: 36px;
+.jetons i {
+  width: 25px;
+  height: 34px;
   display: grid;
   place-items: center;
 }
-.soleils i {
-  width: 19px;
-  height: 19px;
-  border-radius: 50%;
-  background: var(--or);
-  box-shadow: 0 0 0 2.5px var(--encre);
-  transition: transform 0.3s;
-}
-.soleils .passe i {
-  background: rgba(18, 22, 58, 0.55);
-  box-shadow:
-    inset 0 0 0 2.5px var(--or),
-    0 0 0 2px rgba(29, 22, 56, 0.5);
-  transform: scale(0.8);
-}
-.soleils .ici i {
-  animation: bat 1s ease-in-out infinite alternate;
-}
-/* des silhouettes : pleines quand la personne est sauvée */
-.soleils.gens button {
-  width: 25px;
-  height: 34px;
-}
-.soleils.gens .i {
+.jetons .i {
   color: var(--gypse);
   opacity: 0.55;
   filter: drop-shadow(0 1px 2px var(--nuit));
 }
-.soleils.gens .passe .i {
+.jetons .plein .i {
   color: var(--or);
   opacity: 1;
 }
-.soleils.gens .passe .i * {
+.jetons .plein .i * {
   fill: currentColor;
 }
 /* une bulle au-dessus d'un lieu */
@@ -271,7 +243,7 @@ svg.i {
   pointer-events: none;
 }
 .touche > div {
-  margin: -6px 0 0 -18px;
+  margin: 4px 0 0 -4px;
   transform-origin: 40% 10%;
   animation: appuie 1.1s ease-in-out infinite;
   filter: drop-shadow(0 3px 5px rgba(8, 10, 30, 0.6));
@@ -342,28 +314,18 @@ svg.i {
     transform: translateY(3px);
   }
 }
-.soleils.houe {
+.jetons.houe:not(:empty) {
   left: 20px;
+  height: 36px;
   padding: 0 7px;
   border-radius: 19px;
   background: rgba(18, 22, 58, 0.62);
 }
-.soleils.houe button {
+.jetons.houe i {
   width: 30px;
+  height: 36px;
 }
-.soleils.houe .i {
-  color: var(--gypse);
-  opacity: 0.55;
-  filter: drop-shadow(0 1px 2px var(--nuit));
-}
-.soleils.houe .passe .i {
-  color: var(--or);
-  opacity: 1;
-}
-.soleils.houe .passe .i * {
-  fill: currentColor;
-}
-.soleils.non {
+.jetons.non {
   animation: non 0.4s;
 }
 @keyframes non {
@@ -640,8 +602,10 @@ svg.i {
 }
 @media (prefers-reduced-motion: reduce) {
   .pulse,
-  .soleils .ici i {
-    animation: none;
+  .balise > div,
+  .balise .i,
+  .touche > div {
+    animation: none !important;
   }
 }
 
@@ -702,13 +666,6 @@ svg.i {
   padding: 0 4px;
   font-weight: 650;
   font-size: clamp(14px, 4.1vw, 16.5px);
-}
-.panne {
-  position: absolute;
-  left: 0;
-  top: 0;
-  font-weight: 700;
-  font-size: 15.5px;
 }
 .haut :is(h1, p),
 .logo p {

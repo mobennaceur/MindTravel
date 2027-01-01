@@ -67,6 +67,8 @@ export class Marques implements Ecran {
   private sillage: [number, number, number, number][] = [];
   private feux: number[] = TOITS.map(() => 0);
   private fil = new Fil();
+  /** Une nuit rejouée ne prouve plus rien : on en connaît les hauteurs. */
+  private deja = false;
   private guide = 0;
   private oisif = 0;
   private pas = 0;
@@ -75,6 +77,7 @@ export class Marques implements Ecran {
   private pres: Cadrage = { de: [STELE[0] - 1.2, STELE[1] - 8.6, 3.0], a: [STELE[0] - 0.05, STELE[1], 1.5], f: 24, large: 4.6 };
   constructor(private o: Outils) {
     const { e, ui } = o;
+    this.deja = o.partie.faits.includes('marques');
     this.v = new Village(e, TOITS);
     this.foule = new Foule(e);
     this.scene = scene({
@@ -82,7 +85,7 @@ export class Marques implements Ecran {
       ombres: { c: [0, 9, 0], r: 27, cv: [0, 8, 1], rv: 24 },
       essaims: this.foule.essaims,
       nuit: 1,
-      astre: [0.12, 1, 0.085],
+      astre: [0.12, 1, 0.074],
       disque: 0.028,
       miroir: 0,
       lampeC: '#FFA347',
@@ -245,7 +248,7 @@ export class Marques implements Ecran {
     this.fil.apres(0.9, () => this.etape === 'rame' && !this.voyage && !this.aBord && this.o.ui.parle('meryt', 'nuit1'));
   }
   private tetes() {
-    this.o.ui.soleils(this.gens.length, this.gens.filter((g) => g.ou === 'quai').length, undefined, 'gens');
+    this.o.ui.jetons(this.gens.length, this.gens.filter((g) => g.ou === 'quai').length, 'gens');
   }
   private rentre() {
     this.etape = 'debarque';
@@ -262,7 +265,7 @@ export class Marques implements Ecran {
     this.voyage++;
     const { ui } = this.o;
     ui.titre('', '');
-    ui.soleils(0, 0);
+    ui.jetons(0, 0, 'gens');
     this.cam.va(this.pres, 0.8);
   }
   private apres() {
@@ -317,7 +320,7 @@ export class Marques implements Ecran {
     ui.ecart(null);
     ui.sansTraits();
     ui.titre('', '');
-    ui.soleils(0, 0);
+    ui.jetons(0, 0, 'gens');
     this.prevu = null;
     this.cam.va({ de: [-0.6, -21, 6.6], a: [0.2, 14, 5.0], f: 24, large: 15 }, 2.2);
     for (const g of this.gens) this.foule.pose(g.q, 'joie');
@@ -404,7 +407,7 @@ export class Marques implements Ecran {
     const e = Math.abs(this.prevu! - B) * PAUME,
       { ui, son, partie } = this.o,
       n = Math.round(e);
-    partie.preuves.push({ s: 'marque', m: 'marques', e: Math.round(e * 100) / 100, neuf: true, aide: false, t: Date.now() });
+    partie.preuves.push({ s: 'marque', m: 'marques', e: Math.round(e * 100) / 100, neuf: !this.deja, aide: false, t: Date.now() });
     this.o.garde();
     if (e < 0.5) {
       ui.ecart({ n: mot('doigt'), t: '' });
@@ -549,11 +552,12 @@ export class Marques implements Ecran {
     this.oisif += this.tire || this.cap ? -this.oisif : dt;
     const doit = rame && this.oisif > (this.voyage ? 6 : retour ? 1.6 : 1.1);
     if (doit) {
-      this.guide += dt / 1.5;
       const r = this.v.toits[this.appels[0] ?? 0]!,
         p = retour ? this.cam.ecran([QUAI[0] + 0.5, QUAI[1] - 1.8, z + 0.5]) : this.cam.ecran([r.x + 0.6, r.y - r.p * 0.3, r.h * 0.5 + 0.4]);
-      ui.main([p[0], p[1]], [p[0], p[1]], this.guide % 1);
-    } else if (this.etape === 'prevoit' && this.prevu === null && this.te > 0.7 && !this.tire) {
+      ui.toucheIci([p[0], p[1]]);
+    } else ui.toucheIci(null);
+    if (doit) ui.oublie('main');
+    else if (this.etape === 'prevoit' && this.prevu === null && this.te > 0.7 && !this.tire) {
       this.guide += dt / 2.2;
       const a = this.cam.ecran(this.v.stele(-0.3, this.L)),
         b = this.cam.ecran(this.v.stele(-0.3, this.L + 1));
@@ -589,7 +593,7 @@ export class Marques implements Ecran {
     if (this.etape === 'aube') {
       s.soleil = [-0.55 + 0.75 * k, -0.42 + 0.95 * k, 0.6 - 0.28 * k];
       // la lune se couche, le soleil sort de l'eau
-      s.astre = k < 0.35 ? [0.12, 1, 0.085 - 0.5 * k] : [0.06, 1, -0.07 + 0.2 * (k - 0.35)];
+      s.astre = k < 0.35 ? [0.12, 1, 0.074 - 0.5 * k] : [0.06, 1, -0.07 + 0.2 * (k - 0.35)];
       s.disque = k < 0.35 ? 0.028 : 0.05;
       if (this.te < 4.6) this.o.e.ombresSales = true;
     }

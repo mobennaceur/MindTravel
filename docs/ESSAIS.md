@@ -4,10 +4,10 @@ Un essai joue le vrai jeu avec de vrais touchers. Il dit que le jeu marche, pas 
 
 ## À chaque envoi
 
-- **Site** (`main`) : mise en forme, types, onze vérifications des règles, construction, publication.
+- **Site** (`main`) : mise en forme, types, treize vérifications des règles, construction, publication.
 - **Essais** (`main` et `essai`) : la partie entière dans Chromium et dans WebKit, le moteur de Safari.
 - **Passage** (`main` et `essai`) : un téléphone qui a la version 6 reçoit la version 7. Seul à l'écran, lent, dans deux onglets, ou quitté puis rouvert : le nouveau jeu prend sa place, sans rien demander et jamais au milieu d'une mission.
-- **iPhone** (`main`) : compile l'application, la lance sur un iPhone simulé et joue l'ouverture, la nuit et le premier champ.
+- **iPhone** (`main`) : compile l'application, la lance sur un iPhone simulé et joue l'ouverture, la nuit entière et le premier champ.
 - **Safari** (`essai`) : sur des iPhone simulés, avec un doigt simulé par Xcode. Jouer dans Safari ; poser le jeu par les vrais menus, l'ouvrir par son icône, le jouer, le rouvrir sans réseau ; retrouver la version 7 derrière l'icône de la version 6.
 
 Dans le message d'un envoi sur `essai`, `[sans mac]` saute Safari, `[vite]` n'en garde qu'un essai sur une machine, et `[app]` ajoute l'application compilée.
@@ -17,11 +17,11 @@ Dans le message d'un envoi sur `essai`, `[sans mac]` saute Safari, `[vite]` n'en
 | Essai | Ce qui est joué |
 | --- | --- |
 | entier | du premier lancement au retour chez soi : la roue, la nuit, les quatre champs, les savoirs, la vallée |
-| nuit_perdue | partir au mauvais toit, être repêché, reprendre le même voyage |
-| eau_perdue | la digue qui déborde, la saison finie, revenir en touchant un soleil |
+| nuit_mouillee | le mauvais toit d'abord : trois personnes nagent, on les repêche, la nuit se finit |
+| eau_perdue | le temps qui attend qu'on referme ; plus tard une digue qui cède, cinq jours de perdus, le champ fini quand même et rejoué |
 | retour | quitter au milieu, revenir, retrouver sa place ; les réglages |
 | anglais | le même début en anglais |
-| ecrans | sept tailles, de 320 × 568 à une tablette couchée : rien ne sort de l'écran, tout se touche |
+| ecrans | sept tailles, de 320 × 568 à une tablette couchée : rien ne sort de l'écran, rien ne se chevauche, chaque digue s'ouvre et se referme |
 | sans_reseau | fermer, couper le réseau, rouvrir, jouer |
 | sans_3d | la puce graphique manque à l'ouverture, ou se perd en jouant : la page repart seule, et la partie est là ; si elle manque toujours, la page le dit |
 
@@ -34,23 +34,12 @@ MT_BROWSER=webkit npm run e2e                  avec le moteur de Safari
 
 ## Ce que disent les mesures
 
-- Premier geste utile : 5,9 secondes après l'ouverture. La cible était de dix.
-- Mots à l'écran : quatorze au plus, devant la stèle du premier voyage, bouton compris. La cible était de douze.
-- Jouer au hasard : une partie gagnée sur 27 au deuxième champ, moins d'une sur cent au troisième, moins d'une sur mille au quatrième.
-- Dessin : de 19 000 à 74 000 triangles par image, et moins de 0,4 milliseconde de calcul sur la machine d'essai.
-- Sons : aucun ne sature.
+- Premier geste utile : 6 secondes après l'ouverture. La cible était de dix.
+- Mots à l'écran pendant qu'on joue : quatorze au plus. La cible était de douze.
+- Joueurs simulés : tous finissent les quatre champs, même distraits ; qui fait de la place en bas n'y fait céder aucune digue.
+- Dessin : de 17 000 à 77 000 triangles par image, et 1,5 milliseconde de calcul au plus sur la machine d'essai.
 
-## Sur des iPhone simulés, le 1er janvier 2027
-
-| Système | Joué avec un doigt simulé | Resté en route |
-| --- | --- | --- |
-| iOS 26.5 | dans Safari : la roue, le premier voyage, le jalon, le deuxième voyage ; le jeu posé par les vrais menus, ouvert par son icône, joué, fermé, rouvert sans réseau ; la version 7 derrière l'icône de la version 6 | l'installation, une fois sur deux : l'essai n'a pas trouvé le bouton Partager de Safari |
-| iOS 26.2 | dans Safari : la même partie | l'installation : la feuille « Ajouter » de Safari n'est pas venue sur cette machine lente |
-| iOS 26.2, application compilée | la roue, les neuf sauvés, l'aube, le premier lâcher ; l'encoche respectée, la partie gardée | |
-
-Ces essais ont trouvé un défaut que les navigateurs d'ordinateur ne montraient pas : toutes les faces éclairées sortaient dans l'ombre. La puce simulée oriente les faces, ou compare les profondeurs, autrement que les autres. Le jeu ne dépend plus de l'un ni de l'autre : il oriente ses faces lui-même, et il vérifie au démarrage que la comparaison de profondeur donne le bon résultat, sinon il la fait à la main. Les images prises ensuite sont justes.
-
-L'application compilée en a trouvé un autre, corrigé dans la version 7.0.1 : quand la puce graphique n'était pas prête à l'ouverture, le jeu disait ne pas pouvoir démarrer. Il réessaie maintenant seul.
+@@IPHONE@@
 
 ## Ce qui n'est pas vérifié
 

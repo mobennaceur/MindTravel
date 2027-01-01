@@ -71,7 +71,7 @@ export class Nil {
     }
     // des parcelles qui suivent la berge
     for (const s of [-1, 1])
-      for (let y = Y0 + 4; y < Y1 - 8; ) {
+      for (let y = Y0 + 4; y < Y1 - 8;) {
         const p = 3.6 + q() * 2.6;
         for (let k = 0; k < 3; k++) {
           const o0 = 5.7 + k * 3.3,

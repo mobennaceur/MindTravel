@@ -17,7 +17,8 @@ Aucun égyptologue n'a relu ces textes. C'est la première chose à prévoir ava
 - Méryt, Khéty et tous les habitants.
 - Le sauvetage de nuit, et l'eau qui gagne une marque par voyage.
 - Le plan des bassins, leurs hauteurs, leurs débits, le nombre d'équipes et de jours.
-- La stèle de la première mission, ses traits, et ceux du pylône.
+- La stèle de la première mission et ses traits.
+- Les digues qu'on ouvre et referme d'un geste, et les bassins en marches d'escalier : les vrais s'étalaient presque à plat.
 
 ## Sur la façon d'apprendre
 

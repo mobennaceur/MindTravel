@@ -11,7 +11,19 @@ export const MARQUE = 0.5;
 type P2 = [number, number];
 /** Un côté de bassin : son chemin, et si l'eau du bassin touche la face amont de la digue (sinon, sa face aval). */
 type Cote = { P: P2[]; n: P2; amont: boolean };
-export type Bassin = { i: number; col: number; rang: number; fond: number; P: P2[]; c: P2; cotes: Cote[]; eau: Lot; bord: Lot; semis: Lot; niv: number };
+export type Bassin = {
+  i: number;
+  col: number;
+  rang: number;
+  fond: number;
+  P: P2[];
+  c: P2;
+  cotes: Cote[];
+  eau: Lot;
+  bord: Lot;
+  semis: Lot;
+  niv: number;
+};
 export type Digue = {
   k: number;
   a: number;
@@ -241,11 +253,17 @@ export class Terrasse {
       axe = (a: number, b: number, pas: number, loinA: number, loinB: number) => {
         const L: number[] = [];
         for (let v = a; v <= b; v += pas) L.push(v);
-        for (let v = L.at(-1)!, p = pas; v < loinB; ) L.push((v += p *= 1.22));
-        for (let v = a, p = pas; v > loinA; ) L.unshift((v -= p *= 1.22));
+        for (let v = L.at(-1)!, p = pas; v < loinB;) L.push((v += p *= 1.22));
+        for (let v = a, p = pas; v > loinA;) L.unshift((v -= p *= 1.22));
         return L;
       },
-      nappe = (xs: number[], ys: number[], z: (x: number, y: number) => number, ou: (i: number, y: number) => number, garde?: (x: number, y: number) => boolean) => {
+      nappe = (
+        xs: number[],
+        ys: number[],
+        z: (x: number, y: number) => number,
+        ou: (i: number, y: number) => number,
+        garde?: (x: number, y: number) => boolean,
+      ) => {
         const P: V3[] = [],
           F: number[][] = [],
           n = xs.length;
@@ -274,14 +292,20 @@ export class Terrasse {
         ys,
         f,
         (i, y) => (i < nx ? xs[i]! : bout + ((sable(y) + 0.6 - bout) * (i - nx + 1)) / 6),
-        (x, y) => auBord(C, x, y) < 0.3,
+        // rien derrière la première digue : elle s'ouvre, et l'on verrait la terre au travers
+        (x, y) => auBord(C, x, y) < 0.3 && !(y < 4 && x > xg + 0.3 && x < xd - 0.3),
       ),
       '#86A653',
       { id: idp, lisse: true, cl: CL.lisse },
     );
     const ss = axe(0, 16, 1.6, -0.5, 700);
     T.aj(
-      nappe(ss, ys, (x, y) => f(x, y) + 0.09, (i, y) => sable(y) + ss[i]!),
+      nappe(
+        ss,
+        ys,
+        (x, y) => f(x, y) + 0.09,
+        (i, y) => sable(y) + ss[i]!,
+      ),
       '#E9C07E',
       { id: idp, lisse: true, cl: CL.lisse },
     );
@@ -305,9 +329,9 @@ export class Terrasse {
       VERTS = ['#6F9349', '#A7BF63', '#7FA650', '#C9BC6C', '#93B159', '#5F8745', '#B4C76C'];
     for (let y = 3.5; y < yf + 4; y += 7.5)
       for (let x = xg - 11; x > xg - 90; x -= 9 + q() * 4) if (q() < 0.86) champ(x - 7.6, x, y, y + 6.6, VERTS[(q() * 7) | 0]!, 5);
-    for (let y = yf + 7; y < 560; ) {
+    for (let y = yf + 7; y < 560;) {
       const p = 7 * (1 + (y - yf) / 46);
-      for (let x = -80 - (y - yf) * 1.3; x < sable(y) - 4; ) {
+      for (let x = -80 - (y - yf) * 1.3; x < sable(y) - 4;) {
         const l = Math.min((7 + q() * 8) * (1 + (y - yf) / 70), sable(y) - 2 - x);
         if (q() < 0.8) champ(x + 0.5, x + l - 0.5, y + 0.4, y + p - 0.4, q() < 0.13 ? '#4E93C4' : VERTS[(q() * 7) | 0]!, y < yf + 40 ? 4 : 2);
         x += l;
@@ -334,7 +358,10 @@ export class Terrasse {
       A.aj(
         grille(
           (x, y) => {
-            const r = h * (0.78 + 0.42 * bruit(x * 0.006, 3, g) + 0.16 * bruit(x * 0.03, 8, g)) * borne(g === 3 ? (x1 - x) / 150 : (x - x0) / 130, 0, 1) ** 0.6;
+            const r =
+              h *
+              (0.78 + 0.42 * bruit(x * 0.006, 3, g) + 0.16 * bruit(x * 0.03, 8, g)) *
+              borne(g === 3 ? (x1 - x) / 150 : (x - x0) / 130, 0, 1) ** 0.6;
             return r * borne((y - y0 - 30 * bruit(x * 0.012, 5, g)) / 34, 0, 1) ** 0.5 * (1 + 0.1 * bruit(x * 0.02, y * 0.03, 6)) + zh - 1;
           },
           x0,
@@ -414,8 +441,7 @@ export class Terrasse {
     for (let i = 0; i < cols; i++)
       ruban(
         L,
-        H[i]![0]!
-          .slice()
+        H[i]![0]!.slice()
           .reverse()
           .map(([x, y]): P2 => [x, y - 1.62]),
         0.3,
@@ -442,14 +468,11 @@ export class Terrasse {
       if (b.i === plan.village) {
         const [x, y] = this.place(b);
         // de face seulement : autour de la butte
-        tirets(
-          (t, h) => {
-            const a = Math.PI * (1.02 + 0.96 * t),
-              r = 4.42 + 0.3 * (HAUT_VILLAGE - haut);
-            return [x + r * Math.cos(a), y + r * Math.sin(a), b.fond + haut - 0.11 + h];
-          },
-          13,
-        );
+        tirets((t, h) => {
+          const a = Math.PI * (1.02 + 0.96 * t),
+            r = 4.42 + 0.3 * (HAUT_VILLAGE - haut);
+          return [x + r * Math.cos(a), y + r * Math.sin(a), b.fond + haut - 0.11 + h];
+        }, 13);
       }
     }
     // le village, sur sa butte, au milieu d'un bassin
@@ -554,7 +577,16 @@ export class Terrasse {
   }
   /** Remet l'eau d'un bassin à sa place, et son liseré d'écume au pied des digues. d : hauteur d'eau, en marques. */
   eau(b: Bassin, d: number) {
-    if (!b.eau.n) b.eau.charge(new Tas(numero(), CL.eau).aj(plaque(b.P.map(([x, y]): V3 => [x, y, 0]), [b.c[0], b.c[1], 0]), EAUX[Math.min(2, b.rang)]!));
+    if (!b.eau.n)
+      b.eau.charge(
+        new Tas(numero(), CL.eau).aj(
+          plaque(
+            b.P.map(([x, y]): V3 => [x, y, 0]),
+            [b.c[0], b.c[1], 0],
+          ),
+          EAUX[Math.min(2, b.rang)]!,
+        ),
+      );
     b.eau.vu = b.bord.vu = d > 0.02;
     if (!b.eau.vu || Math.abs(d - b.niv) < 0.004) return;
     b.niv = d;
@@ -566,7 +598,9 @@ export class Terrasse {
     for (const { P, n, amont } of b.cotes) {
       // où la face de la digue coupe l'eau : elle penche, donc le bord s'écarte quand l'eau descend
       const crete = n[1] === 1 && !amont ? b.fond + MARCHE * MARQUE + TIENT * MARQUE + 0.25 : b.fond + TIENT * MARQUE + 0.25,
-        r = amont ? this.amont(crete - b.fond) * ((crete - z) / (crete - b.fond + 0.5)) : this.avalr(crete - b.fond) * ((crete - z) / (crete - b.fond)),
+        r = amont
+          ? this.amont(crete - b.fond) * ((crete - z) / (crete - b.fond + 0.5))
+          : this.avalr(crete - b.fond) * ((crete - z) / (crete - b.fond)),
         o = 0.78 + r,
         j0 = V.length;
       P.forEach(([x, y], i) => {

@@ -26,7 +26,7 @@ export class Ui {
   private ou = el('div', 'ou');
   private h1 = el('h1', 't om');
   private p = el('p', 'om');
-  private sol = el('div', 'soleils');
+  private sol = el('div', 'jetons');
   private bas = el('div', 'bas cache');
   private bulle: HTMLElement | null = null;
   private ec = el('div', 'ecart parti');
@@ -66,7 +66,7 @@ export class Ui {
   }
   vide() {
     this.titre('', '');
-    this.soleils(0, 0);
+    this.jetons(0, 0, 'gens');
     this.boutons([]);
     this.tais();
     this.ecart(null);
@@ -87,25 +87,18 @@ export class Ui {
     const b = this.bulle?.dataset.ou === 'haut' ? this.bulle : this.haut;
     this.racine.style.setProperty('--rang', `${Math.max(this.haut.offsetTop + 93, b.offsetTop + b.offsetHeight + 7)}px`);
   }
-  soleils(total: number, passes: number, touche?: (i: number) => void, sorte = '') {
-    this.sol.className = 'soleils ' + sorte;
-    this.sol.replaceChildren(
-      ...[...Array(total)].map((_, i) => {
-        const b = el('button', i < passes ? 'passe' : i === passes ? 'ici' : '', sorte ? icone(sorte === 'houe' ? 'houe' : 'gens', 24) : '<i></i>');
-        b.setAttribute('aria-label', mot('rembobiner') + ' ' + (i + 1));
-        if (i < passes && touche) b.onclick = () => touche(i);
-        else b.disabled = true;
-        return b;
-      }),
-    );
+  /** Une rangée de jetons : des personnes à sauver, ou des équipes ; les pleins d'abord. */
+  jetons(total: number, pleins: number, sorte: 'gens' | 'houe') {
+    this.sol.className = 'jetons ' + sorte;
+    this.sol.innerHTML = [...Array(total)].map((_, i) => `<i class="${i < pleins ? 'plein' : ''}">${icone(sorte, 24)}</i>`).join('');
   }
   private eq = '';
   /** Les équipes : pleines quand elles attendent, vides quand elles creusent. */
   equipes(total: number, libres: number) {
     const k = total + '.' + libres;
-    if (this.eq === k && this.sol.classList.contains('houe')) return;
+    if (this.eq === k && this.sol.childElementCount) return;
     this.eq = k;
-    this.soleils(total, libres, undefined, 'houe');
+    this.jetons(total, libres, 'houe');
   }
   /** Plus personne n'est libre : la rangée des équipes fait non. */
   secoue() {
@@ -134,9 +127,6 @@ export class Ui {
         return b;
       }),
     );
-  }
-  get boutonVisible() {
-    return !this.bas.classList.contains('cache');
   }
   /** Quelqu'un parle. Une phrase, puis plus rien. */
   parle(q: Parleur, m: Mot | { texte: string }, ou: 'haut' | 'bas' = 'haut', duree = 0) {

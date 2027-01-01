@@ -144,7 +144,7 @@ export class Bassins implements Ecran {
   }
   /** Où attend l'équipe k tant qu'on ne l'a pas appelée. */
   private repos(k: number): V3 {
-    return this.ter.devant(this.c.equipes === 3 ? [0.07, 0.5, 0.93][k]! : k ? 0.9 : 0.1);
+    return this.ter.devant(this.c.equipes === 3 ? [0.08, 0.5, 0.92][k]! : k ? 0.86 : 0.15);
   }
   private titre() {
     this.o.ui.titre(mot(TITRES[this.n]!), mot(BUTS[this.n]!));
@@ -234,7 +234,7 @@ export class Bassins implements Ecran {
       if (this.vuAlerte) ui.tais();
       return;
     }
-    const libre = (e: Equipe) => e.ou < 0 || !this.ouvert[e.ou] || Math.abs(this.eau.pousse(e.ou)) < 0.09,
+    const libre = (e: Equipe) => e.ou < 0 || !this.ouvert[e.ou] || Math.abs(this.eau.pousse(e.ou)) < 0.2,
       d = this.ter.digues[k]!,
       loin = (e: Equipe) => Math.hypot(e.x[0] - d.milieu[0], e.x[1] - d.milieu[1]),
       e = this.equipes.find((e) => e.ou === k) ?? this.equipes.filter(libre).sort((a, b) => loin(a) - loin(b))[0];
@@ -360,12 +360,19 @@ export class Bassins implements Ecran {
     this.ouvert = this.ouvert.map(() => false);
     ui.tais();
     ui.jour(null);
-    ui.soleils(0, 0);
+    ui.jetons(0, 0, 'houe');
     ui.titre(mot('semeJour', { a: j }), this.cede ? mot(this.cede > 1 ? 'digues' : 'digue1', { a: this.cede }) : mot('sansDeborder'));
     son.fete();
     tape(40);
     for (const g of this.foule.gens) this.foule.pose(g, 'joie');
-    partie.preuves.push({ s: 'bassin', m, e: this.cede, neuf: !partie.preuves.some((p) => p.m === m), aide: this.aide || this.n === 0, t: Date.now() });
+    partie.preuves.push({
+      s: 'bassin',
+      m,
+      e: this.cede,
+      neuf: !partie.preuves.some((p) => p.m === m),
+      aide: this.aide || this.n === 0,
+      t: Date.now(),
+    });
     partie.champ = Math.max(partie.champ, this.n + 1);
     partie.mieux[m] = Math.min(avant ?? 999, j);
     if (this.n === 3) {
@@ -375,7 +382,7 @@ export class Bassins implements Ecran {
     }
     this.o.garde();
     const l = this.large;
-    this.cam.va({ ...l, de: [l.de[0], l.de[1] - 1, l.de[2] + 1], a: [l.a[0], l.a[1] - 6.5, l.a[2] - 1] }, 2.2);
+    this.cam.va({ ...l, de: [l.de[0], l.de[1] + 1, l.de[2] + 8], a: [l.a[0], l.a[1] - 4.2, l.a[2] - 1] }, 2.2);
     this.fil.apres(1.6, () => {
       if (this.etape !== 'fini') return;
       ui.parle(this.n === 3 ? 'khety' : 'meryt', avant && j < avant ? 'record' : (['sec1', 'sec2', 'sec3', 'sec4'] as const)[this.n]!, 'bas');
@@ -436,9 +443,7 @@ export class Bassins implements Ecran {
     const long = d.n[1] !== 0,
       cote = this.ouvert[d.k] ? 1 : 0;
     return this.ecranDe(
-      long
-        ? [d.milieu[0] + cote * 3.5, d.milieu[1] - 1.15, d.milieu[2] - 1.5]
-        : [d.milieu[0], d.milieu[1] - cote * 3.1, d.milieu[2] + 0.4],
+      long ? [d.milieu[0] + cote * 3.5, d.milieu[1] - 1.15, d.milieu[2] - 1.5] : [d.milieu[0], d.milieu[1] - cote * 3.1, d.milieu[2] + 0.4],
     );
   }
   private signes() {
@@ -467,14 +472,24 @@ export class Bassins implements Ecran {
     ui.balise('alerte', null);
     if (this.alerte >= 0 && joue) {
       const b = this.ter.bassins[this.alerte]!;
-      ui.balise('alerte', this.ecranDe([b.c[0] - (b.i === this.c.village ? 2.4 : 0), b.c[1] - 4.6, b.fond + eau.d[b.i]! * MARQUE + 0.6]), this.c.cols === 2 ? '!' : mot('presquePlein'), 'danger');
+      ui.balise(
+        'alerte',
+        this.ecranDe([b.c[0] - (b.i === this.c.village ? 2.4 : 0), b.c[1] - 4.6, b.fond + eau.d[b.i]! * MARQUE + 0.6]),
+        this.c.cols === 2 ? '!' : mot('presquePlein'),
+        'danger',
+      );
     }
     if (joue) {
       const libres = this.equipes.filter((e) => e.ou < 0 || !this.ouvert[e.ou]).length;
       ui.equipes(this.c.equipes, libres);
     }
     // la main, tant que le joueur n'a rien touché ; puis quand il faut refermer pour la première fois
-    const d = this.n === 0 && !this.touches ? this.ter.digues[0]! : this.n === 1 && this.aide && !this.vuAlerte ? this.ter.digues.find((d) => this.ouvert[d.k] && d.b === this.alerte) : null;
+    const d =
+      this.n === 0 && !this.touches
+        ? this.ter.digues[0]!
+        : this.n === 1 && this.aide && !this.vuAlerte
+          ? this.ter.digues.find((d) => this.ouvert[d.k] && d.b === this.alerte)
+          : null;
     ui.toucheIci(joue && d ? this.bouton(d) : null);
   }
   /** Où se tient une équipe sur sa digue, de part et d'autre du passage. */

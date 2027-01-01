@@ -30,7 +30,15 @@ export class Cite {
       entre = (a: number, b: number) => a + q() * (b - a),
       entier = (a: number, b: number) => Math.floor(entre(a, b + 0.999)),
       parmi = <X>(L: readonly X[]) => L[Math.floor(q() * L.length)]!;
-    const immeuble = (x: number, y: number, z: number, l: number, p: number, h: number, o: { c?: string; pente?: boolean; a?: number; quartier?: number } = {}) => {
+    const immeuble = (
+      x: number,
+      y: number,
+      z: number,
+      l: number,
+      p: number,
+      h: number,
+      o: { c?: string; pente?: boolean; a?: number; quartier?: number } = {},
+    ) => {
       const c = o.c ?? parmi(MURS),
         a = o.a ?? 0,
         id = numero(),
@@ -409,7 +417,8 @@ export class Cite {
         '#2B2238',
         { id: idh },
       );
-    for (let i = 0; i < 5; i++) T.aj(bloc(hx, hy - 4.6, hz + 8 + i * 5.4, 1.5, 0.3, 3), CHAUD[i % 4]!, { id: idh, cl: CL.vitre, ext: () => [QUARTIER.ciel, 0] });
+    for (let i = 0; i < 5; i++)
+      T.aj(bloc(hx, hy - 4.6, hz + 8 + i * 5.4, 1.5, 0.3, 3), CHAUD[i % 4]!, { id: idh, cl: CL.vitre, ext: () => [QUARTIER.ciel, 0] });
     // l'antenne
     const [ax, ay, az] = [17, 73, 21],
       zt = az + 27.5,
@@ -476,7 +485,8 @@ export class Cite {
       F.push([2 * n, 2 * n + 1, ...[...Array(n).keys()].reverse().map((k) => 2 * k)]);
       Q.aj({ V, F }, '#7FA07A', { id: numero() });
       const idw = numero();
-      for (const u of [-1.5, 0, 1.5]) Q.aj(bloc(x + u, 8.95, 7, 0.9, 0.1, u ? 3.2 : 4), CHAUD[2]!, { id: idw, cl: CL.vitre, ext: () => [QUARTIER.vivres, 0] });
+      for (const u of [-1.5, 0, 1.5])
+        Q.aj(bloc(x + u, 8.95, 7, 0.9, 0.1, u ? 3.2 : 4), CHAUD[2]!, { id: idw, cl: CL.vitre, ext: () => [QUARTIER.vivres, 0] });
     }
     // des nuages lourds, plats dessous : des feuilles découpées, très loin
     for (const [y, z, l, h, s, x] of [

@@ -1,8 +1,8 @@
 # MindTravel
 
-![Cinq images du jeu : la ville qui s'arrête, la nuit de crue, l'aube, les bassins, la plaine semée](docs/images/apercu.webp)
+![Cinq images du jeu : la ville sous la pluie, la nuit de crue, l'aube, les bassins, les champs semés](docs/images/apercu.webp)
 
-Ta ville s'arrête, la rivière monte, et plus personne ne sait faire marcher la vanne. Tu pars apprendre chez ceux qui ont tenu tête à la même eau : l'Égypte, vers 1830 avant notre ère. Dans ce jeu, un savoir est un outil : tu prévois, tu plantes un jalon rouge, tu lâches, et le monde répond. L'écart entre ton jalon et l'eau dit ce que tu as compris.
+Ta ville s'arrête, la rivière monte, et plus personne ne sait faire marcher la vanne. Tu pars apprendre chez ceux qui ont tenu tête à la même eau : l'Égypte, vers 1830 avant notre ère. Dans ce jeu, un savoir est un outil : tu touches, l'eau répond, et ce que tu as compris sert tout de suite.
 
 **Jouer : <https://mobennaceur.github.io/MindTravel/>**
 
@@ -18,10 +18,12 @@ Le jeu s'ouvre en plein écran et marche sans connexion. Une icône posée avec 
 
 C'est le début du prototype « Une nuit en Égypte », refait à neuf. Rien ne reste de la version 6, sauf l'installation et les essais.
 
-- **L'ouverture** : ta ville sous la pluie, ses cinq pannes, une roue qui se bloque sous le doigt.
-- **La nuit des marques** : neuf personnes sur des toits, une barque de trois places, une eau qui gagne autant à chaque voyage.
-- **Cinquante jours d'eau** : quatre champs, d'un bassin à six, qu'on vide sans rien faire déborder.
-- **La vallée**, pour rejouer un lieu ; **les savoirs**, avec la courbe de tes écarts ; **les réglages**, en français et en anglais.
+- **L'ouverture** : ta ville, la nuit, sous la pluie. Ses lumières s'éteignent, la roue de la vanne se bloque sous le doigt.
+- **La nuit des marques** : neuf personnes sur des toits, une barque de trois places, une eau qui gagne autant à chaque voyage. On touche un toit, la barque y va.
+- **Cinquante jours d'eau** : quatre champs, d'un bassin à six. On touche une digue, l'eau coule ; on la retouche, elle s'arrête.
+- **La vallée**, pour rejouer un lieu ; **les savoirs**, essai après essai ; **les réglages**, en français et en anglais.
+
+Personne ne perd : une erreur coûte des jours ou des habits trempés, jamais la partie.
 
 Restent à construire, et annoncés comme tels dans la vallée : le colosse, la frontière, les trois villages, puis le retour à la vanne. Les versions précédentes sont dans les branches [`version-1`](../../tree/version-1) à [`version-6`](../../tree/version-6).
 

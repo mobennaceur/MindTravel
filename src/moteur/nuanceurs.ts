@@ -69,7 +69,7 @@ void main(){
   float z=lin(d);vec3 n=texelFetch(T1,q,0).xyz*2.-1.;bool fort=false,fin=false;
   for(int a=0;a<2;a++){ivec2 e=a==0?ivec2(1,0):ivec2(0,1);ivec2 p=min(q+e,M),r=max(q-e,ivec2(0));
     uint ip=ID(texelFetch(T2,p,0)),ir=ID(texelFetch(T2,r,0));float dp=texelFetch(TZ,p,0).r,dr=texelFetch(TZ,r,0).r,zp=dp>=1.?1e5:lin(dp),zr=dr>=1.?1e5:lin(dr);
-    float cp=floor(texelFetch(T0,p,0).a*255.+.5),cr=floor(texelFetch(T0,r,0).a*255.+.5);bool ep=cp==3.||cp==9.,er=cr==3.||cr==9.;
+    float cp=floor(texelFetch(T0,p,0).a*255.+.5),cr=floor(texelFetch(T0,r,0).a*255.+.5);bool ep=cp==3.||cp==9.||cp==1.,er=cr==3.||cr==9.||cr==1.;
     if((ip!=i&&z<=zp&&(!ep||zp-z>z*.006))||(ir!=i&&z<=zr&&(!er||zr-z>z*.006)))fort=true;
     if(abs(zp+zr-2.*z)/z>.02&&z<=min(zp,zr)*1.002)fort=true;
     if(cl!=7.&&ir==i&&dot(n,texelFetch(T1,r,0).xyz*2.-1.)<.72)fin=true;}
@@ -134,7 +134,7 @@ vec3 ciel(vec3 d,bool net){
   float az=atan(d.x,d.y),y=clamp(d.z/disque.y,0.,1.),g=y*9.+1.1*(bru(vec2(az*.55,d.z*.6+.2))-.5);y=clamp(mix(y,(floor(g)+.5)/9.,.8),0.,1.);
   vec3 c=mix(y<.5?mix(c2,c1,y*2.):mix(c1,c0,y*2.-1.),y<.5?mix(n2,n1,y*2.):mix(n1,n0,y*2.-1.),nuit);
   if(etoiles>0.&&d.z>0.){vec2 s=vec2(az,d.z)*46.,q=floor(s);float h=h1(q);vec2 r=vec2(h1(q+3.1),h1(q+7.7))*.7+.15;c+=vec3(.80,.87,1.)*step(.66,h)*(1.-L(.02,.05+.06*h1(q+1.7),length(fract(s)-r)))*etoiles*L(0.,.05,d.z)*(.6+.4*sin(t*1.7+h*40.));}
-  if(disque.x>0.){float a=acos(clamp(dot(d,astre),-1.,1.)),e=net?.0012:.02;vec3 l=mix(vec3(1.,.93,.72),vec3(.94,.95,.86),nuit);c=mix(c,l,(1.-L(disque.x-e,disque.x+e,a)));c+=l*.16*exp(-max(a-disque.x,0.)/(disque.x*1.6));}
+  if(disque.x>0.){float a=acos(clamp(dot(d,astre),-1.,1.)),e=net?.0012:.02;vec3 l=mix(vec3(1.,.93,.72),net?vec3(.97,.95,.82):vec3(.60,.72,.98),nuit);float q=1.-L(disque.x-e,disque.x+e,a);c+=l*.16*(1.-q)*exp(-max(a-disque.x,0.)/(disque.x*1.6));c=mix(c,l,q);}
   return c;
 }
 vec3 mer(vec3 a,vec3 P,float z){
@@ -152,7 +152,7 @@ vec3 mer(vec3 a,vec3 P,float z){
   vec3 Q=reflect(V,normalize(vec3(s*vec2(1.6,2.6),1.)));
   C+=mix(vec3(1.,.95,.8),vec3(.62,.72,.92),nuit)*L(.30,.55,pow(max(dot(Q,astre),0.),260.))*.70*step(.0001,disque.x);
   float h=0.;for(int i=0;i<nlamp;i++){vec3 v=lampes[i].xyz-P;float l=length(v),d=length(cross(v,Q));if(dot(v,Q)<0.||l>26.)continue;h+=exp(-d*d/(.10+.0016*l*l))*(1.-L(14.,26.,l));}
-  C+=lampeC*(L(.25,.6,h)*.62+min(h,1.)*.12)*nuit;C+=a*lampeC*feux(vec3(0,0,1),P,1.)*.55*nuit;
+  C+=lampeC*(L(.25,.6,h)*.62+min(h,1.)*.12)*nuit;C+=a*lampeC*feux(vec3(0,0,1),P,0.)*.55*nuit;
   for(int i=0;i<necu;i++){vec2 v=P.xy-ecumes[i].xy;float q=length(v*vec2(1.,1.15)),w=ecumes[i].z;if(w<=0.||q>w*1.5)continue;vec2 dv=v/max(q,.05);float u=abs(fract(q*1.15-t*1.5+1.1*(bru(dv*.13+ecumes[i].xy*.03)-.5)+.5*bru(v*.09))-.5)*2.;
     C=mix(C,mix(vec3(.957,.984,.965),vec3(.56,.68,.90),nuit),max(L(.62,.74,u),1.-L(w*.28,w*.42,q+bru(v*.2+t*.13)*w*.25))*ecumes[i].w*(1.-L(w*.75,w*1.35,q)));}
   return C;

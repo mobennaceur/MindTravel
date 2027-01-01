@@ -126,67 +126,57 @@
     av(1.3);
     note('on part', await ecran('marques'));
     jusque((e) => e.etape === 'rame', 9);
-    av(1.6);
+    av(1.9);
     await vue('toits');
-    const rame = (cible, quoi) => {
-        const b = E().barque;
-        doigt('pointerdown', ...b);
-        av(0.05);
-        for (let i = 0; i < 160 && !quoi(E()); i++) {
-          doigt('pointermove', ...cible(E()));
-          av(0.1);
-        }
-        doigt('pointerup', ...cible(E()));
-        av(0.05);
-      },
-      toit = (i) => (e) => [e.toits[i].p[0], e.toits[i].p[1] + 22];
-    for (const [v, L] of [[0], [2, 1], [3]].entries()) {
-      for (const i of L) {
-        const a = E().aBord,
-          k = Math.min(3 - a, E().toits[i].n);
-        rame(toit(i), (e) => e.aBord >= a + k);
+    const touche = (p) => {
+      doigt('pointerdown', ...p);
+      av(0.05);
+      doigt('pointerup', ...p);
+      av(0.05);
+    };
+    for (const v of [0, 1, 2]) {
+      touche(E().toits[v].p);
+      jusque((e) => e.plein, 14);
+      if (!v) {
+        note('on touche un toit, la barque y va', E().plein, E().aBord + ' à bord');
+        av(0.6);
+        await vue('a-bord');
       }
-      rame(
-        (e) => e.quai,
-        (e) => e.etape !== 'rame',
-      );
-      jusque((e) => ['prevoit', 'noyade', 'aube'].includes(e.etape), 14);
+      touche(E().quai);
+      jusque((e) => ['prevoit', 'aube'].includes(e.etape), 18);
       av(1);
       if (E().etape !== 'prevoit') break;
       const m = E().marque;
-      glisse(m[0], [m[0][0], m[1][1]]);
+      glisse(m[0], [m[0][0], m[1][1]], 12);
       if (!v) await vue('jalon');
       await bouton(T('Partir', 'Go'));
       av(1.3);
       if (!v) await vue('ligne');
     }
-    note('les neuf sont sauvés', E().sauves === 9 && E().etape === 'aube', `eau ${E().L}`);
+    note('les neuf rentrent au sec', E().sauves === 9 && !E().trempes && E().etape === 'aube', `eau ${E().L}`);
     av(2.6);
     await vue('aube');
-    av(12);
+    av(6);
     await bouton(T('Continuer', 'Continue'));
     note('la plaine s’ouvre', await ecran('bassins'));
-    av(2.6);
-    let e = E();
-    glisse(e.equipes[0].p, [e.digues[0][0], e.digues[0][1] + 34]);
-    av(0.5);
-    e = E();
-    note('l’équipe va sur la digue', e.equipes[0].ou === 0);
-    glisse(e.jalon, [e.bassins[0][0], e.bassins[0][1] + 16], 8, true);
-    av(0.5);
-    for (let i = 1; i < 9; i++) {
-      doigt('pointermove', e.bassins[0][0], e.bassins[0][1] + 16 + 11 * i);
-      av(0.03);
-    }
-    await vue('mur');
-    doigt('pointerup', e.bassins[0][0], e.bassins[0][1] + 110);
-    av(0.9);
-    await bouton(T('Lâcher', 'Let go'));
-    av(1.8);
+    av(2.2);
+    await vue('bassin');
+    touche(E().digues[0]);
+    av(1.6);
+    note('on touche la digue, elle s’ouvre', E().ouvert[0] && E().d[0] < 5, E().d.join(' '));
     await vue('coule');
-    av(3.9);
-    await vue('mesure');
-    note('l’eau a baissé', E().d[0] < 2, E().d.join(' '));
+    note(
+      'le champ est semé',
+      jusque((e) => e.etape === 'fini', 14),
+      E().jours + ' jours',
+    );
+    av(3);
+    await vue('seme');
+    await bouton(T('Continuer', 'Continue'));
+    await wait(1200);
+    av(2.4);
+    note('le deuxième champ', E().n === 1 && E().etape === 'joue');
+    await vue('deux-champs');
     note('la partie est gardée', /"marques"/.test(localStorage.getItem('mindtravel.7.partie') || ''));
   } catch (x) {
     note('le parcours', false, String((x && (x.stack || x)) || 'erreur').slice(0, 300));

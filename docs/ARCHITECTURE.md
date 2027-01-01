@@ -9,7 +9,7 @@ src/ville.ts           l'ouverture et l'accueil
 src/vallee.ts          la carte
 src/missions/          eau.ts et nuit.ts : les règles, sans image ; bassins.ts et marques.ts : les missions
 src/lieux/             les décors, bâtis par programme : la ville, la vallée, le village, les terrasses, les gens
-src/moteur/            dessin, formes, caméra, doigt, temps
+src/moteur/            dessin, formes, caméra, doigt, temps, chemin de la barque entre les maisons
 src/savoirs.ts         ce que le jeu sait du joueur
 src/memoire.ts         la sauvegarde
 src/son/son.ts         les sons, fabriqués au premier toucher
@@ -24,7 +24,9 @@ WebGL 2, sans bibliothèque (`src/moteur/encre.ts`, nuanceurs dans `nuanceurs.ts
 1. Deux cartes d'ombres : 2048 points pour ce qui ne bouge pas, gardée d'une image à l'autre ; 1024 pour le reste.
 2. La scène dans trois textures : couleur et matière, orientation et lumière, numéro d'objet.
 3. Les contours : là où le numéro, la profondeur ou l'orientation changent. Leur épaisseur suit la distance.
-4. L'encre : deux versions du même monde, les pigments et la nuit au trait, mêlées selon `scene.foyers` (x, y, z, rayon). Hachures, vagues, ciel, pluie et petites lumières sont calculés là.
+4. Le reflet : la scène retournée sous le plan d'eau `scene.miroir`, à demi-taille, sans trait ni ombre portée.
+5. L'encre : la lumière du jour et celle de la nuit, mêlées par `scene.nuit` ; les lampes (`scene.lampes`, huit au plus) ; les fenêtres, quartier par quartier (`scene.zones`) ; l'eau, l'écume, le ciel, la pluie.
+6. Un lissage des bords, sur les seuls points qui en ont besoin.
 
 Un sommet tient sur 24 octets. Les axes du monde : x à droite, y au loin, z en haut, en mètres ; une marque vaut un demi-mètre.
 
@@ -36,10 +38,10 @@ La puce graphique d'un téléphone redémarre parfois sous le jeu, même pendant
 
 ## Ajouter une mission
 
-1. Écrire sa règle dans un fichier sans image, et ses essais dans `test/jeu.test.ts` : elle se gagne en raisonnant, presque jamais au hasard.
+1. Écrire sa règle dans un fichier sans image, et ses essais dans `test/jeu.test.ts` : tout le monde la finit, et qui réfléchit la finit mieux.
 2. Bâtir son décor dans `src/lieux`.
 3. Écrire une classe qui suit `Ecran`, la déclarer dans `NomEcran` et dans `main.ts`.
-4. Enregistrer chaque prévision dans `partie.preuves`.
+4. Enregistrer chaque essai dans `partie.preuves`.
 5. Ajouter ses textes dans `src/ui/mots.ts`, ses gestes dans `test/e2e/parcours.py`, son lieu dans `src/lieux/nil.ts`.
 
 Ce qui doit arriver plus tard passe par `Fil`, qui compte au temps du jeu : une application mise en veille reprend où elle en était.

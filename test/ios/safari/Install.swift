@@ -194,7 +194,7 @@ final class Install: XCTestCase {
   }
   func attend(_ app: XCUIApplication, _ k: String, _ v: [String], _ s: Double = 120) -> Bool { within(s) { v.contains(self.mot(app, k)) } }
 
-  /// L'ouverture et le premier voyage en barque, avec un vrai doigt.
+  /// L'ouverture, toute la nuit et le premier champ, avec un vrai doigt.
   func joue(_ app: XCUIApplication, _ tag: String) {
     XCTAssertTrue(attend(app, "etape", ["roue", "bloque"], 200), "\(tag) : la roue n'attend pas le doigt ; \(etat(app) ?? [:])")
     rest(1.5) // la caméra s'approche de la roue
@@ -213,33 +213,59 @@ final class Install: XCTestCase {
     XCTAssertTrue(attend(app, "etape", ["rame"]), "\(tag) : la barque n'attend pas le doigt")
     rest(3)
     shot(tag + "-toits")
-    for _ in 0..<4 where ((etat(app)?["aBord"] as? NSNumber)?.intValue ?? 0) < 3 {
-      guard let t = (etat(app)?["toits"] as? [[String: Any]])?.first?["p"] as? [NSNumber], case let b = nombres(app, "barque"), b.count == 2 else { break }
-      point(app, b[0], b[1]).press(forDuration: 0.1, thenDragTo: point(app, t[0].doubleValue, t[1].doubleValue + 22), withVelocity: .slow, thenHoldForDuration: 1)
-      _ = within(25) { ((self.etat(app)?["aBord"] as? NSNumber)?.intValue ?? 0) >= 3 }
+    for v in 0..<3 {
+      voyage(app, tag, v)
+      XCTAssertTrue(attend(app, "etape", ["prevoit", "aube"], 90), "\(tag) : la barque ne rentre pas au quai ; \(etat(app) ?? [:])")
+      if mot(app, "etape") == "aube" { break }
+      rest(2)
+      if let m = (etat(app)?["marque"] as? [[NSNumber]]), m.count == 2 {
+        point(app, m[0][0].doubleValue, m[0][1].doubleValue).press(forDuration: 0.1, thenDragTo: point(app, m[1][0].doubleValue, m[1][1].doubleValue), withVelocity: .slow, thenHoldForDuration: 0.2)
+      }
+      rest(1)
+      let p = (etat(app)?["prevu"] as? NSNumber)?.doubleValue ?? -1, L = (etat(app)?["L"] as? NSNumber)?.doubleValue ?? 0
+      XCTAssertTrue(p > L + 0.2 && p < L + 1.8, "\(tag) : le jalon ne suit pas le doigt : \(p) pour une eau à \(L)")
+      if v == 0 { shot(tag + "-jalon") }
+      touch(app, button(app, "Go"))
+      XCTAssertTrue(attend(app, "etape", ["rame"], 40), "\(tag) : le voyage suivant ne commence pas")
+      rest(2)
+      if v == 0 { shot(tag + "-ligne") }
     }
-    XCTAssertEqual((etat(app)?["aBord"] as? NSNumber)?.intValue, 3, "\(tag) : personne ne monte à bord ; \(etat(app) ?? [:])")
-    shot(tag + "-a-bord")
-    for _ in 0..<4 where mot(app, "etape") == "rame" {
-      let b = nombres(app, "barque"), q = nombres(app, "quai")
-      guard b.count == 2, q.count == 2 else { break }
-      point(app, b[0], b[1]).press(forDuration: 0.1, thenDragTo: point(app, q[0], q[1]), withVelocity: .slow, thenHoldForDuration: 1)
-      _ = within(25) { self.mot(app, "etape") != "rame" }
-    }
-    XCTAssertTrue(attend(app, "etape", ["prevoit"], 60), "\(tag) : la barque ne rentre pas au quai ; \(etat(app) ?? [:])")
-    rest(2)
-    if let m = (etat(app)?["marque"] as? [[NSNumber]]), m.count == 2 {
-      point(app, m[0][0].doubleValue, m[0][1].doubleValue).press(forDuration: 0.1, thenDragTo: point(app, m[1][0].doubleValue, m[1][1].doubleValue), withVelocity: .slow, thenHoldForDuration: 0.2)
-    }
+    say("\(tag) : \(etat(app)?["sauves"] ?? "?") personnes au quai, \(etat(app)?["trempes"] ?? "?") trempées, images par seconde \(etat(app)?["ips"] ?? "?")")
+    XCTAssertEqual((etat(app)?["sauves"] as? NSNumber)?.intValue, 9, "\(tag) : tout le monde n'est pas rentré")
+    rest(5)
+    shot(tag + "-aube")
+    touch(app, button(app, "Continue"), 90)
+    XCTAssertTrue(attend(app, "nom", ["bassins"]), "\(tag) : la deuxième mission ne s'ouvre pas")
+    XCTAssertTrue(attend(app, "etape", ["joue"], 60), "\(tag) : le champ n'attend pas le doigt")
     rest(1)
-    shot(tag + "-jalon")
-    let p = (etat(app)?["prevu"] as? NSNumber)?.doubleValue ?? -1
-    say("\(tag) : trois personnes au quai, jalon à \(p), images par seconde \(etat(app)?["ips"] ?? "?")")
-    XCTAssertTrue(p > 1.2 && p < 2.8, "\(tag) : le jalon ne suit pas le doigt")
-    touch(app, button(app, "Go"))
-    XCTAssertTrue(attend(app, "etape", ["rame"], 40), "\(tag) : le deuxième voyage ne commence pas")
-    rest(2)
-    shot(tag + "-ligne")
+    shot(tag + "-champ")
+    for _ in 0..<3 where !((etat(app)?["ouvert"] as? [NSNumber])?.first?.boolValue ?? true) && mot(app, "etape") == "joue" {
+      guard let d = (etat(app)?["digues"] as? [[NSNumber]])?.first, d.count == 2 else { break }
+      point(app, d[0].doubleValue, d[1].doubleValue).tap()
+      rest(2)
+    }
+    shot(tag + "-coule")
+    XCTAssertTrue(attend(app, "etape", ["fini"], 120), "\(tag) : le champ ne se vide pas ; \(etat(app) ?? [:])")
+    rest(4)
+    shot(tag + "-seme")
+    say("\(tag) : premier champ semé en \(etat(app)?["jours"] ?? "?") jours")
+  }
+  func vrai(_ app: XCUIApplication, _ k: String) -> Bool { (etat(app)?[k] as? NSNumber)?.boolValue ?? false }
+  /// Un voyage : toucher un toit, la barque y va ; quand elle est pleine, toucher le quai, elle rentre.
+  func voyage(_ app: XCUIApplication, _ tag: String, _ toit: Int) {
+    for _ in 0..<4 where !vrai(app, "plein") {
+      guard let T = etat(app)?["toits"] as? [[String: Any]], T.count > toit, let t = T[toit]["p"] as? [NSNumber], t.count == 2 else { break }
+      point(app, t[0].doubleValue, t[1].doubleValue).tap()
+      _ = within(30) { self.vrai(app, "plein") }
+    }
+    XCTAssertTrue(vrai(app, "plein"), "\(tag) : personne ne monte à bord ; \(etat(app) ?? [:])")
+    if toit == 0 { shot(tag + "-a-bord") }
+    for _ in 0..<4 where mot(app, "etape") == "rame" {
+      let q = nombres(app, "quai")
+      guard q.count == 2 else { break }
+      point(app, q[0], q[1]).tap()
+      _ = within(30) { self.mot(app, "etape") != "rame" }
+    }
   }
 
   // MARK: essais

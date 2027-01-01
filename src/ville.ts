@@ -155,7 +155,10 @@ export class Ville implements Ecran {
     }
     this.eau = this.eauBut = 2.6;
     pages.logo(ui, mot((['ville0', 'ville1', 'ville2'] as const)[k]!));
-    pages.accueil(ui, this.o, { t: mot(k < 2 ? 'jouerVille' : 'rejouer'), f: () => (n ? this.embarque(n) : void ui.noir(() => this.o.va('vallee'))) });
+    pages.accueil(ui, this.o, {
+      t: mot(k < 2 ? 'jouerVille' : 'rejouer'),
+      f: () => (n ? this.embarque(n) : void ui.noir(() => this.o.va('vallee'))),
+    });
   }
   private embarque(n: 'marques' | 'bassins') {
     if (this.etape === 'part') return;
@@ -260,7 +263,9 @@ export class Ville implements Ecran {
         this.cam.va({ de: [-3.4, -66, 15], a: [-3.4, 20, 20], f: 24, large: 37 }, 1.1);
       }
     }
-    this.zones = this.zones.map((z, i) => (Math.abs(z - this.but[i]!) < 0.01 ? this.but[i]! : suit(z, this.but[i]!, this.etape === 'accueil' ? 2.4 : 11, dt)));
+    this.zones = this.zones.map((z, i) =>
+      Math.abs(z - this.but[i]!) < 0.01 ? this.but[i]! : suit(z, this.but[i]!, this.etape === 'accueil' ? 2.4 : 11, dt),
+    );
     s.zones = this.zones;
     if (this.etape === 'roue' && !this.prise && this.te > 0.5) {
       // la main montre le tour à faire
@@ -285,7 +290,12 @@ export class Ville implements Ecran {
     s.miroir = this.eau;
     this.torche = suit(this.torche, this.etape === 'roue' || this.etape === 'bloque' ? 1 : 0, 5, dt);
     // les lampadaires du quai éclairent vraiment ; celui près de toi ne s'éteint jamais
-    const feu = (x: number, y: number, z: number, r: number, k: number): [number, number, number, number] => [x, y, z, r * k * (1 + 0.02 * Math.sin(t * 9 + x))];
+    const feu = (x: number, y: number, z: number, r: number, k: number): [number, number, number, number] => [
+      x,
+      y,
+      z,
+      r * k * (1 + 0.02 * Math.sin(t * 9 + x)),
+    ];
     s.lampes = [
       ...LAMPES.map((x, i) => feu(x + 0.55, 2.6, 11.6, 4.6, this.zones[i === LA_TIENNE ? QUARTIER.toi : QUARTIER.eau]!)),
       feu(-12, -7.6, 13.2, 3, this.zones[QUARTIER.eau]!),
