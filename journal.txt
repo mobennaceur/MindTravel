@@ -1,0 +1,2 @@
+Install.swift:328: error: -[SafariTests.Install testIcone] : failed - pas de « Add »
+Test Case '-[SafariTests.Install testIcone]' failed (292.822 seconds).

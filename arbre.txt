@@ -1,0 +1,25 @@
+TREE ancien >>>
+                                                    Button, 0x10c3a6170, {{336.0, 72.0}, {56.0, 58.0}}, label: 'Settings', Focused
+                                                    Button, 0x10c34f630, {{117.0, 582.0}, {168.0, 82.0}}, label: 'Play', Focused
+                                                    Button, 0x10c454e60, {{344.0, 599.0}, {52.0, 46.0}}, label: 'Next civilisation', Focused
+                                Button, 0x10c3aa850, {{34.0, 792.0}, {48.0, 48.0}}, label: 'Back', Disabled
+                                    Button, 0x10c445680, {{94.0, 796.0}, {40.0, 40.0}}, identifier: 'PageFormatMenuButton', label: 'Page Menu'
+                                    Button, 0x10c3b8e70, {{279.3, 805.7}, {17.7, 21.0}}, identifier: 'ReloadButton', label: 'refresh'
+                                Button, 0x10c3a80a0, {{320.0, 792.0}, {48.0, 48.0}}, label: 'More'
+                                    Button, 0x10c3a9d80, {{346.0, 77.0}, {36.0, 36.0}}, identifier: 'header.closeButton', label: 'Close'
+                                    Button, 0x10c354870, {{107.0, 140.0}, {91.7, 36.0}}, label: 'Options '
+                                            Cell, 0x10c440360, {{22.0, 192.0}, {82.0, 122.3}}, identifier: 'shareCell', label: 'News'
+                                            Cell, 0x10c435060, {{114.0, 192.0}, {82.0, 122.3}}, identifier: 'shareCell', label: 'Reminders'
+                                            Cell, 0x10c39c2e0, {{206.0, 192.0}, {82.0, 122.3}}, identifier: 'shareCell', label: 'More'
+                                            Cell, 0x10c664540, {{22.0, 316.0}, {82.0, 138.3}}, identifier: 'actionGroupCell', label: 'Copy'
+                                            Cell, 0x10c664960, {{114.0, 316.0}, {82.0, 138.3}}, identifier: 'actionGroupCell', label: 'Add to Bookmarks'
+                                            Cell, 0x10c3c4860, {{206.0, 316.0}, {82.0, 138.3}}, identifier: 'actionGroupCell', label: 'Add to Reading List'
+                                            Cell, 0x10c3c1a20, {{298.0, 316.0}, {82.0, 138.3}}, identifier: 'actionGroupCell', label: 'Add Bookmark to…'
+                                          Cell, 0x10c3577b0, {{16.0, 464.3}, {370.0, 50.3}}, identifier: 'actionGroupCell', label: 'Add to Favorites'
+                                          Cell, 0x10c632920, {{16.0, 514.7}, {370.0, 50.3}}, identifier: 'actionGroupCell', label: 'Find on Page'
+                                          Cell, 0x10c56c4c0, {{16.0, 565.0}, {370.0, 50.3}}, identifier: 'actionGroupCell', label: 'Add to Home Screen'
+                                          Cell, 0x10c669d50, {{16.0, 635.3}, {370.0, 50.3}}, identifier: 'actionGroupCell', label: 'Markup'
+                                          Cell, 0x10c657900, {{16.0, 685.7}, {370.0, 50.3}}, identifier: 'actionGroupCell', label: 'Print'
+                                            Button, 0x10c66fd50, {{143.7, 756.0}, {114.7, 34.3}}, identifier: 'editButton', label: 'Edit Actions'
+                    Button, 0x10c42a310, {{20.0, 92.0}, {36.0, 36.0}}, label: 'Cancel', Disabled
+                    Button, 0x10c4280c0, {{326.0, 92.0}, {56.0, 36.0}}, label: 'Add', Disabled
