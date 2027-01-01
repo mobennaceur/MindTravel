@@ -2,7 +2,7 @@
 import type { NomSavoir, Partie } from './memoire.ts';
 export type Etat = 0 | 1 | 2 | 3 | 4; // rien, découvert, compris, appliqué, maîtrisé
 /** En dessous de cet écart, une prévision est juste. */
-export const JUSTE: Record<NomSavoir, number> = { marque: 1, bassin: 0.6, sol: 0.1 };
+export const JUSTE: Record<NomSavoir, number> = { marque: 1, bassin: 0.5, sol: 0.1 };
 const TROIS_JOURS = 3 * 86400e3;
 export function etat(p: Partie, s: NomSavoir): Etat {
   const L = p.preuves.filter((x) => x.s === s);

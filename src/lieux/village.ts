@@ -2,10 +2,10 @@
    Une marque vaut un demi-mètre. L'eau est à zéro quand on ouvre les yeux. */
 import { borne, hasard } from '../moteur/calcul.ts';
 import type { Encre, Lot } from '../moteur/encre.ts';
-import { bloc, bruit, CL, grille, numero, Tas, tour, tube, type Forme } from '../moteur/formes.ts';
+import { bloc, bruit, CL, grille, numero, Tas, tour, tube } from '../moteur/formes.ts';
 import { pose, type V3 } from '../moteur/maths.ts';
 import type { Toit } from '../missions/nuit.ts';
-import { COUL, palmier } from './choses.ts';
+import { COUL, jarre, palmier, panier, rond, ruban } from './choses.ts';
 
 /** Un obstacle pour la barque : un rectangle au sol, tourné de `a`. */
 export type Mur = { x: number; y: number; l: number; p: number; a: number };
@@ -19,31 +19,6 @@ const HAUT = 1.9,
   GIRON = 0.84,
   TETE = -8.0; // où commencent les marches
 
-/** L'écume autour d'un contour : un ruban posé sur l'eau, du mur vers le large. */
-function ruban(T: Tas, P: [number, number][], dedans: number, dehors: number, ferme = true) {
-  const n = P.length,
-    V: V3[] = [],
-    F: number[][] = [],
-    N = P.map(([x, y], i): [number, number] => {
-      const a = P[ferme ? (i + n - 1) % n : Math.max(0, i - 1)]!,
-        b = P[ferme ? (i + 1) % n : Math.min(n - 1, i + 1)]!,
-        u = (p: [number, number], q: [number, number]): [number, number] => {
-          const d = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1;
-          return [(q[1] - p[1]) / d, -(q[0] - p[0]) / d];
-        },
-        s = ferme || i ? u(a, [x, y]) : u([x, y], b),
-        t = ferme || i < n - 1 ? u([x, y], b) : s,
-        m = [s[0] + t[0], s[1] + t[1]] as const,
-        k = 2 / Math.max(0.6, m[0] ** 2 + m[1] ** 2);
-      return [m[0] * k, m[1] * k];
-    });
-  P.forEach(([x, y], i) => V.push([x - N[i]![0] * dedans, y - N[i]![1] * dedans, 0], [x + N[i]![0] * dehors, y + N[i]![1] * dehors, 0]));
-  for (let i = 0; i < (ferme ? n : n - 1); i++) {
-    const j = (i + 1) % n;
-    F.push([2 * i, 2 * i + 1, 2 * j + 1, 2 * j]);
-  }
-  T.aj({ V, F }, '#FFFFFF', { cl: CL.ecume, ext: (_, i) => [i % 2 ? 255 : 0, 0] });
-}
 /** Les quatre coins d'un rectangle tourné, coupés pour que l'écume tourne rond. */
 const contour = ({ x, y, l, p, a }: Mur, c = 0.35): [number, number][] =>
   (
@@ -58,35 +33,6 @@ const contour = ({ x, y, l, p, a }: Mur, c = 0.35): [number, number][] =>
       [-l / 2, -p / 2 + c],
     ] as const
   ).map(([u, v]) => [x + u * Math.cos(a) - v * Math.sin(a), y + u * Math.sin(a) + v * Math.cos(a)]);
-const rond = (x: number, y: number, r: number, n = 12): [number, number][] =>
-  [...Array(n)].map((_, i) => [x + r * Math.cos((i * 2 * Math.PI) / n), y + r * Math.sin((i * 2 * Math.PI) / n)]);
-
-const jarre = (x: number, y: number, z: number, e: number): Forme =>
-  tour(
-    [
-      [0.2 * e, 0],
-      [0.4 * e, 0.28 * e],
-      [0.43 * e, 0.6 * e],
-      [0.22 * e, 0.96 * e],
-      [0.27 * e, 1.08 * e],
-    ],
-    14,
-    x,
-    y,
-    z,
-  );
-const panier = (x: number, y: number, z: number, e = 1): Forme =>
-  tour(
-    [
-      [0.42 * e, 0],
-      [0.56 * e, 0.3 * e],
-      [0.52 * e, 0.44 * e],
-    ],
-    14,
-    x,
-    y,
-    z,
-  );
 /** Une lampe sur son pied : la flamme est une petite forme qui éclaire d'elle-même. */
 function lampe(T: Tas, x: number, y: number, z: number, h: number, G = T): V3 {
   T.aj(

@@ -60,6 +60,10 @@ export class Ui {
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     this.voile.classList.remove('la');
   }
+  /** En plein jour, le voile sombre derrière le titre s'allège. */
+  lumiere(oui: boolean) {
+    this.racine.classList.toggle('grand-jour', oui);
+  }
   vide() {
     this.titre('', '');
     this.soleils(0, 0);
@@ -67,6 +71,8 @@ export class Ui {
     this.tais();
     this.ecart(null);
     this.etiquette(null);
+    this.toucheIci(null);
+    this.jour(null);
     for (const n of [...this.bal.keys()]) this.balise(n, null);
     this.sansTraits();
   }
@@ -74,18 +80,48 @@ export class Ui {
     this.h1.textContent = a;
     this.p.textContent = b;
     this.racine.classList.toggle('clair', !a && !b);
+    this.range();
+  }
+  /** La rangée des jetons passe sous le titre, ou sous celui qui parle, quelle que soit leur hauteur. */
+  private range() {
+    const b = this.bulle?.dataset.ou === 'haut' ? this.bulle : this.haut;
+    this.racine.style.setProperty('--rang', `${Math.max(this.haut.offsetTop + 93, b.offsetTop + b.offsetHeight + 7)}px`);
   }
   soleils(total: number, passes: number, touche?: (i: number) => void, sorte = '') {
     this.sol.className = 'soleils ' + sorte;
     this.sol.replaceChildren(
       ...[...Array(total)].map((_, i) => {
-        const b = el('button', i < passes ? 'passe' : i === passes ? 'ici' : '', sorte ? icone('gens', 24) : '<i></i>');
+        const b = el('button', i < passes ? 'passe' : i === passes ? 'ici' : '', sorte ? icone(sorte === 'houe' ? 'houe' : 'gens', 24) : '<i></i>');
         b.setAttribute('aria-label', mot('rembobiner') + ' ' + (i + 1));
         if (i < passes && touche) b.onclick = () => touche(i);
         else b.disabled = true;
         return b;
       }),
     );
+  }
+  private eq = '';
+  /** Les équipes : pleines quand elles attendent, vides quand elles creusent. */
+  equipes(total: number, libres: number) {
+    const k = total + '.' + libres;
+    if (this.eq === k && this.sol.classList.contains('houe')) return;
+    this.eq = k;
+    this.soleils(total, libres, undefined, 'houe');
+  }
+  /** Plus personne n'est libre : la rangée des équipes fait non. */
+  secoue() {
+    this.sol.classList.remove('non');
+    void this.sol.offsetWidth;
+    this.sol.classList.add('non');
+  }
+  private jr = el('div', 'jour t om');
+  /** Le jour qu'il est, à droite sous le titre. */
+  jour(t: string | null) {
+    if (t === null) {
+      this.jr.remove();
+      return;
+    }
+    if (!this.jr.isConnected) this.racine.insertBefore(this.jr, this.bas);
+    if (this.jr.textContent !== t) this.jr.textContent = t;
   }
   boutons(L: { t: string; f: () => void; c?: string; i?: string; pulse?: boolean }[]) {
     this.bas.classList.toggle('cache', !L.length);
@@ -117,6 +153,7 @@ export class Ui {
     this.racine.insertBefore(b, this.bas);
     this.bulle = b;
     this.racine.classList.toggle('parle-haut', ou === 'haut');
+    this.range();
     requestAnimationFrame(() => requestAnimationFrame(() => b.classList.remove('parti')));
     if (duree) setTimeout(() => this.bulle === b && this.tais(), duree * 1000);
   }
@@ -125,6 +162,7 @@ export class Ui {
     this.bulle = null;
     this.racine.classList.remove('parle-haut');
     if (!b) return;
+    this.range();
     b.classList.add('parti');
     setTimeout(() => b.remove(), 380);
   }
@@ -159,6 +197,16 @@ export class Ui {
     }
     const m = e.offsetWidth / 2 + 6;
     e.style.transform = `translate(${Math.max(m, Math.min(innerWidth - m, p[0])).toFixed(1)}px,${p[1].toFixed(1)}px) translate(-50%,-100%)`;
+  }
+  private tp = el('div', 'touche', `<div>${icone('main', 52)}</div>`);
+  /** Une main qui touche l'écran à cet endroit, au-dessus de tout le reste. null l'enlève. */
+  toucheIci(p: P | null) {
+    if (!p) {
+      if (this.tp.isConnected) this.tp.remove();
+      return;
+    }
+    if (!this.tp.isConnected) this.racine.insertBefore(this.tp, this.bas);
+    this.tp.style.transform = `translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px)`;
   }
   private eti = el('div', 'eti t');
   /** Un nombre accroché à un point de la scène. */

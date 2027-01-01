@@ -1,15 +1,17 @@
-/* Les bassins en gradins au bord du Nil. Le fleuve est devant nous ; chaque rangée de bassins monte d'une marche vers le fond.
+/* Les bassins en gradins au bord du Nil, en plein jour. Le fleuve est devant nous ; chaque rangée de bassins monte d'une marche vers le fond.
    Une marque vaut un demi-mètre. Le décor est fixe ; les digues, l'eau et les semis bougent. */
 import { borne, hasard } from '../moteur/calcul.ts';
 import type { Encre, Lot } from '../moteur/encre.ts';
-import { auBord, bloc, bruit, CL, grille, numero, plaque, Tas, tour, type Forme } from '../moteur/formes.ts';
+import { auBord, bloc, bruit, CL, grille, numero, plaque, Tas, tour } from '../moteur/formes.ts';
 import { pose, vers, type V3 } from '../moteur/maths.ts';
 import { MARCHE, passages, TIENT } from '../missions/eau.ts';
-import { barque, butte, COUL, maison, palmier, rocher } from './choses.ts';
+import { butte, COUL, maison, palmier, papyrus, ruban } from './choses.ts';
 
 export const MARQUE = 0.5;
 type P2 = [number, number];
-export type Bassin = { i: number; col: number; rang: number; fond: number; P: P2[]; c: P2; eau: Lot; semis: Lot; nFond: number };
+/** Un côté de bassin : son chemin, et si l'eau du bassin touche la face amont de la digue (sinon, sa face aval). */
+type Cote = { P: P2[]; n: P2; amont: boolean };
+export type Bassin = { i: number; col: number; rang: number; fond: number; P: P2[]; c: P2; cotes: Cote[]; eau: Lot; bord: Lot; semis: Lot; niv: number };
 export type Digue = {
   k: number;
   a: number;
@@ -29,8 +31,12 @@ export type Digue = {
   crete: number;
   rompue: number;
 };
-export type Plan = { cols: 1 | 2; rangs: number; graine: number; village?: number };
+export type Plan = { cols: 1 | 2; rangs: number; graine: number; village?: number; supporte?: number };
 const LY = 15;
+/** Hauteur de la butte du village. */
+export const HAUT_VILLAGE = 3.05;
+const TERRE = { flanc: '#AC7C4C', bord: '#C4955E', dessus: '#DDB67F' },
+  EAUX = ['#2A78B4', '#3585BC', '#4292C2'];
 
 export class Terrasse {
   bassins: Bassin[] = [];
@@ -39,6 +45,7 @@ export class Terrasse {
   fixes: Lot[] = [];
   vifs: Lot[] = [];
   fleuve: Lot;
+  private lisere: Lot;
   /** Niveau du fleuve, en marques au-dessus du fond le plus bas. */
   niveau = 3;
   X: number[];
@@ -47,6 +54,9 @@ export class Terrasse {
   /** Le dernier mur, tout au fond, par colonne. */
   private dos: P2[][] = [];
   private T = new Tas();
+  private B = new Tas(numero(), CL.ecume);
+  /** Toutes les digues portent le même numéro : pas de trait entre elles, la terre est d'un seul tenant. */
+  private nDigue = numero();
   haut: number;
   constructor(
     private e: Encre,
@@ -92,7 +102,13 @@ export class Terrasse {
             ...V[i]![j]!.slice().reverse().slice(0, -1),
           ],
           c: P2 = [P.reduce((s, p) => s + p[0], 0) / P.length, P.reduce((s, p) => s + p[1], 0) / P.length];
-        this.bassins.push({ i: num(i, j), col: i, rang: j, fond: fond(j), P, c, eau: e.lot(), semis: e.lot(), nFond: numero() });
+        const cotes: Cote[] = [
+          { P: H[i]![j]!, n: [0, -1], amont: true },
+          { P: V[i + 1]![j]!, n: [1, 0], amont: true },
+          { P: H[i]![j + 1]!.slice().reverse(), n: [0, 1], amont: j === rangs - 1 },
+          { P: V[i]![j]!.slice().reverse(), n: [-1, 0], amont: i === 0 },
+        ];
+        this.bassins.push({ i: num(i, j), col: i, rang: j, fond: fond(j), P, c, cotes, eau: e.lot(), bord: e.lot(), semis: e.lot(), niv: -9 });
       }
     // les passages : vers le fleuve, de rangée en rangée, puis d'une colonne à l'autre (le même ordre que le calcul de l'eau)
     const passe = (a: number, b: number, P: P2[], n: P2, hautA: number, hautB: number) => {
@@ -104,7 +120,7 @@ export class Terrasse {
         b,
         P,
         lot: e.lot(),
-        id: numero(),
+        id: this.nDigue,
         milieu: [m[0], m[1], crete],
         ouvert: 0,
         dessine: -1,
@@ -126,6 +142,7 @@ export class Terrasse {
       else passe(a, b, V[1]![j]!, [1, 0], fond(j), fond(j));
     }
     this.fleuve = e.lot();
+    this.lisere = e.lot();
     this.decor(H, V);
     for (const d of this.digues) {
       this.trace(d);
@@ -133,12 +150,12 @@ export class Terrasse {
       d.chute.ombre = false;
     }
     for (const b of this.bassins) {
-      b.eau.ombre = b.semis.ombre = false;
+      b.eau.ombre = b.bord.ombre = b.semis.ombre = false;
       b.semis.vu = false;
-      this.vifs.push(b.eau, b.semis);
+      this.vifs.push(b.eau, b.bord, b.semis);
     }
-    this.fleuve.ombre = false;
-    this.vifs.push(this.fleuve);
+    this.fleuve.ombre = this.lisere.ombre = false;
+    this.vifs.push(this.fleuve, this.lisere);
   }
   /** Le fond d'un bassin, un peu bosselé : quand l'eau baisse, le limon apparaît par îlots. */
   sol(b: Bassin, x: number, y: number) {
@@ -148,11 +165,13 @@ export class Terrasse {
     const { e, plan } = this,
       { cols, rangs } = plan,
       T = new Tas(),
+      A = new Tas(),
       q = hasard(plan.graine + 9),
       xg = this.X[0]!,
       xd = this.X[cols]!,
       yf = this.Y[rangs]!,
-      pente = (y: number) => 2.9 + borne(y / yf, 0, 1.06) * (rangs - 1) * MARCHE * MARQUE;
+      M = MARCHE * MARQUE,
+      pente = (y: number) => 2.9 + borne(y / yf, 0, 1) * (rangs - 1) * M;
     // fonds, avec leur relief
     for (const b of this.bassins) {
       const x = b.P.map((p) => p[0]),
@@ -160,230 +179,285 @@ export class Terrasse {
       T.aj(
         grille((u, v) => this.sol(b, u, v), Math.min(...x), Math.max(...x), Math.min(...y), Math.max(...y), 26, 24),
         COUL.limon,
-        { id: b.nFond, lisse: true, cl: CL.lisse },
+        { id: numero(), lisse: true, cl: CL.lisse },
       );
     }
-    // pourtour
+    // les digues du pourtour
     const bord = (P: P2[], n: P2, dedans: number, dehors: number) =>
-      this.levee(T, P, n, dedans, dehors, dedans + TIENT * MARQUE + 0.25, numero(), null);
+      this.levee(T, P, n, dedans, dehors, dedans + TIENT * MARQUE + 0.25, this.nDigue, null);
     for (let j = 0; j < rangs; j++) {
-      bord(V[0]![j]!, [-1, 0], j * MARCHE * MARQUE, -1);
-      bord(V[cols]![j]!, [1, 0], j * MARCHE * MARQUE, -1);
+      bord(V[0]![j]!, [-1, 0], j * M, -1);
+      bord(V[cols]![j]!, [1, 0], j * M, -1);
     }
-    for (let i = 0; i < cols; i++) bord(H[i]![rangs]!, [0, 1], (rangs - 1) * MARCHE * MARQUE, 2);
-    // bornes rondes aux croisements : elles cachent les raccords
+    for (let i = 0; i < cols; i++) bord(H[i]![rangs]!, [0, 1], (rangs - 1) * M, 2);
+    // les croisements : la même terre, tassée en rond, qui cache les raccords
     for (let i = 0; i <= cols; i++)
       for (let j = 0; j <= rangs; j++) {
-        const z = Math.min(j, rangs - 1) * MARCHE * MARQUE + TIENT * MARQUE + 0.25,
-          p = this.n[i]![j]!;
-        T.aj(
-          tour(
+        const z = Math.min(j, rangs - 1) * M + TIENT * MARQUE + 0.25,
+          p = this.n[i]![j]!,
+          F = tour(
             [
-              [2.0, -5 - j * 3.5],
-              [1.28, 0],
-              [1.1, 0.16],
-              [0.02, 0.2],
+              [2.1, -5 - j * 3.5],
+              [1.22, -0.06],
+              [1.0, 0.13],
+              [0.02, 0.15],
             ],
-            14,
+            16,
             p[0],
             p[1],
             z,
-          ),
-          COUL.levee,
-          { id: numero(), cl: CL.terre },
-        );
+          );
+        T.aj(F, (k) => (k < 16 ? TERRE.flanc : TERRE.dessus), { id: this.nDigue, cl: CL.terre });
       }
-    // berges : champs à gauche, désert à droite
-    const idg = numero(),
-      idd = numero(),
-      idh = numero();
-    T.aj(
-      grille(
-        (x, y) => {
-          const d = borne((y + 1.5) / 3, 0, 1);
-          return (pente(y) + borne((xg - 3 - x) / 30, 0, 1) * 1.5 + 0.14 * bruit(x * 0.3, y * 0.3, 2)) * d - 4.5 * (1 - d);
-        },
-        xg - 90,
-        xg - 0.9,
-        -2,
-        yf + 14,
-        44,
-        40,
-      ),
-      '#7C9B54',
-      { id: idg, lisse: true, cl: CL.lisse },
-    );
-    T.aj(
-      grille(
-        (x, y) => {
-          const d = borne((y + 1.5) / 3, 0, 1);
-          return (
-            (pente(y) + borne((x - xd - 2) / 9, 0, 1) * 1.7 + borne((x - xd - 12) / 12, 0, 1) * 7 + 0.3 * bruit(x * 0.2, y * 0.2, 4)) * d -
-            4.5 * (1 - d)
-          );
-        },
-        xd + 0.9,
-        xd + 110,
-        -2,
-        yf + 14,
-        50,
-        40,
-      ),
-      '#E0AC66',
-      { id: idd, lisse: true, cl: CL.lisse },
-    );
-    const zh = pente(yf) + 0.2;
-    T.aj(
-      grille(
-        (x, y) => zh + 0.12 * bruit(x * 0.2, y * 0.2, 7) + borne((x - xd - 12) / 12, 0, 1) * 7.5 * borne((130 - y) / 40, 0, 1),
-        xg - 90,
-        xd + 110,
-        yf + 0.9,
-        yf + 15,
-        40,
-        8,
-      ),
-      '#8AA35C',
-      { id: idh, lisse: true, cl: CL.lisse },
-    );
-    // la vallée : parcelles rangées jusqu'à l'horizon
-    T.aj(
-      {
-        V: [
-          [-700, yf + 13, zh - 0.3],
-          [700, yf + 13, zh - 0.3],
-          [900, 1000, zh - 0.3],
-          [-900, 1000, zh - 0.3],
-        ],
-        F: [[0, 1, 2, 3]],
+    // ——— la terre autour : d'un seul tenant, trouée sous les bassins ; le trou se cache dans l'épaisseur des digues
+    const idp = numero(),
+      C: P2[] = [
+        ...H.flatMap((h) => h[0]!),
+        ...V[cols]!.flatMap((v) => v),
+        ...H.slice()
+          .reverse()
+          .flatMap((h) => h[rangs]!.slice().reverse()),
+        ...V[0]!
+          .slice()
+          .reverse()
+          .flatMap((v) => v.slice().reverse()),
+      ],
+      sable = (y: number) => xd + 5.5 + 1.8 * bruit(y * 0.09, 3, 5) + Math.max(0, y - yf) * 0.42,
+      doux = (t: number) => t * t * (3 - 2 * t),
+      rive = (x: number) => 1.5 * bruit(x * 0.07, 9, 2) * borne((Math.abs(x) - xd - 1) / 5, 0, 1),
+      f = (x: number, y: number) => {
+        const d = doux(borne((y - rive(x) + 1.5) / 3, 0, 1)),
+          s = x - sable(y),
+          plat = borne(1 - (y - yf - 8) / 26, 0, 1),
+          z =
+            pente(y) +
+            1.2 * borne((xg - 3 - x) / 30, 0, 1) * plat +
+            0.16 * bruit(x * 0.3, y * 0.3, 2) * plat +
+            1.5 * borne(s / 9, 0, 1) +
+            7.5 * doux(borne((s - 9) / 17, 0, 1)) * borne((yf + 120 - y) / 60, 0.25, 1);
+        return z * d - 4.6 * (1 - d);
       },
-      '#8AA35C',
-      { id: numero() },
+      // des mailles serrées près des bassins, de plus en plus larges vers l'horizon
+      axe = (a: number, b: number, pas: number, loinA: number, loinB: number) => {
+        const L: number[] = [];
+        for (let v = a; v <= b; v += pas) L.push(v);
+        for (let v = L.at(-1)!, p = pas; v < loinB; ) L.push((v += p *= 1.22));
+        for (let v = a, p = pas; v > loinA; ) L.unshift((v -= p *= 1.22));
+        return L;
+      },
+      nappe = (xs: number[], ys: number[], z: (x: number, y: number) => number, ou: (i: number, y: number) => number, garde?: (x: number, y: number) => boolean) => {
+        const P: V3[] = [],
+          F: number[][] = [],
+          n = xs.length;
+        for (const y of ys)
+          for (let i = 0; i < n; i++) {
+            const x = ou(i, y);
+            P.push([x, y, z(x, y)]);
+          }
+        for (let j = 0; j < ys.length - 1; j++)
+          for (let i = 0; i < n - 1; i++) {
+            const a = j * n + i,
+              u = P[a]!,
+              w = P[a + n + 1]!;
+            if (!garde || garde((u[0] + w[0]) / 2, (u[1] + w[1]) / 2)) F.push([a, a + 1, a + n + 1, a + n]);
+          }
+        return { V: P, F };
+      },
+      ys = axe(-4, yf + 9, 1.05, -5, 700),
+      xs = axe(xg - 7, xd + 3, 1.05, -700, xd + 3),
+      nx = xs.length,
+      bout = xs.at(-1)!;
+    T.aj(
+      // à droite, les dernières colonnes suivent la lisière du désert
+      nappe(
+        [...xs, 1, 2, 3, 4, 5, 6],
+        ys,
+        f,
+        (i, y) => (i < nx ? xs[i]! : bout + ((sable(y) + 0.6 - bout) * (i - nx + 1)) / 6),
+        (x, y) => auBord(C, x, y) < 0.3,
+      ),
+      '#86A653',
+      { id: idp, lisse: true, cl: CL.lisse },
     );
-    let y = yf + 16;
-    while (y < 620) {
-      const p = 7 * (1 + (y - yf) / 90);
-      let x = -70 - (y - yf) * 0.75;
-      const fx = xd + 16 + (y - yf) * 0.42;
-      while (x < fx) {
-        const l = (6 + q() * 8) * (1 + (y - yf) / 130),
-          c = ['#6F9150', '#9DB36A', '#5D3F38', '#C2B46A', '#3E86B4', '#7FA85A', '#7C9B54', '#88A65E'][(q() * 8) | 0]!;
-        if (q() < 0.84)
-          T.aj(
-            {
-              V: [
-                [x + 0.4, y + 0.4, zh],
-                [x + l - 0.4, y + 0.3, zh],
-                [x + l - 0.5, y + p - 0.4, zh],
-                [x + 0.5, y + p - 0.5, zh],
-              ],
-              F: [[0, 1, 2, 3]],
-            },
-            c,
-            { id: numero() },
-          );
+    const ss = axe(0, 16, 1.6, -0.5, 700);
+    T.aj(
+      nappe(ss, ys, (x, y) => f(x, y) + 0.09, (i, y) => sable(y) + ss[i]!),
+      '#E9C07E',
+      { id: idp, lisse: true, cl: CL.lisse },
+    );
+    // ——— les champs des autres : des parcelles de toutes les couleurs, sans trait
+    const zh = pente(yf),
+      champ = (x0: number, x1: number, y0: number, y1: number, c: string, n: number) => {
+        const k = [q(), q(), q(), q()].map((v) => (v - 0.5) * 0.9 * Math.min(2, (y1 - y0) / 7));
+        const P: V3[] = [],
+          F: number[][] = [];
+        for (let j = 0; j < n; j++)
+          for (let i = 0; i < n; i++) {
+            const u = i / (n - 1),
+              v = j / (n - 1),
+              x = (x0 + k[0]! * (1 - v) + k[1]! * v) * (1 - u) + (x1 + k[1]! * (1 - v) + k[2]! * v) * u,
+              y = (y0 + k[2]! * (1 - u) + k[3]! * u) * (1 - v) + (y1 + k[3]! * (1 - u) + k[0]! * u) * v;
+            P.push([x, y, f(x, y) + 0.07]);
+          }
+        for (let j = 0; j < n - 1; j++) for (let i = 0; i < n - 1; i++) F.push([j * n + i, j * n + i + 1, (j + 1) * n + i + 1, (j + 1) * n + i]);
+        T.aj({ V: P, F }, c, { id: idp, lisse: true, cl: CL.lisse });
+      },
+      VERTS = ['#6F9349', '#A7BF63', '#7FA650', '#C9BC6C', '#93B159', '#5F8745', '#B4C76C'];
+    for (let y = 3.5; y < yf + 4; y += 7.5)
+      for (let x = xg - 11; x > xg - 90; x -= 9 + q() * 4) if (q() < 0.86) champ(x - 7.6, x, y, y + 6.6, VERTS[(q() * 7) | 0]!, 5);
+    for (let y = yf + 7; y < 560; ) {
+      const p = 7 * (1 + (y - yf) / 46);
+      for (let x = -80 - (y - yf) * 1.3; x < sable(y) - 4; ) {
+        const l = Math.min((7 + q() * 8) * (1 + (y - yf) / 70), sable(y) - 2 - x);
+        if (q() < 0.8) champ(x + 0.5, x + l - 0.5, y + 0.4, y + p - 0.4, q() < 0.13 ? '#4E93C4' : VERTS[(q() * 7) | 0]!, y < yf + 40 ? 4 : 2);
         x += l;
       }
       y += p;
     }
-    // le fleuve au loin, les falaises, la pyramide
+    // ——— au loin : un bras du fleuve, les falaises, une pyramide
     T.aj(
       plaque([
-        [-900, yf + 120, zh + 0.1],
-        [-95, yf + 120, zh + 0.1],
-        [-78, yf + 190, zh + 0.1],
-        [-150, yf + 420, zh + 0.1],
-        [-130, 900, zh + 0.1],
-        [-900, 900, zh + 0.1],
+        [-900, yf + 150, zh + 0.3],
+        [-120, yf + 150, zh + 0.3],
+        [-96, yf + 230, zh + 0.3],
+        [-170, yf + 420, zh + 0.3],
+        [-150, 900, zh + 0.3],
+        [-900, 900, zh + 0.3],
       ]),
-      '#2F78B8',
-      { id: numero() },
+      '#4B8FC0',
+      { id: idp, cl: CL.lisse },
     );
-    for (const s of [-1, 1])
-      T.aj(
+    for (const [x0, x1, y0, h, g] of [
+      [-760, -40, 560, 58, 3],
+      [70, 760, 430, 66, 8],
+    ] as const)
+      A.aj(
         grille(
-          (x, v) =>
-            46 *
-              borne((v - (s > 0 ? 520 : 600) - 60 * bruit(x * 0.006, 5 * s, 3, 4) - Math.abs(x - 40) * 0.35) / 26, 0, 1) ** 0.55 *
-              (1 + 0.12 * bruit(x * 0.02, v * 0.02, 6)) *
-              borne(s < 0 ? (-60 - x) / 90 : (x - 38) / 40, 0, 1) ** 0.5 +
-            zh -
-            1,
-          s > 0 ? 40 : -620,
-          s > 0 ? 620 : -72,
-          330,
-          760,
-          120,
-          44,
+          (x, y) => {
+            const r = h * (0.78 + 0.42 * bruit(x * 0.006, 3, g) + 0.16 * bruit(x * 0.03, 8, g)) * borne(g === 3 ? (x1 - x) / 150 : (x - x0) / 130, 0, 1) ** 0.6;
+            return r * borne((y - y0 - 30 * bruit(x * 0.012, 5, g)) / 34, 0, 1) ** 0.5 * (1 + 0.1 * bruit(x * 0.02, y * 0.03, 6)) + zh - 1;
+          },
+          x0,
+          x1,
+          y0 - 34,
+          y0 + 150,
+          110,
+          24,
         ),
-        '#D8A878',
+        '#D9AC7C',
         { id: numero() },
       );
-    T.aj(bloc(88, 470, zh, 88, 88, 52, 43.8, 0.3), '#C48F5E', { id: numero() });
-    for (const [x, v, h] of [
-      [xg - 4.5, 9, 6.2],
-      [xg - 3.4, 14, 6.8],
-      [xg - 7, 27, 5.8],
-      [xg - 4, 33, 6.2],
-      [xg - 11, 20, 6.6],
-      [xg - 16, 6, 6.4],
-      [xd + 4.6, 5, 6],
-      [xd + 6, 9, 6.8],
-      [xd + 5, 31, 6.2],
-      [xg + 3, yf + 9, 6],
-      [xg - 12, yf + 14, 6.6],
-      [xd - 1, yf + 12, 6.4],
-      [xd + 9, yf + 7, 6],
-      [-3, yf + 24, 6.8],
-      [xg - 20, yf + 30, 7],
-      [12, yf + 40, 7],
-      [xg - 34, 24, 6.6],
-      [xg - 27, 37, 6.2],
-      [28, yf + 30, 7.2],
-      [-22, yf + 54, 7.4],
+    A.aj(bloc(62, 520, zh - 1, 96, 96, 62, 47.9, 0.35), '#D9AC70', { id: numero() });
+    // ——— arbres, maisons, roseaux
+    for (const [x, y, h] of [
+      [xg - 5.2, 8, 7],
+      [xg - 4.2, 15, 7.8],
+      [xg - 8.5, 12, 8.2],
+      [xg - 6.4, 25, 7],
+      [xg - 5, 34, 7.4],
+      [xg - 13, 21, 7.6],
+      [xg - 19, 9, 7.8],
+      [xg - 17, 33, 7.4],
+      [xg - 29, 24, 8],
+      [xd + 4.4, 4, 7.4],
+      [xd + 3.8, 12, 7],
+      [xd + 4.6, 27, 7.4],
+      [xd + 3.9, 38, 7.2],
+      [xg + 2, yf + 9, 7.2],
+      [xg - 11, yf + 12, 7.8],
+      [xd - 1, yf + 11, 7.2],
+      [xd + 5, yf + 8, 7],
+      [1, yf + 22, 7.8],
+      [xg - 22, yf + 27, 8],
+      [13, yf + 30, 8],
+      [-26, yf + 46, 8.4],
+      [26, yf + 50, 8.4],
+      [-9, yf + 62, 8.4],
+      [-52, yf + 70, 9],
+      [44, yf + 84, 9],
     ] as const)
-      palmier(T, x, v, (v > yf ? zh : pente(v)) - 0.3, h, Math.round(x * 3 + v));
-    for (const [i, x, v, l] of [
-      [0, xd + 7.6, 16, 3.2],
-      [1, xd + 11, 21, 2.6],
-      [2, xg - 9.5, 30, 3],
-      [3, xd + 9, 38, 3.2],
-      [4, 7, yf + 22, 3.4],
-      [5, 11.5, yf + 25, 2.8],
-      [6, 3.5, yf + 27, 2.6],
+      if (y > yf || y < yf - 2) palmier(A, x, y, f(x, y) - 0.3, h, Math.round(x * 3 + y), 3.6);
+    for (let i = 0; i < 46; i++) {
+      // une palmeraie ferme la plaine
+      const x = -150 + i * 6.4 + q() * 5,
+        y = yf + 128 + q() * 34;
+      if (x < sable(y) - 6) palmier(A, x, y, f(x, y) - 0.3, 9 + q() * 4, 300 + i, 5, 8);
+    }
+    for (const [i, x, y, l] of [
+      [4, -4, yf + 15, 3.6],
+      [5, 1.4, yf + 17.5, 3.2],
+      [6, -8.6, yf + 18.5, 3],
+      [7, xg - 24, 14, 3.4],
+      [8, xg - 27.5, 18, 3],
     ] as const)
-      maison(
-        T,
-        x,
-        v,
-        (v > yf ? zh : pente(v)) + (x > xd + 3 && v < yf ? 0.9 + borne((x - xd - 12) / 12, 0, 1) * 7 : 0),
-        l,
-        l * 0.8,
-        2.1,
-        0.15 * (i % 3),
-        '#D3A66C',
-      );
-    for (let i = 0; i < 9; i++) rocher(T, xd + 2 + q() * 7, -2.6 + q() * 2.4, -1.5 + q() * 3, 0.9 + q() * 1.5, '#B58C8C', 0.7, i);
-    // le lit du fleuve : des bancs de sable qui sortent quand l'eau baisse
-    const lit = (x: number, v: number) =>
-      -3.6 +
-      2.5 * Math.exp(-(((x + 11) / 7) ** 2 + ((v + 13) / 4) ** 2)) +
-      2.1 * Math.exp(-(((x - 15) / 8) ** 2 + ((v + 9) / 4.5) ** 2)) +
-      0.25 * bruit(x * 0.25, v * 0.25, 8, 3);
-    T.aj(grille(lit, xg - 90, xd + 90, -60, 0.6, 90, 44), '#C79A5E', { id: numero(), lisse: true, cl: CL.lisse });
-    const F = new Tas(numero(), CL.eau);
-    F.aj(
-      grille(() => 0, xg - 90, xd + 90, -60, 0.4, 90, 44),
-      '#1E5FA0',
-      { lisse: true, ext: (p) => [borne((-p[1] - 1.15) / 2.55, 0, 1) * 255, borne(((lit(p[0], p[1]) + 6) / 16) * 255, 0, 255)] },
+      maison(T, x, y, f(x, y) - 0.25, l, l * 0.8, 2.4, 0.15 * ((i % 3) - 1), i % 2 ? '#E2B980' : '#D3A66C');
+    for (const [x, y, n, g] of [
+      [xg - 4.4, -1.2, 11, 1],
+      [xg - 6.6, -0.6, 9, 2],
+      [xg - 9, -1.4, 12, 3],
+      [xg - 14, -0.9, 10, 4],
+      [xg - 21, -1.3, 12, 5],
+      [xd + 4.5, -1.1, 10, 6],
+      [xd + 7, -0.7, 12, 7],
+      [xd + 10.5, -1.3, 9, 8],
+      [xd + 17, -1, 12, 9],
+    ] as const)
+      papyrus(A, x, y + rive(x), -1.4, n, g);
+    // le fleuve, et l'écume au pied de la première digue
+    const W = new Tas(numero(), CL.eau);
+    W.aj(
+      grille(() => 0, xg - 500, xd + 500, -120, 3.4, 12, 5),
+      '#1F6DB0',
     );
-    this.fleuve.charge(F);
+    this.fleuve.charge(W);
+    const L = new Tas(numero(), CL.ecume);
+    for (let i = 0; i < cols; i++)
+      ruban(
+        L,
+        H[i]![0]!
+          .slice()
+          .reverse()
+          .map(([x, y]): P2 => [x, y - 1.62]),
+        0.3,
+        0.85,
+        false,
+      );
+    this.lisere.charge(L);
+    // la ligne rouge : l'eau ne doit pas la passer
+    const R = new Tas(this.nDigue, CL.lueur),
+      tirets = (p: (t: number, h: number) => V3, long: number) => {
+        const N = Math.round(long / 1.25);
+        for (let k = 0; k < N; k++) {
+          const q = (t: number, h: number) => p((k + t) / N, h);
+          for (const [u, v] of [
+            [0.14, 0.5],
+            [0.5, 0.86],
+          ] as const)
+            R.aj({ V: [q(u, -0.11), q(v, -0.11), q(v, 0.11), q(u, 0.11)], F: [[0, 1, 2, 3]] }, COUL.rouge);
+        }
+      };
+    for (const b of this.bassins) {
+      const haut = this.limite(b.i) * MARQUE;
+      tirets((t, h) => this.mur(b, 0.1 + 0.8 * t, haut / MARQUE + h / MARQUE - 0.22, 0.05), (this.X[1]! - this.X[0]!) * 0.8);
+      if (b.i === plan.village) {
+        const [x, y] = this.place(b);
+        // de face seulement : autour de la butte
+        tirets(
+          (t, h) => {
+            const a = Math.PI * (1.02 + 0.96 * t),
+              r = 4.42 + 0.3 * (HAUT_VILLAGE - haut);
+            return [x + r * Math.cos(a), y + r * Math.sin(a), b.fond + haut - 0.11 + h];
+          },
+          13,
+        );
+      }
+    }
     // le village, sur sa butte, au milieu d'un bassin
     if (plan.village !== undefined) {
       const b = this.bassins[plan.village]!,
-        [x, v] = [b.c[0] + 1.2, b.c[1] + 1.4],
-        h = 3.05;
-      T.aj(butte(x, v, b.fond - 0.2, 4.3, h + 0.2), '#B98A5A', { id: numero() });
+        [x, y] = this.place(b),
+        h = HAUT_VILLAGE;
+      T.aj(butte(x, y, b.fond - 0.2, 4.3, h + 0.2), '#C79A62', { id: numero() });
       (
         [
           [-1.7, 0.7, 2.6, 2, 1.7, 0.1],
@@ -393,10 +467,27 @@ export class Terrasse {
           [2.6, -0.9, 1.6, 1.6, 1.6, -0.2],
           [-0.4, 2.7, 2.2, 1.7, 1.6, 0],
         ] as const
-      ).forEach(([dx, dy, l, p, k, a]) => maison(T, x + dx, v + dy, b.fond + h, l, p, k, a));
-      palmier(T, x + 3.4, v + 2.2, b.fond + h - 0.5, 5.2, 5, 2.6);
+      ).forEach(([dx, dy, l, p, k, a], i) => maison(T, x + dx, y + dy, b.fond + h, l, p, k, a, i % 2 ? '#E2B980' : '#D3A66C'));
+      palmier(A, x + 3.4, y + 2.2, b.fond + h - 0.5, 5.4, 5, 2.8);
     }
-    this.fixes.push(e.lot(T));
+    const rouge = e.lot(R);
+    rouge.ombre = false;
+    this.fixes.push(e.lot(T), e.lot(A), rouge);
+  }
+  private limite(i: number) {
+    return i === this.plan.village ? (this.plan.supporte ?? TIENT) : TIENT;
+  }
+  /** Un point sur le dessus de la première digue, t de gauche à droite : les équipes y attendent. */
+  devant(t: number): V3 {
+    const { cols } = this.plan,
+      u = borne(t * cols, 0, cols - 1e-4),
+      P = this.digues[Math.floor(u)]!.P,
+      p = P[Math.round((u % 1) * (P.length - 1))]!;
+    return [p[0], p[1], TIENT * MARQUE + 0.36];
+  }
+  /** Où se dresse le village dans son bassin. */
+  place(b: Bassin): P2 {
+    return [b.c[0] + 1.2, b.c[1] + 1.4];
   }
   /** Une levée de terre le long d'un chemin. n : vers le dehors (ou l'aval). passage : sa largeur, son seuil, son ouverture. */
   levee(T: Tas, P: P2[], n: P2, zi: number, ze: number, crete: number, id: number, passage: { z: number; l: number; o: number } | null) {
@@ -420,8 +511,8 @@ export class Terrasse {
           k = borne((passage.l / 2 + 0.5 - d) / 0.55, 0, 1) * passage.o;
         z = crete + (passage.z + 0.04 - crete) * k * k * (3 - 2 * k);
       }
-      const ri = 0.55 + (crete - zi) * 0.14,
-        re = 0.35 + (crete - ze) * 0.11,
+      const ri = this.amont(crete - zi),
+        re = this.avalr(crete - ze),
         [x, y] = P[i]!;
       for (const [d, h] of [
         [-l - ri, zi - 0.5],
@@ -434,9 +525,11 @@ export class Terrasse {
         V.push([x + nx * d, y + ny * d, h]);
     }
     for (let i = 0; i < m - 1; i++) for (let k = 0; k < K - 1; k++) F.push([i * K + k, i * K + k + 1, (i + 1) * K + k + 1, (i + 1) * K + k]);
-    T.aj({ V, F }, COUL.levee, { id, cl: CL.terre });
+    T.aj({ V, F }, (k) => (k % 5 === 2 ? TERRE.dessus : k % 5 === 1 || k % 5 === 3 ? TERRE.bord : TERRE.flanc), { id, cl: CL.terre });
   }
-  /** Un point sur le mur du fond d'un bassin : t le long du mur, h en marques au-dessus du fond. */
+  private amont = (h: number) => 0.55 + h * 0.14;
+  private avalr = (h: number) => 0.35 + h * 0.11;
+  /** Un point au pied du mur du fond d'un bassin : t le long du mur, h en marques au-dessus du fond. */
   mur(b: Bassin, t: number, h: number, avance = 0.06): V3 {
     const d = this.digues.find((x) => x.b === b.i && x.n[1] === -1),
       P = d ? d.P : this.dos[b.col]!,
@@ -446,11 +539,11 @@ export class Terrasse {
       z = b.fond + h * MARQUE;
     // au dernier rang, le mur du fond penche vers nous ; aux autres, c'est le devant de la marche suivante
     const crete = d ? d.crete : b.fond + TIENT * MARQUE + 0.25,
-      r = d ? 0.35 + (crete - b.fond) * 0.11 : 0.55 + (crete - b.fond) * 0.14,
+      r = d ? this.avalr(crete - b.fond) : this.amont(crete - b.fond),
       k = borne((crete - z) / (crete - b.fond), 0, 1);
     return [p[0], p[1] - 0.78 - r * k - avance, z];
   }
-  /** Redessine une digue si son passage a bougé, avec son échelle de marques. */
+  /** Redessine une digue si son passage a bougé. */
   trace(d: Digue) {
     const o = Math.max(d.ouvert, d.rompue);
     if (Math.abs(o - d.dessine) < 0.004) return;
@@ -459,56 +552,36 @@ export class Terrasse {
     this.levee(T, d.P, d.n, d.hautA, d.hautB, d.crete, d.id, { z: d.zs, l: d.rompue ? 5.5 : d.larg, o });
     d.lot.charge(T, true);
   }
-  /** Les échelles peintes : une bande claire, un trait par marque. */
-  echelles() {
-    const T = new Tas();
-    const bande = (f: (u: number, h: number) => V3, h0: number, h1: number, id: number) => {
-      const q = (u0: number, u1: number, a: number, b: number): Forme => ({ V: [f(u0, a), f(u1, a), f(u1, b), f(u0, b)], F: [[0, 1, 2, 3]] });
-      T.aj(q(-0.85, 0.85, h0 + 0.1, h1), '#EADBB6', { id });
-      for (let h = Math.ceil(h0 + 0.5); h < h1; h++) {
-        const g = (u: number, a: number): V3 => {
-            const p = f(u, a);
-            return [p[0], p[1] - 0.03, p[2]];
-          },
-          l = h % 5 === 0 ? 0.85 : 0.42;
-        T.aj({ V: [g(-0.85, h - 0.09), g(-0.85 + l * 2, h - 0.09), g(-0.85 + l * 2, h + 0.09), g(-0.85, h + 0.09)], F: [[0, 1, 2, 3]] }, '#3A2740', {
-          id: id + 0,
-        });
-      }
-    };
-    for (const b of this.bassins) {
-      const L = this.X[1]! - this.X[0]!;
-      bande((u, h) => this.mur(b, 0.68 + u / L, h, 0.05), 0, TIENT, numero());
-    }
-    return this.e.lot(T);
-  }
-  /** Remet l'eau d'un bassin à sa place. d : hauteur d'eau, en marques. */
+  /** Remet l'eau d'un bassin à sa place, et son liseré d'écume au pied des digues. d : hauteur d'eau, en marques. */
   eau(b: Bassin, d: number) {
-    if (!b.eau.n) {
-      const T = new Tas(numero(), CL.eau),
-        x = b.P.map((p) => p[0]),
-        y = b.P.map((p) => p[1]);
-      T.aj(
-        grille(
-          () => 0,
-          Math.min(...x) + 0.1,
-          Math.max(...x) - 0.1,
-          Math.min(...y) + 0.1,
-          Math.max(...y) - 0.1,
-          22,
-          24,
-          (u, v) => auBord(b.P, u, v) > -0.9,
-        ),
-        ['#2468A8', '#2F7FB6', '#3E90BE'][Math.min(2, b.rang)]!,
-        {
-          lisse: true,
-          ext: (p) => [borne((auBord(b.P, p[0], p[1]) - 1.05) / 2.55, 0, 1) * 255, borne(((this.sol(b, p[0], p[1]) + 6) / 16) * 255, 0, 255)],
-        },
-      );
-      b.eau.charge(T);
+    if (!b.eau.n) b.eau.charge(new Tas(numero(), CL.eau).aj(plaque(b.P.map(([x, y]): V3 => [x, y, 0]), [b.c[0], b.c[1], 0]), EAUX[Math.min(2, b.rang)]!));
+    b.eau.vu = b.bord.vu = d > 0.02;
+    if (!b.eau.vu || Math.abs(d - b.niv) < 0.004) return;
+    b.niv = d;
+    const z = b.fond + d * MARQUE,
+      B = this.B.vide(),
+      V: V3[] = [],
+      F: number[][] = [];
+    pose([0, 0, z], 0, 1, b.eau.MO);
+    for (const { P, n, amont } of b.cotes) {
+      // où la face de la digue coupe l'eau : elle penche, donc le bord s'écarte quand l'eau descend
+      const crete = n[1] === 1 && !amont ? b.fond + MARCHE * MARQUE + TIENT * MARQUE + 0.25 : b.fond + TIENT * MARQUE + 0.25,
+        r = amont ? this.amont(crete - b.fond) * ((crete - z) / (crete - b.fond + 0.5)) : this.avalr(crete - b.fond) * ((crete - z) / (crete - b.fond)),
+        o = 0.78 + r,
+        j0 = V.length;
+      P.forEach(([x, y], i) => {
+        const a = P[Math.max(0, i - 1)]!,
+          c = P[Math.min(P.length - 1, i + 1)]!,
+          l = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1;
+        let nx = (c[1] - a[1]) / l,
+          ny = -(c[0] - a[0]) / l;
+        if (nx * n[0] + ny * n[1] > 0) [nx, ny] = [-nx, -ny];
+        V.push([x + nx * (o - 0.12), y + ny * (o - 0.12), z + 0.03], [x + nx * (o + 0.5), y + ny * (o + 0.5), z + 0.03]);
+      });
+      for (let i = 0; i < P.length - 1; i++) F.push([j0 + 2 * i, j0 + 2 * i + 1, j0 + 2 * i + 3, j0 + 2 * i + 2]);
     }
-    b.eau.vu = d > 0.02;
-    pose([0, 0, b.fond + d * MARQUE], 0, 1, b.eau.MO);
+    B.aj({ V, F }, '#FFFFFF', { cl: CL.ecume, ext: (_, i) => [i % 2 ? 255 : 0, 0] });
+    b.bord.charge(B, true);
   }
   seme(b: Bassin, k: number) {
     if (!b.semis.n) {
@@ -517,26 +590,39 @@ export class Terrasse {
         V: V3[] = [],
         F: number[][] = [],
         x = b.P.map((p) => p[0]),
-        y = b.P.map((p) => p[1]);
-      for (let u = Math.min(...x) + 1.2; u < Math.max(...x) - 1; u += 0.95)
-        for (let v = Math.min(...y) + 1; v < Math.max(...y) - 1; v += 0.82) {
-          const a = u + (q() - 0.5) * 0.2,
+        y = b.P.map((p) => p[1]),
+        [vx, vy] = this.place(b);
+      for (let u = Math.min(...x) + 1.2; u < Math.max(...x) - 1; u += 0.86)
+        for (let v = Math.min(...y) + 1; v < Math.max(...y) - 1; v += 0.6) {
+          const a = u + (q() - 0.5) * 0.16,
             c = v + (q() - 0.5) * 0.2;
-          if (auBord(b.P, a, c) < 1.7) continue;
-          if (this.plan.village === b.i && Math.hypot(a - b.c[0] - 1.2, c - b.c[1] - 1.4) < 5.8) continue;
+          if (auBord(b.P, a, c) < 1.9) continue;
+          if (this.plan.village === b.i && Math.hypot(a - vx, c - vy) < 5.8) continue;
           for (let d = 0; d < 3; d++) {
             const w = d * 2.1 + u,
               j = V.length,
               z = this.sol(b, a, c) - b.fond;
             V.push(
-              [a, c, z],
-              [a + 0.26 * Math.cos(w), c + 0.26 * Math.sin(w), z + 0.5],
-              [a + 0.13 * Math.cos(w + 1), c + 0.13 * Math.sin(w + 1), z + 0.1],
+              [a - 0.13 * Math.sin(w), c + 0.13 * Math.cos(w), z],
+              [a + 0.4 * Math.cos(w), c + 0.4 * Math.sin(w), z + 0.78],
+              [a + 0.13 * Math.sin(w), c - 0.13 * Math.cos(w), z],
             );
             F.push([j, j + 1, j + 2]);
           }
         }
-      T.aj({ V, F }, '#7DB35A', { ext: (_, i) => [i % 3 === 1 ? 150 : 0, 0] });
+      // dessous, un tapis de jeunes feuilles, rang par rang
+      const tapis = grille(
+        (u, v) => this.sol(b, u, v) - b.fond + 0.1,
+        Math.min(...x),
+        Math.max(...x),
+        Math.min(...y),
+        Math.max(...y),
+        26,
+        44,
+        (u, v) => auBord(b.P, u, v) > 1.5 && (this.plan.village !== b.i || Math.hypot(u - vx, v - vy) > 5.2),
+      );
+      T.aj(tapis, (k) => (Math.floor(tapis.V[tapis.F[k]![0]!]![1] / 0.7) % 2 ? '#5E9F3C' : '#6DB046'), { lisse: true });
+      T.aj({ V, F }, '#9AD65A', { ext: (_, i) => [i % 3 === 1 ? 150 : 0, 0] });
       b.semis.charge(T);
     }
     b.semis.vu = k > 0.01;
@@ -545,30 +631,30 @@ export class Terrasse {
   monte(niveau: number) {
     this.niveau = niveau;
     pose([0, 0, niveau * MARQUE], 0, 1, this.fleuve.MO);
+    pose([0, 0, niveau * MARQUE + 0.03], 0, 1, this.lisere.MO);
   }
-  /** La nappe qui tombe par une brèche : de l'eau haute à l'eau basse. q : débit, de 0 à 1. */
-  nappe(d: Digue, zHaut: number, zBas: number, q: number, sens: 1 | -1) {
-    d.chute.vu = q > 0.02;
-    if (!d.chute.vu) return;
+  /** La nappe qui tombe par une brèche : de l'eau haute à l'eau basse. q : débit, de 0 à 1. Rend l'endroit où elle tombe. */
+  nappe(d: Digue, zHaut: number, zBas: number, q: number, sens: 1 | -1): P2 {
+    d.chute.vu = true;
     const V: V3[] = [],
       E: P2[] = [],
       F: number[][] = [],
       n = 16,
       m = 7,
-      l = d.larg * (0.55 + 0.4 * q),
+      l = d.rompue > 0.4 ? 5.3 : d.larg * (0.55 + 0.4 * q),
       [nx, ny] = [d.n[0] * sens, d.n[1] * sens],
       [x, y] = d.P[12]!,
       tx = -ny,
       ty = nx,
       av = sens > 0 ? 0.35 + (d.crete - d.hautB) * 0.11 + 0.9 : 1.9,
       zs = Math.max(d.zs + 0.12, zHaut - 0.1),
-      h = Math.max(0, zs - zBas);
+      h = Math.max(0, zs - zBas),
+      fin = av + Math.min(2.2, h * 0.28);
     for (let i = 0; i < n; i++) {
       const t = i / (n - 1),
-        fin = av + Math.min(2.2, h * 0.28),
         u = -0.45 + (fin + 0.45) * t,
         k = borne((u - 0.35) / (fin - 0.35), 0, 1),
-        z = zs - h * k * k * (1.15 - 0.15 * k) + 0.03;
+        z = zs - (h + 0.25) * k * k * (1.15 - 0.15 * k) + 0.03;
       for (let j = 0; j < m; j++) {
         const s = j / (m - 1) - 0.5,
           e = l * (1 + 0.45 * k * k);
@@ -580,6 +666,6 @@ export class Terrasse {
     const T = this.T.vide();
     T.aj({ V, F }, '#7FC0DC', { id: 60001 + d.k, cl: CL.chute, lisse: true, ext: (_, i) => E[i]! });
     d.chute.charge(T, true);
+    return [x + nx * (fin - 0.15), y + ny * (fin - 0.15)];
   }
 }
-export { barque };

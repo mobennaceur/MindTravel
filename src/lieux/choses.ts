@@ -1,7 +1,7 @@
 /* Ce qu'on trouve au bord du Nil : palmiers, maisons, buttes, barques, jalon. */
 import { hasard } from '../moteur/calcul.ts';
 import { bloc, CL, numero, ovale, roche, Tas, tour, tube, type Forme } from '../moteur/formes.ts';
-import { fois, plus, type V3 } from '../moteur/maths.ts';
+import { plus, type V3 } from '../moteur/maths.ts';
 
 export const COUL = {
   ocre: '#D9A048',
@@ -21,8 +21,8 @@ export const COUL = {
   eau: '#2A6BA8',
 } as const;
 
-/** Palmier : un tronc qui penche, treize palmes qui retombent. Les palmes n'ont pas de trait, seulement deux tons. */
-export function palmier(T: Tas, x: number, y: number, z: number, h: number, g = 0, L = 3.1, n = 13) {
+/** Palmier : un tronc qui penche, des palmes pleines qui retombent, dentelées au bord. Elles n'ont pas de trait, seulement deux tons. */
+export function palmier(T: Tas, x: number, y: number, z: number, h: number, g = 0, L = 3.1, n = 11) {
   const q = hasard(g + 50),
     ga = () => (q() + q() + q() - 1.5) * 0.9,
     pen = [ga() * 0.07 * h, ga() * 0.07 * h],
@@ -30,7 +30,7 @@ export function palmier(T: Tas, x: number, y: number, z: number, h: number, g = 
   T.aj(
     tube(
       P,
-      P.map((_, i) => 0.21 - 0.013 * i),
+      P.map((_, i) => 0.23 - 0.013 * i),
       7,
     ),
     '#8C6239',
@@ -39,36 +39,74 @@ export function palmier(T: Tas, x: number, y: number, z: number, h: number, g = 
   const s = P[7]!,
     V: V3[] = [],
     F: number[][] = [],
-    id = numero(),
-    E: number[] = [];
+    E: number[] = [],
+    K = 7;
   for (let i = 0; i < n; i++) {
     const a = i * 2.399 + q() * 0.5,
       m = -0.25 + 1.05 * (((i * 7) % n) / n),
-      l = L * (0.85 + 0.3 * q()),
-      K = 11,
+      l = L * (0.88 + 0.26 * q()),
       u: V3 = [Math.cos(a), Math.sin(a), 0],
       w: V3 = [-Math.sin(a), Math.cos(a), 0],
-      pts: V3[] = [];
-    for (let k = 0; k <= K; k++) {
-      const t = k / K;
-      pts.push(plus(plus(s, u, l * t * 0.98 * (1 - 0.12 * t * m)), [0, 0, 1], l * (m * t - (0.62 + 0.3 * m) * t * t)));
-    }
+      pts = [...Array(K + 1)].map((_, k): V3 => {
+        const t = k / K;
+        return plus(plus(s, u, l * t * 0.98 * (1 - 0.12 * t * m)), [0, 0, 1], l * (m * t - (0.62 + 0.3 * m) * t * t));
+      });
     for (let k = 1; k <= K; k++) {
       const t = k / K,
-        e = 0.46 * Math.sin(Math.PI * Math.min(1, t * 0.85 + 0.12)) ** 0.7,
-        av = fois(plus(pts[k]!, pts[k - 1]!, -1), 1.15);
+        e = 0.235 * L * Math.sin(Math.PI * Math.min(1, t * 0.84 + 0.1)) ** 0.75,
+        o = pts[k - 1]!,
+        b = pts[k]!,
+        av = plus(b, o, -1);
       for (const d of [-1, 1]) {
-        const o = pts[k - 1]!,
-          b = plus(o, av, 0.62),
-          f = plus(plus(plus(o, av), w, d * e * 0.95), [0, 0, 1], -0.3 * e),
-          j = V.length;
-        V.push(o, b, f);
-        E.push(t * 255, t * 255, Math.min(255, t * 255 + 40));
+        const j = V.length;
+        // une dent : sa base tient toute la nervure, sa pointe file vers le bout de la palme
+        V.push(o, k < K ? plus(b, av, 0.3) : b, plus(plus(plus(o, av, 1.15), w, d * e), [0, 0, 1], -0.34 * e));
+        E.push(t * 220, t * 255, Math.min(255, t * 255 + 30));
         F.push([j, j + 1, j + 2]);
       }
     }
   }
-  T.aj({ V, F }, '#5B8F4A', { id, cl: CL.plante, ext: (_, i) => [E[i]!, 0] });
+  T.aj({ V, F }, '#5B8F4A', { id: numero(), cl: CL.plante, ext: (_, i) => [E[i]!, 0] });
+}
+/** Une touffe de papyrus : des tiges fines qui s'ouvrent en éventail. */
+export function papyrus(T: Tas, x: number, y: number, z: number, n: number, g = 0) {
+  const q = hasard(g + 210),
+    V: V3[] = [],
+    F: number[][] = [],
+    E: number[] = [],
+    aj = (a: V3, b: V3, c: V3, e: [number, number, number]) => {
+      const j = V.length;
+      V.push(a, b, c);
+      E.push(...e);
+      F.push([j, j + 1, j + 2]);
+    };
+  for (let i = 0; i < n; i++) {
+    const a = q() * 6.28,
+      r = 1.5 * Math.sqrt(q()),
+      h = 3 + q() * 1.9,
+      b: V3 = [x + r * Math.cos(a), y + 0.55 * r * Math.sin(a), z],
+      s: V3 = [b[0] + (r * 0.35 + 0.1) * Math.cos(a), b[1] + 0.2 * r * Math.sin(a), z + h],
+      w = 0.055;
+    for (const [u, v] of [
+      [w, 0],
+      [0, w],
+    ] as const) {
+      aj([b[0] - u, b[1] - v, b[2]], [b[0] + u, b[1] + v, b[2]], [s[0] + u, s[1] + v, s[2]], [0, 0, 170]);
+      aj([b[0] - u, b[1] - v, b[2]], [s[0] + u, s[1] + v, s[2]], [s[0] - u, s[1] - v, s[2]], [0, 170, 170]);
+    }
+    for (let k = 0; k < 11; k++) {
+      const t = (k * 6.28) / 11 + q(),
+        l = 0.62 + 0.25 * q(),
+        m = 0.12 + 0.5 * ((k * 5) % 11) * 0.1;
+      aj(
+        s,
+        [s[0] + l * Math.cos(t - 0.16), s[1] + l * Math.sin(t - 0.16), s[2] + m],
+        [s[0] + l * Math.cos(t + 0.16), s[1] + l * Math.sin(t + 0.16), s[2] + m],
+        [170, 220, 220],
+      );
+    }
+  }
+  T.aj({ V, F }, '#6FA046', { id: numero(), cl: CL.plante, ext: (_, i) => [E[i]!, 0] });
 }
 /** Maison de brique crue, toit plat, porte sombre. */
 export function maison(T: Tas, x: number, y: number, z: number, l: number, p: number, h: number, a = 0, c: string = '#C99A62') {
@@ -229,6 +267,60 @@ export function jalon(T: Tas, h: number, g: number, t: number, vent = 1, r = 0.0
   for (let i = 0; i < n - 1; i++) F.push([2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1]);
   T.aj({ V, F }, COUL.rouge);
 }
+/** L'écume autour d'un contour : un ruban posé sur l'eau, du mur vers le large. */
+export function ruban(T: Tas, P: [number, number][], dedans: number, dehors: number, ferme = true) {
+  const n = P.length,
+    V: V3[] = [],
+    F: number[][] = [],
+    N = P.map(([x, y], i): [number, number] => {
+      const a = P[ferme ? (i + n - 1) % n : Math.max(0, i - 1)]!,
+        b = P[ferme ? (i + 1) % n : Math.min(n - 1, i + 1)]!,
+        u = (p: [number, number], q: [number, number]): [number, number] => {
+          const d = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1;
+          return [(q[1] - p[1]) / d, -(q[0] - p[0]) / d];
+        },
+        s = ferme || i ? u(a, [x, y]) : u([x, y], b),
+        t = ferme || i < n - 1 ? u([x, y], b) : s,
+        m = [s[0] + t[0], s[1] + t[1]] as const,
+        k = 2 / Math.max(0.6, m[0] ** 2 + m[1] ** 2);
+      return [m[0] * k, m[1] * k];
+    });
+  P.forEach(([x, y], i) => V.push([x - N[i]![0] * dedans, y - N[i]![1] * dedans, 0], [x + N[i]![0] * dehors, y + N[i]![1] * dehors, 0]));
+  for (let i = 0; i < (ferme ? n : n - 1); i++) {
+    const j = (i + 1) % n;
+    F.push([2 * i, 2 * i + 1, 2 * j + 1, 2 * j]);
+  }
+  T.aj({ V, F }, '#FFFFFF', { cl: CL.ecume, ext: (_, i) => [i % 2 ? 255 : 0, 0] });
+}
+export const rond = (x: number, y: number, r: number, n = 12): [number, number][] =>
+  [...Array(n)].map((_, i) => [x + r * Math.cos((i * 2 * Math.PI) / n), y + r * Math.sin((i * 2 * Math.PI) / n)]);
+
+export const jarre = (x: number, y: number, z: number, e: number): Forme =>
+  tour(
+    [
+      [0.2 * e, 0],
+      [0.4 * e, 0.28 * e],
+      [0.43 * e, 0.6 * e],
+      [0.22 * e, 0.96 * e],
+      [0.27 * e, 1.08 * e],
+    ],
+    14,
+    x,
+    y,
+    z,
+  );
+export const panier = (x: number, y: number, z: number, e = 1): Forme =>
+  tour(
+    [
+      [0.42 * e, 0],
+      [0.56 * e, 0.3 * e],
+      [0.52 * e, 0.44 * e],
+    ],
+    14,
+    x,
+    y,
+    z,
+  );
 export const rocher = (T: Tas, x: number, y: number, z: number, r: number, c: string = COUL.granit, ap = 0.7, g = 0) =>
   T.aj(roche(x, y, z, r, ap, g), c, { id: numero() });
 export { ovale };

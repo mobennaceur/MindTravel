@@ -125,6 +125,10 @@ svg.i {
   height: calc(var(--h) + 64px);
   background: linear-gradient(var(--nuit) var(--h), rgba(18, 22, 58, 0.55) calc(var(--h) + 24px), rgba(18, 22, 58, 0));
 }
+#ui.grand-jour::before {
+  height: calc(var(--h) + 170px);
+  background: linear-gradient(rgba(16, 52, 104, 0.72), rgba(16, 60, 116, 0.42) 50%, rgba(18, 70, 130, 0));
+}
 #ui.clair::before {
   opacity: 0;
 }
@@ -152,7 +156,8 @@ svg.i {
 .soleils {
   position: absolute;
   left: 15px;
-  top: calc(var(--h) + 107px);
+  top: var(--rang, calc(var(--h) + 107px));
+  transition: top 0.25s;
   display: flex;
   gap: 1px;
 }
@@ -257,6 +262,133 @@ svg.i {
 .balise.danger i {
   background: var(--rouge);
   color: var(--gypse);
+}
+/* la main qui montre où toucher */
+.touche {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}
+.touche > div {
+  margin: -6px 0 0 -18px;
+  transform-origin: 40% 10%;
+  animation: appuie 1.1s ease-in-out infinite;
+  filter: drop-shadow(0 3px 5px rgba(8, 10, 30, 0.6));
+}
+.touche .i {
+  color: var(--encre);
+  stroke-width: 1.9;
+}
+.touche .i * {
+  fill: var(--gypse);
+}
+@keyframes appuie {
+  0%,
+  100% {
+    transform: translate(10px, 14px) scale(1.12);
+  }
+  45%,
+  60% {
+    transform: none;
+  }
+}
+/* le bouton d'une digue : une flèche pour l'ouvrir, deux barres pour la refermer */
+.balise.digue > div {
+  animation: none;
+}
+.balise.digue i {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: 50%;
+  justify-content: center;
+  margin: 0;
+}
+.balise.digue i::after {
+  display: none;
+}
+.balise.digue .i {
+  width: 26px;
+  height: 26px;
+  stroke-width: 3.6;
+}
+.balise.digue .i * {
+  fill: none;
+}
+.balise.digue b {
+  display: block;
+}
+.balise.digue:not(.oui, .danger) .i {
+  animation: coule 0.8s ease-in-out infinite;
+}
+.balise.digue.oui i,
+.balise.digue.danger i {
+  width: 38px;
+  height: 38px;
+}
+.balise.digue.oui i {
+  background: #bfe3f2;
+}
+.balise.digue.danger > div {
+  animation: bat 0.32s ease-in-out infinite alternate;
+}
+@keyframes coule {
+  0%,
+  100% {
+    transform: translateY(-2px);
+  }
+  50% {
+    transform: translateY(3px);
+  }
+}
+.soleils.houe {
+  left: 20px;
+  padding: 0 7px;
+  border-radius: 19px;
+  background: rgba(18, 22, 58, 0.62);
+}
+.soleils.houe button {
+  width: 30px;
+}
+.soleils.houe .i {
+  color: var(--gypse);
+  opacity: 0.55;
+  filter: drop-shadow(0 1px 2px var(--nuit));
+}
+.soleils.houe .passe .i {
+  color: var(--or);
+  opacity: 1;
+}
+.soleils.houe .passe .i * {
+  fill: currentColor;
+}
+.soleils.non {
+  animation: non 0.4s;
+}
+@keyframes non {
+  20%,
+  60% {
+    transform: translateX(-7px);
+  }
+  40%,
+  80% {
+    transform: translateX(7px);
+  }
+}
+.jour {
+  position: absolute;
+  right: 20px;
+  top: var(--rang, calc(var(--h) + 107px));
+  transition: top 0.25s;
+  height: 36px;
+  padding: 0 14px 1px;
+  display: grid;
+  place-items: center;
+  border-radius: 19px;
+  background: rgba(18, 22, 58, 0.62);
+  font-size: 23px;
+  color: var(--or);
 }
 @keyframes flotte {
   to {

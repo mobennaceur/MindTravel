@@ -142,10 +142,12 @@ vec3 mer(vec3 a,vec3 P,float z){
   vec2 s=(vec2(bru(P.xy*vec2(.045,.08)+vec2(t*.010,t*.014)),bru(P.xy*vec2(.05,.07)+vec2(.43-t*.012,.2)))-.5)*.15+(vec2(fin(P.xy*vec2(.10,.21)+vec2(-t*.018,t*.022)),fin(P.xy*vec2(.12,.19)+vec2(.7,t*.03)))-.5)*.10;s*=at;
   vec3 W=reflect(V,normalize(vec3(s,1.)));W.z=max(W.z,.015);W=normalize(W);
   float F=mix(.16,.78,pow(1.-clamp(-V.z,0.,1.),1.9));vec3 r=ciel(W,false);
-  if(abs(P.z-miroir)<.25){vec4 m=texture(TR,(gl_FragCoord.xy+s*vec2(.9,2.2)*foc/z)/taille);r=mix(r,m.rgb,m.a);F=mix(F,max(F,.46),m.a);}
+  if(abs(P.z-miroir)<.25){vec4 m=texture(TR,(gl_FragCoord.xy+s*vec2(.9,2.2)*foc/z)/taille);r=mix(r,m.rgb*mix(vec3(.42,.66,.90),vec3(1),nuit),m.a);F=mix(F,max(F,mix(.58,.46,nuit)),m.a);}
+  // l'eau qui dort dans un bassin a moins de rides que le fleuve
+  float vive=miroir>-50.?1.-.55*L(.4,1.,P.z-miroir):1.;
   vec3 f=mix(a*vec3(.86,.96,1.),a*vec3(.20,.27,.46),nuit),C=mix(f,r,F);
-  C=mix(C,mix(vec3(.071,.247,.502),vec3(.030,.055,.150),nuit),onde(P.xy+vec2(3.1,.2),z,7.*k,7.,.60)*.55);
-  C=mix(C,mix(vec3(.80,.91,.93),vec3(.34,.46,.74),nuit),onde(P.xy,z,7.*k,1.,.55)*mix(.80,.50,nuit));
+  C=mix(C,mix(vec3(.071,.247,.502),vec3(.030,.055,.150),nuit),onde(P.xy+vec2(3.1,.2),z,7.*k,7.,.60)*.55*vive);
+  C=mix(C,mix(vec3(.80,.91,.93),vec3(.34,.46,.74),nuit),onde(P.xy,z,7.*k,1.,.55)*mix(.80,.50,nuit)*vive);
   // l'astre et les lampes se cassent en éclats
   vec3 Q=reflect(V,normalize(vec3(s*vec2(1.6,2.6),1.)));
   C+=mix(vec3(1.,.95,.8),vec3(.62,.72,.92),nuit)*L(.30,.55,pow(max(dot(Q,astre),0.),260.))*.70*step(.0001,disque.x);
@@ -172,7 +174,7 @@ void main(){
     else if(cl==5.){vec3 v=mix(vec3(.72,.137,.059),vec3(.955,.26,.12),L(.10,.30,g.a));C=mix(v,v*.80,nuit);C=mix(C,vec3(.29,.05,.07),T*.85);}
     else{
       // la matière : des taches larges et un grain fin, jamais de motif
-      vec3 b=a.rgb;if(cl==0.||cl==8.){float u=bru(P.xy*.07+P.z*.11),w=fin(P.xy*.23+P.zz*vec2(.19,.31));b*=1.+(cl==8.?.20:.11)*(u-.5)+(cl==8.?.16:.07)*(w-.5);}
+      vec3 b=a.rgb;if(cl==0.||cl==8.){vec2 m=n.z>.6?P.xy:vec2(P.x*.8+P.y*.6,P.z*1.5);float u=bru(m*.07+.37),w=fin(m*.15);b*=1.+(cl==8.?.20:.11)*(u-.5)+(cl==8.?.16:.07)*(w-.5);}
       if(cl==1.)b=mix(a.rgb*vec3(.66,.78,.80),a.rgb*1.10,clair);
       C=peint(b,n,clair,cl==1.?0.:demi)+b*lampeC*feux(n,P,1.)*1.3*nuit;
       if(cl==10.)C=mix(C*.62,a.rgb,zones[int(x.b*255.+.5)]);

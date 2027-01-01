@@ -2,22 +2,21 @@
    Les hauteurs sont en marques, le temps en jours. Aucun dessin ici : ce calcul est le même en jeu et dans les essais. */
 export const TIENT = 8,
   MARCHE = 7,
-  LACHER = 5,
-  BAISSE = 0.3;
+  /** Ce que le fleuve perd chaque jour. */
+  BAISSE = 0.08,
+  /** Ce que coûte une digue à refaire, en jours. */
+  REFAIRE = 5;
 export type Champ = {
   cols: 1 | 2;
   rangs: number;
   /** Eau au départ, du bas vers le haut, de gauche à droite. */
   eau: number[];
-  /** Niveau du fleuve au départ, au-dessus du fond le plus bas. */
-  fleuve: number;
   equipes: number;
-  lachers: number;
   /** Bassin où se trouve le village, et la hauteur d'eau qu'il supporte. */
   village?: number;
   supporte?: number;
-  /** Nombre de bassins à semer pour réussir. */
-  but: number;
+  /** Semer avant ce jour-là : la récolte sera belle. */
+  jours: number;
   graine: number;
 };
 export type Passage = { a: number; b: number }; // b = -1 : le fleuve
@@ -34,27 +33,34 @@ export class Eau {
   fond: number[];
   /** Hauteur d'eau dans chaque bassin. */
   d: number[];
-  fleuve: number;
+  fleuve = -0.6;
   /** Débit de chaque passage, en marques par jour ; positif de a vers b. */
   q: number[];
-  /** Le premier bassin qui a débordé, ou -1. */
-  deborde = -1;
+  /** Les digues qui ont cédé : l'eau y passe en torrent jusqu'à ce que le bassin se soit vidé. */
+  casse: boolean[];
+  /** Les bassins qui ont débordé, dans l'ordre. */
+  ruptures: number[] = [];
   constructor(public c: Champ) {
     this.P = passages(c);
     this.fond = [...Array(c.cols * c.rangs)].map((_, k) => Math.floor(k / c.cols) * MARCHE);
     this.d = c.eau.slice();
-    this.fleuve = c.fleuve;
     this.q = this.P.map(() => 0);
+    this.casse = this.P.map(() => false);
   }
   copie() {
     const e = new Eau(this.c);
     e.d = this.d.slice();
     e.fleuve = this.fleuve;
-    e.deborde = this.deborde;
+    e.casse = this.casse.slice();
+    e.ruptures = this.ruptures.slice();
     return e;
   }
   limite(i: number) {
     return i === this.c.village ? (this.c.supporte ?? TIENT) : TIENT;
+  }
+  /** La digue d'en bas, celle qui cède quand le bassin est trop plein. */
+  aval(i: number) {
+    return this.P.findIndex((p) => p.a === i && (p.b < 0 || p.b === i - this.c.cols));
   }
   /** Ce qui passerait maintenant par ce passage s'il était ouvert. */
   pousse(k: number) {
@@ -66,44 +72,50 @@ export class Eau {
   }
   /** Fait passer dt jours ; ouvert : les brèches ouvertes. */
   avance(dt: number, ouvert: readonly boolean[]) {
-    const n = Math.max(1, Math.ceil(dt / 0.05)),
+    const n = Math.max(1, Math.ceil(dt / 0.04)),
       h = dt / n;
     for (let s = 0; s < n; s++) {
       const v = this.d.map(() => 0);
       for (let k = 0; k < this.P.length; k++) {
         const { a, b } = this.P[k]!;
-        let q = ouvert[k] ? this.pousse(k) : 0;
+        let q = this.casse[k] ? 4 : ouvert[k] ? this.pousse(k) : 0;
         if (q > 0) q = Math.min(q, (this.d[a]! / h) * 0.5);
         else if (q < 0 && b >= 0) q = -Math.min(-q, (this.d[b]! / h) * 0.5);
         this.q[k] = q;
         v[a]! -= q;
         if (b >= 0) v[b]! += q;
+        if (this.casse[k] && this.d[a]! < 2.5) this.casse[k] = false;
       }
       for (let i = 0; i < v.length; i++) {
         this.d[i] = Math.max(0, this.d[i]! + v[i]! * h);
-        if (this.deborde < 0 && this.d[i]! > this.limite(i)) this.deborde = i;
+        // une flaque, et plus rien n'arrive : le soleil fait le reste
+        if (this.d[i]! < 0.3 && v[i]! <= 0) this.d[i] = Math.max(0, this.d[i]! - 0.5 * h);
+        if (this.d[i]! >= this.limite(i)) {
+          const k = this.aval(i);
+          if (!this.casse[k]) {
+            this.casse[k] = true;
+            this.ruptures.push(i);
+          }
+        }
       }
       this.fleuve -= BAISSE * h;
-      if (this.deborde >= 0) return;
     }
   }
-  /** Un bassin est sec quand il ne reste qu'une flaque : le soleil fait le reste. */
   sec(i: number) {
-    return this.d[i]! < 0.3;
+    return this.d[i]! < 0.02;
   }
-  /** Un lâcher complet, d'un coup. */
-  lache(ouvert: readonly boolean[]) {
-    this.avance(LACHER, ouvert);
-    for (let i = 0; i < this.d.length; i++) if (this.sec(i)) this.d[i] = 0;
-    return this;
+  /** Un bassin se sème quand il est sec et que plus rien ne peut lui arriver d'en haut. */
+  seme(i: number) {
+    const rang = Math.floor(i / this.c.cols);
+    return this.sec(i) && this.d.every((_, j) => Math.floor(j / this.c.cols) <= rang || this.sec(j));
   }
-  get secs() {
-    return this.d.filter((_, i) => this.sec(i)).length;
+  get fini() {
+    return this.d.every((_, i) => this.sec(i));
   }
 }
 export const CHAMPS: Champ[] = [
-  { cols: 1, rangs: 1, eau: [5], fleuve: 3, equipes: 1, lachers: 3, but: 1, graine: 12 },
-  { cols: 1, rangs: 2, eau: [5, 5], fleuve: 1.5, equipes: 1, lachers: 3, but: 2, graine: 7 },
-  { cols: 1, rangs: 3, eau: [5, 5, 5], fleuve: 4.5, equipes: 2, lachers: 5, but: 3, graine: 21 },
-  { cols: 2, rangs: 3, eau: [5, 5, 5, 5, 5, 5], fleuve: 6, equipes: 3, lachers: 6, village: 1, supporte: 6.3, but: 5, graine: 4 },
+  { cols: 1, rangs: 1, eau: [5], equipes: 1, jours: 8, graine: 12 },
+  { cols: 1, rangs: 2, eau: [5, 5], equipes: 1, jours: 18, graine: 7 },
+  { cols: 1, rangs: 3, eau: [5, 5, 5], equipes: 2, jours: 19, graine: 21 },
+  { cols: 2, rangs: 3, eau: [5, 5, 5, 5, 5, 5], equipes: 3, village: 1, supporte: 6.3, jours: 32, graine: 4 },
 ];
