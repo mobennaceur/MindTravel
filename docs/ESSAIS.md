@@ -46,8 +46,11 @@ MT_BROWSER=webkit npm run e2e                  avec le moteur de Safari
 | --- | --- | --- |
 | iOS 26.5 | dans Safari : la roue, le premier voyage, le jalon, le deuxième voyage ; le jeu posé par les vrais menus, ouvert par son icône, joué, fermé, rouvert sans réseau ; la version 7 derrière l'icône de la version 6 | l'installation, une fois sur deux : l'essai n'a pas trouvé le bouton Partager de Safari |
 | iOS 26.2 | dans Safari : la même partie | l'installation : la feuille « Ajouter » de Safari n'est pas venue sur cette machine lente |
+| iOS 26.2, application compilée | la roue, les neuf sauvés, l'aube, le premier lâcher ; l'encoche respectée, la partie gardée | |
 
 Ces essais ont trouvé un défaut que les navigateurs d'ordinateur ne montraient pas : toutes les faces éclairées sortaient dans l'ombre. La puce simulée oriente les faces, ou compare les profondeurs, autrement que les autres. Le jeu ne dépend plus de l'un ni de l'autre : il oriente ses faces lui-même, et il vérifie au démarrage que la comparaison de profondeur donne le bon résultat, sinon il la fait à la main. Les images prises ensuite sont justes.
+
+L'application compilée en a trouvé un autre, corrigé dans la version 7.0.1 : quand la puce graphique n'était pas prête à l'ouverture, le jeu disait ne pas pouvoir démarrer. Il réessaie maintenant seul.
 
 ## Ce qui n'est pas vérifié
 
