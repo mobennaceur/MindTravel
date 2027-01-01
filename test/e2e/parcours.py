@@ -86,10 +86,10 @@ def eau_perdue():
     vrai(champ(j, 1, [[0], [0], [0]], nom='p2-') == 'perdu', 'la saison passe'); photo(j, '31-saison-finie'); s = j.p.evaluate("[...document.querySelectorAll('.soleils button')].map(b => [b.getBoundingClientRect().x + 15, b.getBoundingClientRect().y + 18, b.disabled])"); vrai([x[2] for x in s] == [False] * 3, 'les trois soleils passés se touchent : %s' % s); j.p.touchscreen.tap(*s[1][:2]); j.av(2); e = j.e(); vrai(e['etape'] == 'prepare' and e['lacher'] == 1, 'le deuxième jour revient : %s' % e); j.bouton('Retour'); j.va('ville'); return j
 def retour():
     """On ferme au milieu, on rouvre : tout est là. On efface : tout recommence."""
-    j = Jeu(sauve=SAUVE(champ=0)); j.av(.6); j.bouton('Repartir'); j.av(1.2); j.va('bassins'); champ(j, 0, *GAGNE[0]); j.p.reload(); j.pret(); j.av(.6); vrai(j.e()['etape'] == 'accueil', 'on rouvre sur l’accueil'); j.bouton('Repartir'); j.av(1.2); j.va('bassins'); j.av(.5); vrai(j.e()['n'] == 1, 'le deuxième champ attend'); j.bouton('Retour'); j.va('ville'); j.av(.3)
-    j.bouton('Réglages'); j.bouton('Non'); j.bouton('English'); photo(j, '32-settings'); j.bouton('Back'); j.va('ville'); j.av(.3); vrai('Set off' in j.mots(), 'tout passe en anglais : ' + j.mots()); j.p.reload(); j.pret(); j.av(.4); vrai('Set off' in j.mots() and not json.loads(j.p.evaluate("localStorage.getItem('mindtravel.7.reglages')"))['son'], 'les réglages restent')
+    j = Jeu(sauve=SAUVE(champ=0)); j.av(.6); j.bouton('Repartir'); j.av(1.2); j.va('bassins'); champ(j, 0, *GAGNE[0]); j.p.reload(wait_until='commit'); j.pret(); j.av(.6); vrai(j.e()['etape'] == 'accueil', 'on rouvre sur l’accueil'); j.bouton('Repartir'); j.av(1.2); j.va('bassins'); j.av(.5); vrai(j.e()['n'] == 1, 'le deuxième champ attend'); j.bouton('Retour'); j.va('ville'); j.av(.3)
+    j.bouton('Réglages'); j.bouton('Non'); j.bouton('English'); photo(j, '32-settings'); j.bouton('Back'); j.va('ville'); j.av(.3); vrai('Set off' in j.mots(), 'tout passe en anglais : ' + j.mots()); j.p.reload(wait_until='commit'); j.pret(); j.av(.4); vrai('Set off' in j.mots() and not json.loads(j.p.evaluate("localStorage.getItem('mindtravel.7.reglages')"))['son'], 'les réglages restent')
     j.bouton('Settings'); j.bouton('Start over'); j.p.wait_for_timeout(100)
-    with j.p.expect_navigation(): j.bouton('Erase')
+    with j.p.expect_navigation(wait_until='commit'): j.bouton('Erase')
     j.pret(); vrai(j.e()['etape'] == 'vit', 'la partie recommence au début'); return j
 def anglais():
     j = Jeu(langue='en-GB', sauve=SAUVE(faits=[])); j.av(.6); j.bouton('Set off'); j.av(1.2); j.va('marques'); jusque(j, lambda e: e['etape'] == 'rame', 8); j.av(1.6); peu(j, 'en anglais'); vrai('Pull the boat' in j.mots(), j.mots()); photo(j, '33-english'); return j
@@ -102,7 +102,7 @@ def ecrans():
         j.p.evaluate("MT.va('marques')"); j.p.wait_for_timeout(60); j.av(7.4); photo(j, 'e-%s-3' % n); e = j.e(); vrai(not dehors(), '%s, nuit : %s' % (n, dehors())); vrai(all(0 < t['p'][0] < w and 40 < t['p'][1] < h for t in e['toits']) and 0 < e['barque'][0] < w and 0 < e['quai'][1] < h, '%s : tous les toits se voient : %s' % (n, e)); vrai(not j.fin(), 'sans erreur')
 def sans_reseau():
     """Le jeu installé s'ouvre et se joue sans réseau."""
-    j = Jeu(sw='allow', tient=True); j.p.evaluate("navigator.serviceWorker.ready.then(() => true)"); j.p.wait_for_timeout(2500); j.ctx.set_offline(True); j.p.reload(); j.pret(); j.av(1); vrai(j.e()['etape'] == 'vit', 'le jeu s’ouvre sans réseau'); j.p.evaluate("MT.partie.vu = true; MT.va('marques')"); j.p.wait_for_timeout(80); j.av(7); photo(j, '34-sans-reseau'); vrai(j.p.evaluate("[...document.images].every(i => i.naturalWidth)"), 'les portraits sont là'); j.ctx.set_offline(False); return j
+    j = Jeu(sw='allow', tient=True); j.p.evaluate("navigator.serviceWorker.ready.then(() => true)"); j.p.wait_for_timeout(2500); j.ctx.set_offline(True); j.p.reload(wait_until='commit'); j.pret(); j.av(1); vrai(j.e()['etape'] == 'vit', 'le jeu s’ouvre sans réseau'); j.p.evaluate("MT.partie.vu = true; MT.va('marques')"); j.p.wait_for_timeout(80); j.av(7); photo(j, '34-sans-reseau'); vrai(j.p.evaluate("[...document.images].every(i => i.naturalWidth)"), 'les portraits sont là'); j.ctx.set_offline(False); return j
 
 ESSAIS = [entier, nuit_perdue, eau_perdue, retour, anglais, ecrans, sans_reseau]
 rate = 0

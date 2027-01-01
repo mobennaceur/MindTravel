@@ -16,7 +16,7 @@ class Jeu:
         s.p.on('pageerror', lambda e: s.err.append(str(e) + '\n' + (e.stack or '')[:900])); s.p.on('console', lambda m: m.type == 'error' and s.err.append(m.text)); s.p.on('response', lambda r: r.status >= 400 and s.err.append('%s %s' % (r.status, r.url)))
         for k, v in (('partie', sauve), ('reglages', reglages)):
             if v: s.p.add_init_script("if(!sessionStorage.p%s){sessionStorage.p%s=1;localStorage.setItem('mindtravel.7.%s',%s)}" % (k, k, k, json.dumps(json.dumps(v))))
-        s.cdp = s.ctx.new_cdp_session(s.p) if s.sorte != 'webkit' else None; s.p.goto('http://127.0.0.1:%d/' % s.srv.server_port); s.pret()
+        s.cdp = s.ctx.new_cdp_session(s.p) if s.sorte != 'webkit' else None; s.p.goto('http://127.0.0.1:%d/' % s.srv.server_port, wait_until='commit'); s.pret()
     def pret(s):
         # interroger la page plutôt que l'attendre : WebKit refuse à Playwright d'y déposer du code
         t = time.time()
