@@ -35,7 +35,7 @@ while [ $SECONDS -lt $end ]; do
   c=$(grep -c 'MT::vue::' "$L" || true)
   while [ "$n" -lt "$c" ]; do
     n=$((n + 1))
-    name=$(grep 'MT::vue::' "$L" | sed -n "${n}p" | sed -E 's/.*MT::vue::"([a-z]+)".*/\1/')
+    name=$(grep 'MT::vue::' "$L" | sed -n "${n}p" | sed -E 's/.*MT::vue::"([a-z-]+)".*/\1/')
     s=$SECONDS
     photo "$(printf %02d $n)-$name"
     echo "$((s - T0)) s : $name, photo prise en $((SECONDS - s)) s"

@@ -2,7 +2,7 @@
 import { absences, pertes, recharge, souffle } from './moteur/depart.ts';
 import { ecoute } from './moteur/doigt.ts';
 import { Encre } from './moteur/encre.ts';
-import { Finesse } from './moteur/finesse.ts';
+import { Finesse, rythme } from './moteur/finesse.ts';
 import type { Ecran, NomEcran, Outils } from './ecran.ts';
 import { gardePartie, lisPartie } from './memoire.ts';
 import { Bassins } from './missions/bassins.ts';
@@ -102,7 +102,7 @@ async function lance() {
 
   let av = 0,
     main = false;
-  const fin = new Finesse(FINE);
+  const fin = new Finesse(FINE, undefined, await rythme());
   outils.fluide = () => ({ ips: Math.round(fin.ips), part: Math.round((100 * dpr) / FINE) });
   const boucle = (x: number) => {
     requestAnimationFrame(boucle);

@@ -180,6 +180,12 @@ test('la finesse suit la puce, et reconnaît un téléphone en économie d’én
   assert.ok(lent.dpr > 1.55 && lent.dpr <= 1.83 && lent.ips === 60 && lent.change <= 6, JSON.stringify([lent.dpr, lent.ips, lent.change]));
   const bride = joue(0.002, 1 / 30);
   assert.deepEqual([bride.dpr, bride.ips, bride.change], [2.5, 30, 2], 'une seule tentative, puis la pleine finesse');
+  const prevenu = joue(0.002, 1 / 30, new Finesse(2.5, 1.15, 1 / 30));
+  assert.deepEqual(
+    [prevenu.dpr, prevenu.ips, prevenu.change],
+    [2.5, 30, 0],
+    "l'économie d'énergie reconnue au départ : aucune tentative, aucun flou",
+  );
   const libre = joue(0.002, 0, bride.f);
   assert.deepEqual([libre.dpr, libre.ips, libre.change], [2.5, 60, 0]);
   const deux = joue(0.008, 1 / 30); // tient trente images jusqu'à 2,04

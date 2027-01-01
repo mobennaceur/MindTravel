@@ -30,7 +30,7 @@ WebGL 2, sans bibliothèque (`src/moteur/encre.ts`, nuanceurs dans `nuanceurs.ts
 
 Un sommet tient sur 24 octets. Les axes du monde : x à droite, y au loin, z en haut, en mètres ; une marque vaut un demi-mètre.
 
-La finesse (`src/moteur/finesse.ts`) part de 2,5 points de dessin par point d'écran au plus. Quand la moyenne dépasse 20 millisecondes par image, le jeu essaie une seconde la plus petite finesse, 1,15. Si la cadence remonte, il cherche la plus grande finesse qui la tienne ; sinon le téléphone se bride lui-même, et la pleine finesse revient. Réglages affiche la cadence et la finesse relevées.
+La finesse (`src/moteur/finesse.ts`) part de 2,5 points de dessin par point d'écran au plus. Avant la première scène, le jeu mesure le rythme de l'écran quand rien ne se dessine : à trente images par seconde, le téléphone est en économie d'énergie, et il est inutile de chercher mieux. Sinon, quand la moyenne dépasse 20 millisecondes par image, le jeu essaie une seconde la plus petite finesse, 1,15. Si la cadence remonte, il cherche la plus grande finesse qui la tienne ; sinon le téléphone se bride lui-même, et la pleine finesse revient. Réglages affiche la cadence et la finesse relevées.
 
 ## Quand la 3D se perd
 

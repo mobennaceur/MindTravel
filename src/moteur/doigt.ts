@@ -1,5 +1,11 @@
-/* Le doigt : un seul à la fois, suivi jusqu'au bout même s'il quitte la zone. */
-export type Doigt = { debut?: (x: number, y: number) => void; bouge?: (x: number, y: number) => void; fin?: (x: number, y: number) => void };
+/* Le doigt : un seul à la fois, suivi jusqu'au bout même s'il quitte la zone. Là où l'on ne fait que toucher, deux pouces peuvent jouer ensemble. */
+export type Doigt = {
+  debut?: (x: number, y: number) => void;
+  bouge?: (x: number, y: number) => void;
+  fin?: (x: number, y: number) => void;
+  /** Chaque toucher compte, même si un autre doigt est encore posé. */
+  ensemble?: boolean;
+};
 export function ecoute(e: HTMLElement, a: () => Doigt | null) {
   let id = -1,
     x = 0,
@@ -10,7 +16,14 @@ export function ecoute(e: HTMLElement, a: () => Doigt | null) {
     y = v.clientY - r.top;
   };
   e.addEventListener('pointerdown', (v) => {
-    if (id !== -1) return;
+    if (id !== -1) {
+      const d = a();
+      if (!d?.ensemble) return;
+      const r = e.getBoundingClientRect();
+      v.preventDefault();
+      d.debut?.(v.clientX - r.left, v.clientY - r.top);
+      return;
+    }
     id = v.pointerId;
     try {
       e.setPointerCapture(id);

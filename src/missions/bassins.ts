@@ -75,7 +75,7 @@ export class Bassins implements Ecran {
     barque(B, 9);
     jalon(B, 4.4, 3, 0);
     this.bateau = o.e.lot(B);
-    this.doigt = { debut: (x, y) => this.touche(x, y) };
+    this.doigt = { debut: (x, y) => this.touche(x, y), ensemble: true };
     o.ui.lumiere(true);
     o.ui.sortie(() => void o.ui.noir(() => o.va('ville')));
     this.pose(k ?? Math.min(3, o.partie.champ));
@@ -335,14 +335,15 @@ export class Bassins implements Ecran {
   }
   private rompt(i: number) {
     const { ui, son } = this.o,
-      village = i === this.c.village;
-    this.cede += this.eau.ruptures.length - this.cede;
-    this.jours += REFAIRE;
+      village = i === this.c.village,
+      n = this.eau.ruptures.length - this.cede;
+    this.cede += n;
+    this.jours += n * REFAIRE;
     this.cam.secousse = 0.55;
     son.rompt();
     tape(60);
     ui.tais();
-    ui.titre(mot('deborde'), mot(village ? 'debordeVillage' : 'debordeDit', { a: REFAIRE }));
+    ui.titre(mot('deborde'), mot(village ? 'debordeVillage' : 'debordeDit', { a: n * REFAIRE }));
     for (const g of this.badauds) this.foule.pose(g, 'peur');
     this.fil.apres(3.2, () => {
       if (this.etape !== 'joue') return;
@@ -352,7 +353,7 @@ export class Bassins implements Ecran {
   }
   private gagne() {
     const { ui, son, partie } = this.o,
-      m = 'bassins' + this.n,
+      m = 'champ' + this.n,
       j = Math.floor(this.jours) + 1,
       avant = partie.mieux[m];
     this.etape = 'fini';

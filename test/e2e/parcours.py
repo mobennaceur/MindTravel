@@ -106,7 +106,37 @@ def sans_3d():
     j = Jeu(sauve=SAUVE(champ=1), dpr=2); j.p.evaluate("MT.va('bassins', 1)"); j.p.wait_for_timeout(80); j.av(3); j.p.evaluate("document.getElementById('jeu').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()"); j.p.wait_for_timeout(1200); j.pret(); j.av(.6)
     vrai(j.e()['etape'] == 'accueil' and j.p.evaluate('[MT.partie.champ, MT.dpr].join()') == '1,1.25', 'le jeu revient, plus léger, et la partie est là : %s' % j.e()); return j
 
-ESSAIS = [entier, nuit_mouillee, eau_perdue, retour, anglais, ecrans, sans_reseau, sans_3d]
+# un joueur qui n'attend pas : il touche le quai avant que tout le monde soit monté, change d'avis, touche à côté ; le téléphone en économie d'énergie ne donne que trente images par seconde
+PRESSE = """async ([nom, n, graine, pas, fou]) => {
+  MT.partie.vu = true; MT.va(nom, n); await new Promise(r => setTimeout(r, 80));
+  let s = graine * 7919 + 13; const al = () => (s = (s * 1103515245 + 12345) % 2147483648) / 2147483648, E = () => MT.etat(), av = x => MT.avance(x, pas), T = document.getElementById('jeu'), J = [];
+  const d = (n, x, y) => T.dispatchEvent(new PointerEvent(n, { pointerId: 7, pointerType: 'touch', isPrimary: true, bubbles: true, cancelable: true, clientX: x, clientY: y })), touche = p => { d('pointerdown', ...p); av(.05); d('pointerup', ...p); av(.05); };
+  const hasard = () => [20 + al() * (innerWidth - 40), 170 + al() * (innerHeight - 200)];
+  for (let tour = 0; tour < 900; tour++) {
+    const e = E(), r = al(); let p;
+    if (e.etape === 'aube' || e.etape === 'fini') return { ok: nom !== 'marques' || e.sauves === 9, tour, e };
+    if (e.etape === 'prevoit') { const m = e.marque; touche([m[0][0], m[0][1] - (m[0][1] - m[1][1]) * (.3 + al() * 1.5)]); av(.2); const b = [...document.querySelectorAll('button')].find(b => /Partir/.test(b.textContent)); if (!b) return { non: 'pas de bouton', e }; b.click(); av(.3); continue; }
+    if (e.etape !== 'rame' && e.etape !== 'joue') { touche(hasard()); av(.3); continue; }
+    if (fou && r < .4) p = hasard(); else if (nom === 'bassins') p = e.digues[Math.floor(al() * e.digues.length)]; else p = r < .6 || e.plein ? e.quai : e.toits[Math.floor(al() * 3)].p;
+    touche(p); J.push(p.map(Math.round)); av(.05 + al() * (fou ? 1.3 : .6));
+  }
+  return { non: 'sans fin', e: E(), J: J.slice(-5) };
+}"""
+def impatients():
+    """Quoi qu'on touche, dans n'importe quel ordre et à n'importe quelle cadence, la nuit et les champs se finissent."""
+    j = Jeu(dpr=.5); T = []
+    for nom, n in [('marques', 0)] * 4 + [('bassins', k) for k in range(4)]:
+        for g in range(4):
+            r = j.p.evaluate(PRESSE, [nom, n, len(T), 1 / 30 if g % 2 else 1 / 60, g > 1]); vrai(r.get('ok'), '%s %d, partie %d : %s' % (nom, n, len(T), r)); T.append(r['tour'])
+    mesures['parties impatientes'] = len(T); return j
+def presse():
+    """Toucher le quai à l'instant où le dernier monte, ou avant : la barque part dès que tout le monde est là, sans qu'on redemande."""
+    for trop_tot in (False, True):
+        j = Jeu(sauve=SAUVE(faits=[])); j.p.evaluate("MT.va('marques')"); j.p.wait_for_timeout(80); jusque(j, lambda e: e['etape'] == 'rame', 8); j.av(1.2); touche(j, j.e()['toits'][1]['p']); j.av(1.5); vrai(j.e()['aBord'] == 0, 'personne n’appelle encore là-bas'); touche(j, j.e()['quai']); j.av(.3); vrai('Touche leur toit' in j.mots(), 'Méryt dit quoi toucher : ' + j.mots())
+        touche(j, j.e()['toits'][0]['p']); jusque(j, (lambda e: e['aBord'] == 1) if trop_tot else (lambda e: e['plein']), 12, 'on monte à bord', 1 / 30); touche(j, j.e()['quai']); jusque(j, lambda e: e['etape'] == 'prevoit', 16, 'la barque rentre sans qu’on redemande', 1 / 30); vrai(j.e()['sauves'] == 3, 'personne n’est resté : %s' % j.e())
+        m = j.e()['marque']; j.av(.5); touche(j, (m[0][0], m[1][1])); vrai(abs(j.e()['prevu'] - j.e()['L'] - 1) < .05, 'un simple toucher plante le jalon : %s' % j.e()); vrai(not j.fin(), 'sans erreur')
+
+ESSAIS = [entier, presse, impatients, nuit_mouillee, eau_perdue, retour, anglais, ecrans, sans_reseau, sans_3d]
 rate = 0
 for f in ESSAIS:
     if len(sys.argv) > 1 and f.__name__ not in sys.argv[1:]: continue

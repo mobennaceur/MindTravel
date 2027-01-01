@@ -93,7 +93,7 @@ const M = {
   partir: ['Partir', 'Go'],
   // la nuit des marques
   nuit: ['La nuit des marques', 'The night of the marks'],
-  nuitBut: ['Neuf personnes sur les toits. Trois par voyage.', 'Nine people on the roofs. Three per trip.'],
+  nuitBut: ['Neuf personnes à ramener. Trois par voyage.', 'Nine people to bring back. Three per trip.'],
   nuitBut2: ['Deux toits appellent. Lequel d’abord ?', 'Two roofs are calling. Which one first?'],
   nuitBut3: ['Les trois derniers !', 'The last three!'],
   nuitNage: ['Ils nagent ! Va les repêcher.', 'They are swimming! Go and get them.'],
@@ -108,7 +108,7 @@ const M = {
   neufSauves: ['Tous sauvés.', 'Everyone is safe.'],
   neufTrempes: ['{a} sont rentrés trempés.', '{a} came back soaked.'],
   ouEau: ['Où sera l’eau au prochain retour ?', 'Where will the water be next time?'],
-  ouEauBut: ['Fais glisser le jalon rouge.', 'Slide the red stake.'],
+  ouEauBut: ['Plante le jalon rouge.', 'Plant the red stake.'],
   // cinquante jours d'eau
   eau0: ['Le champ du batelier', 'The boatman’s field'],
   eau1: ['Deux champs', 'Two fields'],

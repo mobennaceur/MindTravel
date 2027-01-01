@@ -9,7 +9,7 @@ export class Finesse {
   private bas: number;
   private haut: number;
   /** Ce que l'appareil a montré de mieux. */
-  private cadence = VISE;
+  private cadence: number;
   private avant = 0;
   private n = 0;
   private somme = 0;
@@ -18,7 +18,9 @@ export class Finesse {
   constructor(
     readonly plein: number,
     readonly moins = 1.15,
+    rythme = VISE,
   ) {
+    this.cadence = rythme > VISE && rythme < 0.05 ? rythme : VISE;
     this.dpr = this.haut = plein;
     this.bas = moins;
   }
@@ -71,3 +73,18 @@ export class Finesse {
     return true;
   }
 }
+/** Le temps qui sépare deux images quand rien ne se dessine : un trentième de seconde en économie d'énergie, et l'on sait alors qu'il est inutile d'essayer plus vite. */
+export const rythme = (n = 9) =>
+  new Promise<number>((r) => {
+    let avant = 0,
+      m = VISE * 60,
+      k = 0;
+    const f = (x: number) => {
+      if (avant) m = Math.min(m, (x - avant) / 1000);
+      avant = x;
+      if (++k > n) r(m);
+      else requestAnimationFrame(f);
+    };
+    requestAnimationFrame(f);
+    setTimeout(() => r(m), 800); // page cachée : aucune image ne vient
+  });

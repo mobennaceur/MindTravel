@@ -430,8 +430,8 @@ export class Village {
       0.8,
       false,
     );
-    for (const x of [g - 0.32, d + 0.32]) ruban(E, contour({ x, y: -4.8, l: 0.62, p: 7.04, a: 0 }, 0.12), 0.1, 0.5);
-    ruban(E, contour({ x: sx, y: sy + 0.35, l: 2.66, p: 0.72, a: 0 }, 0.1), 0.1, 0.5);
+    for (const x of [g - 0.32, d + 0.32]) ruban(E, contour({ x, y: -4.8, l: 0.62, p: 7.04, a: 0 }, 0.12), 0.1, 0.34);
+    ruban(E, contour({ x: sx, y: sy + 0.35, l: 2.66, p: 0.72, a: 0 }, 0.1), 0.1, 0.4);
   }
   /** Au loin : l'autre rive, ses palmes, un temple, les falaises. */
   private lointain(T: Tas, q: () => number) {

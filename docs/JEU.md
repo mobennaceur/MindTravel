@@ -18,13 +18,13 @@ Ensuite c'est l'accueil. Chaque mission réussie rallume un morceau de la ville,
 
 ## La nuit des marques
 
-Neuf personnes attendent sur trois toits. La barque en prend trois. On touche un toit, elle y va et contourne les maisons ; quand elle est pleine, on touche le quai. On peut aussi la tirer du doigt.
+Neuf personnes à ramener, trois par voyage. On touche un toit, la barque y va en contournant les maisons ; quand elle est pleine, on touche le quai. On peut aussi la tirer du doigt. Elle attend que tout le monde soit monté : qui touche le quai trop tôt la voit partir dès que le dernier est à bord, et personne n'est oublié sur un toit.
 
 - L'eau ne monte pas avec le temps mais avec les voyages : une marque par voyage. Personne n'est pressé par une horloge pendant qu'il découvre un principe.
 - À chaque retour, elle laisse un trait sur la stèle. Les traits restent visibles sous l'eau : l'intervalle se lit d'un coup d'œil.
-- Entre deux voyages, on fait glisser un jalon rouge là où l'eau sera au prochain retour. Sa ligne apparaît sur toutes les maisons, et la bulle d'un toit placé dessous devient rouge.
+- Entre deux voyages, on plante un jalon rouge là où l'eau sera au prochain retour : on touche la stèle, ou on l'y fait glisser. La main d'aide montre le geste, jamais la hauteur. Sa ligne apparaît sur toutes les maisons, et la bulle d'un toit placé dessous devient rouge.
 
-Au premier voyage, un seul toit appelle. Au deuxième, deux appellent : la ligne rouge dit lequel l'eau atteindra d'abord. Qui se trompe voit trois personnes se mettre à nager. On les repêche, elles rentrent trempées, et le jour se lève quand même.
+Au premier voyage, un seul toit est occupé. Ensuite l'eau entre dans deux autres maisons, et leurs habitants montent sur les toits. Deux appellent à la fois : la ligne rouge dit lequel l'eau atteindra d'abord. Qui se trompe voit trois personnes se mettre à nager. On les repêche, elles rentrent trempées, et le jour se lève quand même.
 
 ## Cinquante jours d'eau
 

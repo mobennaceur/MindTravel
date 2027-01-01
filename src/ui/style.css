@@ -139,6 +139,9 @@ svg.i {
 .haut h1 {
   font-size: clamp(26px, 9.2vw, 44px);
 }
+.haut p span {
+  display: inline-block;
+}
 .haut p {
   margin-top: 6px;
   font-weight: 600;
@@ -525,7 +528,6 @@ svg.i {
   position: absolute;
   left: 0;
   right: 0;
-  top: 57%;
   text-align: center;
   transition:
     opacity 0.25s,
@@ -698,38 +700,38 @@ svg.i {
   pointer-events: none;
 }
 .lieu {
-  text-shadow:
-    0 0 2px var(--nuit),
-    0 0 3px var(--nuit),
-    0 0 4px var(--nuit),
-    0 0 6px var(--nuit),
-    0 0 12px var(--nuit);
   position: absolute;
   left: 0;
   top: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  max-width: 46vw;
+  gap: 3px;
+  max-width: 50vw;
+  padding: 9px 15px 11px;
   text-align: center;
+  background: var(--encre);
+  clip-path: polygon(0 4%, 99% 0, 100% 95%, 1.5% 100%);
 }
 .lieu b {
-  font-size: 22px;
+  font-size: 21px;
+  line-height: 1.05;
   text-wrap: balance;
 }
 .lieu span {
   font-weight: 650;
   font-size: 14.5px;
-}
-.lieu.fait span {
   color: var(--or);
 }
 .lieu.clos {
-  color: #a9b8e2;
+  color: #d3daf2;
+  background: rgba(29, 22, 56, 0.74);
 }
 .lieu.clos b {
-  font-size: 18px;
+  font-size: 17px;
+}
+.lieu.clos span {
+  color: inherit;
 }
 
 /* une page entière */

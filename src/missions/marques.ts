@@ -1,6 +1,7 @@
 /* « La nuit des marques ». Trois familles sur trois toits, une barque de trois places, une eau qui monte d'autant à chaque voyage.
    On touche un toit, la barque y va ; on touche le quai, elle rentre. À chaque retour l'eau laisse une marque sur la stèle, et le jalon rouge dit où sera la suivante.
-   Personne n'est perdu : un toit noyé trop tôt se repêche encore, mais les siens rentrent trempés. */
+   Personne n'est perdu : un toit noyé trop tôt se repêche encore, mais les siens rentrent trempés.
+   Aucun toucher n'est perdu non plus : la barque ne part jamais à moitié chargée, et elle se souvient de ce qu'on lui a demandé. */
 import type { Ecran, Outils } from '../ecran.ts';
 import { barque, jalon } from '../lieux/choses.ts';
 import { Foule, quelquun, type Quelquun } from '../lieux/gens.ts';
@@ -29,6 +30,8 @@ type Gens = {
   vers: 'barque' | 'quai';
   place: V3;
   trempe: boolean;
+  /** Le moment où cette personne monte sur son toit ; avant, on ne la voit pas. */
+  monte: number;
 };
 /** Là où la barque va : un toit, le quai, ou un point de l'eau. */
 type Cap = { toit: number; p: P2; a: number | null };
@@ -36,7 +39,9 @@ const PAUME = 4, // quatre paumes dans une marque
   LONG = 7.2, // la barque
   MARGE = 1.45, // de l'axe de la barque au mur
   QUAI_ = -1,
-  LIBRE = -2;
+  LIBRE = -2,
+  TAILLE = 1.42,
+  LUNE: V3 = [0.13, 1, 0.038];
 export class Marques implements Ecran {
   scene: Scene;
   cam: Camera;
@@ -63,7 +68,11 @@ export class Marques implements Ecran {
   private y0 = 0;
   private h0 = 0;
   private tire = false;
+  /** Le doigt a glissé, au lieu de toucher seulement. */
   private bouge = false;
+  /** On a demandé le quai pendant que les gens montaient à bord. */
+  private presse = false;
+  private vie = 0;
   private sillage: [number, number, number, number][] = [];
   private feux: number[] = TOITS.map(() => 0);
   private fil = new Fil();
@@ -71,6 +80,8 @@ export class Marques implements Ecran {
   private deja = false;
   private guide = 0;
   private oisif = 0;
+  /** Pendant ce temps-là, la main montre ce qu'il faut toucher. */
+  private rappel = 0;
   private pas = 0;
   private suivi: P2 = [0, 0];
   private large: Cadrage = { de: [0, -20.5, 12.2], a: [0.2, 14, 1.9], f: 24, large: 19.4 };
@@ -85,7 +96,7 @@ export class Marques implements Ecran {
       ombres: { c: [0, 9, 0], r: 27, cv: [0, 8, 1], rv: 24 },
       essaims: this.foule.essaims,
       nuit: 1,
-      astre: [0.12, 1, 0.074],
+      astre: LUNE,
       disque: 0.028,
       miroir: 0,
       lampeC: '#FFA347',
@@ -113,7 +124,7 @@ export class Marques implements Ecran {
     TOITS.forEach(([, , , n], i) => {
       for (let k = 0; k < n; k++) {
         const j = this.gens.length,
-          q = quelquun({ p: [0, 0, 0], az: Math.PI, ech: 1.42, robe: (i + k) % 2 === 0, enfant: k === 1, pose: 'peur' });
+          q = quelquun({ p: [0, 0, 0], az: Math.PI, ech: TAILLE, robe: (i + k) % 2 === 0, enfant: k === 1, pose: 'peur' });
         this.gens.push({
           q,
           toit: i,
@@ -124,6 +135,7 @@ export class Marques implements Ecran {
           vers: 'barque',
           place: [-4.3 + (j % 5) * 1.3 + (j > 4 ? 0.6 : 0), -8.75 - Math.floor(j / 5) * 1.1, 1.96],
           trempe: false,
+          monte: APPELS[0]!.includes(i) ? -1 : Infinity,
         });
       }
     });
@@ -141,9 +153,11 @@ export class Marques implements Ecran {
     this.fil.vide();
     for (const l of [...this.scene.fixes, ...this.scene.vifs]) l.jette();
   }
-  /** Qui appelle en ce moment : les toits de ce voyage où il reste du monde. */
+  /** Qui appelle en ce moment : les toits de ce voyage où il reste du monde, ou à défaut tous ceux où il en reste. */
   private get appels() {
-    return (APPELS[this.voyage] ?? []).filter((i) => this.restent(i).length);
+    const R = TOITS.map((_, i) => i).filter((i) => this.restent(i).length),
+      A = R.filter((i) => APPELS[this.voyage]?.includes(i));
+    return A.length ? A : R;
   }
   private restent(i: number) {
     return this.gens.filter((g) => g.toit === i && (g.ou === 'toit' || g.ou === 'eau'));
@@ -171,48 +185,73 @@ export class Marques implements Ecran {
     this.o.son.reveille();
     if (this.etape === 'rame') {
       this.tire = true;
-      this.vise(x, y);
+      this.vise(x, y, true);
       tape(6);
     } else if (this.etape === 'prevoit') {
       this.tire = true;
+      this.bouge = false;
       this.y0 = y;
-      this.h0 = this.prevu ?? this.L;
-    }
+    } else if (this.etape === 'monte' && this.marques.length > this.voyage && this.te > 2.9) this.apres();
+    else if (this.etape === 'aube' && this.te > 2.4) this.fil.avance(9);
   }
   private glisse(x: number, y: number) {
     if (!this.tire) return;
     if (this.etape === 'rame') this.vise(x, y);
     if (this.etape === 'prevoit') {
-      const m = this.cam.ecran(this.v.stele(0, 1)),
-        n = this.cam.ecran(this.v.stele(0, 2)),
-        b = borne(this.h0 + (this.y0 - y) / Math.max(20, m[1] - n[1]), 0, 5.2),
-        e = Math.round(b),
-        h = Math.abs(b - e) < 0.16 ? e : b, // les marques retiennent un peu le jalon
-        a = Math.round((this.prevu ?? this.L) * PAUME);
-      if (a !== Math.round(h * PAUME)) {
-        this.o.son.cran();
-        tape(3);
+      if (!this.bouge) {
+        // un doigt qui tremble ne déplace rien
+        if (Math.abs(y - this.y0) < 8) return;
+        this.bouge = true;
+        this.h0 = this.prevu ?? this.L;
       }
-      this.prevu = h;
-      this.bouge = true;
+      const m = this.cam.ecran(this.v.stele(0, 1)),
+        n = this.cam.ecran(this.v.stele(0, 2));
+      this.place(this.h0 + (this.y0 - y) / Math.max(20, m[1] - n[1]), 0.16);
     }
   }
+  /** Le jalon à cette hauteur. Les marques le retiennent un peu, et il ne descend pas sous l'eau. */
+  private place(h: number, aimant: number) {
+    const b = borne(h, this.L, 5.2),
+      e = Math.round(b),
+      k = Math.abs(b - e) < aimant ? e : b;
+    if (Math.round((this.prevu ?? this.L) * PAUME) !== Math.round(k * PAUME)) {
+      this.o.son.cran();
+      tape(3);
+    }
+    this.prevu = k;
+  }
   private fin() {
-    if (this.etape === 'prevoit' && this.tire && this.bouge) {
+    if (this.etape === 'prevoit' && this.tire) {
+      // un simple toucher plante le jalon là où est le doigt
+      if (!this.bouge) {
+        let a = 0,
+          b = 5.2;
+        for (let i = 0; i < 18; i++) {
+          const m = (a + b) / 2;
+          if (this.cam.ecran(this.v.stele(0, m))[1] > this.y0) a = m;
+          else b = m;
+        }
+        this.place(a, 0.25);
+      }
       this.o.son.plante();
       tape(14);
       this.o.ui.boutons([{ t: mot('partir'), f: () => this.part(), pulse: true }]);
     }
     this.tire = false;
-    // lâchée en pleine eau, la barque s'arrête ; lancée vers un toit ou le quai, elle y va
-    if (this.cap?.toit === LIBRE) this.cap = null;
   }
-  private vise(x: number, y: number) {
+  private vise(x: number, y: number, net = false) {
     this.oisif = 0;
+    const { ui } = this.o,
+      quai = y > this.cam.ecran([QUAI[0], QUAI[1] + 0.2, this.L * 0.5])[1];
+    // tant que les gens montent, la barque attend ; demander le quai, c'est partir dès que tout le monde est là
+    if (this.aBord && !this.plein) {
+      if (quai) this.presse = true;
+      return;
+    }
     // le toit qui appelle le plus proche du doigt
     let toit = -1,
       d0 = 1;
-    for (const i of this.plein ? [] : this.appels) {
+    for (const i of this.appels) {
       const r = this.v.toits[i]!,
         c = this.cam.ecran([r.x, r.y, r.h * 0.5 + 1]),
         b = this.cam.ecran([r.x + r.l / 2, r.y, r.h * 0.5 + 1]),
@@ -220,8 +259,17 @@ export class Marques implements Ecran {
         d = Math.max(Math.abs(x - c[0]) / R, Math.abs(y - c[1]) / (R * 0.95));
       if (d < d0) [toit, d0] = [i, d];
     }
+    if (this.plein ? toit >= 0 : quai && toit < 0) {
+      // rien à faire là pour l'instant : Méryt le dit, et la main montre où toucher
+      if (net) {
+        ui.parle('meryt', this.plein ? 'nuit2' : 'nuit1');
+        this.rappel = 3;
+        this.o.son.note(196, 0.12, 0.07);
+      }
+      return;
+    }
     if (toit >= 0) return this.vers(toit);
-    if (y > this.cam.ecran([QUAI[0], QUAI[1] + 0.2, this.L * 0.5])[1]) return this.vers(QUAI_);
+    if (quai) return this.vers(QUAI_);
     const p = this.cam.sol(x, y, this.L * 0.5),
       P: P2 = [borne(p[0], -9, 9), borne(p[1], QUAI[1] + 0.6, 27)];
     for (const m of this.v.murs.concat(this.v.toits)) {
@@ -229,12 +277,19 @@ export class Marques implements Ecran {
       if (d) [P[0], P[1]] = d;
     }
     this.cap = { toit: LIBRE, p: P, a: null };
+    this.rappel = 0;
     this.tr = 0;
   }
   private vers(i: number) {
     if (this.cap?.toit === i) return;
+    this.rappel = 0;
     const b = this.b,
-      d = i < 0 ? { p: [QUAI[0] - 0.35, QUAI[1] + 0.9] as P2, a: 0 } : accoste(this.v.toits[i]!, b.x, b.y, MARGE + 0.08, [0, 60, 2, 2]);
+      nage = i >= 0 && this.restent(i).some((g) => g.ou === 'eau'),
+      // ceux qui nagent attendent devant leur maison : on les rejoint par là
+      d =
+        i < 0
+          ? { p: [QUAI[0] - 0.35, QUAI[1] + 0.9] as P2, a: 0 }
+          : accoste(this.v.toits[i]!, b.x, b.y, MARGE + 0.08, nage ? [0, 60, 30, 30] : [0, 60, 2, 2]);
     this.cap = { toit: i, p: d.p, a: d.a };
     this.tr = 0;
     this.o.son.note(i < 0 ? 392 : 523, 0.14, 0.08);
@@ -298,12 +353,21 @@ export class Marques implements Ecran {
     this.te = 0;
     this.oisif = 0;
     this.charge = -1;
+    this.presse = false;
     ui.boutons([]);
     ui.sansTraits();
     const nage = this.gens.some((g) => g.ou === 'eau');
     ui.titre(mot('nuit'), mot(nage ? 'nuitNage' : this.voyage === 1 ? 'nuitBut2' : 'nuitBut3'));
     this.tetes();
     this.cam.va(this.large, 0.9);
+    // l'eau est entrée chez eux : d'autres familles montent sur leur toit
+    let n = 0;
+    for (const g of this.gens)
+      if (g.monte === Infinity && this.appels.includes(g.toit)) {
+        const k = n++;
+        g.monte = this.vie + 0.55 + k * 0.13;
+        this.fil.apres(0.55 + k * 0.13, () => this.o.son.note(392 + 46 * k, 0.1, 0.07));
+      }
     for (const g of this.gens) if (g.ou === 'toit') this.foule.pose(g.q, this.appels.includes(g.toit) ? 'peur' : 'attend');
     if (this.voyage === 1)
       this.fil.apres(1.0, () => this.etape === 'rame' && !this.aBord && ui.parle('meryt', this.menace().length ? 'nuit3' : 'nuit3b', 'haut', 7));
@@ -343,10 +407,16 @@ export class Marques implements Ecran {
   // ——— image après image
   avance(dt: number, t: number) {
     this.te += dt;
+    this.vie += dt;
     this.fil.avance(dt);
     const { son } = this.o,
       s = this.scene,
       B = this.b;
+    for (const g of this.gens) {
+      const k = (this.vie - g.monte) / 0.42;
+      g.q.vu = k > 0;
+      g.q.ech = TAILLE * (k < 1 ? Math.max(0.05, rebond(k)) : 1);
+    }
     this.navigue(dt);
     this.sautent(dt);
     if (this.etape === 'debarque') {
@@ -407,15 +477,16 @@ export class Marques implements Ecran {
   private mesure(B: number) {
     const e = Math.abs(this.prevu! - B) * PAUME,
       { ui, son, partie } = this.o,
-      n = Math.round(e);
+      n = Math.round(e),
+      sous = this.cam.ecran(this.v.stele(0, 0))[1] + 16; // sous la plus basse des marques
     partie.preuves.push({ s: 'marque', m: 'marques', e: Math.round(e * 100) / 100, neuf: !this.deja, aide: false, t: Date.now() });
     this.o.garde();
     if (e < 0.5) {
-      ui.ecart({ n: mot('doigt'), t: '' });
+      ui.ecart({ n: mot('doigt'), t: '' }, sous);
       son.juste();
       tape(30);
     } else {
-      ui.ecart({ n: String(n), t: mot(n < 2 ? 'paume' : 'paumes') });
+      ui.ecart({ n: String(n), t: mot(n < 2 ? 'paume' : 'paumes') }, sous);
       if (e <= JUSTE.marque) son.presque();
       else son.rate();
     }
@@ -424,6 +495,8 @@ export class Marques implements Ecran {
     const b = this.b,
       M = this.v.murs.concat(this.v.toits);
     let reste = Infinity;
+    // le premier monté, la barque se range contre ce toit jusqu'au dernier
+    if (this.etape === 'rame' && this.aBord && !this.plein && this.cap?.toit !== this.charge) this.vers(this.charge);
     if (this.etape === 'rame' && this.cap) {
       this.tr -= dt;
       if (this.tr <= 0) {
@@ -442,6 +515,7 @@ export class Marques implements Ecran {
         dy = w[1] - b.y,
         L = Math.hypot(dx, dy) || 1,
         v = reste < 0.06 ? 0 : Math.min(9.5, 0.6 + reste * 2.5);
+      if (this.cap.toit === LIBRE && reste < 0.3 && !this.tire) this.cap = null;
       b.vx = suit(b.vx, (dx / L) * v, 5.5, dt);
       b.vy = suit(b.vy, (dy / L) * v, 5.5, dt);
     } else {
@@ -489,7 +563,7 @@ export class Marques implements Ecran {
       if (this.cap && this.cap.toit !== i && this.cap.toit !== LIBRE) continue;
       const r = this.v.toits[i]!,
         g = this.restent(i)[0]!,
-        pres = g.ou === 'eau' ? Math.hypot(g.q.p[0] - b.x, g.q.p[1] - b.y) < 4 : distance(r, b.x, b.y) < MARGE + 0.7;
+        pres = distance(r, b.x, b.y) < MARGE + 0.7 || (g.ou === 'eau' && Math.hypot(g.q.p[0] - b.x, g.q.p[1] - b.y) < 4);
       if (!pres) continue;
       this.charge = i;
       g.ou = 'saute';
@@ -527,9 +601,11 @@ export class Marques implements Ecran {
   }
   /** La barque est chargée : il ne reste qu'une chose à faire. */
   private pleine() {
-    this.cap = null;
     this.oisif = 0;
-    if (!this.voyage) this.o.ui.parle('meryt', 'nuit2');
+    if (this.cap?.toit !== QUAI_) this.cap = null;
+    if (this.presse) this.vers(QUAI_);
+    this.presse = false;
+    if (!this.voyage && !this.cap) this.o.ui.parle('meryt', 'nuit2');
   }
   /** Ce qu'il y a à faire, toujours visible : une bulle sur les toits qui appellent, ou sur le quai quand la barque est chargée. */
   private reperes(dt: number) {
@@ -551,18 +627,23 @@ export class Marques implements Ecran {
     } else ui.balise('quai', null);
     // la main revient si personne ne bouge
     this.oisif += this.tire || this.cap ? -this.oisif : dt;
-    const doit = rame && this.oisif > (this.voyage ? 6 : retour ? 1.6 : 1.1);
+    this.rappel -= dt;
+    const charge = this.aBord > 0 && !retour,
+      doit = rame && !charge && (this.rappel > 0 || this.oisif > (this.voyage ? 6 : retour ? 1.6 : 1.1));
     if (doit) {
       const r = this.v.toits[this.appels[0] ?? 0]!,
         p = retour ? this.cam.ecran([QUAI[0] + 0.5, QUAI[1] - 1.8, z + 0.5]) : this.cam.ecran([r.x + 0.6, r.y - r.p * 0.3, r.h * 0.5 + 0.4]);
       ui.toucheIci([p[0], p[1]]);
     } else ui.toucheIci(null);
     if (doit) ui.oublie('main');
-    else if (this.etape === 'prevoit' && this.prevu === null && this.te > 0.7 && !this.tire) {
-      this.guide += dt / 2.2;
-      const a = this.cam.ecran(this.v.stele(-0.3, this.L)),
-        b = this.cam.ecran(this.v.stele(-0.3, this.L + 1));
-      ui.main([a[0], a[1]], [b[0], b[1]], this.guide % 1);
+    else if (this.etape === 'prevoit' && this.prevu === null && this.te > (this.voyage > 1 ? 5 : 0.7) && !this.tire) {
+      // la main monte et descend le long de la pierre : elle montre le geste, pas la hauteur à choisir
+      this.guide += dt / 2.6;
+      const a = this.cam.ecran(this.v.stele(-0.3, this.L + 0.1)),
+        b = this.cam.ecran(this.v.stele(-0.3, this.L + 2.4)),
+        u = this.guide % 1,
+        M = u < 0.5;
+      ui.main([(M ? a : b)[0], (M ? a : b)[1]], [(M ? b : a)[0], (M ? b : a)[1]], 0.2 + 0.5 * (M ? u * 2 : u * 2 - 1));
     } else ui.oublie('main');
     // la caméra accompagne un peu la barque
     if (rame && !this.cam.enRoute) {
@@ -585,7 +666,7 @@ export class Marques implements Ecran {
       aube = this.etape === 'aube' ? borne(this.te / 4.5, 0, 1) : 0,
       k = aube * aube * (3 - 2 * aube);
     this.v.toits.forEach((r, i) => {
-      const a = (APPELS[this.voyage] ?? []).includes(i) && this.restent(i).some((g) => g.ou === 'toit');
+      const a = this.appels.includes(i) && this.restent(i).some((g) => g.ou === 'toit' && this.vie > g.monte);
       this.feux[i] = suit(this.feux[i]!, a ? 1 : 0, a ? 4 : 1.2, dt);
       r.flamme.vu = this.feux[i]! > 0.3;
     });
@@ -594,7 +675,7 @@ export class Marques implements Ecran {
     if (this.etape === 'aube') {
       s.soleil = [-0.55 + 0.75 * k, -0.42 + 0.95 * k, 0.6 - 0.28 * k];
       // la lune se couche, le soleil sort de l'eau
-      s.astre = k < 0.35 ? [0.12, 1, 0.074 - 0.5 * k] : [0.06, 1, -0.07 + 0.2 * (k - 0.35)];
+      s.astre = k < 0.35 ? [LUNE[0], 1, LUNE[2] - 0.3 * k] : [0.06, 1, -0.07 + 0.2 * (k - 0.35)];
       s.disque = k < 0.35 ? 0.028 : 0.05;
       if (this.te < 4.6) this.o.e.ombresSales = true;
     }

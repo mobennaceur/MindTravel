@@ -78,7 +78,7 @@ export class Ui {
   }
   titre(a: string, b: string) {
     this.h1.textContent = a;
-    this.p.textContent = b;
+    this.p.replaceChildren(...b.split(/(?<=[.!?]) /).flatMap((x, i) => [...(i ? [' '] : []), el('span', '', x)]));
     this.racine.classList.toggle('clair', !a && !b);
     this.range();
   }
@@ -159,8 +159,10 @@ export class Ui {
   get ditQuelque() {
     return !!this.bulle;
   }
-  ecart(x: { n: string; t: string } | null) {
+  /** L'écart, en grand, à cette hauteur de l'écran. */
+  ecart(x: { n: string; t: string } | null, y = innerHeight * 0.57) {
     this.ec.classList.toggle('parti', !x);
+    if (x) this.ec.style.top = `${Math.min(y, innerHeight - 150).toFixed(0)}px`;
     if (x) this.ec.innerHTML = `<b class="om${x.n.length > 4 ? ' long' : ''}">${x.n}</b><span class="om">${x.t}</span>`;
   }
 
