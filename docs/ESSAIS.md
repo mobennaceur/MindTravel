@@ -49,7 +49,7 @@ Version 7.1.0, le 1er janvier 2027, sur des iPhone 17 Pro. Ces machines n'ont pa
 | --- | --- | --- |
 | application compilée, iOS 26.2 | l'ouverture, la nuit entière, le premier champ, le début du deuxième | neuf personnes rentrées au sec, champ semé en six jours |
 | Safari, iOS 26.2 et 26.5, avec un doigt simulé par Xcode | l'ouverture, la nuit entière, le premier champ ; fermer et rouvrir | même résultat ; sur la machine la plus lente, Safari lui-même n'a pas voulu se relancer après la partie |
-| icône posée par le menu Partager, iOS 26.2 | ouvrir, jouer la même partie, fermer, couper le réseau, rouvrir, changer de langue | tout passe |
+| icône posée par le menu Partager, iOS 26.2 et 26.5 | ouvrir, jouer la même partie, fermer, couper le réseau, rouvrir, changer de langue | tout passe |
 | icône posée avec la version 6, iOS 26.2 et 26.5 | l'ouvrir | elle ouvre la version 7 |
 
 Le robot de l'application compilée a d'abord échoué, et il avait raison : le quai touché à l'instant où le dernier passager montait était oublié, et la barque restait là. En cherchant plus loin, un joueur pressé bloquait la nuit dix fois sur seize : touché trop tôt, le quai faisait partir la barque à moitié pleine, et plus personne ne pouvait venir chercher les autres. La barque attend maintenant tout le monde et se souvient de ce qu'on lui a demandé. Cent soixante nuits jouées au hasard se finissent toutes.
