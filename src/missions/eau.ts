@@ -5,20 +5,25 @@ export const TIENT = 8,
   LACHER = 5,
   BAISSE = 0.3;
 export type Champ = {
-  cols: 1 | 2; rangs: number;
+  cols: 1 | 2;
+  rangs: number;
   /** Eau au départ, du bas vers le haut, de gauche à droite. */
   eau: number[];
   /** Niveau du fleuve au départ, au-dessus du fond le plus bas. */
   fleuve: number;
-  equipes: number; lachers: number;
+  equipes: number;
+  lachers: number;
   /** Bassin où se trouve le village, et la hauteur d'eau qu'il supporte. */
-  village?: number; supporte?: number;
+  village?: number;
+  supporte?: number;
   /** Nombre de bassins à semer pour réussir. */
-  but: number; graine: number;
+  but: number;
+  graine: number;
 };
 export type Passage = { a: number; b: number }; // b = -1 : le fleuve
 export function passages(c: Pick<Champ, 'cols' | 'rangs'>): Passage[] {
-  const P: Passage[] = [], n = (i: number, j: number) => j * c.cols + i;
+  const P: Passage[] = [],
+    n = (i: number, j: number) => j * c.cols + i;
   for (let i = 0; i < c.cols; i++) P.push({ a: n(i, 0), b: -1 });
   for (let j = 1; j < c.rangs; j++) for (let i = 0; i < c.cols; i++) P.push({ a: n(i, j), b: n(i, j - 1) });
   if (c.cols === 2) for (let j = 0; j < c.rangs; j++) P.push({ a: n(0, j), b: n(1, j) });
@@ -53,13 +58,16 @@ export class Eau {
   }
   /** Ce qui passerait maintenant par ce passage s'il était ouvert. */
   pousse(k: number) {
-    const { a, b } = this.P[k]!, ha = this.fond[a]! + this.d[a]!, seuil = b < 0 ? this.fond[a]! : Math.max(this.fond[a]!, this.fond[b]!),
+    const { a, b } = this.P[k]!,
+      ha = this.fond[a]! + this.d[a]!,
+      seuil = b < 0 ? this.fond[a]! : Math.max(this.fond[a]!, this.fond[b]!),
       hb = b < 0 ? this.fleuve : this.fond[b]! + this.d[b]!;
     return Math.max(-1, Math.min(1, (Math.max(ha, seuil) - Math.max(hb, seuil)) / 0.6));
   }
   /** Fait passer dt jours ; ouvert : les brèches ouvertes. */
   avance(dt: number, ouvert: readonly boolean[]) {
-    const n = Math.max(1, Math.ceil(dt / 0.05)), h = dt / n;
+    const n = Math.max(1, Math.ceil(dt / 0.05)),
+      h = dt / n;
     for (let s = 0; s < n; s++) {
       const v = this.d.map(() => 0);
       for (let k = 0; k < this.P.length; k++) {

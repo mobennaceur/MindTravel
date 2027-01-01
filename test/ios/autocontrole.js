@@ -1,7 +1,5 @@
-/* Joué dans l'application, sur l'iPhone simulé : le début se joue par de vrais évènements de toucher, puis le robot bâtit la cité entière,
-   et la console reçoit ce que la page mesure. Ajouté à la copie de test seulement. Ces machines n'ont pas de carte graphique : la cadence relevée
-   ne vaut pas pour un vrai téléphone, et WebKit y coupe parfois la 3D parce qu'elle répond trop lentement (« GPUProcess became unresponsive »).
-   Le jeu doit alors se relancer seul ; le parcours le vérifie et reprend où il en était. */
+/* Joué dans l'application, sur l'iPhone simulé : la ville, la nuit et le premier champ, par de vrais évènements de toucher. La console reçoit ce que la page mesure.
+   Ajouté à la copie de test seulement. Ces machines n'ont pas de carte graphique : la cadence relevée ne vaut pas pour un vrai téléphone. */
 (async () => {
   const say = (k, v) => console.log('MT::' + k + '::' + JSON.stringify(v ?? null)),
     wait = (ms) => new Promise((r) => setTimeout(r, ms)),
@@ -10,9 +8,7 @@
       out.push({ what, ok: !!ok, value });
       say('mesure', { what, ok: !!ok, value });
     };
-  const garde = JSON.parse(sessionStorage.getItem('mt.suite') || 'null');
-  let photos = garde?.photos ?? 0,
-    etape = garde?.etape ?? 0;
+  let photos = 0;
   const attend = async (f, ms = 20000) => {
     for (const t = Date.now(); Date.now() - t < ms; await wait(100))
       try {
@@ -22,12 +18,8 @@
       }
     return false;
   };
-  addEventListener('error', (e) =>
-    note('erreur : ' + e.message, false, (e.filename || '').split('/').pop() + ':' + e.lineno),
-  );
-  addEventListener('unhandledrejection', (e) =>
-    note('promesse refusée', false, String(e.reason && (e.reason.stack || e.reason)).slice(0, 300)),
-  );
+  addEventListener('error', (e) => note('erreur : ' + e.message, false, (e.filename || '').split('/').pop() + ':' + e.lineno));
+  addEventListener('unhandledrejection', (e) => note('promesse refusée', false, String(e.reason && (e.reason.stack || e.reason)).slice(0, 300)));
   const t0 = performance.now();
   if (!(await attend(() => globalThis.MT, 300000))) {
     const p = document.getElementById('panne');
@@ -35,18 +27,15 @@
     say('fin', out);
     return;
   }
-  const app = MT.app,
-    toile = document.getElementById('jeu');
-  toile.addEventListener('webglcontextlost', () => {
-    const entendu = { ...garde?.entendu, ...MT.son.entendu };
-    sessionStorage.setItem('mt.suite', JSON.stringify({ etape, photos, entendu, fois: (garde?.fois ?? 0) + 1 }));
-    say('3d', 'coupée');
-  });
+  const toile = document.getElementById('jeu'),
+    E = () => MT.etat(),
+    av = (s) => MT.avance(s, 1 / 30);
+  toile.addEventListener('webglcontextlost', () => say('3d', 'coupée'));
   /* Dessine, demande une photo, puis attend que la machine l'ait prise. */
   const vue = async (nom) => {
-    if (app.enCite) app.dessine();
-    await wait(700);
-    if (app.enCite) app.dessine();
+    MT.dessine();
+    await wait(900);
+    MT.dessine();
     photos++;
     say('vue', nom);
     for (const t = Date.now(); Date.now() - t < 90000; await wait(300))
@@ -58,164 +47,149 @@
   };
   const doigt = (n, x, y) =>
     toile.dispatchEvent(
-      new PointerEvent(n, {
-        pointerId: 7,
-        pointerType: 'touch',
-        isPrimary: true,
-        bubbles: true,
-        clientX: x,
-        clientY: y,
-      }),
+      new PointerEvent(n, { pointerId: 7, pointerType: 'touch', isPrimary: true, bubbles: true, cancelable: true, clientX: x, clientY: y }),
     );
-  const touche = async (sel) => {
-    const ok = await attend(() => document.querySelector(sel), 15000);
-    if (!ok) return note('bouton ' + sel, false);
-    const b = document.querySelector(sel);
-    b.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 8, pointerType: 'touch', bubbles: true }));
-    b.click();
-    await wait(200);
-  };
-  const rideau = () => attend(() => document.querySelector('.rideau').hidden, 30000);
-  /** L'image a-t-elle du relief ? Une toile vide est d'une seule couleur. */
-  const relief = () => {
-    const c = document.createElement('canvas');
-    c.width = c.height = 40;
-    app.dessine();
-    const x = c.getContext('2d', { willReadFrequently: true });
-    x.drawImage(toile, 0, 0, 40, 40);
-    const d = x.getImageData(0, 0, 40, 40).data;
-    let a = 255,
-      b = 0;
-    for (let i = 0; i < d.length; i += 4) {
-      a = Math.min(a, d[i]);
-      b = Math.max(b, d[i]);
+  const glisse = (a, b, n = 8, garde) => {
+    doigt('pointerdown', ...a);
+    av(0.05);
+    for (let i = 1; i <= n; i++) {
+      doigt('pointermove', a[0] + ((b[0] - a[0]) * i) / n, a[1] + ((b[1] - a[1]) * i) / n);
+      av(0.05);
     }
-    return b - a;
+    if (!garde) {
+      doigt('pointerup', ...b);
+      av(0.05);
+    }
   };
-  const pas = (s) => MT.pas(Math.round(s * 30), 1 / 30),
-    ferme = async () => {
-      for (let i = 0; i < 4 && document.querySelector('#dessus .c.large'); i++) await touche('#dessus .c.large');
-    };
+  const bouton = async (t) => {
+    const q = () =>
+      [...document.querySelectorAll('button')].find((b) => b.offsetParent && (b.textContent.trim() === t || b.getAttribute('aria-label') === t));
+    if (!(await attend(q, 15000))) {
+      note('bouton ' + t, false);
+      return;
+    }
+    await wait(450);
+    q().click();
+    await wait(150);
+  };
+  const ecran = (n) => attend(() => MT.nom === n && !document.querySelector('.noir').classList.contains('la'), 30000);
+  const jusque = (f, s = 30) => {
+    for (let i = 0; i < s * 10; i++) {
+      if (f(E())) return true;
+      av(0.1);
+    }
+    return false;
+  };
   try {
     note('le jeu démarre', true, Math.round(performance.now() - t0) + ' ms après la page');
-    if (garde)
-      note(
-        'la 3D coupée par la machine, le jeu se relance seul',
-        garde.fois < 5 && app.ui.nom === 'accueil',
-        `fois ${garde.fois}`,
-      );
-    else {
-      note(
-        'taille',
-        innerHeight >= screen.height - 1,
-        `${innerWidth} x ${innerHeight}, écran ${screen.width} x ${screen.height}, densité ${devicePixelRatio}`,
-      );
-      note(
-        'polices',
-        ['30px Titre', '500 16px Texte'].every((f) => document.fonts.check(f, 'Éà')),
-      );
-      note(
-        'huit civilisations, une jouable',
-        document.querySelectorAll('.civ').length === 8 && document.querySelectorAll('[data-a=entre]').length === 1,
-      );
-      note(
-        'encoche respectée',
-        document.querySelector('.reg').getBoundingClientRect().top > 44 &&
-          document.querySelector('.logo').getBoundingClientRect().top > 44,
-      );
-      await wait(1500);
-      await vue('accueil');
+    note(
+      'taille',
+      innerHeight >= screen.height - 1,
+      `${innerWidth} x ${innerHeight}, écran ${screen.width} x ${screen.height}, densité ${devicePixelRatio}`,
+    );
+    note('police', document.fonts.check('800 30px BG', 'Éà'));
+    const fr = MT.partie && /^fr/i.test(navigator.language),
+      T = (a, b) => (fr ? a : b);
+    let n = 0,
+      on = true;
+    const f = () => {
+      n++;
+      if (on) requestAnimationFrame(f);
+    };
+    requestAnimationFrame(f);
+    await wait(4000);
+    on = false;
+    note('images par seconde, sans carte graphique', true, `${Math.round((n / 4) * 10) / 10}, finesse ${MT.dpr.toFixed(2)}`);
+    // la suite va à son propre rythme : la boucle s'arrête, le temps du jeu avance à la main
+    MT.tiens();
+    MT.va('ville');
+    av(1.5);
+    await vue('ville');
+    note('encoche respectée', document.querySelector('.logo h1').getBoundingClientRect().top > 50);
+    note(
+      'la ville s’arrête',
+      jusque((e) => e.etape === 'roue', 14),
+    );
+    av(0.6);
+    await vue('roue');
+    const r = E().roue,
+      P = (a) => [r[0] + r[2] * 1.3 * Math.cos(a), r[1] - r[2] * 1.3 * Math.sin(a)];
+    doigt('pointerdown', ...P(2.3));
+    for (let i = 1; i < 25; i++) {
+      doigt('pointermove', ...P(2.3 - i * 0.05));
+      av(0.04);
     }
-    await touche('[data-a=entre]');
-    note('la cité s’ouvre', (await attend(() => app.enCite)) && (await rideau()));
-    if (!garde) {
-      let n = 0,
-        on = true;
-      const f = () => {
-        n++;
-        if (on) requestAnimationFrame(f);
-      };
-      requestAnimationFrame(f);
-      await wait(6000);
-      on = false;
-      note(
-        'images par seconde, sans carte graphique',
-        true,
-        `${Math.round((n / 6) * 10) / 10}, finesse ${MT.vue.finesse}`,
-      );
-    }
-    // la suite va à son propre rythme : la boucle d'images s'arrête, le temps du jeu avance à la main
-    MT.main = true;
-    if (etape < 1) {
-      note('le territoire est dessiné', relief() > 60, 'relief ' + relief());
-      await vue('territoire');
-      // le premier champ, au doigt : l'étal, le champ, la carte, puis « Poser »
-      await touche('[data-a=batir]');
-      await wait(500);
-      await vue('etal');
-      await touche('.lot[data-v=champ]');
-      pas(1);
-      const [a, b] = app.aFaire();
-      doigt('pointerdown', ...a);
-      for (let i = 1; i <= 12; i++) {
-        doigt('pointermove', a[0] + ((b[0] - a[0]) * i) / 12, a[1] + ((b[1] - a[1]) * i) / 12);
-        pas(0.05);
-      }
-      doigt('pointerup', ...b);
-      pas(0.3);
-      await vue('champ');
-      await touche('[data-a=valide]');
-      note(
-        'le champ se pose au doigt',
-        app.c.bats.some((q) => q.t === 'champ'),
-      );
-      etape = 1;
-    }
-    if (etape < 2) {
-      const r = new ROBOT.Robot(3, app),
-        vus = new Set();
-      let k = 0;
-      // le joueur mécanique met sept à huit minutes de jeu : douze lui laissent de la marge
-      for (let t = 0; t < 6000 && !(app.h.finie && !app.bilan && !app.ui.voilee); t++) {
-        if (!app.ui.voilee && !app.epreuve && t % 4 === 0) r.joue();
-        pas(0.12);
-        if (app.epreuve) {
-          app.epreuve.robot();
-          app.epreuve.dessine?.();
+    doigt('pointerup', ...P(1.1));
+    note('la roue se bloque sous le doigt', E().etape === 'bloque');
+    av(3.4);
+    await bouton(T('Les rejoindre', 'Join them'));
+    av(1.3);
+    note('on part', await ecran('marques'));
+    jusque((e) => e.etape === 'rame', 9);
+    av(1.6);
+    await vue('toits');
+    const rame = (cible, quoi) => {
+        const b = E().barque;
+        doigt('pointerdown', ...b);
+        av(0.05);
+        for (let i = 0; i < 160 && !quoi(E()); i++) {
+          doigt('pointermove', ...cible(E()));
+          av(0.1);
         }
-        const q = `${app.h.m}-${app.h.etape?.id}`;
-        if (!vus.has(q)) {
-          vus.add(q);
-          if (['0-terre', '0-canal', '1-reserve', '2-cedre', '3-etages', '4-grande'].includes(q)) {
-            app.cam.va(app.c.bats[0].x + 3, app.c.bats[0].y + 3, app.zoomBon, 0.01);
-            pas(0.1);
-            await vue('mission' + 'abcdefgh'[k++]);
-          }
-        }
-        if (document.querySelector('#dessus .voile')) await ferme();
-        if (t % 20 === 19) await wait(0);
+        doigt('pointerup', ...cible(E()));
+        av(0.05);
+      },
+      toit = (i) => (e) => [e.toits[i].p[0], e.toits[i].p[1] + 22];
+    for (const [v, L] of [[0], [2, 1], [3]].entries()) {
+      for (const i of L) {
+        const a = E().aBord,
+          k = Math.min(3 - a, E().toits[i].n);
+        rame(toit(i), (e) => e.aBord >= a + k);
       }
-      note(
-        'les cinq missions se terminent',
-        app.h.finie,
-        `${vus.size} étapes, ${app.c.hab} habitants, ${app.c.bats.length} bâtiments, ${app.c.savoirs.length} découvertes`,
+      rame(
+        (e) => e.quai,
+        (e) => e.etape !== 'rame',
       );
-      note('la pyramide est finie', app.c.le('pyramide')?.e === 8);
-      app.cam.va(22, 22, app.cam.zmin, 0.01);
-      pas(0.2);
-      await vue('pyramide');
-      app.note();
-      etape = 2;
+      jusque((e) => ['prevoit', 'noyade', 'aube'].includes(e.etape), 14);
+      av(1);
+      if (E().etape !== 'prevoit') break;
+      const m = E().marque;
+      glisse(m[0], [m[0][0], m[1][1]]);
+      if (!v) await vue('jalon');
+      await bouton(T('Partir', 'Go'));
+      av(1.3);
+      if (!v) await vue('ligne');
     }
-    await touche('[data-a=livre]');
-    await wait(400);
-    await vue('livre');
-    await touche('[data-a=ferme]');
-    note('la cité est gardée', (localStorage.getItem('mindtravel.6.egypte') || '').length > 500);
-    const entendu = { ...garde?.entendu, ...MT.son.entendu };
-    note('sons joués', Object.keys(entendu).length > 8, JSON.stringify(entendu).slice(0, 400));
-  } catch (e) {
-    note('le parcours', false, String((e && (e.stack || e)) || 'erreur').slice(0, 300));
+    note('les neuf sont sauvés', E().sauves === 9 && E().etape === 'aube', `eau ${E().L}`);
+    av(2.6);
+    await vue('aube');
+    av(12);
+    await bouton(T('Continuer', 'Continue'));
+    note('la plaine s’ouvre', await ecran('bassins'));
+    av(2.6);
+    let e = E();
+    glisse(e.equipes[0].p, [e.digues[0][0], e.digues[0][1] + 34]);
+    av(0.5);
+    e = E();
+    note('l’équipe va sur la digue', e.equipes[0].ou === 0);
+    glisse(e.jalon, [e.bassins[0][0], e.bassins[0][1] + 16], 8, true);
+    av(0.5);
+    for (let i = 1; i < 9; i++) {
+      doigt('pointermove', e.bassins[0][0], e.bassins[0][1] + 16 + 11 * i);
+      av(0.03);
+    }
+    await vue('mur');
+    doigt('pointerup', e.bassins[0][0], e.bassins[0][1] + 110);
+    av(0.9);
+    await bouton(T('Lâcher', 'Let go'));
+    av(1.8);
+    await vue('coule');
+    av(3.9);
+    await vue('mesure');
+    note('l’eau a baissé', E().d[0] < 2, E().d.join(' '));
+    note('la partie est gardée', /"marques"/.test(localStorage.getItem('mindtravel.7.partie') || ''));
+  } catch (x) {
+    note('le parcours', false, String((x && (x.stack || x)) || 'erreur').slice(0, 300));
   }
   say('fin', out);
 })();

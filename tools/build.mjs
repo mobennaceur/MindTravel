@@ -97,9 +97,7 @@ for (const kind of ['pwa', 'ios']) {
     return `== ${n} ${p.version}\n\n${f ? readFileSync(d + f, 'utf8') : p.license}\n`;
   });
   // un seul fichier, lu par la page « Crédits et licences »
-  const textes = readdirSync('static/licenses').map(
-    (f) => `== ${f.replace('.txt', '')}\n\n${readFileSync('static/licenses/' + f, 'utf8')}\n`,
-  );
+  const textes = readdirSync('static/licenses').map((f) => `== ${f.replace('.txt', '')}\n\n${readFileSync('static/licenses/' + f, 'utf8')}\n`);
   writeFileSync(`${out}/licenses/tout.txt`, [...textes, ...paquets].join('\n'));
   cpSync('src/pwa/secours.js', `${out}/secours.js`);
   const code = createHash('sha256');

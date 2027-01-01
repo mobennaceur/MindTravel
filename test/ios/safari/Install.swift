@@ -1,20 +1,17 @@
 import XCTest
 
-/// Ce que fait une personne : elle ouvre la page dans Safari, joue, suit les étapes que la page affiche pour l'installer, ouvre le jeu depuis
-/// son icône, pose un champ, change un réglage, ferme le jeu et retrouve sa cité. Le même téléphone est ensuite privé de réseau, puis passé en français.
+/// Ce que fait une personne : elle ouvre la page dans Safari, tourne la roue, tire la barque, pose le jeu sur l'écran d'accueil, l'ouvre par son icône, le ferme, le rouvre
+/// sans réseau. Et celle qui avait déjà l'ancien jeu : son icône doit ouvrir le nouveau.
 final class Install: XCTestCase {
   let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
   let home = XCUIApplication(bundleIdentifier: "com.apple.springboard")
   let web = XCUIApplication(bundleIdentifier: "com.apple.webapp")
   let page = ProcessInfo.processInfo.environment["PAGE"] ?? "https://mobennaceur.github.io/MindTravel/"
-  let title = "Mind Travel"
-  /// L'application s'ouvre avec son journal, et l'essai le recopie.
-  var journalise = !(ProcessInfo.processInfo.environment["JOURNAL"] ?? "").isEmpty
-
-  /// Les mots de la page, puis ceux des menus du téléphone, dans une langue.
-  struct Words { let play, more, build, field, canal, place, done, world, settings, install, steps: String; let phone: [String] }
-  let en = Words(play: "Play", more: "Continue", build: "Build", field: "Field", canal: "Canal", place: "Place", done: "Done", world: "Civilisations", settings: "Settings", install: "Install", steps: "In Safari", phone: ["Share", "Add to Home Screen", "Add"])
-  let fr = Words(play: "Jouer", more: "Continuer", build: "Bâtir", field: "Champ", canal: "Canal", place: "Poser", done: "Terminé", world: "Civilisations", settings: "Réglages", install: "Installer", steps: "Dans Safari", phone: ["Partager", "Sur l’écran d’accueil", "Ajouter"])
+  /// Le nom sous l'icône : celui d'avant la version 7, puis le nouveau.
+  var title = "MindTravel"
+  /// Sur une machine sans puce graphique, le jeu dessine peu : l'essai regarde le doigt et les écrans, pas la vitesse.
+  let calme = (ProcessInfo.processInfo.environment["JOURNAL"] ?? "").contains("calme") ? "&calme" : ""
+  let phone = ["Share", "Add to Home Screen", "Add"]
   var count = 0
 
   // MARK: outils
@@ -39,41 +36,18 @@ final class Install: XCTestCase {
     guard let s = try? e.snapshot(), s.frame.width > 1, s.frame.height > 1 else { return nil }
     return s.frame
   }
-  /// Le milieu d'un bouton selon la page elle-même, avec « ?journal ». iOS annonce mal la place des boutons d'une feuille qui vient de s'ouvrir :
-  /// « Leave » 94 points trop haut sur iOS 26.5, donc sur « Restart ». La page, elle, reçoit bien le doigt là où il se pose.
-  func milieu(_ app: XCUIApplication, _ nom: String) -> CGPoint? {
-    guard let s = try? marque(app).snapshot() else { return nil }
-    for b in s.label.components(separatedBy: ";").dropFirst().reversed() {
-      let p = b.components(separatedBy: "@")
-      guard p.count == 2, straight(p[0]) == straight(nom) else { continue }
-      let c = p[1].components(separatedBy: ",").compactMap(Double.init)
-      if c.count == 2 { return CGPoint(x: s.frame.minX + c[0], y: s.frame.minY + c[1]) }
-    }
-    return nil
-  }
-  /// `nom` : le bouton est cherché par la page quand elle tient son journal, sinon par ce qu'en dit iOS.
-  @discardableResult func touch(_ app: XCUIApplication, _ e: XCUIElement, _ seconds: Double = 8, nom: String? = nil) -> Bool {
+  /// Touche le milieu d'un élément dès qu'il ne bouge plus.
+  @discardableResult func touch(_ app: XCUIApplication, _ e: XCUIElement, _ seconds: Double = 20) -> Bool {
     let all = app.frame
-    var f: CGPoint?, avant: CGPoint?
+    var f: CGPoint?, avant: CGRect?
     _ = within(seconds) {
-      if journalise, let nom {
-        // deux lectures égales : la feuille a fini d'arriver
-        let p = milieu(app, nom)
-        if p != nil, p == avant { f = p; return true }
-        avant = p
-        return false
-      }
-      if let r = place(e), all.contains(CGPoint(x: r.midX, y: r.midY)) { f = CGPoint(x: r.midX, y: r.midY); return true }
+      let r = place(e)
+      if let r, r == avant, all.contains(CGPoint(x: r.midX, y: r.midY)) { f = CGPoint(x: r.midX, y: r.midY); return true }
+      avant = r
       return false
     }
-    // par sa place : demander à iOS si l'élément se laisse toucher fait échouer l'essai quand la page se redessine à cet instant
-    guard let r = f else { if journalise { say("rien à toucher, « \(nom ?? "?") »") }; return false }
-    let dit = journalise ? place(e).map { "\(Int($0.midX)),\(Int($0.midY))" } ?? "rien" : ""
+    guard let r = f else { return false }
     app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: r.x, dy: r.y)).tap()
-    if journalise {
-      rest(1.2)
-      say("touché « \(nom ?? "?") » en \(Int(r.x)),\(Int(r.y)), iOS le place en \(dit) ; la page a reçu : \(journal(app).suffix(300)) ; \(etat(app).prefix(70))")
-    }
     return true
   }
   func straight(_ s: String) -> String { s.replacingOccurrences(of: "’", with: "'") }
@@ -84,15 +58,6 @@ final class Install: XCTestCase {
   /// Un bouton de la page, par son nom exact. Un bouton à deux états (« Français », « English ») n'est pas rangé par iOS parmi les boutons : on cherche partout.
   func button(_ app: XCUIApplication, _ s: String) -> XCUIElement {
     app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label == %@ OR label == %@", s, straight(s))).firstMatch
-  }
-  /// Touche un bouton jusqu'à ce que la suite apparaisse.
-  @discardableResult func reach(_ app: XCUIApplication, _ b: String, _ goal: XCUIElement, _ seconds: Double = 25) -> Bool {
-    for _ in 0..<4 {
-      touch(app, button(app, b), 10, nom: b)
-      if goal.waitForExistence(timeout: seconds) { return true }
-      if app == safari { closeTip() }
-    }
-    return goal.exists
   }
   func closeTip() {
     // l'astuce de Safari qui couvre parfois la page ; la refermer n'est pas l'objet de l'essai, donc un échec ici ne compte pas
@@ -210,452 +175,145 @@ final class Install: XCTestCase {
     shot(tag + "-ajouter")
     return (add, "")
   }
-  /// La page nomme les mots du téléphone : on vérifie qu'elle les affiche, puis qu'ils existent vraiment dans les menus.
-  func follow(_ w: Words, _ tag: String, _ query: String) -> XCUIElement? {
-    for k in 0..<3 {
-      // l'astuce de Safari couvre la page et avale les touchers : on la referme avant tout
-      _ = within(180) { self.button(self.safari, w.settings).exists }
-      closeTip()
-      // la machine d'essai perd parfois le réseau : la page est alors redemandée
-      var here = chezSoi(safari, w)
-      for n in 1...3 where !here {
-        say("\(tag) : la page n'est pas là, demande numéro \(n + 1)")
-        safari.terminate()
-        rest(10)
-        open(query)
-        here = chezSoi(safari, w)
-      }
-      guard here else {
-        shot("\(tag)-sans-titre")
-        tree(safari, "titre")
-        XCTFail("\(tag) : la page ne propose pas l'installation")
-        return nil
-      }
-      rest(2)
-      closeTip()
-      if k == 0 { shot(tag + "-safari") }
-      if journalise { say("\(tag), Safari : \(journal(safari).suffix(700))") }
-      XCTAssertTrue(reach(safari, w.settings, button(safari, w.install)), "\(tag) : les réglages ne s'ouvrent pas")
-      XCTAssertTrue(reach(safari, w.install, text(safari, w.steps)), "\(tag) : la page des étapes ne s'ouvre pas")
-      rest(1)
-      if k == 0 {
-        shot(tag + "-etapes")
-        for p in w.phone.prefix(2) { XCTAssertTrue(text(safari, p).exists, "\(tag) : la page ne dit pas « \(p) »") }
-      }
-      let (add, why) = steps(w.phone, tag)
-      if let add { say("\(tag) : le téléphone emploie bien les mots de la page, \(w.phone.joined(separator: ", "))"); return add }
-      tree(safari, "arret-\(tag)-\(k)")
-      shot("\(tag)-arret-\(k)")
-      if k == 2 { XCTFail("\(tag) : \(why)"); return nil }
-      say("\(tag) : \(why). Safari est rouvert")
-      safari.terminate()
-      rest(3)
-      open(query)
+  // MARK: le jeu, tel qu'il se décrit avec « ?journal »
+
+  /// L'état du jeu : l'écran, l'étape, la place de chaque chose en points de page.
+  func etat(_ app: XCUIApplication) -> [String: Any]? {
+    let e = app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "etat|")).firstMatch
+    guard let s = try? e.snapshot(), let d = s.label.dropFirst(5).data(using: .utf8) else { return nil }
+    return (try? JSONSerialization.jsonObject(with: d)) as? [String: Any]
+  }
+  func mot(_ app: XCUIApplication, _ k: String) -> String { etat(app)?[k] as? String ?? "?" }
+  func nombres(_ app: XCUIApplication, _ k: String) -> [Double] { (etat(app)?[k] as? [Any])?.compactMap { ($0 as? NSNumber)?.doubleValue } ?? [] }
+  /// D'un point de la page à un point de l'écran.
+  func point(_ app: XCUIApplication, _ x: Double, _ y: Double) -> XCUICoordinate {
+    let f = app.webViews.firstMatch.frame
+    return app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: f.minX + x - app.frame.minX, dy: f.minY + y - app.frame.minY))
+  }
+  func attend(_ app: XCUIApplication, _ k: String, _ v: [String], _ s: Double = 120) -> Bool { within(s) { v.contains(self.mot(app, k)) } }
+
+  /// L'ouverture et le premier voyage en barque, avec un vrai doigt.
+  func joue(_ app: XCUIApplication, _ tag: String) {
+    XCTAssertTrue(attend(app, "etape", ["roue", "bloque"], 200), "\(tag) : la roue n'attend pas le doigt ; \(etat(app) ?? [:])")
+    shot(tag + "-roue")
+    let r = nombres(app, "roue")
+    if mot(app, "etape") == "roue", r.count == 3 {
+      point(app, r[0] - r[2] * 1.5, r[1] - r[2] * 0.9).press(forDuration: 0.1, thenDragTo: point(app, r[0] + r[2] * 1.7, r[1] - r[2] * 0.7), withVelocity: .slow, thenHoldForDuration: 0.2)
+      say("\(tag) : la roue a cédé \(etat(app)?["coups"] ?? "?") fois")
+      XCTAssertEqual((etat(app)?["coups"] as? NSNumber)?.intValue, 1, "\(tag) : la roue ne se bloque pas sous le doigt")
     }
-    return nil
+    XCTAssertTrue(button(app, "Join them").waitForExistence(timeout: 60), "\(tag) : on ne peut pas partir")
+    shot(tag + "-depart")
+    touch(app, button(app, "Join them"))
+    XCTAssertTrue(attend(app, "nom", ["marques"]), "\(tag) : la nuit ne commence pas")
+    XCTAssertTrue(attend(app, "etape", ["rame"]), "\(tag) : la barque n'attend pas le doigt")
+    rest(3)
+    shot(tag + "-toits")
+    for _ in 0..<4 where ((etat(app)?["aBord"] as? NSNumber)?.intValue ?? 0) < 3 {
+      guard let t = (etat(app)?["toits"] as? [[String: Any]])?.first?["p"] as? [NSNumber], case let b = nombres(app, "barque"), b.count == 2 else { break }
+      point(app, b[0], b[1]).press(forDuration: 0.1, thenDragTo: point(app, t[0].doubleValue, t[1].doubleValue + 22), withVelocity: .slow, thenHoldForDuration: 1)
+      _ = within(25) { ((self.etat(app)?["aBord"] as? NSNumber)?.intValue ?? 0) >= 3 }
+    }
+    XCTAssertEqual((etat(app)?["aBord"] as? NSNumber)?.intValue, 3, "\(tag) : personne ne monte à bord ; \(etat(app) ?? [:])")
+    shot(tag + "-a-bord")
+    for _ in 0..<4 where mot(app, "etape") == "rame" {
+      let b = nombres(app, "barque"), q = nombres(app, "quai")
+      guard b.count == 2, q.count == 2 else { break }
+      point(app, b[0], b[1]).press(forDuration: 0.1, thenDragTo: point(app, q[0], q[1]), withVelocity: .slow, thenHoldForDuration: 1)
+      _ = within(25) { self.mot(app, "etape") != "rame" }
+    }
+    XCTAssertTrue(attend(app, "etape", ["prevoit"], 60), "\(tag) : la barque ne rentre pas au quai ; \(etat(app) ?? [:])")
+    rest(2)
+    if let m = (etat(app)?["marque"] as? [[NSNumber]]), m.count == 2 {
+      point(app, m[0][0].doubleValue, m[0][1].doubleValue).press(forDuration: 0.1, thenDragTo: point(app, m[1][0].doubleValue, m[1][1].doubleValue), withVelocity: .slow, thenHoldForDuration: 0.2)
+    }
+    rest(1)
+    shot(tag + "-jalon")
+    let p = (etat(app)?["prevu"] as? NSNumber)?.doubleValue ?? -1
+    say("\(tag) : trois personnes au quai, jalon à \(p), images par seconde \(etat(app)?["ips"] ?? "?")")
+    XCTAssertTrue(p > 1.2 && p < 2.8, "\(tag) : le jalon ne suit pas le doigt")
+    touch(app, button(app, "Go"))
+    XCTAssertTrue(attend(app, "etape", ["rame"], 40), "\(tag) : le deuxième voyage ne commence pas")
+    rest(2)
+    shot(tag + "-ligne")
   }
 
   // MARK: essais
 
-  /// Où en est la cité, avec « ?journal ». `geste` : ce que le doigt doit faire maintenant, un point à toucher ou deux à relier.
-  struct Partie { let mission: Int; let etape: String; let valeur, saison, hab, ble, bats: Int; let geste: [CGPoint] }
-  func marque(_ app: XCUIApplication) -> XCUIElement {
-    app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@ OR label BEGINSWITH %@", "cite|", "ecran|")).firstMatch
-  }
-  func lis(_ app: XCUIApplication) -> Partie? {
-    guard let s = try? marque(app).snapshot() else { return nil }
-    let f = (s.label.components(separatedBy: ";").first ?? "").components(separatedBy: "|")
-    guard f.count >= 12, f[0] == "cite" else { return nil }
-    let c = f[11].components(separatedBy: ",").compactMap(Double.init), e = { (k: Int) in Int(Double(f[k]) ?? 0) }
-    let points = stride(from: 0, to: c.count - 1, by: 2).map { CGPoint(x: s.frame.minX + c[$0], y: s.frame.minY + c[$0 + 1]) }
-    return Partie(mission: e(1), etape: f[2], valeur: e(3), saison: e(4), hab: e(5), ble: e(6), bats: e(7), geste: points)
-  }
-  /// La même ligne, telle quelle.
-  func etat(_ app: XCUIApplication) -> String { (try? marque(app).snapshot())?.label ?? "écran illisible" }
-  func journal(_ app: XCUIApplication) -> String {
-    let e = app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "journal |")).firstMatch
-    return (try? e.snapshot())?.label ?? ""
-  }
-  func point(_ app: XCUIApplication, _ p: CGPoint) -> XCUICoordinate {
-    app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: p.x - app.frame.minX, dy: p.y - app.frame.minY))
-  }
-  /// Un doigt qui se pose, glisse et se lève.
-  func glisse(_ app: XCUIApplication, _ a: CGPoint, _ b: CGPoint, _ v: XCUIGestureVelocity = .default) {
-    point(app, a).press(forDuration: 0.06, thenDragTo: point(app, b), withVelocity: v, thenHoldForDuration: 0.1)
-  }
-  /// De l'accueil à la cité : « Jouer », ou « Continuer » s'il y a déjà une partie.
-  @discardableResult func entre(_ app: XCUIApplication, _ w: Words) -> Bool {
-    for _ in 0..<4 {
-      if button(app, w.build).exists { return true }
-      let nom = button(app, w.play).exists ? w.play : w.more
-      touch(app, button(app, nom), 20, nom: nom)
-      if button(app, w.build).waitForExistence(timeout: 40) { return true }
-    }
-    return button(app, w.build).exists
-  }
-  /// De la cité à l'accueil.
-  func chezSoi(_ app: XCUIApplication, _ w: Words) -> Bool {
-    for _ in 0..<4 where !button(app, w.settings).exists {
-      touch(app, button(app, w.world), 10, nom: w.world)
-      _ = button(app, w.settings).waitForExistence(timeout: 25)
-    }
-    return button(app, w.settings).exists
-  }
-  /// Attend que les réglages annoncent la copie hors ligne : une machine lente met bien plus de vingt secondes à la ranger.
-  func copieFaite(_ app: XCUIApplication, _ w: Words) -> Bool {
-    let mot = w.play == "Play" ? "Ready to play offline" : "Prêt à jouer sans réseau"
-    guard chezSoi(app, w) else { return false }
-    for _ in 0..<14 {
-      touch(app, button(app, w.settings), 10, nom: w.settings)
-      rest(2)
-      let la = text(app, mot).exists
-      app.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.15)).tap()
-      rest(1)
-      if la { return true }
-      rest(12)
-    }
-    return false
-  }
-  /// Bâtir, choisir, poser là où le jeu le propose.
-  func pose(_ app: XCUIApplication, _ w: Words, _ quoi: String) {
-    touch(app, button(app, w.build), 10, nom: w.build)
-    rest(1.2)
-    let lot = app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", quoi)).firstMatch
-    touch(app, lot, 10)
-    rest(1.6)
+  /// Dans Safari, deux ouvertures de suite : le jeu démarre, puis on joue.
+  func testDemarrage() throws {
+    continueAfterFailure = true
+    open("?journal" + calme)
+    XCTAssertTrue(within(300) { self.etat(self.safari) != nil }, "le jeu ne démarre pas dans Safari")
+    closeTip()
+    joue(safari, "safari")
+    safari.terminate()
+    rest(4)
+    open("?journal" + calme)
+    XCTAssertTrue(attend(safari, "etape", ["accueil"], 200), "la deuxième ouverture ne donne pas l'accueil ; \(etat(safari) ?? [:])")
+    rest(3)
+    shot("accueil")
   }
 
-  /// Douze touchers de suite dans l'application installée, réglages ouverts puis fermés : aucun ne doit se perdre.
-  func insiste() {
-    let ouverts = { self.etat(self.web).contains(";English@") }
-    let ferme = { self.web.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.15)).tap() }
-    var recus = 0
-    for k in 0..<12 {
-      let avant = ouverts()
-      if avant { ferme() } else { touch(web, button(web, "Réglages"), nom: "Réglages") }
-      if within(5, { ouverts() != avant }) { recus += 1 } else { say("toucher \(k) perdu : \(journal(web).suffix(260))") }
-    }
-    say("\(recus) touchers reçus sur 12")
-    XCTAssertEqual(recus, 12, "l'application installée perd des touchers")
-    if ouverts() { ferme(); rest(1) }
-  }
-
+  /// Posé depuis Safari, ouvert par son icône, joué, fermé, rouvert sans réseau.
   func testInstall() throws {
     continueAfterFailure = true
-    let quoi = ProcessInfo.processInfo.environment["JOURNAL"] ?? ""
-    let q = journalise ? "?journal" + (quoi.contains("calme") ? "&" + quoi : "") : ""
-    open(q)
-    guard let add = follow(en, "en", q) else { return }
+    open("?journal" + calme)
+    XCTAssertTrue(within(300) { self.etat(self.safari) != nil }, "le jeu ne démarre pas dans Safari")
+    rest(8)
+    closeTip()
+    let (add, why) = steps(phone, "pose")
+    guard let add else { tree(safari, "pose"); XCTFail(why); return }
     add.tap()
-    rest(4)
-    let icon = home.icons[title]
-    if !icon.waitForExistence(timeout: 6) { XCUIDevice.shared.press(.home); rest(2); home.swipeLeft(); rest(1) }
-    guard icon.waitForExistence(timeout: 8) else { shot("sans-icone"); XCTFail("pas d'icône sur l'écran d'accueil"); return }
-    shot("icone")
-    icon.tap()
-    XCTAssertTrue(button(web, en.settings).waitForExistence(timeout: 420), "la version installée ne démarre pas") // la machine sans puce graphique a déjà mis cinq minutes à ouvrir la toute première application
-    rest(4)
-    shot("installe")
-    say("ouvert depuis son icône, page \(web.webViews.firstMatch.frame), écran \(web.frame)")
-    XCTAssertTrue(fillsScreen(), "le jeu s'arrête avant le bas de l'écran")
-    XCTAssertTrue(entre(web, en), "la cité ne s'ouvre pas")
     rest(6)
-    shot("cite")
-    XCTAssertTrue(fillsScreen(), "la cité s'arrête avant le bas de l'écran")
-    pose(web, en, en.field)
-    shot("champ-tenu")
-    touch(web, button(web, en.place), 10, nom: en.place)
-    rest(3)
-    shot("champ-pose")
-    if journalise {
-      say("installé : \(etat(web).prefix(120)) ; \(journal(web).suffix(500))")
-      XCTAssertEqual(lis(web)?.bats, 2, "le champ ne se pose pas")
-    }
-    XCTAssertTrue(chezSoi(web, en), "la cité ne se quitte pas")
-    rest(3)
-    XCTAssertTrue(reach(web, "Settings", button(web, "Français")), "les réglages ne s'ouvrent pas")
-    XCTAssertFalse(button(web, en.install).exists, "la version installée propose encore de s'installer")
-    touch(web, button(web, "Français"), nom: "Français")
+    XCTAssertTrue(openIcon(), "l'icône ne se laisse pas toucher")
+    XCTAssertTrue(within(420) { self.etat(self.web) != nil }, "la version installée ne démarre pas")
+    joue(web, "icone")
+    XCTAssertTrue(fillsScreen(), "le jeu s'arrête avant le bas de l'écran")
+    rest(25) // le temps que la copie hors ligne soit complète
+    web.terminate()
+    safari.open(URL(string: page.replacingOccurrences(of: "MindTravel/", with: "coupe"))!)
+    rest(5)
+    XCTAssertTrue(openIcon(), "l'icône ne se laisse pas toucher")
+    XCTAssertTrue(attend(web, "etape", ["accueil"], 200), "sans réseau, le jeu ne se rouvre pas")
+    rest(4)
+    shot("sans-reseau")
+    touch(web, button(web, "Settings"))
+    touch(web, button(web, "Français"))
     XCTAssertTrue(text(web, "Réglages").waitForExistence(timeout: 20), "la langue ne change pas")
     rest(1)
     shot("reglages")
-    if journalise { insiste() }
-    rest(20) // le temps que la copie hors ligne soit complète
-
-    // fermer, rouvrir
-    web.terminate()
-    XCTAssertTrue(openIcon(), "l'icône ne se laisse pas toucher")
-    XCTAssertTrue(button(web, "Réglages").waitForExistence(timeout: 120), "le réglage n'est pas retrouvé")
-    XCTAssertTrue(button(web, fr.more).exists, "la cité n'est pas retrouvée")
-    rest(3)
-    entre(web, fr)
-    rest(4)
-    shot("retour")
-    if journalise { XCTAssertEqual(lis(web)?.bats, 2, "le champ posé a disparu") }
-    say("fermé puis rouvert : la cité est comme on l'a laissée")
+    say("posé, joué, fermé, rouvert sans réseau")
   }
 
-  /// Le script coupe d'abord l'accès au site : tout doit venir de la copie gardée par le téléphone.
-  func testOffline() throws {
-    continueAfterFailure = true
-    XCTAssertTrue(openIcon(), "l'icône ne se laisse pas toucher")
-    XCTAssertTrue(button(web, "Réglages").waitForExistence(timeout: 120), "le jeu ne s'ouvre pas sans réseau")
-    rest(4)
-    shot("sans-reseau")
-    XCTAssertTrue(entre(web, fr), "sans réseau, la cité ne s'ouvre pas")
-    rest(8)
-    XCTAssertTrue(fillsScreen(), "sans réseau, la cité ne s'affiche pas")
-    shot("sans-reseau-cite")
-    say("sans réseau, le jeu s'ouvre et se joue")
-  }
-
-  /// Relève le journal du démarrage dans Safari, deux ouvertures de suite.
-  func testDemarrage() throws {
-    continueAfterFailure = true
-    journalise = true
-    for passe in 1...2 {
-      open("?journal")
-      let debut = Date()
-      var dernier = "", joue = false
-      while Date().timeIntervalSince(debut) < (passe == 1 ? 300 : 200), !joue {
-        rest(5)
-        let s = journal(safari)
-        if s == dernier || s.isEmpty { continue }
-        dernier = s
-        say("ouverture \(passe), \(Int(Date().timeIntervalSince(debut))) s : \(dernier.suffix(700))")
-        joue = dernier.contains("une image en")
-      }
-      closeTip()
-      shot("demarrage-\(passe)")
-      XCTAssertTrue(joue, "ouverture \(passe) : le jeu ne démarre pas dans Safari")
-      XCTAssertTrue(entre(safari, en), "ouverture \(passe) : la cité ne s'ouvre pas")
-      rest(12)
-      shot("cite-\(passe)")
-      say("ouverture \(passe), dans la cité : \(etat(safari).prefix(120)) ; \(journal(safari).suffix(330))")
-      safari.terminate()
-      rest(4)
-    }
-  }
-
-  /// La première mission entière dans Safari, avec un vrai doigt : poser un champ, appeler les villageois, toucher la terre noire, moissonner, creuser un canal.
-  /// Le doigt fait exactement le geste que la main du jeu montre.
-  func testMission() throws {
-    continueAfterFailure = true
-    let quoi = ProcessInfo.processInfo.environment["JOURNAL"] ?? ""
-    journalise = true // la page dit où sont ses boutons : iOS 26.5 place ceux d'une feuille cent points trop haut
-    open("?journal" + (quoi.contains("calme") ? "&" + quoi : ""))
-    XCTAssertTrue(within(300) { self.button(self.safari, self.en.play).exists }, "le jeu ne démarre pas dans Safari : \(journal(safari).suffix(500))")
-    rest(3)
-    closeTip()
-    XCTAssertTrue(entre(safari, en), "la cité ne s'ouvre pas")
-    rest(4)
-    say("journal : \(journal(safari).suffix(600))")
-    let debut = Date()
-    var gestes = 0, vus = Set<String>()
-    while Date().timeIntervalSince(debut) < 1800 {
-      guard let p = lis(safari) else { rest(0.5); continue }
-      if p.mission > 0 { break }
-      if vus.insert(p.etape).inserted { shot(p.etape); say("\(Int(Date().timeIntervalSince(debut))) s, \(p.etape), blé \(p.ble)") }
-      // une découverte s'est ouverte
-      let suite = button(safari, en.more)
-      if suite.exists { rest(0.6); shot("decouverte"); touch(safari, suite, 6, nom: en.more); rest(1); continue }
-      if button(safari, en.place).exists || button(safari, en.done).exists {
-        if p.geste.count == 2 { glisse(safari, p.geste[0], p.geste[1], .slow); gestes += 1; rest(0.6) }
-        if p.etape == "canal" { shot("canal-creuse") }
-        let fini = button(safari, en.done).exists ? en.done : en.place
-        touch(safari, button(safari, fini), 6, nom: fini)
-        rest(2)
-        continue
-      }
-      if p.geste.count == 2 { glisse(safari, p.geste[0], p.geste[1]); gestes += 1; continue }
-      if let g = p.geste.first { point(safari, g).tap(); gestes += 1; rest(0.5); continue }
-      if p.etape == "champ" || p.etape == "haut" { if p.valeur == 0 { pose(safari, en, en.field) } else { rest(1) }; continue }
-      if p.etape == "canal" { pose(safari, en, en.canal); continue }
-      rest(0.8)
-    }
-    let p = lis(safari)
-    say("première mission en \(Int(Date().timeIntervalSince(debut))) s, \(gestes) gestes ; \(etat(safari).prefix(160))")
-    rest(2)
-    shot("mission")
-    XCTAssertTrue((p?.mission ?? 0) > 0, "la première mission ne se termine pas dans Safari")
-    XCTAssertTrue(button(safari, en.more).waitForExistence(timeout: 20), "la mission finie ne s'annonce pas")
-    say("journal : \(journal(safari).suffix(400))")
-  }
-
-  /// L'ancien jeu ouvert dans deux onglets de Safari : il continue de vivre, et son bouton amène le nouveau.
-  func testMiseAJour() throws {
-    continueAfterFailure = true
-    open("")
-    rest(60) // le temps que l'ancienne version garde sa copie
-    shot("ancienne")
-    safari.open(URL(string: page.replacingOccurrences(of: "MindTravel/", with: "bascule"))!)
-    rest(5)
-    safari.open(URL(string: page + "?journal")!)
-    // deux onglets ouverts : l'ancien jeu garde la main et propose le nouveau. Son bouton s'appelait « Update » jusqu'à la version 5
-    let debut = Date()
-    let bouton = { ["Update", "Load it"].map { self.button(self.safari, $0) }.first { $0.exists } }
-    let neuf = { self.text(self.safari, "Ancient Egypt").exists } // le jeu d'avant avait aussi un bouton « Play »
-    let propose = within(120) { bouton() != nil || neuf() }
-    XCTAssertTrue(propose, "l'ancien jeu ne propose pas le nouveau")
-    say("nouveau jeu proposé ou venu au bout de \(Int(Date().timeIntervalSince(debut))) s")
-    rest(8)
-    shot("propose")
-    if let b = bouton() { say("touché : \(touch(safari, b))") }
-    let venu = within(150) { neuf() }
-    say("nouveau jeu \(venu), \(Int(Date().timeIntervalSince(debut))) s")
-    XCTAssertTrue(venu, "l'ancien jeu reste affiché")
-    rest(20)
-    shot("nouvelle")
-    say("journal : \(journal(safari).suffix(500))")
-  }
-
-  /// Une icône posée avec l'ancien jeu, comme sur le téléphone d'un joueur de la première heure : que montre-t-elle quand le nouveau est en ligne ?
+  /// L'icône posée avec la version 6, comme sur le téléphone de qui a déjà le jeu : elle doit ouvrir la version 7.
   func testIcone() throws {
     continueAfterFailure = true
+    title = "Mind Travel"
     open("")
     rest(50)
     closeTip()
     shot("ancien-safari")
-    let (add, why) = steps(en.phone, "icone")
-    guard let add else { tree(safari, "icone"); XCTFail(why); return }
+    let (add, why) = steps(phone, "ancien")
+    guard let add else { tree(safari, "ancien"); XCTFail(why); return }
     add.tap()
     rest(6)
     XCTAssertTrue(openIcon(), "l'icône ne se laisse pas toucher")
     rest(70) // l'application garde sa propre copie, à part de celle de Safari
     shot("ancien-installe")
-    say("installé : nouveau jeu \(text(web, "Ancient Egypt").exists)")
     web.terminate()
     safari.open(URL(string: page.replacingOccurrences(of: "MindTravel/", with: "bascule"))!)
     rest(6)
-    var venu = 0, pannes = 0
+    var venu = 0
     for passe in 1...3 where venu == 0 {
       guard openIcon() else { XCTFail("l'icône ne se laisse pas toucher"); return }
-      let debut = Date()
-      for k in 0..<12 {
-        rest(5)
-        let panne = text(web, "could not start").exists
-        let neuf = !panne && text(web, "Ancient Egypt").exists, t = Int(Date().timeIntervalSince(debut))
-        say("ouverture \(passe), \(t) s : nouveau \(neuf), panne \(panne), bouton de mise à jour \(button(web, "Load it").exists)")
-        if panne { pannes += 1 }
-        if k == 0 || k == 5 || k == 11 || neuf || panne { shot("ouverture-\(passe)-\(t)s") }
-        if neuf { venu = passe; break }
-      }
-      if venu == 0 { web.terminate(); rest(4) }
+      let la = within(90) { self.button(self.web, "Join them").exists }
+      XCTAssertFalse(text(web, "could not start").exists, "l'échange des versions affiche une panne")
+      say("ouverture \(passe) : nouveau jeu \(la)")
+      shot("ouverture-\(passe)")
+      if la { venu = passe } else { web.terminate(); rest(4) }
     }
-    say("le nouveau jeu vient à l'ouverture \(venu)")
     XCTAssertTrue(venu > 0, "l'icône ouvre toujours l'ancien jeu")
-    XCTAssertEqual(pannes, 0, "l'échange des versions affiche une panne")
-    guard venu > 0 else { return }
-    rest(4)
-    XCTAssertTrue(entre(web, en), "la cité ne s'ouvre pas")
-    rest(6)
-    shot("jeu")
     XCTAssertTrue(fillsScreen(), "le jeu s'arrête avant le bas de l'écran")
-    XCTAssertTrue(copieFaite(web, en), "la copie hors ligne ne se fait pas")
-    web.terminate()
-    safari.open(URL(string: page.replacingOccurrences(of: "MindTravel/", with: "coupe"))!)
-    rest(5)
-    XCTAssertTrue(openIcon(), "l'icône ne se laisse pas toucher")
-    XCTAssertTrue(within(200) { self.button(self.web, "Settings").exists }, "sans réseau, le jeu ne se rouvre pas")
-    rest(6)
-    shot("sans-reseau")
-    say("sans réseau, l'icône ouvre le jeu")
   }
-
-  /// Quelle icône le téléphone pose-t-il ? Celle du site publié, puis celle de la machine ; à la fin, avec tout le temps de la chercher.
-  func testDessin() throws {
-    continueAfterFailure = true
-    let cas: [(String, Double)] = [("https://mobennaceur.github.io/MindTravel/", 1), (page, 1), (page, 15)]
-    for (k, c) in cas.enumerated() {
-      safari.launch()
-      safari.open(URL(string: c.0)!)
-      let la = within(240) { self.button(self.safari, self.en.settings).exists || self.button(self.safari, self.fr.settings).exists }
-      rest(15)
-      closeTip()
-      let (add, why) = steps(en.phone, "cas\(k)")
-      guard let add else { say("cas \(k), page \(la) : \(why)"); tree(safari, "cas\(k)"); shot("cas\(k)-arret"); safari.terminate(); continue }
-      rest(c.1)
-      shot("cas\(k)-dessin")
-      add.tap()
-      rest(6)
-      shot("cas\(k)-ecran")
-      say("cas \(k) : \(c.0), \(Int(c.1)) s laissées")
-      safari.terminate()
-      rest(2)
-    }
-    // l'icône définitive remplace parfois une lettre posée en attendant
-    rest(20)
-    XCUIDevice.shared.press(.home)
-    rest(2)
-    shot("ecran-final")
-  }
-
-  /// La page publiée, sur un téléphone en français, sans journal : la poser, l'ouvrir par son icône, jouer, quitter, fermer, rouvrir. Les images servent de preuve.
-  func testPublic() throws {
-    continueAfterFailure = false
-    journalise = false // la page publiée s'ouvre depuis son icône sans journal : les boutons se cherchent par iOS
-    // dans Safari, le jeu dessine peu : la machine d'essai s'étouffe sinon. L'application posée, elle, s'ouvre comme chez un joueur
-    let publiee = "https://mobennaceur.github.io/MindTravel/?calme=net", vieux = ProcessInfo.processInfo.operatingSystemVersion.majorVersion < 27
-    let la = { self.within(120) { self.button(self.safari, self.fr.settings).exists } }
-    safari.launch()
-    safari.open(URL(string: publiee)!)
-    if !la() {
-      // où s'est-elle arrêtée : l'image, les boutons de Safari, puis la même page avec son journal
-      shot("arret-safari")
-      tree(safari, "arret-safari")
-      safari.terminate()
-      rest(5)
-      safari.launch()
-      safari.open(URL(string: publiee + "&journal")!)
-      let deux = la()
-      say("la page publiée ne s'est pas ouverte du premier coup, puis \(deux) ; \(journal(safari))")
-      shot("arret-journal")
-      safari.open(URL(string: publiee)!)
-      XCTAssertTrue(la(), "la page publiée ne s'ouvre pas")
-    }
-    rest(6)
-    closeTip()
-    shot("safari")
-    let (add, why) = steps(fr.phone, "pose")
-    guard let add else { tree(safari, "pose"); XCTFail(why); return }
-    add.tap()
-    rest(6)
-    XCTAssertTrue(openIcon(), "l'icône ne se laisse pas toucher")
-    // la première ouverture prend plus de temps sur ces machines : une image toutes les cinquante secondes dit où elle en est
-    let t0 = Date()
-    var prete = false
-    for k in 1...6 where !prete {
-      prete = within(50) { self.button(self.web, self.fr.settings).exists }
-      if !prete { shot("app-attente-\(k)") }
-    }
-    say("application posée, prête \(prete) en \(Int(Date().timeIntervalSince(t0))) s")
-    if !prete { tree(web, "app") }
-    XCTAssertTrue(prete, "la version installée ne démarre pas")
-    rest(4)
-    shot("accueil")
-    XCTAssertTrue(entre(web, fr), "la cité ne s'ouvre pas")
-    rest(5)
-    shot("cite")
-    pose(web, fr, fr.field)
-    shot("champ-tenu")
-    touch(web, button(web, fr.place), 10)
-    rest(3)
-    shot("champ-pose")
-    // iOS 27 n'a pas de puce graphique ici : quelques secondes de jeu, sinon la machine se perd
-    if vieux { rest(14); shot("crue") }
-    XCTAssertTrue(chezSoi(web, fr), "la cité ne se quitte pas")
-    rest(6)
-    web.terminate()
-    XCUIDevice.shared.press(.home)
-    rest(3)
-    shot("icone")
-    XCTAssertTrue(openIcon(), "l'icône ne se laisse plus toucher")
-    XCTAssertTrue(button(web, fr.settings).waitForExistence(timeout: 120), "le jeu ne se rouvre pas")
-    XCTAssertTrue(button(web, fr.more).exists, "la cité n'est pas retrouvée")
-    rest(4)
-    shot("rouvert")
-    say("page publiée : posée, jouée, quittée, fermée, rouverte")
-  }
-
-  func testWords() throws { open("?mots"); _ = follow(fr, "fr", "?mots") }
 }

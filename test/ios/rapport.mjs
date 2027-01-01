@@ -24,15 +24,10 @@ writeFileSync(process.argv[3], JSON.stringify(R, null, 1));
 const bad = R.filter((r) => !r.ok).length,
   text = R.map(
     (r) =>
-      (r.ok ? 'ok     ' : 'ÉCHEC  ') +
-      r.what +
-      (r.value == null ? '' : ' : ' + (typeof r.value === 'string' ? r.value : JSON.stringify(r.value))),
+      (r.ok ? 'ok     ' : 'ÉCHEC  ') + r.what + (r.value == null ? '' : ' : ' + (typeof r.value === 'string' ? r.value : JSON.stringify(r.value))),
   ).join('\n');
 console.log(text);
 if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, '```\n' + text + '\n```\n');
 if (process.env.GITHUB_ACTIONS)
-  console.log(
-    `::${bad ? 'error' : 'notice'} title=iPhone simulé::` +
-      text.replace(/%/g, '%25').replace(/\r/g, '').replace(/\n/g, '%0A'),
-  );
+  console.log(`::${bad ? 'error' : 'notice'} title=iPhone simulé::` + text.replace(/%/g, '%25').replace(/\r/g, '').replace(/\n/g, '%0A'));
 process.exit(bad ? 1 : 0);

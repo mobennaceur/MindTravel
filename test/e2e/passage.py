@@ -9,7 +9,7 @@ import os, re, shutil, subprocess, sys, tempfile, time, urllib.request
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ICI)
-import kit
+import essai
 from playwright.sync_api import sync_playwright
 
 ancien, nouveau = sys.argv[1:3]
@@ -50,10 +50,10 @@ with open(os.path.join(sourde, 'sw.js')) as f:
     t = f.read()
 open(os.path.join(sourde, 'sw.js'), 'w').write('WindowClient.prototype.navigate = () => new Promise(() => {});\n' + t)
 
-# une version 6 d'avant : la même page, avec une autre copie et une marque
+# une version 7 d'avant : la même page, avec une autre copie et une marque
 recente = os.path.join(tempfile.mkdtemp(), 'pwa')
 shutil.copytree(nouveau, recente)
-for f, a, z in (('sw.js', "KEY = 'mind-travel-", "KEY = 'mind-travel-6.0.0-avant-"), ('index.html', 'Première escale', 'Première  escale')):
+for f, a, z in (('sw.js', "KEY = 'mind-travel-", "KEY = 'mind-travel-7.0.0-avant-"), ('index.html', 'Pars apprendre', 'Pars  apprendre')):
     t = open(os.path.join(recente, f)).read()
     assert a in t, f
     open(os.path.join(recente, f), 'w').write(t.replace(a, z))
@@ -64,7 +64,7 @@ def dit(p):
     try:
         return p.evaluate(
             """async () => { const r = await navigator.serviceWorker.getRegistration(), c = navigator.serviceWorker.controller;
-            return { jeu: /Première escale/.test(document.querySelector('meta[name=description]')?.content ?? '') ? 'nouveau' : 'ancien', copies: (await caches.keys()).join(' '), garde: c ? c.state : 'aucun', attend: !!r?.waiting } }"""
+            return { jeu: /Pars apprendre/.test(document.querySelector('meta[name=description]')?.content ?? '') ? 'nouveau' : 'ancien', copies: (await caches.keys()).join(' '), garde: c ? c.state : 'aucun', attend: !!r?.waiting } }"""
         )
     except Exception as e:
         return {'jeu': '?', 'erreur': str(e).split('\n')[0][:120]}
@@ -128,20 +128,20 @@ def essaie(b, mode):
             montre('normal')
         assert attends(p, lambda d: d['jeu'] == 'nouveau'), "l'ancien jeu reste affiché"
         t = time.time()
-        while not p.evaluate('() => !!globalThis.MT && !!MT.app'):
+        while not p.evaluate('() => !!globalThis.MT && !!MT.ecran'):
             assert time.time() - t < 60, 'le nouveau jeu ne démarre pas'
             time.sleep(0.3)
         time.sleep(8)  # rien ne vient plus le recharger
         d = dit(p)
-        assert d['jeu'] == 'nouveau' and p.evaluate('() => !!globalThis.MT && !!MT.app'), d
-        assert 'mind-travel-5' not in d['copies'] and len(d['copies'].split()) == 1, d
+        assert d['jeu'] == 'nouveau' and p.evaluate('() => !!globalThis.MT && !!MT.ecran'), d
+        assert 'mind-travel-7' in d['copies'] and len(d['copies'].split()) == 1, d
         assert not pannes, pannes
         # le site n'est plus joignable : le jeu qui vient d'arriver se rouvre quand même
         serveur.terminate()
         serveur.wait()
         p.goto(U + 'MindTravel/')
         t = time.time()
-        while not p.evaluate('() => !!globalThis.MT && !!MT.app'):
+        while not p.evaluate('() => !!globalThis.MT && !!MT.ecran'):
             assert time.time() - t < 60, 'le jeu ne se rouvre pas sans réseau'
             time.sleep(0.3)
         assert not pannes, pannes
@@ -158,7 +158,7 @@ with sync_playwright() as pw:
     if os.environ.get('MT_BROWSER', 'chromium') == 'chromium':
         modes.append('quittée des yeux')  # seul Chromium sait réduire sa fenêtre
     for mode in modes:
-        b = pw.chromium.launch(channel='chromium', args=kit.ARGS) if mode == 'quittée des yeux' else kit.navigateur(pw)
+        b = pw.chromium.launch(channel='chromium', args=essai.ARGS) if mode == 'quittée des yeux' else (pw.webkit.launch() if os.environ.get('MT_BROWSER') == 'webkit' else pw.chromium.launch(args=essai.ARGS))
         essaie(b, mode)
         b.close()
         print('le nouveau jeu a pris la place')

@@ -69,17 +69,43 @@ export class Essaim {
   }
 }
 export type Palette = {
-  ombre: string; encre: string; air: string; dist: [number, number];
-  nuit: string; trait: string; nuitAir: string;
+  ombre: string;
+  encre: string;
+  air: string;
+  dist: [number, number];
+  nuit: string;
+  trait: string;
+  nuitAir: string;
   /** Ciel : du haut vers l'horizon. */
-  ciel: [string, string, string]; horizon: [number, number];
-  force: number; mi: number; pas: number; pasN: number; dir: [number, number]; zref: number; hach: number; etoiles: number;
+  ciel: [string, string, string];
+  horizon: [number, number];
+  force: number;
+  mi: number;
+  pas: number;
+  pasN: number;
+  dir: [number, number];
+  zref: number;
+  hach: number;
+  etoiles: number;
 };
 export const PALETTE: Palette = {
-  ombre: '#2E2A66', encre: '#1D1638', air: '#E9C391', dist: [120, 620],
-  nuit: '#171A3C', trait: '#B9CCF2', nuitAir: '#23285A',
-  ciel: ['#2F74AE', '#8FBCC8', '#F6DDA4'], horizon: [0.86, 0.1],
-  force: 0.62, mi: 0.36, pas: 4.6, pasN: 7, dir: [0.55, 0.84], zref: 58, hach: 1, etoiles: 0,
+  ombre: '#2E2A66',
+  encre: '#1D1638',
+  air: '#E9C391',
+  dist: [120, 620],
+  nuit: '#171A3C',
+  trait: '#B9CCF2',
+  nuitAir: '#23285A',
+  ciel: ['#2F74AE', '#8FBCC8', '#F6DDA4'],
+  horizon: [0.86, 0.1],
+  force: 0.62,
+  mi: 0.36,
+  pas: 4.6,
+  pasN: 7,
+  dir: [0.55, 0.84],
+  zref: 58,
+  hach: 1,
+  etoiles: 0,
 };
 export type Scene = {
   soleil: V3;
@@ -104,8 +130,23 @@ export type Scene = {
   ecumes: [number, number, number, number][];
 };
 export const scene = (o: Partial<Scene> = {}): Scene => ({
-  soleil: [-0.62, -0.3, 0.52], ombres: { c: [0, 0, 0], r: 60 }, pal: { ...PALETTE }, fixes: [], vifs: [], essaims: [], foyers: [], jour: 1,
-  lampes: [], lampeC: '#FFB85A', voile: 0, voileC: '#12163A', vif: 0, vifC: [1, 0.96, 0.86, 0], pluie: 0, ecumes: [], ...o,
+  soleil: [-0.62, -0.3, 0.52],
+  ombres: { c: [0, 0, 0], r: 60 },
+  pal: { ...PALETTE },
+  fixes: [],
+  vifs: [],
+  essaims: [],
+  foyers: [],
+  jour: 1,
+  lampes: [],
+  lampeC: '#FFB85A',
+  voile: 0,
+  voileC: '#12163A',
+  vif: 0,
+  vifC: [1, 0.96, 0.86, 0],
+  pluie: 0,
+  ecumes: [],
+  ...o,
 });
 
 const OF = 2048,
@@ -135,7 +176,14 @@ export class Encre {
   /** À remettre à vrai quand une forme fixe a changé : son ombre est gardée d'une image à l'autre. */
   ombresSales = true;
   constructor(public toile: HTMLCanvasElement) {
-    const gl = toile.getContext('webgl2', { antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance', preserveDrawingBuffer: false }) as Gl | null;
+    const gl = toile.getContext('webgl2', {
+      antialias: false,
+      alpha: false,
+      depth: false,
+      stencil: false,
+      powerPreference: 'high-performance',
+      preserveDrawingBuffer: false,
+    }) as Gl | null;
     if (!gl) throw Error('webgl2 absent');
     this.gl = gl;
     this.monde = programme(gl, VS_MONDE, FS_MONDE);
@@ -166,13 +214,22 @@ export class Encre {
             e = N / m;
           for (let y = 0; y < N; y++)
             for (let x = 0; x < N; x++) {
-              const i = Math.floor(x / e), j = Math.floor(y / e), u = x / e - i, w = y / e - j, su = u * u * (3 - 2 * u), sw = w * w * (3 - 2 * w),
-                i1 = (i + 1) % m, j1 = (j + 1) % m;
-              s[y * N + x]! += a * ((v[j * m + i]! * (1 - su) + v[j * m + i1]! * su) * (1 - sw) + (v[j1 * m + i]! * (1 - su) + v[j1 * m + i1]! * su) * sw);
+              const i = Math.floor(x / e),
+                j = Math.floor(y / e),
+                u = x / e - i,
+                w = y / e - j,
+                su = u * u * (3 - 2 * u),
+                sw = w * w * (3 - 2 * w),
+                i1 = (i + 1) % m,
+                j1 = (j + 1) % m;
+              s[y * N + x]! +=
+                a * ((v[j * m + i]! * (1 - su) + v[j * m + i1]! * su) * (1 - sw) + (v[j1 * m + i]! * (1 - su) + v[j1 * m + i1]! * su) * sw);
             }
           a *= 0.5;
         }
-        const t = Float32Array.from(s).sort(), lo = t[(N * N * 0.01) | 0]!, hi = t[(N * N * 0.99) | 0]!;
+        const t = Float32Array.from(s).sort(),
+          lo = t[(N * N * 0.01) | 0]!,
+          hi = t[(N * N * 0.99) | 0]!;
         return s.map((x) => Math.max(0, Math.min(1, (x - lo) / (hi - lo))));
       },
       A = cou(1, 8, 4),
@@ -339,7 +396,12 @@ export class Encre {
         gl.useProgram(p.p);
         const u = p.u,
           un = (n: string, i: number) => u[n] && gl.uniform1i(u[n]!, i);
-        un('T0', 0); un('T1', 1); un('T2', 2); un('TZ', 3); un('TB', 4); un('TE', 5);
+        un('T0', 0);
+        un('T1', 1);
+        un('T2', 2);
+        un('TZ', 3);
+        un('TB', 4);
+        un('TE', 5);
         if (u.nf) gl.uniform2f(u.nf, cam.n, cam.fin);
         if (u.IV) gl.uniformMatrix4fv(u.IV, false, cam.IV);
         if (u.taille) gl.uniform2f(u.taille, w, h);
@@ -348,7 +410,11 @@ export class Encre {
         if (u.zref) gl.uniform1f(u.zref, pal.zref);
         if (u.t) gl.uniform1f(u.t, t);
       };
-    tex(0, T0); tex(1, T1); tex(2, T2); tex(3, TZ); tex(4, this.bruit);
+    tex(0, T0);
+    tex(1, T1);
+    tex(2, T2);
+    tex(3, TZ);
+    tex(4, this.bruit);
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.F[1]!);
     commun(this.bords);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -364,14 +430,25 @@ export class Encre {
     const e = this.encre;
     commun(e);
     const c3 = (n: string, c: string) => e.u[n] && gl.uniform3fv(e.u[n]!, hex(c));
-    c3('ombre', pal.ombre); c3('encre', pal.encre); c3('air', pal.air); c3('nFond', pal.nuit); c3('nTrait', pal.trait); c3('nAir', pal.nuitAir);
-    c3('c0', pal.ciel[0]); c3('c1', pal.ciel[1]); c3('c2', pal.ciel[2]); c3('voileC', s.voileC); c3('lampeC', s.lampeC);
+    c3('ombre', pal.ombre);
+    c3('encre', pal.encre);
+    c3('air', pal.air);
+    c3('nFond', pal.nuit);
+    c3('nTrait', pal.trait);
+    c3('nAir', pal.nuitAir);
+    c3('c0', pal.ciel[0]);
+    c3('c1', pal.ciel[1]);
+    c3('c2', pal.ciel[2]);
+    c3('voileC', s.voileC);
+    c3('lampeC', s.lampeC);
     gl.uniform3fv(e.u.oeil!, cam.c.de);
     gl.uniform2fv(e.u.dist!, pal.dist);
     gl.uniform2fv(e.u.dir!, pal.dir);
     gl.uniform4f(e.u.reg!, pal.force, pal.mi, pal.pas, pal.pasN);
     gl.uniform3f(e.u.horizon!, pal.horizon[0], pal.horizon[1], 0);
-    const F = new Float32Array(32), Lp = new Float32Array(16), Ec = new Float32Array(32);
+    const F = new Float32Array(32),
+      Lp = new Float32Array(16),
+      Ec = new Float32Array(32);
     s.ecumes.slice(0, 8).forEach((f, i) => Ec.set(f, i * 4));
     gl.uniform4fv(e.u.ecumes!, Ec);
     gl.uniform1i(e.u.necu!, Math.min(8, s.ecumes.length));

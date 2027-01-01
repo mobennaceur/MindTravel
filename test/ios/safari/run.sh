@@ -1,24 +1,14 @@
 #!/bin/bash
-# Ouvre la page publiée dans Safari sur un iPhone simulé, l'installe en suivant ses propres étapes et joue depuis l'icône.
-# Coupe ensuite l'accès au site, puis relit les étapes sur le même téléphone en français.
-#   test/ios/safari/run.sh build
+# Ouvre une page dans Safari sur un iPhone simulé et y joue un essai de Install.swift.
+#   SEUL=testInstall PAGE=http://localhost:8099/MindTravel/ test/ios/safari/run.sh build
 set -eo pipefail
 OUT=${1:?dossier de sortie}
 PAGE=${PAGE:-https://mobennaceur.github.io/MindTravel/}
 mkdir -p "$OUT/safari"
 ID=${SIM_ID:-$(xcrun simctl list devices available -j | python3 -c "import json,re,sys; d=json.load(sys.stdin)['devices']; ks=[k for k in d if '.iOS-' in k and any('iPhone' in x['name'] for x in d[k])]; k=max(ks,key=lambda k:[int(n) for n in re.findall('[0-9]+',k.split('.iOS-')[1])[:2]]); x=[x for x in d[k] if 'iPhone' in x['name']]; y=[z for z in x if 'Pro' in z['name'] and 'Max' not in z['name']] or x; print(y[0]['udid']); print(k.split('.')[-1], y[0]['name'], file=sys.stderr)")}
 xcrun simctl list runtimes | grep iOS || true
-en_francais() {
-  xcrun simctl spawn "$ID" defaults write -g AppleLanguages -array fr
-  xcrun simctl spawn "$ID" defaults write -g AppleLocale -string fr_FR
-  xcrun simctl shutdown "$ID"
-  xcrun simctl boot "$ID"
-  xcrun simctl bootstatus "$ID" -b | tail -1
-  sleep 75 # un téléphone qui redémarre travaille encore longtemps : le premier Safari en perdait l'adresse demandée
-}
 xcrun simctl boot "$ID" 2>/dev/null || true
 xcrun simctl bootstatus "$ID" -b | tail -1
-[ "$SEUL" != testPublic ] || en_francais
 rc=0
 
 # un_essai <nom> <méthode> : chaque tentative a son propre dossier de résultats
@@ -61,36 +51,6 @@ garder() {
   (cd "$d" && for f in *.png; do sips -Z 1000 "$f" > /dev/null; done
    git init -q -b "${BRANCHE:-captures-installation}" && git add . && git -c user.name=build -c user.email=build@users.noreply.github.com commit -q -m "Images de l'installation, $GITHUB_SHA" && git push -q -f "$GARDER" "${BRANCHE:-captures-installation}") || true
 }
-dns() { sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder || true; sleep 3; }
-
-# SEUL=testDemarrage : un seul essai, pour aller vite sur une branche d'essai
-if [ -n "$SEUL" ]; then
-  un_essai seul "$SEUL"
-  garder
-  exit $rc
-fi
-
-un_essai installation testInstall
+un_essai seul "${SEUL:-testDemarrage}"
 garder
-
-# Sans réseau : le nom du site ne mène plus nulle part, pour la machine comme pour le téléphone simulé.
-HOST=$(echo "$PAGE" | sed -E 's#https?://([^/]+)/.*#\1#')
-echo "127.0.0.1 $HOST" | sudo tee -a /etc/hosts > /dev/null
-dns
-if curl -s -m 8 -o /dev/null "$PAGE"; then
-  echo "le réseau n'est pas coupé, essai ignoré"
-  rc=1
-else
-  un_essai horsligne testOffline
-fi
-sudo sed -i '' "/127.0.0.1 $HOST/d" /etc/hosts
-dns
-garder
-
-# Le même téléphone en français : les mots de la page doivent être ceux de ses menus.
-en_francais
-un_essai francais testWords
-garder
-
-ls "$OUT/safari"
 exit $rc

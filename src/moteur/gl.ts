@@ -6,9 +6,7 @@ export function programme(gl: Gl, vs: string, fs: string, entete = ''): Prog {
       const o = gl.createShader(t)!;
       gl.shaderSource(
         o,
-        '#version 300 es\nprecision highp float;precision highp int;precision highp sampler2D;precision highp sampler2DShadow;\n' +
-          entete +
-          c,
+        '#version 300 es\nprecision highp float;precision highp int;precision highp sampler2D;precision highp sampler2DShadow;\n' + entete + c,
       );
       gl.compileShader(o);
       return o;

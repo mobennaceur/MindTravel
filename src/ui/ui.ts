@@ -10,7 +10,14 @@ const el = <K extends keyof HTMLElementTagNameMap>(n: K, c = '', h = '') => {
 };
 const SVG = 'http://www.w3.org/2000/svg';
 export type Parleur = 'meryt' | 'khety' | 'senbi' | 'ankhou' | 'guide' | 'medecin';
-const FOND: Record<Parleur, string> = { meryt: '#F0CB86', khety: '#9CC7B0', senbi: '#8FBBD8', ankhou: '#D9A0A0', guide: '#E8B66A', medecin: '#C3B2DC' };
+const FOND: Record<Parleur, string> = {
+  meryt: '#F0CB86',
+  khety: '#9CC7B0',
+  senbi: '#8FBBD8',
+  ankhou: '#D9A0A0',
+  guide: '#E8B66A',
+  medecin: '#C3B2DC',
+};
 type P = [number, number];
 export class Ui {
   racine = document.getElementById('ui')!;
@@ -99,7 +106,11 @@ export class Ui {
     const t = typeof m === 'string' ? mot(m) : m.texte;
     if (this.bulle?.dataset.t === t) return;
     this.tais();
-    const b = el('div', 'parle parti', `<div class="tete" style="--fond:${FOND[q]}"><img src="gens/${q}.webp" alt=""></div><div class="mots">${t}</div>`);
+    const b = el(
+      'div',
+      'parle parti',
+      `<div class="tete" style="--fond:${FOND[q]}"><img src="gens/${q}.webp" alt=""></div><div class="mots">${t}</div>`,
+    );
     b.dataset.ou = ou;
     b.dataset.t = t;
     this.racine.insertBefore(b, this.bas);
@@ -127,7 +138,10 @@ export class Ui {
   private eti = el('div', 'eti t');
   /** Un nombre accroché à un point de la scène. */
   etiquette(p: P | null, t = '') {
-    if (!p) { if (this.eti.isConnected) this.eti.remove(); return; }
+    if (!p) {
+      if (this.eti.isConnected) this.eti.remove();
+      return;
+    }
     if (!this.eti.isConnected) this.racine.insertBefore(this.eti, this.bas);
     if (this.eti.textContent !== t) this.eti.textContent = t;
     this.eti.style.transform = `translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px) translate(-100%,-50%)`;
@@ -167,7 +181,19 @@ export class Ui {
   }
   /** Un mot court accroché à la scène. */
   ecrit(nom: string, p: P, t: string, c = '#FFF6DC', ancre: 'start' | 'end' | 'middle' = 'start', taille = 22) {
-    const e = this.trait(nom, 'text', { x: p[0].toFixed(1), y: p[1].toFixed(1), fill: c, stroke: '#1D1638', 'stroke-width': 6, 'stroke-linejoin': 'round', 'paint-order': 'stroke', 'text-anchor': ancre, 'dominant-baseline': 'middle', 'font-size': taille, class: 't' });
+    const e = this.trait(nom, 'text', {
+      x: p[0].toFixed(1),
+      y: p[1].toFixed(1),
+      fill: c,
+      stroke: '#1D1638',
+      'stroke-width': 6,
+      'stroke-linejoin': 'round',
+      'paint-order': 'stroke',
+      'text-anchor': ancre,
+      'dominant-baseline': 'middle',
+      'font-size': taille,
+      class: 't',
+    });
     if (e.textContent !== t) e.textContent = t;
   }
   /** La mesure entre la prévision et l'eau. */
@@ -178,21 +204,52 @@ export class Ui {
   }
   /** Des chevrons qui avancent dans le sens où l'eau passera. */
   chevrons(nom: string, a: P, b: P, t: number, force: number) {
-    const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L;
+    const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1,
+      ux = (b[0] - a[0]) / L,
+      uy = (b[1] - a[1]) / L;
     for (let i = 0; i < 3; i++) {
-      const u = (i / 3 + t * 0.9) % 1, x = a[0] + (b[0] - a[0]) * u, y = a[1] + (b[1] - a[1]) * u, s = 7.5, o = Math.sin(u * Math.PI) * force,
+      const u = (i / 3 + t * 0.9) % 1,
+        x = a[0] + (b[0] - a[0]) * u,
+        y = a[1] + (b[1] - a[1]) * u,
+        s = 7.5,
+        o = Math.sin(u * Math.PI) * force,
         d = `M${x - ux * s - uy * s} ${y - uy * s + ux * s}L${x} ${y}L${x - ux * s + uy * s} ${y - uy * s - ux * s}`;
-      this.trait(`${nom}.${i}a`, 'path', { d, fill: 'none', stroke: '#1D1638', 'stroke-width': 9, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: o.toFixed(2) });
-      this.trait(`${nom}.${i}b`, 'path', { d, fill: 'none', stroke: '#FFF6DC', 'stroke-width': 4.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: o.toFixed(2) });
+      this.trait(`${nom}.${i}a`, 'path', {
+        d,
+        fill: 'none',
+        stroke: '#1D1638',
+        'stroke-width': 9,
+        'stroke-linecap': 'round',
+        'stroke-linejoin': 'round',
+        opacity: o.toFixed(2),
+      });
+      this.trait(`${nom}.${i}b`, 'path', {
+        d,
+        fill: 'none',
+        stroke: '#FFF6DC',
+        'stroke-width': 4.5,
+        'stroke-linecap': 'round',
+        'stroke-linejoin': 'round',
+        opacity: o.toFixed(2),
+      });
     }
   }
   /** Une main montre le geste : elle prend en a, glisse jusqu'à b, lâche. u va de 0 à 1. */
   main(a: P, b: P, u: number, bas = 0) {
-    const k = Math.min(1, Math.max(0, (u - 0.2) / 0.5)), e = k * k * (3 - 2 * k), m = Math.min(1, Math.max(0, (u - 0.72) / 0.2)), x = a[0] + (b[0] - a[0]) * e, y = a[1] + (b[1] - a[1]) * e + bas * m,
-      s = u < 0.2 ? 1.25 - 0.25 * (u / 0.2) : u > 0.93 ? 1 + (u - 0.93) * 4 : 1, o = u < 0.08 ? u / 0.08 : u > 0.94 ? (1 - u) / 0.06 : 1,
-      g = this.trait('main', 'g', { transform: `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(s * 2).toFixed(3)}) translate(-11 -4)`, opacity: o.toFixed(2) });
+    const k = Math.min(1, Math.max(0, (u - 0.2) / 0.5)),
+      e = k * k * (3 - 2 * k),
+      m = Math.min(1, Math.max(0, (u - 0.72) / 0.2)),
+      x = a[0] + (b[0] - a[0]) * e,
+      y = a[1] + (b[1] - a[1]) * e + bas * m,
+      s = u < 0.2 ? 1.25 - 0.25 * (u / 0.2) : u > 0.93 ? 1 + (u - 0.93) * 4 : 1,
+      o = u < 0.08 ? u / 0.08 : u > 0.94 ? (1 - u) / 0.06 : 1,
+      g = this.trait('main', 'g', {
+        transform: `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(s * 2).toFixed(3)}) translate(-11 -4)`,
+        opacity: o.toFixed(2),
+      });
     if (!g.firstChild)
-      g.innerHTML = '<path d="M8 13V6.500a1.700 1.700 0 0 1 3.400 0V12m0-1.500a1.700 1.700 0 0 1 3.400 0V12.500m0-.5a1.700 1.700 0 0 1 3.400 0v2.800c0 4.200-2.400 7.200-6 7.200-3 0-4.600-1.300-6.200-4.200l-2-3.800c-.6-1.400 1.200-2.600 2.300-1.400L8 14z" fill="#FFF6DC" stroke="#1D1638" stroke-width="1.700" stroke-linejoin="round"/>';
+      g.innerHTML =
+        '<path d="M8 13V6.500a1.700 1.700 0 0 1 3.400 0V12m0-1.500a1.700 1.700 0 0 1 3.400 0V12.500m0-.5a1.700 1.700 0 0 1 3.400 0v2.800c0 4.200-2.400 7.200-6 7.200-3 0-4.600-1.300-6.200-4.200l-2-3.800c-.6-1.400 1.200-2.600 2.300-1.400L8 14z" fill="#FFF6DC" stroke="#1D1638" stroke-width="1.700" stroke-linejoin="round"/>';
   }
 }
 export { icone };

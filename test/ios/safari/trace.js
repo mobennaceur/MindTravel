@@ -3,9 +3,7 @@
   const dit = (m) => fetch('/trace?' + encodeURIComponent(m)).catch(() => {}),
     court = (r) =>
       Array.isArray(r)
-        ? r
-            .map((c) => (c.id ? `${c.id.slice(0, 8)} ${c.url} ${c.visibilityState} ${c.focused}` : String(c)))
-            .join(' ; ')
+        ? r.map((c) => (c.id ? `${c.id.slice(0, 8)} ${c.url} ${c.visibilityState} ${c.focused}` : String(c))).join(' ; ')
         : r && r.url
           ? 'client ' + r.url
           : String(r),

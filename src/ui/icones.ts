@@ -4,7 +4,8 @@ const P = {
   main: '<path d="M8 13V6.5a1.7 1.7 0 0 1 3.4 0V12m0-6.8a1.7 1.7 0 0 1 3.4 0V12m0-5.5a1.7 1.7 0 0 1 3.4 0v7.8c0 4.2-2.4 7.2-6 7.2-3 0-4.6-1.3-6.2-4.2l-2-3.8c-.6-1.4 1.2-2.6 2.3-1.4L8 14"/>',
   carte: '<path d="M3 6l6.5-2.5 7 2.5L23 3.5V20l-6.5 2.5-7-2.5L3 22.5z M9.5 3.5V20M16.5 6v16.5"/>',
   savoir: '<path d="M5 9h16l1.5 13h-19zM9 9V6.5a4 4 0 0 1 8 0V9M10 14h6"/>',
-  reglages: '<path d="M4 7h9M19 7h3M4 13h3M13 13h9M4 19h11M21 19h1"/><circle cx="16" cy="7" r="2.6"/><circle cx="10" cy="13" r="2.6"/><circle cx="18" cy="19" r="2.6"/>',
+  reglages:
+    '<path d="M4 7h9M19 7h3M4 13h3M13 13h9M4 19h11M21 19h1"/><circle cx="16" cy="7" r="2.6"/><circle cx="10" cy="13" r="2.6"/><circle cx="18" cy="19" r="2.6"/>',
   retour: '<path d="M16 4 7 13l9 9"/>',
   rembobine: '<path d="M6 5v6h6"/><path d="M6.6 11A8.6 8.6 0 1 1 5 15.500"/>',
   suite: '<path d="M10 4l9 9-9 9"/>',

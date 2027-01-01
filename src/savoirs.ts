@@ -7,7 +7,8 @@ const TROIS_JOURS = 3 * 86400e3;
 export function etat(p: Partie, s: NomSavoir): Etat {
   const L = p.preuves.filter((x) => x.s === s);
   if (!L.length) return 0;
-  let suite = 0, compris = -1;
+  let suite = 0,
+    compris = -1;
   for (const x of L) {
     suite = x.e <= JUSTE[s] && x.neuf && !x.aide ? suite + 1 : x.neuf ? 0 : suite;
     if (suite >= 2 && compris < 0) compris = x.t;

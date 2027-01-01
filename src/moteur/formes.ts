@@ -101,7 +101,12 @@ export class Tas {
 export function bloc(x: number, y: number, z: number, l: number, p: number, h: number, fruit = 0, a = 0): Forme {
   const ca = Math.cos(a),
     sa = Math.sin(a),
-    Q = [[-1, -1], [1, -1], [1, 1], [-1, 1]] as const,
+    Q = [
+      [-1, -1],
+      [1, -1],
+      [1, 1],
+      [-1, 1],
+    ] as const,
     V: V3[] = [];
   for (const k of [0, 1])
     for (const [i, j] of Q) {
@@ -109,15 +114,24 @@ export function bloc(x: number, y: number, z: number, l: number, p: number, h: n
         v = j * (p / 2 - fruit * k);
       V.push([x + u * ca - v * sa, y + u * sa + v * ca, z + h * k]);
     }
-  return { V, F: [[3, 2, 1, 0], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]] };
+  return {
+    V,
+    F: [
+      [3, 2, 1, 0],
+      [4, 5, 6, 7],
+      [0, 1, 5, 4],
+      [1, 2, 6, 5],
+      [2, 3, 7, 6],
+      [3, 0, 4, 7],
+    ],
+  };
 }
 /** Solide de révolution : profil = [rayon, hauteur]… */
 export function tour(prof: [number, number][], n = 20, x = 0, y = 0, z = 0, ferme = true): Forme {
   const V: V3[] = [],
     F: number[][] = [];
   for (const [r, h] of prof)
-    for (let i = 0; i < n; i++)
-      V.push([x + r * Math.cos((2 * Math.PI * i) / n), y + r * Math.sin((2 * Math.PI * i) / n), z + h]);
+    for (let i = 0; i < n; i++) V.push([x + r * Math.cos((2 * Math.PI * i) / n), y + r * Math.sin((2 * Math.PI * i) / n), z + h]);
   for (let k = 0; k < prof.length - 1; k++)
     for (let i = 0; i < n; i++) {
       const j = (i + 1) % n;
@@ -125,7 +139,10 @@ export function tour(prof: [number, number][], n = 20, x = 0, y = 0, z = 0, ferm
     }
   if (ferme) {
     const s = [...Array(n).keys()];
-    F.push(s.slice().reverse(), s.map((i) => (prof.length - 1) * n + i));
+    F.push(
+      s.slice().reverse(),
+      s.map((i) => (prof.length - 1) * n + i),
+    );
   }
   return { V, F };
 }
@@ -153,7 +170,10 @@ export function tube(P: V3[], r: number | number[], n = 8, bouts = true): Forme 
     }
   if (bouts) {
     const s = [...Array(n).keys()];
-    F.push(s.slice().reverse(), s.map((i) => (P.length - 1) * n + i));
+    F.push(
+      s.slice().reverse(),
+      s.map((i) => (P.length - 1) * n + i),
+    );
   }
   return { V, F };
 }
@@ -174,13 +194,21 @@ export function ovale(P: number[][], n = 16, plis?: (k: number, a: number) => nu
       F.push([k * n + i, k * n + j, (k + 1) * n + j, (k + 1) * n + i]);
     }
   const s = [...Array(n).keys()];
-  F.push(s.slice().reverse(), s.map((i) => (P.length - 1) * n + i));
+  F.push(
+    s.slice().reverse(),
+    s.map((i) => (P.length - 1) * n + i),
+  );
   return { V, F };
 }
 /** Terrain : z = f(x, y). `garde` : ne garder que certaines mailles. */
 export function grille(
   f: (x: number, y: number) => number,
-  x0: number, x1: number, y0: number, y1: number, nx: number, ny: number,
+  x0: number,
+  x1: number,
+  y0: number,
+  y1: number,
+  nx: number,
+  ny: number,
   garde?: (x: number, y: number) => boolean,
 ): Forme {
   const V: V3[] = [],
@@ -219,12 +247,7 @@ export function bruit(x: number, y: number, g = 0, oct = 4) {
       su = u * u * (3 - 2 * u),
       sv = v * v * (3 - 2 * v),
       q = g + o * 0.26;
-    s +=
-      a *
-      ((h2(i, j, q) * (1 - su) + h2(i + 1, j, q) * su) * (1 - sv) +
-        (h2(i, j + 1, q) * (1 - su) + h2(i + 1, j + 1, q) * su) * sv -
-        0.5) *
-      2;
+    s += a * ((h2(i, j, q) * (1 - su) + h2(i + 1, j, q) * su) * (1 - sv) + (h2(i, j + 1, q) * (1 - su) + h2(i + 1, j + 1, q) * su) * sv - 0.5) * 2;
     x *= 2.03;
     y *= 2.03;
     a *= 0.5;
@@ -234,8 +257,44 @@ export function bruit(x: number, y: number, g = 0, oct = 4) {
 /** Une boule à facettes : points et triangles d'un icosaèdre divisé. */
 function icosphere(n: number): Forme {
   const t = (1 + Math.sqrt(5)) / 2;
-  let V = ([[-1, t, 0], [1, t, 0], [-1, -t, 0], [1, -t, 0], [0, -1, t], [0, 1, t], [0, -1, -t], [0, 1, -t], [t, 0, -1], [t, 0, 1], [-t, 0, -1], [-t, 0, 1]] as V3[]).map(unit),
-    F = [[0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11], [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8], [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9], [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]];
+  let V = (
+      [
+        [-1, t, 0],
+        [1, t, 0],
+        [-1, -t, 0],
+        [1, -t, 0],
+        [0, -1, t],
+        [0, 1, t],
+        [0, -1, -t],
+        [0, 1, -t],
+        [t, 0, -1],
+        [t, 0, 1],
+        [-t, 0, -1],
+        [-t, 0, 1],
+      ] as V3[]
+    ).map(unit),
+    F = [
+      [0, 11, 5],
+      [0, 5, 1],
+      [0, 1, 7],
+      [0, 7, 10],
+      [0, 10, 11],
+      [1, 5, 9],
+      [5, 11, 4],
+      [11, 10, 2],
+      [10, 7, 6],
+      [7, 1, 8],
+      [3, 9, 4],
+      [3, 4, 2],
+      [3, 2, 6],
+      [3, 6, 8],
+      [3, 8, 9],
+      [4, 9, 5],
+      [2, 4, 11],
+      [6, 2, 10],
+      [8, 6, 7],
+      [9, 8, 1],
+    ];
   for (let k = 1; k < n; k++) {
     const m = new Map<string, number>(),
       mi = (a: number, b: number) => {
@@ -246,8 +305,15 @@ function icosphere(n: number): Forme {
       };
     V = V.slice();
     F = F.flatMap(([a, b, c]) => {
-      const x = mi(a!, b!), y = mi(b!, c!), z = mi(c!, a!);
-      return [[a!, x, z], [b!, y, x], [c!, z, y], [x, y, z]];
+      const x = mi(a!, b!),
+        y = mi(b!, c!),
+        z = mi(c!, a!);
+      return [
+        [a!, x, z],
+        [b!, y, x],
+        [c!, z, y],
+        [x, y, z],
+      ];
     });
   }
   return { V, F };
@@ -277,7 +343,12 @@ export function roche(x: number, y: number, z: number, r: number, ap = 0.7, g = 
 }
 /** Une face plate en éventail autour de son centre : pour les contours un peu creux. */
 export function plaque(P: V3[], c?: V3): Forme {
-  const m = c ?? fois(P.reduce((a, b) => plus(a, b), [0, 0, 0] as V3), 1 / P.length);
+  const m =
+    c ??
+    fois(
+      P.reduce((a, b) => plus(a, b), [0, 0, 0] as V3),
+      1 / P.length,
+    );
   return { V: [...P, m], F: P.map((_, i) => [i, (i + 1) % P.length, P.length]) };
 }
 export const deplace = (f: Forme, g: (p: V3) => V3): Forme => ({ V: f.V.map(g), F: f.F });

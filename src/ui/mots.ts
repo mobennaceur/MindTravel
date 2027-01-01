@@ -48,16 +48,37 @@ const M = {
   etat2: ['Compris', 'Understood'],
   etat3: ['Appliqué', 'Applied'],
   etat4: ['Maîtrisé', 'Mastered'],
-  loiMarque: ['À rythme égal, l’eau gagne autant à chaque fois. Deux marques suffisent pour prévoir la troisième.', 'At a steady pace, water gains the same each time. Two marks are enough to predict the third.'],
-  loiBassin: ['Ce qui entre doit pouvoir sortir. Fais de la place en bas avant d’ouvrir en haut.', 'What comes in must get out. Make room below before you open above.'],
-  vraiMarque: ['Attesté : des crues gravées dans la falaise de Semna, 8 à 11 mètres au-dessus des crues modernes. Leur sens est discuté.', 'Attested: floods carved in the cliff at Semna, 8 to 11 metres above modern ones. Their meaning is debated.'],
-  fauxMarque: ['Inventé pour le jeu : ce sauvetage, ses personnages et l’eau qui gagne une marque par voyage.', 'Made up for the game: this rescue, its characters and the water gaining one notch per trip.'],
-  vraiBassin: ['Attesté : l’irrigation par bassins en Égypte. Son étendue à cette époque est débattue.', 'Attested: basin irrigation in Egypt. How widespread it was at that time is debated.'],
-  fauxBassin: ['Inventé pour le jeu : le plan de ces bassins et tous les chiffres.', 'Made up for the game: the layout of these basins and every number.'],
+  loiMarque: [
+    'À rythme égal, l’eau gagne autant à chaque fois. Deux marques suffisent pour prévoir la troisième.',
+    'At a steady pace, water gains the same each time. Two marks are enough to predict the third.',
+  ],
+  loiBassin: [
+    'Ce qui entre doit pouvoir sortir. Fais de la place en bas avant d’ouvrir en haut.',
+    'What comes in must get out. Make room below before you open above.',
+  ],
+  vraiMarque: [
+    'Attesté : des crues gravées dans la falaise de Semna, 8 à 11 mètres au-dessus des crues modernes. Leur sens est discuté.',
+    'Attested: floods carved in the cliff at Semna, 8 to 11 metres above modern ones. Their meaning is debated.',
+  ],
+  fauxMarque: [
+    'Inventé pour le jeu : ce sauvetage, ses personnages et l’eau qui gagne une marque par voyage.',
+    'Made up for the game: this rescue, its characters and the water gaining one notch per trip.',
+  ],
+  vraiBassin: [
+    'Attesté : l’irrigation par bassins en Égypte. Son étendue à cette époque est débattue.',
+    'Attested: basin irrigation in Egypt. How widespread it was at that time is debated.',
+  ],
+  fauxBassin: [
+    'Inventé pour le jeu : le plan de ces bassins et tous les chiffres.',
+    'Made up for the game: the layout of these basins and every number.',
+  ],
   tonEcart: ['Ton écart, essai après essai', 'Your gap, try after try'],
   ecartMarque: ['en paumes', 'in palms'],
   ecartBassin: ['en marques', 'in notches'],
-  comment: ['Deux prévisions justes de suite : compris. Une mission où rien ne te le dit : appliqué. Trois jours plus tard : maîtrisé.', 'Two right predictions in a row: understood. A mission where nothing tells you: applied. Three days later: mastered.'],
+  comment: [
+    'Deux prévisions justes de suite : compris. Une mission où rien ne te le dit : appliqué. Trois jours plus tard : maîtrisé.',
+    'Two right predictions in a row: understood. A mission where nothing tells you: applied. Three days later: mastered.',
+  ],
   // réglages
   sonR: ['Son', 'Sound'],
   langueR: ['Langue', 'Language'],

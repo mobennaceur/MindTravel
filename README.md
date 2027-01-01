@@ -1,8 +1,8 @@
-# Mind Travel
+# MindTravel
 
-![Cinq écrans du jeu : le choix de la civilisation, la cité et sa pyramide en chantier, la moisson, le traîneau, le troc avec Byblos](docs/images/apercu.webp)
+![Cinq images du jeu : la ville qui s'arrête, la nuit de crue, l'aube, les bassins, la plaine semée](docs/images/apercu.webp)
 
-Un jeu de construction pour téléphone. Tu choisis une civilisation, tu reçois un bout de territoire, un fleuve et quelques habitants, et tu en fais une cité. Le jeu apprend ce qu'il fait faire : dompter une crue, garder du grain, commercer sans monnaie, monter une pyramide, compter en hiéroglyphes.
+Ta ville s'arrête, la rivière monte, et plus personne ne sait faire marcher la vanne. Tu pars apprendre chez ceux qui ont tenu tête à la même eau : l'Égypte, vers 1830 avant notre ère. Dans ce jeu, un savoir est un outil : tu prévois, tu plantes un jalon rouge, tu lâches, et le monde répond. L'écart entre ton jalon et l'eau dit ce que tu as compris.
 
 **Jouer : <https://mobennaceur.github.io/MindTravel/>**
 
@@ -12,29 +12,27 @@ Un jeu de construction pour téléphone. Tu choisis une civilisation, tu reçois
 2. Toucher Partager. Sur iOS 27, il est dans le menu à gauche de l'adresse ; sur iOS 26, derrière les trois points à droite.
 3. Faire défiler la liste, choisir « Sur l'écran d'accueil », puis Ajouter.
 
-Le jeu s'ouvre en plein écran et marche sans connexion. Il fonctionne aussi sur iPad, Android et ordinateur.
+Le jeu s'ouvre en plein écran et marche sans connexion. Une icône posée avec une ancienne version ouvre la nouvelle, mais garde son ancien dessin : la supprimer, puis refaire les trois étapes.
 
-Une icône posée avec une ancienne version garde son ancien dessin : l'iPhone le copie au moment de l'installation. La supprimer, puis refaire les trois étapes.
+## Ce que contient la version 7
 
-## Ce que contient la version 6
+C'est le début du prototype « Une nuit en Égypte », refait à neuf. Rien ne reste de la version 6, sauf l'installation et les essais.
 
-- Huit civilisations sur la frise de l'accueil, chacune à ses dates. **Une seule est jouable : l'Égypte antique.** Les sept autres sont en argile et annoncées « pas encore jouables ».
-- Un territoire d'environ 1 100 cases, avec son fleuve, sa plaine, son village et son plateau de pierre. Les saisons y passent : crue, pousse, moisson.
-- Treize choses à bâtir ou à planter, plus les canaux, qui se creusent au doigt.
-- Six ressources, des habitants qui travaillent, fuient l'eau, fêtent et répondent quand on les touche.
-- Cinq missions, sept épreuves au doigt, seize découvertes.
-- Français et anglais. La cité est gardée sur l'appareil.
+- **L'ouverture** : ta ville sous la pluie, ses cinq pannes, une roue qui se bloque sous le doigt.
+- **La nuit des marques** : neuf personnes sur des toits, une barque de trois places, une eau qui gagne autant à chaque voyage.
+- **Cinquante jours d'eau** : quatre champs, d'un bassin à six, qu'on vide sans rien faire déborder.
+- **La vallée**, pour rejouer un lieu ; **les savoirs**, avec la courbe de tes écarts ; **les réglages**, en français et en anglais.
 
-Les versions précédentes restent consultables dans les branches [`version-1`](../../tree/version-1) à [`version-5`](../../tree/version-5).
+Restent à construire, et annoncés comme tels dans la vallée : le colosse, la frontière, les trois villages, puis le retour à la vanne. Les versions précédentes sont dans les branches [`version-1`](../../tree/version-1) à [`version-6`](../../tree/version-6).
 
 ## Documents
 
-- [Le jeu](docs/JEU.md) : règles, missions, épreuves, direction artistique
-- [Architecture](docs/ARCHITECTURE.md) : code, dépendances, ajouter un bâtiment, une mission, une civilisation
+- [Le jeu](docs/JEU.md) : règles, missions, savoirs, direction artistique
+- [Architecture](docs/ARCHITECTURE.md) : code, moteur de dessin, ajouter une mission
 - [Essais](docs/ESSAIS.md) : ce qui est vérifié, ce qui ne l'est pas
-- [Sources](docs/SOURCES.md) : ce qui est vrai, ce qui est discuté, ce qui est inventé
+- [Sources](docs/SOURCES.md) : ce qui est attesté, discuté, inventé
 - [Installation](docs/INSTALLATION.md) : iPhone, publication, Xcode, TestFlight, dépannage
-- [Ressources](docs/RESSOURCES.md) : ce qui vient d'ailleurs, ce que des professionnels amélioreraient
+- [Ressources](docs/RESSOURCES.md) : ce qui vient d'ailleurs, ce qui demande un professionnel
 
 ## Développer
 
@@ -51,4 +49,4 @@ Chaque envoi sur `main` vérifie le jeu, le publie, le compile pour iOS et l'ess
 
 ## Licences
 
-Le code et les textes de ce dépôt n'ont pas de licence ouverte : tous droits réservés à leur propriétaire. Les éléments tiers et leurs licences sont dans [static/licenses](static/licenses) et dans le jeu, sous Réglages, Crédits.
+Le code et les textes de ce dépôt n'ont pas de licence ouverte : tous droits réservés à leur propriétaire. Les éléments tiers et leurs licences sont dans [static/licenses](static/licenses).

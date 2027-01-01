@@ -2,70 +2,50 @@
 
 ## La boucle
 
-Une année du Nil dure un peu plus d'une minute, en trois saisons.
+Regarder, régler, planter le jalon, lâcher, lire l'écart. Une boucle dure de 45 à 90 secondes. Un nouvel essai part en moins de deux secondes.
 
-| Saison | Durée | Ce qui se passe | Ce que fait le joueur |
-|---|---|---|---|
-| Crue | 18 s | l'eau monte dans la plaine, plus ou moins haut selon l'année | rappeler les gens, placer ses bâtiments au sec |
-| Pousse | 26 s | la terre mouillée est semée, le blé pousse | creuser des canaux, bâtir, ramasser |
-| Moisson | 30 s | le blé est mûr, puis chacun prélève sa part | moissonner en glissant le doigt, remplir le grenier |
+Deux règles tiennent tout le reste. On se prononce **avant** de voir. Et gagner une mission ne prouve rien : seules les prévisions font monter un savoir.
 
-Un champ ne donne du blé que si l'eau l'atteint : par la crue s'il est bas, par un canal s'il est haut. Chaque habitant mange deux blés par an. Quand le grain manque, des familles partent ; elles reviennent quand il y en a de nouveau. Une maison trop basse est trempée et se répare avec des briques. Toucher le cadran passe à la saison suivante.
+## L'ouverture
 
-Dès la deuxième mission, un hippopotame peut venir manger la récolte et un crocodile se glisser dans un canal. Quelques touchers les font repartir.
+La ville est en couleur, puis ses quartiers s'éteignent un à un et ne restent qu'au trait : l'antenne, la grue, l'horloge, la halle. La rivière monte. La roue de la vanne suit le doigt et se bloque. « D'autres ont vaincu l'eau, il y a 3 800 ans. »
 
-## Les bâtiments
+## La nuit des marques
 
-| Bâtiment | Fonction |
-|---|---|
-| Champ | donne du blé si l'eau y vient |
-| Canal | porte l'eau du fleuve jusqu'aux champs |
-| Maison (3 tailles) | loge des habitants, donc des bras |
-| Briqueterie (2) | moule des briques de boue |
-| Grenier (2) | garde le grain au sec, compte les réserves |
-| Potier (2) | tourne et cuit des jarres |
-| Port | envoie un navire échanger blé et jarres contre du cèdre |
-| Boulangerie | change le blé en pain pour les équipes |
-| Carrière | taille des blocs, sur le plateau |
-| Maison des scribes | annonce la hauteur de la prochaine crue |
-| Pyramide (8 étapes) | le monument |
-| Palmier, acacia, fleurs, bassin aux lotus | embellissent la cité |
+Neuf personnes attendent sur quatre toits. La barque en prend trois. On la tire du doigt vers un toit, puis vers le quai.
 
-Un bâtiment sans habitants pour y travailler s'arrête, et le dit. À partir de la troisième mission, une flèche verte signale ceux qui peuvent grandir sans vider les réserves.
+- L'eau ne monte pas avec le temps mais avec les voyages : une marque par voyage. Personne n'est pressé par une horloge pendant qu'il découvre un principe.
+- À chaque retour, elle laisse un trait sur la stèle. Les traits restent visibles sous l'eau : l'intervalle se lit d'un coup d'œil.
+- À partir du deuxième voyage, le jalon se plante sur la stèle, et sa ligne rouge apparaît sur toutes les maisons. Une ligne au-dessus d'un toit désigne qui doit partir maintenant.
 
-## Les cinq missions d'Égypte
+Le premier voyage est libre et ne condamne jamais la suite (vérifié sur toutes les façons de remplir la barque). Au deuxième, moins d'un choix sur deux est bon : le toit le plus proche et le plus rempli n'est pas le plus pressé. Personne ne meurt : on les repêche, et l'on revient au départ du voyage.
 
-| Mission | Époque | Ce qu'on y fait | Découvertes |
-|---|---|---|---|
-| Dompter le Nil | vers 3300 av. J.-C. | poser un champ, mettre les gens à l'abri de la crue, moissonner, creuser un canal | la terre noire, le canal |
-| Nourrir la cité | vers 3000 av. J.-C. | mouler des briques, loger des familles, remplir le grenier, passer une année de crue faible | la brique crue, le grenier, les années maigres |
-| Organiser le commerce | vers 2600 av. J.-C. | faire des jarres, ouvrir un port, troquer contre du cèdre | le tour de potier, le troc, le cèdre de Byblos |
-| Construire un monument | vers 2560 av. J.-C. | tracer un carré, choisir la pente, haler les blocs, poser la pointe | le carré, la pente, le sable mouillé, le pain, les bâtisseurs |
-| Développer les connaissances | vers 2500 av. J.-C. | compter les réserves, mesurer les champs, conduire une barge de calcaire | les nombres, la corde, le journal de Merer |
+## Cinquante jours d'eau
 
-La suite est libre : la cité continue de vivre et de grandir.
+Une brèche laisse passer une marque par jour. Chaque lâcher dure cinq jours. Un bassin contient huit marques, celui du village moins. Le fleuve baisse de trois dixièmes de marque par jour : au début, il peut entrer au lieu de recevoir.
 
-## Les sept épreuves
+| Champ | Ce qu'il ajoute | Au hasard |
+| --- | --- | --- |
+| Le champ du batelier | un bassin, le geste, le jalon | |
+| Deux champs, une équipe | ce qui entre doit pouvoir sortir | 1 façon de réussir sur 27 |
+| L'escalier d'eau | deux équipes, trois niveaux | moins d'une partie sur cent |
+| Cinquante jours d'eau | trois équipes, six bassins, un village | moins d'une partie sur mille |
 
-| Épreuve | Le geste | Comment on se trompe |
-|---|---|---|
-| Troc | charger son plateau jusqu'à ce que la balance penche | trop peu, et le marchand refuse |
-| Carré | tirer un piquet jusqu'à ce que les deux diagonales soient égales | le carré reste de travers |
-| Pente | tirer le sommet, puis bâtir | trop plate, fissurée, ou effondrée |
-| Halage | garder le doigt posé pour mouiller le sable | trop sec, l'équipe s'épuise ; trop mouillé, le traîneau s'enfonce |
-| Nombres | écrire un nombre avec des signes égyptiens | un signe de trop se retire |
-| Corde | tendre la corde jusqu'au bon nombre de nœuds | trop courte ou trop longue, elle ne prend pas |
-| Barge | glisser entre les bancs de sable et les hippopotames | la barge perd des blocs |
+Les soleils comptent les lâchers. Toucher un soleil passé ramène à ce jour-là.
 
-Une épreuve ratée se recommence tout de suite, sans pénalité.
+## Les savoirs
+
+| État | Ce qu'il faut |
+| --- | --- |
+| Découvert | une première prévision |
+| Compris | deux prévisions justes de suite, sur des cas nouveaux, sans aide |
+| Appliqué | une mission réussie où rien ne dit d'employer ce savoir |
+| Maîtrisé | le principe retrouvé trois jours plus tard au moins (la lettre qui le demande n'est pas encore construite) |
+
+Les seuils sont des valeurs de départ, à régler avec des joueurs.
 
 ## Direction artistique
 
-Des bâtiments et des personnages modelés en 3D, photographiés sous un même soleil puis assemblés sur la carte. Terre ocre, plaine verte, fleuve turquoise, brique rose, bandes de faïence. L'interface a deux matières : l'émail pour ce qui se touche, le papyrus pour ce qui se lit, bordé d'une frise de tombe égyptienne. Le jeu se joue sans lire : une flèche montre l'endroit, une main montre le geste quand le joueur hésite. Les phrases tiennent en une ligne ; le détail se lit seulement si l'on touche « En savoir plus ».
+Ce qu'on ne sait pas est une nuit d'indigo, au trait clair. Ce qu'on comprend prend ses pigments : ocre, lin, bleu, vert, cerné d'encre et ombré de hachures. Le rouge n'appartient qu'au jalon. Deux états du même monde, dessinés en temps réel, et une lisière qui avance.
 
-Zaya, la voyageuse, présente les objectifs.
-
-## Ce qui n'existe pas encore
-
-- Les sept autres civilisations : Grèce, Rome, Mali, Bagdad, Chine, Japon, Mésoamérique.
-- Les voix, les vibrations, le jeu à plusieurs.
+Aucune fenêtre, aucune monnaie, aucune barre d'énergie, aucune publicité. Une phrase à la fois : celui qui parle prend la place du titre.

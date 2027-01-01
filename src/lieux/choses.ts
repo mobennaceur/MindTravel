@@ -4,8 +4,21 @@ import { bloc, CL, numero, ovale, roche, Tas, tour, tube, type Forme } from '../
 import { fois, plus, type V3 } from '../moteur/maths.ts';
 
 export const COUL = {
-  ocre: '#D9A048', sable: '#E8C583', brique: '#B98A55', lin: '#F2EAD6', peau: '#8A5230', noir: '#2B2238', bleu: '#1F5FA8', vert: '#4E8C5A',
-  rouge: '#E03A1E', terre: '#5A3B2E', granit: '#A8808A', levee: '#8A6A48', limon: '#5B4038', limonSec: '#3D2C33', eau: '#2A6BA8',
+  ocre: '#D9A048',
+  sable: '#E8C583',
+  brique: '#B98A55',
+  lin: '#F2EAD6',
+  peau: '#8A5230',
+  noir: '#2B2238',
+  bleu: '#1F5FA8',
+  vert: '#4E8C5A',
+  rouge: '#E03A1E',
+  terre: '#5A3B2E',
+  granit: '#A8808A',
+  levee: '#8A6A48',
+  limon: '#5B4038',
+  limonSec: '#3D2C33',
+  eau: '#2A6BA8',
 } as const;
 
 /** Palmier : un tronc qui penche, treize palmes qui retombent. Les palmes n'ont pas de trait, seulement deux tons. */
@@ -14,7 +27,15 @@ export function palmier(T: Tas, x: number, y: number, z: number, h: number, g = 
     ga = () => (q() + q() + q() - 1.5) * 0.9,
     pen = [ga() * 0.07 * h, ga() * 0.07 * h],
     P = [...Array(8)].map((_, t): V3 => [x + pen[0]! * (t / 7) ** 2, y + pen[1]! * (t / 7) ** 2, z + (h * t) / 7]);
-  T.aj(tube(P, P.map((_, i) => 0.21 - 0.013 * i), 7), '#8C6239', { id: numero() });
+  T.aj(
+    tube(
+      P,
+      P.map((_, i) => 0.21 - 0.013 * i),
+      7,
+    ),
+    '#8C6239',
+    { id: numero() },
+  );
   const s = P[7]!,
     V: V3[] = [],
     F: number[][] = [],
@@ -62,15 +83,38 @@ export function maison(T: Tas, x: number, y: number, z: number, l: number, p: nu
   T.aj(bloc(w[0], w[1], z + h * 0.58, 0.34, 0.14, 0.3, 0, a), '#3A2740', { id: id2 });
 }
 export const butte = (x: number, y: number, z: number, r: number, h: number): Forme =>
-  tour([[r * 1.28, 0], [r * 1.12, h * 0.55], [r, h], [0.05, h + 0.05]], 22, x, y, z);
+  tour(
+    [
+      [r * 1.28, 0],
+      [r * 1.12, h * 0.55],
+      [r, h],
+      [0.05, h + 0.05],
+    ],
+    22,
+    x,
+    y,
+    z,
+  );
 /** Barque de roseaux et de bois, posée à l'origine, l'avant vers +x : deux pointes relevées, des bancs, un bordage. `cr` : largeur, en part de la longueur. */
 export function barque(T: Tas, L = 7, voile = false, cr = 0.1, c = '#B8863F') {
-  const N = 25, K = 9, id = numero(), dehors: V3[] = [], dedans: V3[] = [], F: number[][] = [], G: number[][] = [];
-  const at = (t: number) => ({ l: L * cr * (1 - Math.abs(t) ** 2.6) + 0.06, b: L * 0.02 + L * 0.13 * Math.abs(t) ** 3.4, h: L * 0.055 * (1 - 0.35 * Math.abs(t)) });
+  const N = 25,
+    K = 9,
+    id = numero(),
+    dehors: V3[] = [],
+    dedans: V3[] = [],
+    F: number[][] = [],
+    G: number[][] = [];
+  const at = (t: number) => ({
+    l: L * cr * (1 - Math.abs(t) ** 2.6) + 0.06,
+    b: L * 0.02 + L * 0.13 * Math.abs(t) ** 3.4,
+    h: L * 0.055 * (1 - 0.35 * Math.abs(t)),
+  });
   for (let i = 0; i < N; i++) {
-    const t = (i / (N - 1)) * 2 - 1, { l, b, h } = at(t);
+    const t = (i / (N - 1)) * 2 - 1,
+      { l, b, h } = at(t);
     for (let k = 0; k < K; k++) {
-      const a = (Math.PI * k) / (K - 1), x = (t * L) / 2;
+      const a = (Math.PI * k) / (K - 1),
+        x = (t * L) / 2;
       dehors.push([x, -l * Math.cos(a), b + h * 0.75 - h * 1.5 * Math.sin(a)]);
       dedans.push([x, -l * 0.82 * Math.cos(a), b + h * 0.75 - h * 1.0 * Math.sin(a) ** 0.8]);
     }
@@ -84,22 +128,93 @@ export function barque(T: Tas, L = 7, voile = false, cr = 0.1, c = '#B8863F') {
   T.aj({ V: dedans, F: G }, '#8E5F2E', { id: numero(), lisse: true });
   // plats-bords : deux boudins clairs, ligaturés
   for (const s of [-1, 1]) {
-    const P = [...Array(N)].map((_, i): V3 => { const t = (i / (N - 1)) * 2 - 1, { l, b, h } = at(t); return [(t * L) / 2, s * l * 0.94, b + h * 0.78]; });
-    T.aj(tube(P, P.map((_, i) => L * 0.0085 * (1 - 0.4 * Math.abs((i / (N - 1)) * 2 - 1))), 7), '#D9AE62', { id: numero() });
+    const P = [...Array(N)].map((_, i): V3 => {
+      const t = (i / (N - 1)) * 2 - 1,
+        { l, b, h } = at(t);
+      return [(t * L) / 2, s * l * 0.94, b + h * 0.78];
+    });
+    T.aj(
+      tube(
+        P,
+        P.map((_, i) => L * 0.0085 * (1 - 0.4 * Math.abs((i / (N - 1)) * 2 - 1))),
+        7,
+      ),
+      '#D9AE62',
+      { id: numero() },
+    );
   }
-  for (const t of [-0.52, -0.18, 0.18, 0.52]) { const { l, b, h } = at(t); T.aj(bloc((t * L) / 2, 0, b + h * 0.35, L * 0.03, l * 1.75, h * 0.16), '#C7954C', { id: numero() }); }
-  for (const s of [-1, 1]) { const { b, h } = at(s * 0.97); T.aj(tube([[s * L * 0.485, 0, b + h * 0.5], [s * L * 0.505, 0, b + h * 1.5], [s * L * 0.49, 0, b + h * 2.5]], [L * 0.012, L * 0.011, L * 0.016], 8), '#1F5FA8', { id: numero() }); }
+  for (const t of [-0.52, -0.18, 0.18, 0.52]) {
+    const { l, b, h } = at(t);
+    T.aj(bloc((t * L) / 2, 0, b + h * 0.35, L * 0.03, l * 1.75, h * 0.16), '#C7954C', { id: numero() });
+  }
+  for (const s of [-1, 1]) {
+    const { b, h } = at(s * 0.97);
+    T.aj(
+      tube(
+        [
+          [s * L * 0.485, 0, b + h * 0.5],
+          [s * L * 0.505, 0, b + h * 1.5],
+          [s * L * 0.49, 0, b + h * 2.5],
+        ],
+        [L * 0.012, L * 0.011, L * 0.016],
+        8,
+      ),
+      '#1F5FA8',
+      { id: numero() },
+    );
+  }
   if (!voile) return;
-  const mh = L * 0.75, n = 8, W: V3[] = [], Q: number[][] = [], lv = L * 0.62, hv = L * 0.58;
-  T.aj(tube([[L * 0.06, 0, 0.2], [L * 0.06, 0, mh]], 0.07, 8), '#7A5230', { id: numero() });
-  for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) W.push([L * 0.06 + 0.07 + 0.55 * Math.sin((Math.PI * j) / n), -lv / 2 + (lv * i) / n, mh - 0.3 - (hv * j) / n]);
-  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) Q.push([j * (n + 1) + i, j * (n + 1) + i + 1, (j + 1) * (n + 1) + i + 1, (j + 1) * (n + 1) + i]);
+  const mh = L * 0.75,
+    n = 8,
+    W: V3[] = [],
+    Q: number[][] = [],
+    lv = L * 0.62,
+    hv = L * 0.58;
+  T.aj(
+    tube(
+      [
+        [L * 0.06, 0, 0.2],
+        [L * 0.06, 0, mh],
+      ],
+      0.07,
+      8,
+    ),
+    '#7A5230',
+    { id: numero() },
+  );
+  for (let j = 0; j <= n; j++)
+    for (let i = 0; i <= n; i++) W.push([L * 0.06 + 0.07 + 0.55 * Math.sin((Math.PI * j) / n), -lv / 2 + (lv * i) / n, mh - 0.3 - (hv * j) / n]);
+  for (let j = 0; j < n; j++)
+    for (let i = 0; i < n; i++) Q.push([j * (n + 1) + i, j * (n + 1) + i + 1, (j + 1) * (n + 1) + i + 1, (j + 1) * (n + 1) + i]);
   T.aj({ V: W, F: Q }, COUL.lin, { id: numero(), lisse: true });
 }
 /** Le jalon rouge, planté à l'origine. Le fanion ondule : on le refait à chaque image. */
 export function jalon(T: Tas, h: number, g: number, t: number, vent = 1, r = 0.045) {
-  T.aj(tube([[0, 0, -0.3], [0, 0, h]], (r * g) / 2, 9), COUL.rouge);
-  T.aj(tour([[r * g * 0.9, 0], [r * g * 0.9, 0.1 * g], [0.001, 0.22 * g]], 9, 0, 0, h), COUL.rouge);
+  T.aj(
+    tube(
+      [
+        [0, 0, -0.3],
+        [0, 0, h],
+      ],
+      (r * g) / 2,
+      9,
+    ),
+    COUL.rouge,
+  );
+  T.aj(
+    tour(
+      [
+        [r * g * 0.9, 0],
+        [r * g * 0.9, 0.1 * g],
+        [0.001, 0.22 * g],
+      ],
+      9,
+      0,
+      0,
+      h,
+    ),
+    COUL.rouge,
+  );
   const V: V3[] = [],
     F: number[][] = [],
     n = 13,
@@ -114,5 +229,6 @@ export function jalon(T: Tas, h: number, g: number, t: number, vent = 1, r = 0.0
   for (let i = 0; i < n - 1; i++) F.push([2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1]);
   T.aj({ V, F }, COUL.rouge);
 }
-export const rocher = (T: Tas, x: number, y: number, z: number, r: number, c: string = COUL.granit, ap = 0.7, g = 0) => T.aj(roche(x, y, z, r, ap, g), c, { id: numero() });
+export const rocher = (T: Tas, x: number, y: number, z: number, r: number, c: string = COUL.granit, ap = 0.7, g = 0) =>
+  T.aj(roche(x, y, z, r, ap, g), c, { id: numero() });
 export { ovale };
