@@ -4,7 +4,7 @@ import { fois, long, moins, plus, pt, unit, vec, type V3 } from './maths.ts';
 
 export type Forme = { V: V3[]; F: number[][] };
 /** Ce que le dessin sait d'une matière. */
-export const CL = { pierre: 0, plante: 1, gens: 2, eau: 3, chute: 4, jalon: 5, lueur: 6, lisse: 7, terre: 8 } as const;
+export const CL = { pierre: 0, plante: 1, gens: 2, eau: 3, chute: 4, jalon: 5, lueur: 6, lisse: 7, terre: 8, ecume: 9, vitre: 10 } as const;
 export const coul = (c: string): V3 => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)) as V3;
 
 let num = 0;

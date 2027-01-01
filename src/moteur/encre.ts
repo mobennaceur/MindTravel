@@ -1,10 +1,10 @@
-/* Le peintre : il garde les formes sur la carte graphique et les dessine à l'encre, en couleurs ou de nuit. */
+/* Le peintre : il garde les formes sur la carte graphique et les dessine à l'encre et en couleurs, de jour comme de nuit. */
 import type { Camera } from './camera.ts';
 import { hasard } from './calcul.ts';
 import { cadre, programme, texture, type Gl, type Prog } from './gl.ts';
 import { ident, mul, ortho, regarde, unit, fois, plus, type M4, type V3 } from './maths.ts';
 import type { Tas } from './formes.ts';
-import { FS_BORDS, FS_ENCRE, FS_ETALE, FS_MONDE, FS_OMBRE, FS_EPREUVE, VS_MONDE, VS_PLEIN } from './nuanceurs.ts';
+import { FS_BORDS, FS_ENCRE, FS_EPREUVE, FS_ETALE, FS_LISSE, FS_MIROIR, FS_MONDE, FS_OMBRE, VS_MONDE, VS_PLEIN } from './nuanceurs.ts';
 
 const hex = (c: string): V3 => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255) as V3;
 /** Une forme chargée sur la carte. `MO` la place ; `Q` change sa couleur si Q[3] > 0. */
@@ -69,43 +69,44 @@ export class Essaim {
   }
 }
 export type Palette = {
+  /** Teinte des faces à l'ombre, de jour. */
   ombre: string;
-  encre: string;
-  air: string;
-  dist: [number, number];
-  nuit: string;
-  trait: string;
-  nuitAir: string;
-  /** Ciel : du haut vers l'horizon. */
-  ciel: [string, string, string];
-  horizon: [number, number];
   force: number;
   mi: number;
-  pas: number;
-  pasN: number;
-  dir: [number, number];
-  zref: number;
-  hach: number;
+  encre: string;
+  /** Force du trait, de 0 à 1. */
+  trait: number;
+  /** Ce qui s'éloigne prend cette couleur, entre ces deux distances. */
+  air: string;
+  nuitAir: string;
+  dist: [number, number];
+  /** La nuit : lumière du ciel, lumière de la lune. */
+  amb: string;
+  lune: string;
+  /** Le ciel, du haut vers l'horizon, de jour et de nuit ; `haut` : la pente du regard où l'on atteint le haut. */
+  ciel: [string, string, string];
+  cielNuit: [string, string, string];
+  haut: number;
   etoiles: number;
+  /** Distance où le trait a son épaisseur pleine. */
+  zref: number;
 };
 export const PALETTE: Palette = {
   ombre: '#2E2A66',
-  encre: '#1D1638',
-  air: '#E9C391',
-  dist: [120, 620],
-  nuit: '#171A3C',
-  trait: '#B9CCF2',
-  nuitAir: '#23285A',
-  ciel: ['#2F74AE', '#8FBCC8', '#F6DDA4'],
-  horizon: [0.86, 0.1],
   force: 0.62,
   mi: 0.36,
-  pas: 4.6,
-  pasN: 7,
-  dir: [0.55, 0.84],
-  zref: 58,
-  hach: 1,
+  encre: '#1D1638',
+  trait: 1,
+  air: '#E9C391',
+  nuitAir: '#25356B',
+  dist: [120, 620],
+  amb: '#37457F',
+  lune: '#5E78BE',
+  ciel: ['#2F74AE', '#8FBCC8', '#F6DDA4'],
+  cielNuit: ['#0B1030', '#182A5C', '#3D5590'],
+  haut: 0.3,
   etoiles: 0,
+  zref: 58,
 };
 export type Scene = {
   soleil: V3;
@@ -115,11 +116,18 @@ export type Scene = {
   fixes: Lot[];
   vifs: Lot[];
   essaims: Essaim[];
-  /** Ce qui est compris : x, y, z, rayon. */
-  foyers: [number, number, number, number][];
-  jour: number;
+  /** 0 : plein jour ; 1 : pleine nuit ; entre les deux, l'aube. */
+  nuit: number;
+  /** Le disque du soleil ou de la lune : où, et sa taille en radians (0 : aucun). */
+  astre: V3;
+  disque: number;
+  /** x, y, z, rayon : huit au plus. */
   lampes: [number, number, number, number][];
   lampeC: string;
+  /** Lumière des fenêtres, quartier par quartier. */
+  zones: number[];
+  /** Hauteur du plan d'eau qui reflète la scène. */
+  miroir: number | null;
   voile: number;
   voileC: string;
   vif: number;
@@ -136,10 +144,13 @@ export const scene = (o: Partial<Scene> = {}): Scene => ({
   fixes: [],
   vifs: [],
   essaims: [],
-  foyers: [],
-  jour: 1,
+  nuit: 0,
+  astre: [0, 1, 0.1],
+  disque: 0,
   lampes: [],
   lampeC: '#FFB85A',
+  zones: [],
+  miroir: null,
   voile: 0,
   voileC: '#12163A',
   vif: 0,
@@ -159,12 +170,17 @@ export class Encre {
   dpr = 1;
   private monde: Prog;
   private mondeI: Prog;
+  private mir: Prog;
+  private mirI: Prog;
+  private lisse: Prog;
   private omb: Prog;
   private ombI: Prog;
   private bords!: Prog;
   private etale!: Prog;
   private encre!: Prog;
   private R = 0;
+  private w2 = 1;
+  private h2 = 1;
   private vide: WebGLVertexArrayObject;
   private bruit: WebGLTexture;
   private oF: { t: WebGLTexture; f: WebGLFramebuffer };
@@ -191,6 +207,9 @@ export class Encre {
     const main = this.puce.ombres ? '' : '#define OMBRE_MAIN\n';
     this.monde = programme(gl, VS_MONDE, FS_MONDE, main);
     this.mondeI = programme(gl, VS_MONDE, FS_MONDE, main + '#define INST\n');
+    this.mir = programme(gl, VS_MONDE, FS_MIROIR);
+    this.mirI = programme(gl, VS_MONDE, FS_MIROIR, '#define INST\n');
+    this.lisse = programme(gl, VS_PLEIN, FS_LISSE);
     this.omb = programme(gl, VS_MONDE, FS_OMBRE);
     this.ombI = programme(gl, VS_MONDE, FS_OMBRE, '#define INST\n');
     const o = (n: number) => {
@@ -329,9 +348,12 @@ export class Encre {
     for (const t of this.T) gl.deleteTexture(t);
     for (const f of this.F) gl.deleteFramebuffer(f);
     const i = () => texture(gl, W, H, 'image'),
-      [a, b, c, z, e, g] = [i(), i(), i(), texture(gl, W, H, 'profondeur'), i(), i()];
-    this.T = [a, b, c, z, e, g];
-    this.F = [cadre(gl, [a, b, c], z), cadre(gl, [e]), cadre(gl, [g])];
+      [a, b, c, z, e, g] = [i(), i(), i(), texture(gl, W, H, 'profondeur'), i(), i()],
+      w2 = (this.w2 = Math.max(1, W >> 1)),
+      h2 = (this.h2 = Math.max(1, H >> 1)),
+      [m, mz, f] = [texture(gl, w2, h2, 'image', true), texture(gl, w2, h2, 'profondeur'), texture(gl, W, H, 'image', true)];
+    this.T = [a, b, c, z, e, g, m, mz, f];
+    this.F = [cadre(gl, [a, b, c], z), cadre(gl, [e]), cadre(gl, [g]), cadre(gl, [m], mz), cadre(gl, [f])];
     const R = Math.min(9, Math.ceil(2 * 0.84 * dpr * 1.38 + 0.8));
     if (R !== this.R) {
       this.R = R;
@@ -345,6 +367,24 @@ export class Encre {
   private lumiere(s: V3, c: V3, r: number) {
     const u = unit(s);
     return mul(ortho(-r, r, -r, r, 1, r * 6), regarde(plus(c, fois(u, r * 3)), c));
+  }
+  /** Ce qui éclaire : le même réglage pour le dessin et pour le reflet. */
+  private lumieres(p: Prog, s: Scene) {
+    const gl = this.gl,
+      u = p.u,
+      L = new Float32Array(32),
+      Z = new Float32Array(8);
+    s.lampes.slice(0, 8).forEach((f, i) => L.set(f, i * 4));
+    Z.set(s.zones.slice(0, 8));
+    gl.uniform3fv(u.ombre!, hex(s.pal.ombre));
+    gl.uniform3fv(u.amb!, hex(s.pal.amb));
+    gl.uniform3fv(u.lune!, hex(s.pal.lune));
+    gl.uniform3fv(u.lampeC!, hex(s.lampeC));
+    if (u.reg) gl.uniform2f(u.reg, s.pal.force, s.pal.mi);
+    gl.uniform1f(u.nuit!, s.nuit);
+    gl.uniform4fv(u.lampes!, L);
+    gl.uniform1i(u.nlamp!, Math.min(8, s.lampes.length));
+    gl.uniform1fv(u.zones!, Z);
   }
   private formes(p: Prog, pI: Prog, lots: Lot[], es: Essaim[], VP: M4, t: number, ombre: boolean) {
     const gl = this.gl;
@@ -410,6 +450,7 @@ export class Encre {
     gl.clear(gl.DEPTH_BUFFER_BIT);
     tex(0, this.oF.t);
     tex(1, this.oV.t);
+    tex(2, this.bruit);
     for (const p of [this.monde, this.mondeI]) {
       gl.useProgram(p.p);
       gl.uniform3fv(p.u.S!, S);
@@ -418,14 +459,34 @@ export class Encre {
       gl.uniformMatrix4fv(p.u.OV!, false, this.mV);
       gl.uniform1i(p.u.SF!, 0);
       gl.uniform1i(p.u.SV!, 1);
-      gl.uniform1f(p.u.pf!, 0.7 / OF);
-      gl.uniform1f(p.u.pv!, 0.7 / OV);
+      gl.uniform1i(p.u.TB!, 2);
+      gl.uniform1f(p.u.pf!, 1 / OF);
+      gl.uniform1f(p.u.pv!, 1 / OV);
     }
     this.formes(this.monde, this.mondeI, [...s.fixes, ...s.vifs], s.essaims, cam.VP, t, false);
+    // le reflet : la scène retournée sous le plan d'eau, à demi-taille
+    if (s.miroir !== null) {
+      const z = s.miroir,
+        M = ident();
+      M[10] = -1;
+      M[14] = 2 * z;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, this.F[3]!);
+      gl.viewport(0, 0, this.w2, this.h2);
+      gl.clearBufferfv(gl.COLOR, 0, [0, 0, 0, 0]);
+      gl.clear(gl.DEPTH_BUFFER_BIT);
+      for (const p of [this.mir, this.mirI]) {
+        gl.useProgram(p.p);
+        gl.uniform3fv(p.u.S!, S);
+        gl.uniform3f(p.u.oeil!, cam.c.de[0], cam.c.de[1], 2 * z - cam.c.de[2]);
+        gl.uniform1f(p.u.coupe!, z + 0.02);
+        this.lumieres(p, s);
+      }
+      this.formes(this.mir, this.mirI, [...s.fixes, ...s.vifs], s.essaims, mul(cam.VP, M), t, false);
+    }
     // le dessin
     gl.disable(gl.DEPTH_TEST);
     gl.bindVertexArray(this.vide);
-    const [T0, T1, T2, TZ, TE, TH] = this.T as [WebGLTexture, WebGLTexture, WebGLTexture, WebGLTexture, WebGLTexture, WebGLTexture],
+    const [T0, T1, T2, TZ, TE, TH, TR, , TF] = this.T as WebGLTexture[] & { length: 9 },
       k = this.dpr,
       foc = cam.foc * (h / cam.h),
       commun = (p: Prog) => {
@@ -446,61 +507,62 @@ export class Encre {
         if (u.zref) gl.uniform1f(u.zref, pal.zref);
         if (u.t) gl.uniform1f(u.t, t);
       };
-    tex(0, T0);
-    tex(1, T1);
-    tex(2, T2);
-    tex(3, TZ);
+    tex(0, T0!);
+    tex(1, T1!);
+    tex(2, T2!);
+    tex(3, TZ!);
     tex(4, this.bruit);
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.F[1]!);
+    gl.viewport(0, 0, w, h);
     commun(this.bords);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.F[2]!);
-    tex(0, TE);
+    tex(0, TE!);
     gl.useProgram(this.etale.p);
     gl.uniform1i(this.etale.u.T0!, 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.F[4]!);
     gl.viewport(0, 0, w, h);
-    tex(0, T0);
-    tex(5, TH);
-    const e = this.encre;
+    tex(0, T0!);
+    tex(5, TH!);
+    tex(6, TR!);
+    const e = this.encre,
+      c3 = (n: string, c: string) => e.u[n] && gl.uniform3fv(e.u[n]!, hex(c));
     commun(e);
-    const c3 = (n: string, c: string) => e.u[n] && gl.uniform3fv(e.u[n]!, hex(c));
-    c3('ombre', pal.ombre);
+    this.lumieres(e, s);
+    gl.uniform1i(e.u.TR!, 6);
     c3('encre', pal.encre);
     c3('air', pal.air);
-    c3('nFond', pal.nuit);
-    c3('nTrait', pal.trait);
     c3('nAir', pal.nuitAir);
     c3('c0', pal.ciel[0]);
     c3('c1', pal.ciel[1]);
     c3('c2', pal.ciel[2]);
+    c3('n0', pal.cielNuit[0]);
+    c3('n1', pal.cielNuit[1]);
+    c3('n2', pal.cielNuit[2]);
     c3('voileC', s.voileC);
-    c3('lampeC', s.lampeC);
     gl.uniform3fv(e.u.oeil!, cam.c.de);
+    gl.uniform3fv(e.u.astre!, unit(s.astre));
+    gl.uniform2f(e.u.disque!, s.disque, pal.haut);
     gl.uniform2fv(e.u.dist!, pal.dist);
-    gl.uniform2fv(e.u.dir!, pal.dir);
-    gl.uniform4f(e.u.reg!, pal.force, pal.mi, pal.pas, pal.pasN);
-    gl.uniform3f(e.u.horizon!, pal.horizon[0], pal.horizon[1], 0);
-    const F = new Float32Array(32),
-      Lp = new Float32Array(16),
-      Ec = new Float32Array(32);
+    gl.uniform1f(e.u.trait!, pal.trait);
+    gl.uniform1f(e.u.miroir!, s.miroir ?? -1000);
+    const Ec = new Float32Array(32);
     s.ecumes.slice(0, 8).forEach((f, i) => Ec.set(f, i * 4));
     gl.uniform4fv(e.u.ecumes!, Ec);
     gl.uniform1i(e.u.necu!, Math.min(8, s.ecumes.length));
-    s.foyers.slice(0, 8).forEach((f, i) => F.set(f, i * 4));
-    s.lampes.slice(0, 4).forEach((f, i) => Lp.set(f, i * 4));
-    gl.uniform4fv(e.u.foyers!, F);
-    gl.uniform1i(e.u.nfoy!, Math.min(8, s.foyers.length));
-    gl.uniform4fv(e.u.lampes!, Lp);
-    gl.uniform1i(e.u.nlamp!, Math.min(4, s.lampes.length));
-    gl.uniform1f(e.u.jour!, s.jour);
     gl.uniform1f(e.u.voile!, s.voile);
     gl.uniform1f(e.u.pluie!, s.pluie);
     gl.uniform1f(e.u.etoiles!, pal.etoiles);
-    gl.uniform1f(e.u.hach!, pal.hach);
     gl.uniform1i(e.u.vif!, s.vif);
     gl.uniform4fv(e.u.vifC!, s.vifC);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    // à l'écran, les bords lissés
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    tex(0, TF!);
+    gl.useProgram(this.lisse.p);
+    gl.uniform1i(this.lisse.u.T0!, 0);
+    gl.uniform2f(this.lisse.u.taille!, w, h);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.bindVertexArray(null);
   }

@@ -67,6 +67,7 @@ export class Ui {
     this.tais();
     this.ecart(null);
     this.etiquette(null);
+    for (const n of [...this.bal.keys()]) this.balise(n, null);
     this.sansTraits();
   }
   titre(a: string, b: string) {
@@ -78,7 +79,7 @@ export class Ui {
     this.sol.className = 'soleils ' + sorte;
     this.sol.replaceChildren(
       ...[...Array(total)].map((_, i) => {
-        const b = el('button', i < passes ? 'passe' : i === passes ? 'ici' : '', '<i></i>');
+        const b = el('button', i < passes ? 'passe' : i === passes ? 'ici' : '', sorte ? icone('gens', 24) : '<i></i>');
         b.setAttribute('aria-label', mot('rembobiner') + ' ' + (i + 1));
         if (i < passes && touche) b.onclick = () => touche(i);
         else b.disabled = true;
@@ -135,6 +136,30 @@ export class Ui {
     if (x) this.ec.innerHTML = `<b class="om${x.n.length > 4 ? ' long' : ''}">${x.n}</b><span class="om">${x.t}</span>`;
   }
 
+  private bal = new Map<string, HTMLElement>();
+  /** Une bulle qui flotte au-dessus d'un lieu et dit d'un signe ce qu'on y trouve. null l'enlève. */
+  balise(nom: string, p: P | null, h = '', c = '') {
+    let e = this.bal.get(nom);
+    if (!p) {
+      e?.remove();
+      this.bal.delete(nom);
+      return;
+    }
+    if (!e) {
+      e = el('div', '', '<div><i></i></div>');
+      this.racine.insertBefore(e, this.racine.firstChild);
+      this.bal.set(nom, e);
+    }
+    const k = 'balise ' + c,
+      i = e.querySelector('i')!;
+    if (e.className !== k) e.className = k;
+    if (i.dataset.h !== h) {
+      i.dataset.h = h;
+      i.innerHTML = h;
+    }
+    const m = e.offsetWidth / 2 + 6;
+    e.style.transform = `translate(${Math.max(m, Math.min(innerWidth - m, p[0])).toFixed(1)}px,${p[1].toFixed(1)}px) translate(-50%,-100%)`;
+  }
   private eti = el('div', 'eti t');
   /** Un nombre accroché à un point de la scène. */
   etiquette(p: P | null, t = '') {

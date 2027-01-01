@@ -1,13 +1,14 @@
 /* La règle de la nuit : chaque voyage dure autant, donc l'eau gagne autant. Une marque par voyage. Aucun dessin ici. */
 export type Toit = [x: number, y: number, hauteur: number, habitants: number];
-/** Hauteurs en marques. Le toit le plus proche n'est pas le plus pressé ; le plus rentable non plus. */
+/** Hauteurs en marques. Le premier toit est seul à appeler au premier voyage. Ensuite deux appellent à la fois, et le plus éclairé des deux n'est pas le plus pressé. */
 export const TOITS: Toit[] = [
-  [-6.0, 7.6, 3.6, 3],
-  [6.2, 9.4, 1.55, 2],
-  [-8.2, 22.5, 1.3, 1],
-  [8.2, 27.0, 2.5, 3],
+  [-4.9, 7.4, 4.2, 3],
+  [5.5, 11.2, 1.55, 3],
+  [-0.4, 21.0, 3.3, 3],
 ];
+/** Qui appelle, voyage après voyage. */
+export const APPELS = [[0], [1, 2], [1, 2]];
 export const PLACES = 3,
   GAGNE = 1;
-/** L'eau aux genoux, il faut nager. */
-export const noye = (eau: number, hauteur: number) => eau > hauteur + 0.32;
+/** L'eau passe le toit : ceux qui restent nagent. On les repêche encore, mais trempés. */
+export const noye = (eau: number, hauteur: number) => eau > hauteur + 0.3;

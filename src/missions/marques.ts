@@ -1,32 +1,49 @@
-/* « La nuit des marques ». Neuf personnes sur des toits, une barque de trois places, une eau qui monte d'autant à chaque voyage.
-   On tire la barque au doigt ; à chaque retour, l'eau laisse une marque sur la stèle, et le jalon dit où sera la suivante. */
+/* « La nuit des marques ». Trois familles sur trois toits, une barque de trois places, une eau qui monte d'autant à chaque voyage.
+   On touche un toit, la barque y va ; on touche le quai, elle rentre. À chaque retour l'eau laisse une marque sur la stèle, et le jalon rouge dit où sera la suivante.
+   Personne n'est perdu : un toit noyé trop tôt se repêche encore, mais les siens rentrent trempés. */
 import type { Ecran, Outils } from '../ecran.ts';
 import { barque, jalon } from '../lieux/choses.ts';
 import { Foule, quelquun, type Quelquun } from '../lieux/gens.ts';
-import { STELE, Village } from '../lieux/village.ts';
-import { JUSTE } from '../savoirs.ts';
-import { borne, sortie, suit, tourne } from '../moteur/calcul.ts';
-import { Fil } from '../moteur/fil.ts';
+import { QUAI, STELE, Village } from '../lieux/village.ts';
+import { borne, rebond, sortie, suit, tourne } from '../moteur/calcul.ts';
 import { Camera, type Cadrage } from '../moteur/camera.ts';
+import { accoste, chemin, distance, pousse, type P2 } from '../moteur/chemin.ts';
 import { tape, type Doigt } from '../moteur/doigt.ts';
 import { PALETTE, scene, type Lot, type Scene } from '../moteur/encre.ts';
-import { GAGNE, noye, TOITS } from './nuit.ts';
+import { Fil } from '../moteur/fil.ts';
 import { CL, numero, Tas } from '../moteur/formes.ts';
 import { pose, vers, type V3 } from '../moteur/maths.ts';
+import { JUSTE } from '../savoirs.ts';
 import { icone } from '../ui/icones.ts';
 import { mot } from '../ui/mots.ts';
+import { APPELS, GAGNE, noye, PLACES, TOITS } from './nuit.ts';
 
-type Etape = 'eveil' | 'rame' | 'debarque' | 'stele' | 'prevoit' | 'noyade' | 'aube';
-type Gens = { q: Quelquun; toit: number; ou: 'toit' | 'barque' | 'quai' | 'saute'; s: number; de: V3; t: number; vers: 'barque' | 'quai'; place: V3 };
-const QUAI: V3 = [-1.9, -2.6, 0],
-  PAUME = 4; // quatre paumes dans une marque
+type Etape = 'eveil' | 'rame' | 'debarque' | 'monte' | 'prevoit' | 'aube';
+type Gens = {
+  q: Quelquun;
+  toit: number;
+  ou: 'toit' | 'eau' | 'saute' | 'barque' | 'quai';
+  s: number;
+  de: V3;
+  t: number;
+  vers: 'barque' | 'quai';
+  place: V3;
+  trempe: boolean;
+};
+/** Là où la barque va : un toit, le quai, ou un point de l'eau. */
+type Cap = { toit: number; p: P2; a: number | null };
+const PAUME = 4, // quatre paumes dans une marque
+  LONG = 7.2, // la barque
+  MARGE = 1.45, // de l'axe de la barque au mur
+  QUAI_ = -1,
+  LIBRE = -2;
 export class Marques implements Ecran {
   scene: Scene;
   cam: Camera;
   doigt: Doigt;
   etape: Etape = 'eveil';
+  /** La hauteur de l'eau, et celle qu'elle avait à chaque retour. */
   L = 0;
-  /** L'eau après chaque voyage. */
   marques: number[] = [0];
   voyage = 0;
   prevu: number | null = null;
@@ -35,8 +52,11 @@ export class Marques implements Ecran {
   private gens: Gens[] = [];
   private meryt: Quelquun;
   private bateau: Lot;
-  private b = { x: -2.6, y: -1.4, a: Math.PI / 2, vx: 0, vy: 0 };
-  private but: [number, number] | null = null;
+  private mousse: Lot;
+  private b = { x: QUAI[0] - 0.35, y: QUAI[1] + 0.9, a: 0, vx: 0, vy: 0 };
+  private cap: Cap | null = null;
+  private route: P2[] = [];
+  private tr = 0;
   private lj: Lot;
   private tj = new Tas(numero(), CL.jalon);
   private te = 0;
@@ -45,86 +65,111 @@ export class Marques implements Ecran {
   private tire = false;
   private bouge = false;
   private sillage: [number, number, number, number][] = [];
-  private avant: { L: number; M: number[]; ou: number[]; prevu: number | null } | null = null;
-  private perdu = -1;
-  private rayon = 0;
-  private aube = 0;
-  private anc: Lot;
+  private feux: number[] = TOITS.map(() => 0);
   private fil = new Fil();
   private guide = 0;
+  private oisif = 0;
   private pas = 0;
-  private large: Cadrage = { de: [0, -19, 18], a: [0, 15.8, 0], f: 24, large: 24.4 };
-  private pres: Cadrage = { de: [STELE[0] - 1.5, STELE[1] - 9, 2.9], a: [STELE[0] - 0.1, STELE[1], 1.15], f: 24, large: 4.7 };
+  private suivi: P2 = [0, 0];
+  private large: Cadrage = { de: [0, -20.5, 12.2], a: [0.2, 14, 1.9], f: 24, large: 19.4 };
+  private pres: Cadrage = { de: [STELE[0] - 1.2, STELE[1] - 8.6, 3.0], a: [STELE[0] - 0.05, STELE[1], 1.5], f: 24, large: 4.6 };
   constructor(private o: Outils) {
     const { e, ui } = o;
     this.v = new Village(e, TOITS);
     this.foule = new Foule(e);
     this.scene = scene({
-      soleil: [-0.5, -0.35, 0.62],
-      ombres: { c: [0, 8, 0], r: 44, cv: [0, 8, 1], rv: 30 },
+      soleil: [-0.55, -0.42, 0.6],
+      ombres: { c: [0, 9, 0], r: 27, cv: [0, 8, 1], rv: 24 },
       essaims: this.foule.essaims,
-      jour: 0,
-      lampeC: '#FFB45A',
+      nuit: 1,
+      astre: [0.12, 1, 0.085],
+      disque: 0.028,
+      miroir: 0,
+      lampeC: '#FFA347',
       pal: {
         ...PALETTE,
-        ombre: '#232055',
-        zref: 40,
-        dist: [70, 330],
-        air: '#C9B6B0',
+        ombre: '#3A2C66',
+        zref: 27,
+        dist: [46, 300],
+        air: '#F3C79A',
         etoiles: 1,
-        horizon: [0.8, 0.12],
-        ciel: ['#2E5C94', '#D99A86', '#FFE0A0'],
+        ciel: ['#4E8FC4', '#F0B98C', '#FFE6A8'],
+        haut: 0.24,
       },
     });
     const B = new Tas();
-    barque(B, 7.4, false, 0.125);
+    barque(B, LONG, false, 0.125);
     this.bateau = e.lot(B);
+    this.mousse = e.lot(ecumeBarque());
+    this.mousse.ombre = false;
     this.lj = e.lot();
-    this.anc = this.v.anciennes();
-    this.anc.vu = false;
     this.scene.fixes = [...this.v.fixes];
-    this.scene.vifs = [...this.v.vifs, this.bateau, this.lj, this.anc];
-    this.meryt = quelquun({ p: [0, 0, 0], robe: true, ech: 1.45, outil: 'torche', pose: 'montre', peau: [138, 82, 48], pagne: [242, 234, 214] });
-    TOITS.forEach(([x, y, h, n], i) => {
+    this.scene.vifs = [...this.v.vifs, this.bateau, this.mousse, this.lj];
+    this.meryt = quelquun({ p: [0, 0, 0], robe: true, ech: 1.42, outil: 'torche', pose: 'montre', peau: [138, 82, 48], pagne: [242, 234, 214] });
+    TOITS.forEach(([, , , n], i) => {
       for (let k = 0; k < n; k++) {
-        const u = n === 1 ? 0 : (k - (n - 1) / 2) * 1.5,
-          p: V3 = [x + u, y - 0.6 + (k % 2) * 1.0, h * 0.5];
-        const q = quelquun({ p, az: Math.PI + u * 0.2, ech: 1.4, robe: (i + k) % 2 === 0, enfant: n === 1 || (i === 3 && k === 1), pose: 'peur' });
-        const j = this.gens.length;
+        const j = this.gens.length,
+          q = quelquun({ p: [0, 0, 0], az: Math.PI, ech: 1.42, robe: (i + k) % 2 === 0, enfant: k === 1, pose: 'peur' });
         this.gens.push({
           q,
           toit: i,
           ou: 'toit',
           s: 0,
-          de: p,
+          de: [0, 0, 0],
           t: 0,
           vers: 'barque',
-          place: [-4.5 + (j % 5) * 1.1 + (j > 4 ? 0.55 : 0), -8.7 - Math.floor(j / 5) * 1.35, 3.24],
+          place: [-4.3 + (j % 5) * 1.3 + (j > 4 ? 0.6 : 0), -8.75 - Math.floor(j / 5) * 1.1, 1.96],
+          trempe: false,
         });
       }
     });
+    this.gens.forEach((g) => (g.q.p = this.chez(g)));
     this.foule.gens = [this.meryt, ...this.gens.map((g) => g.q)];
-    this.cam = new Camera({ de: [-3.4, -5.4, 2.5], a: [-2.4, 10, 2.2], f: 20 });
+    this.cam = new Camera({ de: [0.4, -14, 7.4], a: [0, 10, 2.2], f: 24, large: 13 });
     this.doigt = { debut: (x, y) => this.debut(x, y), bouge: (x, y) => this.glisse(x, y), fin: () => this.fin() };
-    this.v.monte(0);
-    this.scene.voile = 1;
     ui.vide();
     ui.sortie(() => void ui.noir(() => o.va('ville')));
+    this.feux[0] = 1;
+    this.fil.apres(0.5, () => this.commence());
   }
   ferme() {
     this.o.ui.sortie(null);
     this.fil.vide();
     for (const l of [...this.scene.fixes, ...this.scene.vifs]) l.jette();
   }
+  /** Qui appelle en ce moment : les toits de ce voyage où il reste du monde. */
+  private get appels() {
+    return (APPELS[this.voyage] ?? []).filter((i) => this.restent(i).length);
+  }
+  private restent(i: number) {
+    return this.gens.filter((g) => g.toit === i && (g.ou === 'toit' || g.ou === 'eau'));
+  }
+  private get aBord() {
+    return this.gens.filter((g) => g.ou === 'barque' || (g.ou === 'saute' && g.vers === 'barque')).length;
+  }
+  private get plein() {
+    return this.aBord > 0 && (this.aBord >= PLACES || !this.appels.some((i) => i === this.charge));
+  }
+  /** Le toit où l'on embarque. */
+  private charge = -1;
+  /** La place de quelqu'un sur son toit, ou dans l'eau à côté. */
+  private chez(g: Gens): V3 {
+    const r = this.v.toits[g.toit]!,
+      L = this.gens.filter((o) => o.toit === g.toit),
+      u = (L.indexOf(g) - (L.length - 1) / 2) * 1.45,
+      w = g.ou === 'eau' ? -r.p / 2 - 1.5 : -r.p / 2 + 1.05 + (L.indexOf(g) % 2) * 0.55,
+      c = Math.cos(r.a),
+      s = Math.sin(r.a);
+    return [r.x + u * c - w * s, r.y + u * s + w * c, g.ou === 'eau' ? this.L * 0.5 - 0.62 : r.h * 0.5 + 0.05];
+  }
+  // ——— le doigt
   private debut(x: number, y: number) {
     this.o.son.reveille();
-    if (this.etape === 'eveil' && this.te > 1.5) this.commence();
     if (this.etape === 'rame') {
       this.tire = true;
       this.vise(x, y);
       tape(6);
-    }
-    if (this.etape === 'prevoit') {
+    } else if (this.etape === 'prevoit') {
       this.tire = true;
       this.y0 = y;
       this.h0 = this.prevu ?? this.L;
@@ -136,16 +181,16 @@ export class Marques implements Ecran {
     if (this.etape === 'prevoit') {
       const m = this.cam.ecran(this.v.stele(0, 1)),
         n = this.cam.ecran(this.v.stele(0, 2)),
-        h = borne(this.h0 + (this.y0 - y) / Math.max(20, m[1] - n[1]), 0, 6.4),
-        a = Math.round((this.prevu ?? 0) * PAUME),
-        b = Math.round(h * PAUME);
-      if (a !== b) {
+        b = borne(this.h0 + (this.y0 - y) / Math.max(20, m[1] - n[1]), 0, 5.2),
+        e = Math.round(b),
+        h = Math.abs(b - e) < 0.16 ? e : b, // les marques retiennent un peu le jalon
+        a = Math.round((this.prevu ?? this.L) * PAUME);
+      if (a !== Math.round(h * PAUME)) {
         this.o.son.cran();
         tape(3);
       }
       this.prevu = h;
       this.bouge = true;
-      this.v.anneaux(h);
     }
   }
   private fin() {
@@ -155,48 +200,82 @@ export class Marques implements Ecran {
       this.o.ui.boutons([{ t: mot('partir'), f: () => this.part(), pulse: true }]);
     }
     this.tire = false;
+    // lâchée en pleine eau, la barque s'arrête ; lancée vers un toit ou le quai, elle y va
+    if (this.cap?.toit === LIBRE) this.cap = null;
   }
   private vise(x: number, y: number) {
-    const p = this.cam.sol(x, y - 14, this.L * 0.5);
-    this.but = [borne(p[0], -11, 11), borne(p[1], -2.6, 31)];
+    this.oisif = 0;
+    // le toit qui appelle le plus proche du doigt
+    let toit = -1,
+      d0 = 1;
+    for (const i of this.plein ? [] : this.appels) {
+      const r = this.v.toits[i]!,
+        c = this.cam.ecran([r.x, r.y, r.h * 0.5 + 1]),
+        b = this.cam.ecran([r.x + r.l / 2, r.y, r.h * 0.5 + 1]),
+        R = Math.max(36, b[0] - c[0] + 16),
+        d = Math.max(Math.abs(x - c[0]) / R, Math.abs(y - c[1]) / (R * 0.95));
+      if (d < d0) [toit, d0] = [i, d];
+    }
+    if (toit >= 0) return this.vers(toit);
+    if (y > this.cam.ecran([QUAI[0], QUAI[1] + 0.2, this.L * 0.5])[1]) return this.vers(QUAI_);
+    const p = this.cam.sol(x, y, this.L * 0.5),
+      P: P2 = [borne(p[0], -9, 9), borne(p[1], QUAI[1] + 0.6, 27)];
+    for (const m of this.v.murs.concat(this.v.toits)) {
+      const d = pousse(m, P[0], P[1], MARGE);
+      if (d) [P[0], P[1]] = d;
+    }
+    this.cap = { toit: LIBRE, p: P, a: null };
+    this.tr = 0;
   }
+  private vers(i: number) {
+    if (this.cap?.toit === i) return;
+    const b = this.b,
+      d = i < 0 ? { p: [QUAI[0] - 0.35, QUAI[1] + 0.9] as P2, a: 0 } : accoste(this.v.toits[i]!, b.x, b.y, MARGE + 0.08, [0, 60, 2, 2]);
+    this.cap = { toit: i, p: d.p, a: d.a };
+    this.tr = 0;
+    this.o.son.note(i < 0 ? 392 : 523, 0.14, 0.08);
+  }
+  // ——— le déroulé
   private commence() {
-    if (this.etape !== 'eveil') return;
     this.etape = 'rame';
     this.te = 0;
-    this.cam.va(this.large, 2.2);
+    this.cam.va(this.large, 1.7);
     this.o.ui.titre(mot('nuit'), mot('nuitBut'));
     this.tetes();
-    this.fil.apres(1.3, () => this.etape === 'rame' && !this.voyage && !this.aBord && this.o.ui.parle('meryt', 'nuit1'));
+    this.fil.apres(0.9, () => this.etape === 'rame' && !this.voyage && !this.aBord && this.o.ui.parle('meryt', 'nuit1'));
   }
   private tetes() {
-    const n = this.gens.filter((g) => g.ou === 'quai').length;
-    this.o.ui.soleils(this.gens.length, n, undefined, 'gens');
+    this.o.ui.soleils(this.gens.length, this.gens.filter((g) => g.ou === 'quai').length, undefined, 'gens');
   }
-  private get aBord() {
-    return this.gens.filter((g) => g.ou === 'barque' || (g.ou === 'saute' && g.vers === 'barque')).length;
-  }
-  // ——— après un retour : l'eau monte, la marque se grave
   private rentre() {
     this.etape = 'debarque';
     this.te = 0;
-    this.but = null;
+    this.pas = 0;
+    this.cap = null;
     this.tire = false;
     this.o.ui.tais();
-    this.pas = 0;
   }
-  private monte() {
-    this.etape = 'stele';
+  /** L'eau monte sous nos yeux, devant la stèle. */
+  private montre() {
+    this.etape = 'monte';
     this.te = 0;
-    this.o.ui.titre('', '');
-    this.o.ui.soleils(0, 0);
+    this.voyage++;
+    const { ui } = this.o;
+    ui.titre('', '');
+    ui.soleils(0, 0);
     this.cam.va(this.pres, 0.8);
   }
   private apres() {
-    const noyes = this.gens.filter((g) => g.ou === 'toit' && noye(this.L, TOITS[g.toit]![2]));
-    if (noyes.length) return this.noie(noyes[0]!.toit);
-    if (this.gens.every((g) => g.ou === 'quai')) return this.leve();
-    this.prevoit();
+    // un toit que l'eau a passé : les siens nagent
+    for (const g of this.gens)
+      if (g.ou === 'toit' && noye(this.L, TOITS[g.toit]![2])) {
+        g.ou = 'eau';
+        g.trempe = true;
+        g.q.p = this.chez(g);
+        this.foule.pose(g.q, 'nage');
+      }
+    if (this.gens.every((g) => g.ou === 'quai')) this.leve();
+    else this.prevoit();
   }
   private prevoit() {
     const { ui } = this.o;
@@ -206,143 +285,70 @@ export class Marques implements Ecran {
     this.bouge = false;
     ui.ecart(null);
     ui.sansTraits();
-    ui.titre(mot('ouEau'), this.voyage === 1 ? '' : mot('ouEauBut'));
-    ui.soleils(0, 0);
-    if (this.voyage === 1) ui.parle('meryt', 'nuit2', 'bas');
+    ui.titre(mot('ouEau'), mot('ouEauBut'));
   }
   private part() {
     if (this.etape !== 'prevoit' || this.prevu === null) return;
     const { ui } = this.o;
     this.etape = 'rame';
     this.te = 0;
+    this.oisif = 0;
+    this.charge = -1;
     ui.boutons([]);
-    ui.tais();
     ui.sansTraits();
-    ui.titre(mot('nuit'), mot('nuitBut'));
+    const nage = this.gens.some((g) => g.ou === 'eau');
+    ui.titre(mot('nuit'), mot(nage ? 'nuitNage' : this.voyage === 1 ? 'nuitBut2' : 'nuitBut3'));
     this.tetes();
     this.cam.va(this.large, 0.9);
-    this.avant = { L: this.L, M: this.marques.slice(), ou: this.gens.map((g) => (g.ou === 'quai' ? 1 : 0)), prevu: this.prevu };
-    for (const g of this.gens) if (g.ou === 'toit') this.foule.pose(g.q, this.prevu > TOITS[g.toit]![2] + 0.2 ? 'peur' : 'attend');
-    if (this.voyage === 1) this.fil.apres(1.1, () => this.etape === 'rame' && !this.aBord && this.o.ui.parle('meryt', 'nuit3', 'haut', 6));
+    for (const g of this.gens) if (g.ou === 'toit') this.foule.pose(g.q, this.appels.includes(g.toit) ? 'peur' : 'attend');
+    if (this.voyage === 1)
+      this.fil.apres(1.0, () => this.etape === 'rame' && !this.aBord && ui.parle('meryt', this.menace().length ? 'nuit3' : 'nuit3b', 'haut', 7));
   }
-  private noie(t: number) {
-    const { ui, son } = this.o;
-    this.etape = 'noyade';
-    this.te = 0;
-    this.perdu = t;
-    son.rompt();
-    tape(60);
-    ui.ecart(null);
-    ui.sansTraits();
-    ui.titre(mot('aLeau'), '');
-    for (const g of this.gens) if (g.ou === 'toit' && g.toit === t) this.foule.pose(g.q, 'nage');
-    const [x, y] = TOITS[t]!;
-    this.cam.va({ de: [x * 0.6, y - 13, 8.5], a: [x, y, 0.5], f: 24, large: 9 }, 1);
-    this.fil.apres(1.5, () => {
-      if (this.etape !== 'noyade') return;
-      ui.parle('meryt', (this.prevu ?? 0) > TOITS[t]![2] + 0.2 ? 'nuit4' : 'nuit4b');
-      ui.boutons([{ t: mot('reprendre'), c: 'c1', i: icone('rembobine', 28), f: () => this.reprend() }]);
-    });
-  }
-  private reprend() {
-    const a = this.avant!,
-      { ui, son } = this.o;
-    son.rembobine();
-    ui.boutons([]);
-    ui.tais();
-    this.L = a.L;
-    this.marques = a.M;
-    this.voyage--;
-    this.gens.forEach((g, i) => {
-      if (a.ou[i]) return;
-      g.ou = 'toit';
-      const [x, y, h, n] = TOITS[g.toit]!;
-      void n;
-      g.q.p = g.de[2] === h * 0.5 ? g.de : [x, y, h * 0.5];
-      g.q.p = this.chez(g);
-      this.foule.pose(g.q, 'attend');
-    });
-    this.b = { x: -2.6, y: -1.4, a: Math.PI / 2, vx: 0, vy: 0 };
-    this.perdu = -1;
-    this.cam.va(this.pres, 0.9);
-    this.prevoit();
-  }
-  /** La place de quelqu'un sur son toit. */
-  private chez(g: Gens): V3 {
-    const [x, y, h, n] = TOITS[g.toit]!,
-      L = this.gens.filter((o) => o.toit === g.toit),
-      k = L.indexOf(g),
-      u = n === 1 ? 0 : (k - (n - 1) / 2) * 1.5;
-    return [x + u, y - 0.6 + (k % 2), h * 0.5];
+  /** Les toits que la ligne rouge dépasse. */
+  private menace() {
+    return this.prevu === null ? [] : this.appels.filter((i) => noye(this.prevu!, TOITS[i]![2]));
   }
   // ——— l'aube
   private leve() {
-    const { ui, son, partie } = this.o;
+    const { ui, son, partie } = this.o,
+      secs = this.gens.filter((g) => !g.trempe).length;
     this.etape = 'aube';
     this.te = 0;
     ui.ecart(null);
     ui.sansTraits();
     ui.titre('', '');
     ui.soleils(0, 0);
-    this.v.anneaux(null);
     this.prevu = null;
-    this.cam.va({ de: [-1, -24, 16], a: [0, 24, 3], f: 22, large: 26 }, 1.6);
+    this.cam.va({ de: [-0.6, -21, 6.6], a: [0.2, 14, 5.0], f: 24, large: 15 }, 2.2);
     for (const g of this.gens) this.foule.pose(g.q, 'joie');
     son.fete();
     if (!partie.faits.includes('marques')) partie.faits.push('marques');
     this.o.garde();
-    const dit = (t: number, f: () => void) => this.fil.apres(t, f);
-    dit(4.6, () => {
-      this.anc.vu = true;
-      this.cam.va({ de: [-4.6, -0.5, 8.4], a: [-8.0, -25.6, 7.0], f: 24, large: 13 }, 2.6);
-      for (const g of this.gens) {
-        this.foule.pose(g.q, 'montre');
-        g.q.az = Math.PI;
-      }
-    });
-    dit(7.6, () => {
+    this.fil.apres(2.2, () => ui.titre(mot(secs === 9 ? 'neufSecs' : 'neufSauves'), secs === 9 ? '' : mot('neufTrempes', { a: 9 - secs })));
+    this.fil.apres(4.2, () => {
       son.juste();
-      ui.parle('meryt', 'nuit5');
+      ui.parle('meryt', 'nuit5', 'bas');
     });
-    dit(11.6, () => ui.parle('khety', 'nuit6'));
-    dit(13.2, () =>
+    this.fil.apres(6.4, () =>
       ui.boutons([
         { t: mot('arreter'), c: 'c2', f: () => void ui.noir(() => this.o.va('ville')) },
         { t: mot('continuer'), c: 'c1', f: () => void ui.noir(() => this.o.va('bassins', this.o.partie.champ > 3 ? 0 : undefined)) },
       ]),
     );
   }
+  // ——— image après image
   avance(dt: number, t: number) {
     this.te += dt;
     this.fil.avance(dt);
-    const { son, ui } = this.o,
+    const { son } = this.o,
       s = this.scene,
-      zw = this.L * 0.5;
-    if (this.etape === 'eveil') {
-      // les yeux s'ouvrent, l'eau à la taille
-      s.voile = suit(s.voile, 0.16, 1.1, dt);
-      if (this.te > 4.2) this.commence();
-    } else s.voile = suit(s.voile, this.etape === 'aube' ? 0 : 0.16, 2, dt);
-    if (this.etape === 'rame' && this.voyage === 0 && !this.but && this.te > 2.4) {
-      this.guide += dt / 2.6;
-      const a = this.cam.ecran([this.b.x, this.b.y, zw + 1]),
-        b = this.cam.ecran([TOITS[0]![0] + 1, TOITS[0]![1] - 3, zw]);
-      ui.main([a[0], a[1]], [b[0], b[1]], this.guide % 1);
-    } else if (this.etape === 'prevoit' && this.prevu === null && this.te > 0.9 && !this.tire) {
-      this.guide += dt / 2.4;
-      const a = this.cam.ecran(this.v.stele(-0.4, this.L)),
-        b = this.cam.ecran(this.v.stele(-0.4, this.L + 1.3));
-      ui.main([a[0], a[1]], [b[0], b[1]], this.guide % 1);
-    } else ui.oublie('main');
-    this.rame(dt);
+      B = this.b;
+    this.navigue(dt);
     this.sautent(dt);
     if (this.etape === 'debarque') {
       if (!this.gens.some((g) => g.ou === 'barque' || g.ou === 'saute')) {
-        if (this.te > 0.6) {
-          this.voyage++;
-          this.monte();
-        }
-      } else if (this.te > 0.28) {
+        if (this.te > 0.45) this.montre();
+      } else if (this.te > 0.24) {
         const g = this.gens.find((g) => g.ou === 'barque');
         if (g) {
           g.ou = 'saute';
@@ -353,40 +359,46 @@ export class Marques implements Ecran {
           son.note(330 + 60 * this.pas++, 0.2, 0.12);
         }
       }
-    } else if (this.etape === 'stele') {
+    } else if (this.etape === 'monte') {
       const A = this.marques[this.voyage - 1]!,
-        B = A + GAGNE,
-        u = borne((this.te - 0.9) / 1.5, 0, 1);
-      this.L = A + (B - A) * u * u * (3 - 2 * u);
-      if (this.te > 2.45 && this.marques.length === this.voyage) {
-        this.marques.push(B);
+        C = A + GAGNE,
+        u = borne((this.te - 0.8) / 1.3, 0, 1);
+      this.L = A + (C - A) * u * u * (3 - 2 * u);
+      if (this.te > 2.15 && this.marques.length === this.voyage) {
+        this.marques.push(C);
         son.souffle(2100, 0.25, 0.3, 0, 3, 1500);
-        if (this.prevu !== null) this.mesure(B);
+        if (this.prevu !== null) this.mesure(C);
       }
-      if (this.te > (this.prevu === null ? 3.3 : 4.6)) this.apres();
-    } else if (this.etape === 'noyade' && this.te > 1 && this.te - dt <= 1) son.rate();
+      if (this.te > (this.prevu === null ? 3.4 : 4.2)) this.apres();
+    }
     this.v.monte(this.L);
+    this.v.anneaux(this.etape === 'rame' ? this.prevu : null, (i) => this.restent(i).some((g) => g.ou === 'toit'));
+    s.miroir = this.L * 0.5;
     this.lumieres(dt, t);
     this.sousLeau();
     this.jalonDessine(t);
-    const M = this.meryt,
-      L = this.b,
-      c = Math.cos(L.a),
-      d = Math.sin(L.a),
-      ro = Math.sin(t * 1.3) * 0.05;
-    pose([L.x, L.y, this.L * 0.5 + 0.18 + ro], L.a, 1, this.bateau.MO);
-    M.p = [L.x + c * 2.3, L.y + d * 2.3, this.L * 0.5 + 0.55 + ro];
-    M.az = L.a - Math.PI / 2;
+    this.reperes(dt);
+    // la barque et ceux qu'elle porte
+    const c = Math.cos(B.a),
+      d = Math.sin(B.a),
+      ro = Math.sin(t * 1.3) * 0.05,
+      z = this.L * 0.5;
+    pose([B.x, B.y, z + 0.18 + ro], B.a, 1, this.bateau.MO);
+    pose([B.x, B.y, z + 0.035], B.a, 1, this.mousse.MO);
+    this.meryt.p = [B.x + c * 2.05, B.y + d * 2.05, z + 0.52 + ro];
+    this.meryt.az = B.a - Math.PI / 2;
     for (const g of this.gens)
       if (g.ou === 'barque') {
-        const u = 0.95 - g.s * 1.15;
-        g.q.p = [L.x + c * u, L.y + d * u, this.L * 0.5 + 0.42 + ro];
-        g.q.az = L.a - Math.PI / 2;
-      } else if (g.ou === 'toit' && this.etape === 'noyade' && g.toit === this.perdu)
-        g.q.p = [g.q.p[0], g.q.p[1], this.L * 0.5 - 0.55 + Math.sin(t * 2 + g.toit) * 0.08];
+        const u = 0.95 - g.s * 1.12;
+        g.q.p = [B.x + c * u, B.y + d * u, z + 0.4 + ro];
+        g.q.az = B.a - Math.PI / 2;
+      } else if (g.ou === 'eau') {
+        const p = this.chez(g);
+        g.q.p = [p[0], p[1], p[2] + Math.sin(t * 2.2 + g.q.ph) * 0.09];
+      }
     this.foule.anime(t, dt);
     s.ecumes = this.sillage;
-    son.eau(borne(Math.hypot(L.vx, L.vy) / 16 + (this.etape === 'stele' && this.te > 0.9 && this.te < 2.4 ? 0.6 : 0), 0, 1));
+    son.eau(borne(Math.hypot(B.vx, B.vy) / 14 + (this.etape === 'monte' && this.te > 0.8 && this.te < 2.1 ? 0.6 : 0), 0, 1));
   }
   private mesure(B: number) {
     const e = Math.abs(this.prevu! - B) * PAUME,
@@ -404,124 +416,191 @@ export class Marques implements Ecran {
       else son.rate();
     }
   }
-  private rame(dt: number) {
+  private navigue(dt: number) {
     const b = this.b,
-      arret = this.etape !== 'rame';
-    if (this.but && !arret) {
-      const dx = this.but[0] - b.x,
-        dy = this.but[1] - b.y,
-        L = Math.hypot(dx, dy),
-        v = Math.min(11, L * 3.4);
-      b.vx = suit(b.vx, L > 0.15 ? (dx / L) * v : 0, 5, dt);
-      b.vy = suit(b.vy, L > 0.15 ? (dy / L) * v : 0, 5, dt);
-      if (!this.tire && L < 0.5) this.but = null;
+      M = this.v.murs.concat(this.v.toits);
+    let reste = Infinity;
+    if (this.etape === 'rame' && this.cap) {
+      this.tr -= dt;
+      if (this.tr <= 0) {
+        this.tr = 0.15;
+        this.route = chemin(M, [b.x, b.y], this.cap.p, MARGE, (p) => p[1] > QUAI[1] && Math.abs(p[0]) < 11);
+      }
+      while (this.route.length > 1 && Math.hypot(this.route[0]![0] - b.x, this.route[0]![1] - b.y) < 0.9) this.route.shift();
+      reste = 0;
+      let p: P2 = [b.x, b.y];
+      for (const w of this.route) {
+        reste += Math.hypot(w[0] - p[0], w[1] - p[1]);
+        p = w;
+      }
+      const w = this.route[0]!,
+        dx = w[0] - b.x,
+        dy = w[1] - b.y,
+        L = Math.hypot(dx, dy) || 1,
+        v = reste < 0.06 ? 0 : Math.min(9.5, 0.6 + reste * 2.5);
+      b.vx = suit(b.vx, (dx / L) * v, 5.5, dt);
+      b.vy = suit(b.vy, (dy / L) * v, 5.5, dt);
     } else {
-      b.vx = suit(b.vx, 0, 4, dt);
-      b.vy = suit(b.vy, 0, 4, dt);
+      const k = this.etape === 'debarque' || this.etape === 'rame' ? 3.5 : 8;
+      b.vx = suit(b.vx, 0, k, dt);
+      b.vy = suit(b.vy, 0, k, dt);
     }
-    if (this.etape === 'debarque') {
-      b.x = suit(b.x, QUAI[0], 5, dt);
-      b.y = suit(b.y, QUAI[1] + 0.4, 5, dt);
+    if (this.etape === 'debarque' || this.etape === 'monte') {
+      b.x = suit(b.x, QUAI[0] - 0.35, 5, dt);
+      b.y = suit(b.y, QUAI[1] + 0.9, 5, dt);
     }
     b.x += b.vx * dt;
     b.y += b.vy * dt;
-    // les murs repoussent la barque, qui glisse le long
-    for (const m of [...this.v.toits.map((t) => ({ x: t.x, y: t.y, r: t.r * 0.86 })), ...this.v.murs]) {
-      const dx = b.x - m.x,
-        dy = b.y - m.y,
-        d = Math.hypot(dx, dy),
-        r = m.r + 1.35;
-      if (d < r && d > 0.01) {
-        b.x = m.x + (dx / d) * r;
-        b.y = m.y + (dy / d) * r;
-      }
-    }
-    b.y = Math.max(b.y, -2.3);
-    if (b.x > STELE[0] - 2.6 && b.y < -1) b.y = -1;
-    const V = Math.hypot(b.vx, b.vy);
-    if (V > 0.5) b.a += tourne(Math.atan2(b.vy, b.vx) - b.a) * Math.min(1, dt * 4.5);
-    else if (this.etape === 'debarque') b.a += tourne(Math.PI - b.a) * Math.min(1, dt * 4);
-    this.sillage = V > 1 ? [[b.x - Math.cos(b.a) * 2.4, b.y - Math.sin(b.a) * 2.4, 1.6 + V * 0.12, borne(V / 9, 0, 0.9)]] : [];
+    const V = Math.hypot(b.vx, b.vy),
+      range = this.cap?.a ?? (this.etape === 'debarque' ? 0 : null);
+    if (range !== null && (reste < 2.6 || this.etape === 'debarque')) {
+      // on se range le long du mur, dans le sens le plus court
+      let d = tourne(range - b.a);
+      if (Math.abs(d) > Math.PI / 2) d = tourne(d + Math.PI);
+      b.a += d * Math.min(1, dt * 6);
+    } else if (V > 0.5) b.a += tourne(Math.atan2(b.vy, b.vx) - b.a) * Math.min(1, dt * 5);
+    // ni l'avant ni l'arrière ne passent dans un mur
+    for (let n = 0; n < 2; n++)
+      for (const m of M)
+        for (const k of [0, -0.36, 0.36]) {
+          const x = b.x + Math.cos(b.a) * k * LONG,
+            y = b.y + Math.sin(b.a) * k * LONG,
+            d = pousse(m, x, y, k ? 0.5 : 1.1);
+          if (!d) continue;
+          b.x += d[0] - x;
+          b.y += d[1] - y;
+        }
+    b.y = Math.max(b.y, QUAI[1] + 0.85);
+    this.sillage = V > 1 ? [[b.x - Math.cos(b.a) * 2.4, b.y - Math.sin(b.a) * 2.4, 1.5 + V * 0.12, borne(V / 11, 0, 0.8)]] : [];
     if (this.etape !== 'rame') return;
-    // embarquer
-    const place = [0, 1, 2].filter((s) => !this.gens.some((g) => (g.ou === 'barque' || (g.ou === 'saute' && g.vers === 'barque')) && g.s === s));
-    if (place.length && this.te > 0.3 && !this.gens.some((g) => g.ou === 'saute' && g.t < 0.22))
-      for (const r of this.v.toits) {
-        // on saute du toit vers lequel le doigt conduit, jamais d'un toit qu'on longe
-        if (!this.but || Math.hypot(this.but[0] - r.x, this.but[1] - r.y) > r.r + 1.1 || Math.hypot(b.x - r.x, b.y - r.y) > r.r * 0.86 + 2.5)
-          continue;
-        const g = this.gens.find((g) => g.ou === 'toit' && g.toit === this.v.toits.indexOf(r));
-        if (!g) continue;
-        g.ou = 'saute';
-        g.vers = 'barque';
-        g.s = place[0]!;
-        g.de = g.q.p;
-        g.t = 0;
-        this.o.son.note(440 + 70 * g.s, 0.2, 0.13);
-        tape(8);
-        this.o.ui.tais();
-        break;
-      }
-    if (this.aBord && Math.hypot(b.x - QUAI[0], b.y - QUAI[1]) < 3.1) this.rentre();
+    this.embarque(V);
+    if (this.aBord && !this.gens.some((g) => g.ou === 'saute') && V < 3.4 && Math.hypot(b.x - QUAI[0], b.y - QUAI[1] - 0.9) < 0.9) this.rentre();
+  }
+  /** On saute à bord dès que la barque est rangée, tant qu'il y a de la place. */
+  private embarque(V: number) {
+    const b = this.b,
+      place = [0, 1, 2].find((s) => !this.gens.some((g) => (g.ou === 'barque' || (g.ou === 'saute' && g.vers === 'barque')) && g.s === s));
+    if (place === undefined || V > 3 || this.gens.some((g) => g.ou === 'saute' && g.t < 0.45)) return;
+    for (const i of this.appels) {
+      if (this.cap && this.cap.toit !== i && this.cap.toit !== LIBRE) continue;
+      const r = this.v.toits[i]!,
+        g = this.restent(i)[0]!,
+        pres = g.ou === 'eau' ? Math.hypot(g.q.p[0] - b.x, g.q.p[1] - b.y) < 4 : distance(r, b.x, b.y) < MARGE + 0.7;
+      if (!pres) continue;
+      this.charge = i;
+      g.ou = 'saute';
+      g.vers = 'barque';
+      g.s = place;
+      g.de = g.q.p;
+      g.t = 0;
+      this.o.son.note(440 + 70 * place, 0.2, 0.13);
+      tape(8);
+      this.o.ui.tais();
+      return;
+    }
   }
   private sautent(dt: number) {
     for (const g of this.gens) {
       if (g.ou !== 'saute') continue;
-      g.t = Math.min(1, g.t + dt / 0.46);
-      const c = Math.cos(this.b.a),
-        d = Math.sin(this.b.a),
-        u = 0.95 - g.s * 1.15,
-        a: V3 = g.vers === 'barque' ? [this.b.x + c * u, this.b.y + d * u, this.L * 0.5 + 0.42] : g.place,
+      g.t = Math.min(1, g.t + dt / 0.44);
+      const u = 0.95 - g.s * 1.12,
+        a: V3 = g.vers === 'barque' ? [this.b.x + Math.cos(this.b.a) * u, this.b.y + Math.sin(this.b.a) * u, this.L * 0.5 + 0.4] : g.place,
         p = vers(g.de, a, g.t);
       g.q.p = [p[0], p[1], p[2] + Math.sin(g.t * Math.PI) * 1.5];
       this.foule.pose(g.q, 'pend');
-      if (g.t >= 1) {
-        g.ou = g.vers;
-        if (g.ou === 'barque') this.foule.pose(g.q, 'assis');
-        else {
-          g.q.az = 0;
-          this.foule.pose(g.q, 'joie');
-          this.tetes();
-          this.o.son.pose();
-        }
+      if (g.t < 1) continue;
+      g.ou = g.vers;
+      if (g.ou === 'barque') {
+        this.foule.pose(g.q, 'assis');
+        if (this.plein) this.pleine();
+      } else {
+        g.q.az = 0;
+        this.foule.pose(g.q, 'joie');
+        this.tetes();
+        this.o.son.pose();
       }
     }
+  }
+  /** La barque est chargée : il ne reste qu'une chose à faire. */
+  private pleine() {
+    this.cap = null;
+    this.oisif = 0;
+    if (!this.voyage) this.o.ui.parle('meryt', 'nuit2');
+  }
+  /** Ce qu'il y a à faire, toujours visible : une bulle sur les toits qui appellent, ou sur le quai quand la barque est chargée. */
+  private reperes(dt: number) {
+    const { ui } = this.o,
+      rame = this.etape === 'rame' && this.te > 0.8,
+      retour = rame && this.plein,
+      z = this.L * 0.5;
+    this.v.toits.forEach((r, i) => {
+      const la = this.restent(i),
+        ici = rame && !retour && this.appels.includes(i) && la.length > 0;
+      if (!ici) return ui.balise('t' + i, null);
+      const h = la[0]!.ou === 'eau' ? z + 2.3 : r.h * 0.5 + 3.4,
+        p = this.cam.ecran([r.x, r.y - r.p * 0.2, h]);
+      ui.balise('t' + i, [p[0], p[1]], icone('gens', 19).repeat(la.length), this.menace().includes(i) || la[0]!.ou === 'eau' ? 'danger' : '');
+    });
+    if (retour) {
+      const p = this.cam.ecran([QUAI[0], QUAI[1] - 1, z + 1.2]);
+      ui.balise('quai', [p[0], p[1]], icone('quai', 19) + mot('auQuai'), 'va');
+    } else ui.balise('quai', null);
+    // la main revient si personne ne bouge
+    this.oisif += this.tire || this.cap ? -this.oisif : dt;
+    const doit = rame && this.oisif > (this.voyage ? 6 : retour ? 1.6 : 1.1);
+    if (doit) {
+      this.guide += dt / 1.5;
+      const r = this.v.toits[this.appels[0] ?? 0]!,
+        p = retour ? this.cam.ecran([QUAI[0] + 0.5, QUAI[1] - 1.8, z + 0.5]) : this.cam.ecran([r.x + 0.6, r.y - r.p * 0.3, r.h * 0.5 + 0.4]);
+      ui.main([p[0], p[1]], [p[0], p[1]], this.guide % 1);
+    } else if (this.etape === 'prevoit' && this.prevu === null && this.te > 0.7 && !this.tire) {
+      this.guide += dt / 2.2;
+      const a = this.cam.ecran(this.v.stele(-0.3, this.L)),
+        b = this.cam.ecran(this.v.stele(-0.3, this.L + 1));
+      ui.main([a[0], a[1]], [b[0], b[1]], this.guide % 1);
+    } else ui.oublie('main');
+    // la caméra accompagne un peu la barque
+    if (rame && !this.cam.enRoute) {
+      const k: P2 = [this.b.x * 0.16, borne((this.b.y - 6) * 0.2, 0, 3)];
+      this.suivi = [suit(this.suivi[0], k[0], 1.6, dt), suit(this.suivi[1], k[1], 1.6, dt)];
+      const { de, a } = this.large;
+      this.cam.c = {
+        ...this.large,
+        de: [de[0] + this.suivi[0], de[1] + this.suivi[1], de[2]],
+        a: [a[0] + this.suivi[0], a[1] + this.suivi[1], a[2]],
+      };
+    } else if (!rame) this.suivi = [0, 0];
   }
   private lumieres(dt: number, t: number) {
     const s = this.scene,
       M = this.meryt.p,
-      v = 1 + 0.03 * Math.sin(t * 9) + 0.02 * Math.sin(t * 23),
+      v = (i: number) => 1 + 0.05 * Math.sin(t * 9 + i * 2.1) + 0.03 * Math.sin(t * 23 + i),
       c = Math.cos(this.b.a),
       d = Math.sin(this.b.a),
-      tx: V3 = [M[0] + c * 0.9, M[1] + d * 0.9, M[2] + 2.6];
-    this.rayon = suit(this.rayon, this.etape === 'eveil' && this.te < 1.2 ? 0 : 1, 1.6, dt);
-    if (this.etape === 'aube') {
-      this.aube += dt * (5 + this.aube * 1.5);
-      s.pal.etoiles = Math.max(0, s.pal.etoiles - dt * 0.5);
-      s.soleil = [
-        -0.5 + 1.05 * borne(this.te / 2.5, 0, 1),
-        0.35 * borne(this.te / 2.5, 0, 1) - 0.35 * (1 - borne(this.te / 2.5, 0, 1)),
-        0.62 - 0.26 * borne(this.te / 2.5, 0, 1),
-      ];
-      if (this.te < 2.7) this.o.e.ombresSales = true;
-    }
-    s.foyers = [
-      [M[0], M[1], 1, 7.2 * this.rayon * v + this.aube],
-      [-3, -8, 2.5, 8.2 * this.rayon + this.aube * 1.1],
-      [STELE[0], STELE[1], 1.5, 3.6 * this.rayon + this.aube],
-    ];
+      aube = this.etape === 'aube' ? borne(this.te / 4.5, 0, 1) : 0,
+      k = aube * aube * (3 - 2 * aube);
     this.v.toits.forEach((r, i) => {
-      if (this.gens.some((g) => g.toit === i && (g.ou === 'toit' || g.ou === 'saute')))
-        s.foyers.push([r.x, r.y, r.h * 0.5, (3.3 + 0.15 * Math.sin(t * 3 + i)) * this.rayon + this.aube]);
+      const a = (APPELS[this.voyage] ?? []).includes(i) && this.restent(i).some((g) => g.ou === 'toit');
+      this.feux[i] = suit(this.feux[i]!, a ? 1 : 0, a ? 4 : 1.2, dt);
+      r.flamme.vu = this.feux[i]! > 0.3;
     });
-    s.jour = this.aube > 700 ? 1 : 0;
-    s.lampes =
-      this.etape === 'aube'
-        ? []
-        : [
-            [tx[0], tx[1], tx[2], 4.4 * v * this.rayon + 0.01],
-            [-9.1, -3.2, 5, 3 * v * this.rayon + 0.01],
-          ];
+    s.nuit = 1 - k;
+    s.pal.etoiles = 1 - k;
+    if (this.etape === 'aube') {
+      s.soleil = [-0.55 + 0.75 * k, -0.42 + 0.95 * k, 0.6 - 0.28 * k];
+      // la lune se couche, le soleil sort de l'eau
+      s.astre = k < 0.35 ? [0.12, 1, 0.085 - 0.5 * k] : [0.06, 1, -0.07 + 0.2 * (k - 0.35)];
+      s.disque = k < 0.35 ? 0.028 : 0.05;
+      if (this.te < 4.6) this.o.e.ombresSales = true;
+    }
+    const f = 1 - k;
+    s.lampes = [
+      [M[0] + c * 0.8, M[1] + d * 0.8, M[2] + 2.7, 3.6 * v(0) * f],
+      ...this.v.quai.map((p, i): [number, number, number, number] => [p[0], p[1], p[2], 3.1 * v(i + 1) * f]),
+      ...this.v.toits.flatMap((r, i): [number, number, number, number][] =>
+        this.feux[i]! > 0.03 ? [[r.feu[0], r.feu[1], r.feu[2], 3.5 * v(i + 3) * this.feux[i]! * f]] : [],
+      ),
+    ].filter((l) => l[3]! > 0.05) as [number, number, number, number][];
   }
   /** Sous l'eau, la stèle et ses traits restent visibles ; entre les deux premiers, ce que l'eau gagne en un voyage. */
   private sousLeau() {
@@ -530,56 +609,51 @@ export class Marques implements Ecran {
         const p = this.cam.ecran(this.v.stele(u, h, 0.1));
         return [p[0], p[1]];
       };
-    if (this.etape !== 'stele' && this.etape !== 'prevoit') {
-      if (this.vus) {
-        for (let i = 0; i < this.vus; i++) ui.oublie('m' + i);
-        ui.oublie('pierre');
-        ui.oublie('gain');
-        ui.oublie('gainT');
-        this.vus = 0;
-      }
+    if (this.etape !== 'monte' && this.etape !== 'prevoit') {
+      if (!this.vus) return;
+      for (let i = 0; i < this.vus; i++) ui.oublie('m' + i);
+      for (const n of ['pierre', 'gain', 'gainT']) ui.oublie(n);
+      this.vus = 0;
       return;
     }
-    const loin = this.etape === 'stele' ? borne((this.te - 0.45) / 0.35, 0, 1) : 1;
+    const loin = this.etape === 'monte' ? borne((this.te - 0.45) / 0.35, 0, 1) : 1;
     if (!loin) return;
-    ui.forme('pierre', [E(-1.55, this.L), E(1.55, this.L), E(1.55, -1.4), E(-1.55, -1.4)], '#FFF6DC', 0.2 * loin);
+    ui.forme('pierre', [E(-1.3, this.L), E(1.3, this.L), E(1.3, -1.1), E(-1.3, -1.1)], '#FFF6DC', 0.22 * loin);
     this.vus = Math.max(this.vus, this.marques.length);
     this.marques.forEach((m, i) => {
-      const k = i === this.marques.length - 1 && this.etape === 'stele' && i ? sortie((this.te - 2.45) / 0.3) : 1;
-      if (k > 0) ui.ligne('m' + i, [E(-1.05, m), E(-1.05 + 2.1 * k, m)], '#FFF6DC', false, 3.5);
+      const k = i === this.marques.length - 1 && this.etape === 'monte' && i ? sortie((this.te - 2.15) / 0.3) : 1;
+      if (k > 0) ui.ligne('m' + i, [E(-0.9, m), E(-0.9 + 1.8 * k, m)], '#FFF6DC', false, 3.5);
     });
-    if (this.voyage === 1 && this.marques.length > 1 && !(this.etape === 'stele' && this.te < 2.7)) {
-      const [a, b] = [E(1.3, this.marques[0]!), E(1.3, this.marques[1]!)];
+    const n = this.marques.length;
+    if (n > 1 && !(this.etape === 'monte' && (this.te < 2.4 || this.prevu !== null))) {
+      const [a, b] = [E(1.08, this.marques[n - 2]!), E(1.08, this.marques[n - 1]!)];
       ui.mesure('gain', a, b, '#FFF6DC');
       ui.ecrit('gainT', [a[0] - 14, (a[1] + b[1]) / 2 + 1], mot('unVoyage'), '#FFF6DC', 'end', 20);
     }
   }
   private vus = 0;
   private jalonDessine(t: number) {
-    const montre = this.etape === 'prevoit' || (this.etape === 'stele' && this.prevu !== null) || (this.etape === 'rame' && this.prevu !== null),
+    const montre = this.etape === 'prevoit' || ((this.etape === 'monte' || this.etape === 'rame') && this.prevu !== null),
       h = this.prevu ?? this.L,
       { ui } = this.o;
     this.lj.vu = montre;
-    if (!montre) {
-      if (this.etape !== 'aube') ui.oublie('prevu');
-      return;
-    }
+    if (!montre) return ui.oublie('prevu');
     this.tj.vide();
     jalon(this.tj, 1.5, 1.25, t, 1, 0.05);
     this.lj.charge(this.tj, true);
-    pose(this.v.stele(-0.7, h, 0.25), 0, 1, this.lj.MO);
+    pose(this.v.stele(-0.7, h, 0.25), 0, this.etape === 'prevoit' ? rebond(this.te / 0.4) || 0.01 : 1, this.lj.MO);
     const L = (v: number): [number, number][] =>
-      [-1.5, -0.5, 0.5, 1.5].map((u) => {
+      [-1.27, -0.4, 0.4, 1.27].map((u) => {
         const p = this.cam.ecran(this.v.stele(u, v, 0.1));
         return [p[0], p[1]];
       });
     if (this.etape !== 'rame' && !(this.etape === 'prevoit' && this.prevu === null)) ui.ligne('prevu', L(h), '#F03E1D', true, 5);
     else ui.oublie('prevu');
-    if (this.etape === 'stele' && this.te > 2.45 && this.prevu !== null) {
+    if (this.etape === 'monte' && this.te > 2.15 && this.prevu !== null) {
       ui.ligne('eau', L(this.L), '#FFF6DC', false, 4);
-      const k = sortie((this.te - 2.6) / 0.35),
-        a = this.cam.ecran(this.v.stele(1.05, h, 0.1)),
-        b = this.cam.ecran(this.v.stele(1.05, h + (this.L - h) * k, 0.1));
+      const k = sortie((this.te - 2.3) / 0.35),
+        a = this.cam.ecran(this.v.stele(0.85, h, 0.1)),
+        b = this.cam.ecran(this.v.stele(0.85, h + (this.L - h) * k, 0.1));
       if (Math.abs(h - this.L) > 0.1 && k > 0) ui.mesure('ecart', [a[0], a[1]], [b[0], b[1]]);
     }
   }
@@ -595,13 +669,34 @@ export class Marques implements Ecran {
       voyage: this.voyage,
       prevu: this.prevu,
       aBord: this.aBord,
+      plein: this.plein,
       sauves: this.gens.filter((g) => g.ou === 'quai').length,
+      trempes: this.gens.filter((g) => g.trempe).length,
       barque: E([this.b.x, this.b.y, this.L * 0.5 + 0.6]),
-      b: [+this.b.x.toFixed(1), +this.b.y.toFixed(1)],
-      toits: this.v.toits.map((r, i) => ({ p: E([r.x, r.y, this.L * 0.5]), n: this.gens.filter((g) => g.toit === i && g.ou === 'toit').length })),
-      quai: E([QUAI[0], QUAI[1], this.L * 0.5]),
+      b: [+this.b.x.toFixed(2), +this.b.y.toFixed(2), +this.b.a.toFixed(2)],
+      appels: this.appels,
+      toits: this.v.toits.map((r, i) => ({ p: E([r.x, r.y, r.h * 0.5 + 0.6]), n: this.restent(i).length })),
+      quai: E([QUAI[0], QUAI[1] - 1.6, this.L * 0.5]),
       marque: [E(this.v.stele(0, this.L)), E(this.v.stele(0, this.L + 1))],
       route: this.cam.enRoute,
     };
   }
+}
+/** L'écume qui entoure la coque. */
+function ecumeBarque() {
+  const T = new Tas(numero(), CL.ecume),
+    n = 26,
+    P = [...Array(n)].map((_, i): [number, number] => {
+      const a = (i * 2 * Math.PI) / n;
+      return [Math.sign(Math.cos(a)) * Math.abs(Math.cos(a)) ** 0.9 * LONG * 0.49, Math.sin(a) * LONG * 0.13];
+    }),
+    V: V3[] = [],
+    F: number[][] = [];
+  P.forEach(([x, y]) => {
+    const d = Math.hypot(x / 9, y) || 1;
+    V.push([x * 0.94, y * 0.7, 0], [x + (x / 9 / d) * 0.45, y + (y / d) * 0.55, 0]);
+  });
+  for (let i = 0; i < n; i++) F.push([2 * i, 2 * i + 1, 2 * ((i + 1) % n) + 1, 2 * ((i + 1) % n)]);
+  T.aj({ V, F }, '#FFFFFF', { ext: (_, i) => [i % 2 ? 255 : 0, 0] });
+  return T;
 }

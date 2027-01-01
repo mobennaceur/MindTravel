@@ -141,7 +141,6 @@ export class Bassins implements Ecran {
     this.cadre();
     this.foyer = 0;
     this.foyerBut = this.c.cols === 2 ? 31 : 12 + H * 0.55;
-    s.jour = 0;
     this.niveaux();
     for (const d of this.ter.digues) {
       d.ouvert = d.rompue = 0;
@@ -702,8 +701,8 @@ export class Bassins implements Ecran {
       H = this.c.rangs * 15;
     if (this.foyerBut > 500) this.foyer += dt * (30 + this.foyer * 2.2);
     else this.foyer = suit(this.foyer, this.etape === 'arrive' && this.te < 0.5 ? 0 : this.foyerBut, 2.4, dt);
-    s.foyers = [[0, H * 0.42 - 2, 2, Math.max(0.01, this.foyer)]];
-    s.jour = this.foyer > 900 ? 1 : 0;
+    void s;
+    void H;
   }
   private jalonDessine(t: number) {
     const j = this.jal,
