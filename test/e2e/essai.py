@@ -10,10 +10,11 @@ def sert(d=None):
 ARGS = ['--use-gl=angle', '--use-angle=swiftshader', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required']
 class Jeu:
     ouverts = []
-    def __init__(s, w=402, h=874, dpr=1, langue='fr-FR', sauve=None, tient=True, reglages=None, sw='block'):
+    def __init__(s, w=402, h=874, dpr=1, langue='fr-FR', sauve=None, tient=True, reglages=None, sw='block', avant=None):
         Jeu.ouverts.append(s); s.sorte = os.environ.get('MT_BROWSER', 'chromium'); s.pw = sync_playwright().start(); s.nav = s.pw.webkit.launch() if s.sorte == 'webkit' else s.pw.chromium.launch(args=ARGS); s.srv = sert(); s.err = []; s.tient = tient
         s.ctx = s.nav.new_context(viewport={'width': w, 'height': h}, device_scale_factor=dpr, locale=langue, has_touch=True, is_mobile=True, service_workers=sw); s.p = s.ctx.new_page()
         s.p.on('pageerror', lambda e: s.err.append(str(e) + '\n' + (e.stack or '')[:900])); s.p.on('console', lambda m: m.type == 'error' and s.err.append(m.text)); s.p.on('response', lambda r: r.status >= 400 and s.err.append('%s %s' % (r.status, r.url)))
+        if avant: s.p.add_init_script(avant)
         for k, v in (('partie', sauve), ('reglages', reglages)):
             if v: s.p.add_init_script("if(!sessionStorage.p%s){sessionStorage.p%s=1;localStorage.setItem('mindtravel.7.%s',%s)}" % (k, k, k, json.dumps(json.dumps(v))))
         s.cdp = s.ctx.new_cdp_session(s.p) if s.sorte != 'webkit' else None; s.p.goto('http://127.0.0.1:%d/' % s.srv.server_port, wait_until='commit'); s.pret()

@@ -1,5 +1,5 @@
 /* Le démarrage et la boucle. Une image dure ce qu'elle dure : tout avance au temps réel, et la finesse du dessin suit la puissance du téléphone. */
-import { pertes, souffle } from './moteur/depart.ts';
+import { absences, pertes, recharge, souffle } from './moteur/depart.ts';
 import { ecoute } from './moteur/doigt.ts';
 import { Encre } from './moteur/encre.ts';
 import { Finesse } from './moteur/finesse.ts';
@@ -17,11 +17,30 @@ declare const __VERSION__: string;
 declare const __KIND__: string;
 const toile = document.getElementById('jeu') as HTMLCanvasElement;
 
+/* Perdre la 3D n'est pas une panne. La page repart seule, après une attente qui s'allonge ; au bout de plusieurs échecs, elle le dit. */
+let allumee = false,
+  partante = false,
+  sauve: (() => void) | null = null;
+const relance = (x: unknown) => {
+  if (partante) return;
+  const c = allumee ? pertes : absences;
+  if (c.n >= (allumee ? 6 : 3)) return panne(x);
+  partante = true;
+  c.n++;
+  sauve?.();
+  setTimeout(recharge, Math.min(4000, 400 * c.n ** 2));
+};
+toile.addEventListener('webglcontextlost', (v) => {
+  v.preventDefault();
+  relance('3D perdue');
+});
+
 async function lance() {
   const e = new Encre(toile),
     ui = new Ui(),
     son = new Son(),
     partie = lisPartie();
+  allumee = true;
   let ecran: Ecran | null = null,
     nom: NomEcran = 'ville',
     t = 0,
@@ -29,7 +48,7 @@ async function lance() {
   // pour les essais seulement : « ?journal » écrit l'état du jeu dans la page, « ?calme » dessine peu sur une machine sans carte graphique
   const Q = new URLSearchParams(location.search),
     calme = Q.has('calme');
-  const FINE = calme ? 0.6 : Math.min(devicePixelRatio || 1, pertes.n ? 1.25 : 2.5);
+  const FINE = calme ? 0.6 : Math.min(devicePixelRatio || 1, [2.5, 1.25][pertes.n] ?? 1);
   let dpr = FINE;
   const taille = () => {
     const w = innerWidth,
@@ -42,6 +61,7 @@ async function lance() {
       ecran.taille?.();
     }
   };
+  sauve = () => gardePartie(partie);
   const ecrans: Record<NomEcran, (o: Outils, k?: number) => Ecran> = {
     ville: (o) => new Ville(o),
     vallee: (o) => new Vallee(o),
@@ -66,13 +86,6 @@ async function lance() {
     son.dort(document.hidden);
     av = 0;
   });
-  toile.addEventListener('webglcontextlost', (v) => {
-    v.preventDefault();
-    pertes.n++;
-    outils.garde();
-    setTimeout(() => location.reload(), pertes.n > 3 ? 4000 : 300);
-  });
-
   const avance = (dt: number) => {
     t += dt;
     ecran!.cam.avance(dt, t);
@@ -164,6 +177,7 @@ async function lance() {
   });
 }
 function panne(x: unknown) {
+  partante = true;
   const p = document.getElementById('panne')!;
   p.hidden = false;
   p.querySelector('small')!.textContent = String((x as Error)?.message ?? x).slice(0, 300);
@@ -171,4 +185,13 @@ function panne(x: unknown) {
   (globalThis as unknown as { PANNE: string }).PANNE = String((x as Error)?.stack ?? x);
   console.error(x);
 }
-lance().catch(panne);
+lance()
+  .then(() => {
+    absences.n = 0;
+  })
+  .catch((x) => {
+    // WebKit ne rend rien quand la 3D s'est perdue en chemin : l'erreur tombe plus loin, et son message parle d'autre chose
+    const sans = String(x).includes('webgl2 absent') || toile.getContext('webgl2')?.isContextLost();
+    if (sans && 'WebGL2RenderingContext' in globalThis) relance(x);
+    else panne(x);
+  });

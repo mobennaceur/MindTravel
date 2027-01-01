@@ -1,14 +1,10 @@
 /* La copie gardée sur l'appareil, et le passage d'une version à la suivante. Une partie en cours n'est jamais coupée :
    la nouvelle version se met en place quand on est chez soi, ou dès qu'on quitte le jeu des yeux. L'iPhone oublie une version qui attend quand on ferme l'application. */
+import { recharge } from '../moteur/depart.ts';
 export function garde(libre: () => boolean) {
   const sw = navigator.serviceWorker;
-  let recharge = false,
+  let demandee = false,
     suite: (() => void) | null = null;
-  // une page cachée n'a plus la puce graphique : elle attend d'être revue pour se recharger
-  const relance = () => {
-    if (!document.hidden) location.reload();
-    else document.addEventListener('visibilitychange', () => location.reload(), { once: true });
-  };
   void sw
     .register('sw.js')
     .then((r) => {
@@ -20,9 +16,9 @@ export function garde(libre: () => boolean) {
             if (w.state !== 'installed' || !remplace) return;
             suite = () => {
               suite = null;
-              recharge = true;
+              demandee = true;
               if (r.waiting) r.waiting.postMessage('go');
-              else relance();
+              else recharge();
             };
             if (libre()) suite();
           };
@@ -46,7 +42,7 @@ export function garde(libre: () => boolean) {
     })
     .catch(() => {});
   sw.addEventListener('controllerchange', () => {
-    if (recharge) relance();
+    if (demandee) recharge();
   });
   /** À appeler quand on rentre chez soi : rien n'est en cours. */
   return () => suite?.();

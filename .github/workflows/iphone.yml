@@ -1,8 +1,9 @@
 name: iPhone
 # Compile le projet Xcode, essaie le jeu sur un iPhone simulé et garde les images dans la branche « captures-iphone ».
+# Sur « essai », seulement si le message de l'envoi contient « [app] ».
 on:
   push:
-    branches: [main]
+    branches: [main, essai]
     paths-ignore: ['**.md']
   workflow_dispatch:
     inputs:
@@ -13,6 +14,7 @@ defaults: { run: { shell: bash } } # un échec au milieu d'un tube arrête la t�
 concurrency: { group: "iphone-${{ github.ref }}-${{ inputs.mac }}", cancel-in-progress: true }
 jobs:
   compiler:
+    if: ${{ github.ref != 'refs/heads/essai' || contains(github.event.head_commit.message, '[app]') }}
     runs-on: ${{ inputs.mac || 'macos-15-intel' }} # sans carte graphique, donc lent, mais toujours libre ; les machines Apple Silicon manquent souvent
     timeout-minutes: 80
     permissions: { contents: write } # seulement pour la branche des images

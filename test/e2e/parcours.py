@@ -104,7 +104,20 @@ def sans_reseau():
     """Le jeu installé s'ouvre et se joue sans réseau."""
     j = Jeu(sw='allow', tient=True); j.p.evaluate("navigator.serviceWorker.ready.then(() => true)"); j.p.wait_for_timeout(2500); j.ctx.set_offline(True); j.p.reload(wait_until='commit'); j.pret(); j.av(1); vrai(j.e()['etape'] == 'vit', 'le jeu s’ouvre sans réseau'); j.p.evaluate("MT.partie.vu = true; MT.va('marques')"); j.p.wait_for_timeout(80); j.av(7); photo(j, '34-sans-reseau'); vrai(j.p.evaluate("[...document.images].every(i => i.naturalWidth)"), 'les portraits sont là'); j.ctx.set_offline(False); return j
 
-ESSAIS = [entier, nuit_perdue, eau_perdue, retour, anglais, ecrans, sans_reseau]
+# la puce graphique n'est pas prête aux premières ouvertures : la 3D se perd aussitôt, comme sur un iPhone simulé qui s'éveille
+SANS_3D = """(() => { const k = +(sessionStorage.sans3d || 0); if (k >= %d) return; sessionStorage.sans3d = k + 1; const g = HTMLCanvasElement.prototype.getContext;
+HTMLCanvasElement.prototype.getContext = function (t, ...a) { const c = g.call(this, t, ...a); if (t === 'webgl2' && c && !c.isContextLost()) { c.getExtension('WEBGL_lose_context').loseContext(); c.createShader = () => null; } return c; }; })()"""
+def sans_3d():
+    """La 3D manque à l'ouverture, ou se perd en jouant : la page repart seule. Si elle manque toujours, la page le dit."""
+    j = Jeu(avant=SANS_3D % 2, dpr=2); vrai(j.p.evaluate('[sessionStorage.sans3d, MT.dpr].join()') == '2,2', 'deux ouvertures manquées, puis le jeu entier : ' + j.p.evaluate('[sessionStorage.sans3d, MT.dpr].join()')); j.av(1); vrai(j.e()['etape'] == 'vit', 'la ville vit'); j.fin()
+    t = time.time()
+    try: Jeu(avant=SANS_3D % 99); raise RuntimeError('le jeu démarre sans 3D')
+    except AssertionError: j = Jeu.ouverts[-1]
+    vrai(time.time() - t < 30 and j.p.evaluate("(() => { const p = document.getElementById('panne'); return !p.hidden && p.innerText.includes('Relancer'); })()"), 'la page dit qu’elle n’a pas pu démarrer'); vrai(j.p.evaluate('sessionStorage.sans3d') == '4', 'trois nouveaux essais, pas plus : ' + j.p.evaluate('sessionStorage.sans3d')); j.fin()
+    j = Jeu(sauve=SAUVE(champ=1), dpr=2); j.p.evaluate("MT.va('bassins', 1)"); j.p.wait_for_timeout(80); j.av(3); j.p.evaluate("document.getElementById('jeu').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()"); j.p.wait_for_timeout(1200); j.pret(); j.av(.6)
+    vrai(j.e()['etape'] == 'accueil' and j.p.evaluate('[MT.partie.champ, MT.dpr].join()') == '1,1.25', 'le jeu revient, plus léger, et la partie est là : %s' % j.e()); return j
+
+ESSAIS = [entier, nuit_perdue, eau_perdue, retour, anglais, ecrans, sans_reseau, sans_3d]
 rate = 0
 for f in ESSAIS:
     if len(sys.argv) > 1 and f.__name__ not in sys.argv[1:]: continue

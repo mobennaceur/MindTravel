@@ -10,7 +10,7 @@ Un essai joue le vrai jeu avec de vrais touchers. Il dit que le jeu marche, pas 
 - **iPhone** (`main`) : compile l'application, la lance sur un iPhone simulé et joue l'ouverture, la nuit et le premier champ.
 - **Safari** (`essai`) : sur des iPhone simulés, avec un doigt simulé par Xcode. Jouer dans Safari ; poser le jeu par les vrais menus, l'ouvrir par son icône, le jouer, le rouvrir sans réseau ; retrouver la version 7 derrière l'icône de la version 6.
 
-Dans le message d'un envoi sur `essai`, `[sans mac]` saute Safari et `[vite]` n'en garde qu'un essai sur une machine.
+Dans le message d'un envoi sur `essai`, `[sans mac]` saute Safari, `[vite]` n'en garde qu'un essai sur une machine, et `[app]` ajoute l'application compilée.
 
 ## Les parties jouées (`test/e2e/parcours.py`)
 
@@ -23,6 +23,7 @@ Dans le message d'un envoi sur `essai`, `[sans mac]` saute Safari et `[vite]` n'
 | anglais | le même début en anglais |
 | ecrans | sept tailles, de 320 × 568 à une tablette couchée : rien ne sort de l'écran, tout se touche |
 | sans_reseau | fermer, couper le réseau, rouvrir, jouer |
+| sans_3d | la puce graphique manque à l'ouverture, ou se perd en jouant : la page repart seule, et la partie est là ; si elle manque toujours, la page le dit |
 
 ```
 npm test                                       les règles, sans navigateur

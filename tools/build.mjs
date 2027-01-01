@@ -148,4 +148,4 @@ const kb = (f) => Math.round(statSync(f).size / 1024),
   all = list('dist/pwa'),
   js = all.filter((f) => f.endsWith('.js')).reduce((s, f) => s + kb('dist/pwa/' + f), 0),
   tot = all.reduce((s, f) => s + statSync('dist/pwa/' + f).size, 0) / 1024;
-console.log(`Mind Travel ${V} : ${all.length} fichiers, code ${js} Ko, total ${Math.round(tot)} Ko`);
+console.log(`MindTravel ${V} : ${all.length} fichiers, code ${js} Ko, total ${Math.round(tot)} Ko`);

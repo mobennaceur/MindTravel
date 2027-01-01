@@ -10,7 +10,9 @@ mkdir -p "$TEST" "$OUT/captures"
 cp -R "$APP" "$TEST/Test.app"
 P="$TEST/Test.app/public"
 cp test/ios/autocontrole.js "$P/"
-perl -pi -e 's#<script type="module" src="app.js"></script>#<script type="module" src="app.js"></script><script src="autocontrole.js" defer></script>#' "$P/index.html"
+# ces machines dessinent sans carte graphique : la copie de test s'ouvre en dessinant peu, comme dans Safari
+echo "history.replaceState(null, '', '?calme');" > "$P/calme.js"
+perl -pi -e 's#<script type="module" src="app.js"></script>#<script src="calme.js"></script><script type="module" src="app.js"></script><script src="autocontrole.js" defer></script>#' "$P/index.html"
 grep -q autocontrole.js "$P/index.html"
 
 # le modèle Pro du système le plus récent

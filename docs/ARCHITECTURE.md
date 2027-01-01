@@ -30,6 +30,10 @@ Un sommet tient sur 24 octets. Les axes du monde : x à droite, y au loin, z en 
 
 La finesse (`src/moteur/finesse.ts`) part de 2,5 points de dessin par point d'écran au plus. Quand la moyenne dépasse 20 millisecondes par image, le jeu essaie une seconde la plus petite finesse, 1,15. Si la cadence remonte, il cherche la plus grande finesse qui la tienne ; sinon le téléphone se bride lui-même, et la pleine finesse revient. Réglages affiche la cadence et la finesse relevées.
 
+## Quand la 3D se perd
+
+La puce graphique d'un téléphone redémarre parfois sous le jeu, même pendant qu'il s'ouvre. La page se recharge alors seule (`src/moteur/depart.ts`), après une attente qui s'allonge et dès qu'on la regarde. Perdue en jouant, elle revient avec un dessin plus léger et la partie enregistrée. Absente dès l'ouverture, elle est redemandée trois fois, puis la page dit qu'elle n'a pas pu démarrer.
+
 ## Ajouter une mission
 
 1. Écrire sa règle dans un fichier sans image, et ses essais dans `test/jeu.test.ts` : elle se gagne en raisonnant, presque jamais au hasard.
