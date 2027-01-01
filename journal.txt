@@ -1,0 +1,5 @@
+MINDTRAVEL safari : puce {
+MINDTRAVEL safari : la roue a cédé 1 fois
+MINDTRAVEL safari : 9 personnes au quai, 0 trempées, images par seconde 43
+MINDTRAVEL safari : premier champ semé en 5.18 jours
+Test Case '-[SafariTests.Install testDemarrage]' passed (144.244 seconds).
