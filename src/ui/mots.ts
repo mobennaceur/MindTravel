@@ -108,7 +108,7 @@ const M = {
   neufSauves: ['Tous sauvés.', 'Everyone is safe.'],
   neufTrempes: ['{a} sont rentrés trempés.', '{a} came back soaked.'],
   ouEau: ['Où sera l’eau au prochain retour ?', 'Where will the water be next time?'],
-  ouEauBut: ['Plante le jalon rouge.', 'Plant the red stake.'],
+  ouEauBut: ['Plante le drapeau rouge.', 'Plant the red flag.'],
   // cinquante jours d'eau
   eau0: ['Le champ du batelier', 'The boatman’s field'],
   eau1: ['Deux champs', 'Two fields'],
