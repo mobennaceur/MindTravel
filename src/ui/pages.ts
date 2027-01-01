@@ -181,7 +181,8 @@ export const pages = {
       E,
       el(
         'note',
-        `MindTravel, ${mot('version').toLowerCase()} ${__VERSION__}${o.fluide().ips ? `<br>${mot('fluidite', { a: o.fluide().ips })}` : ''}`,
+        (aPoser() ? mot('poser') + '<br><br>' : '') +
+          `MindTravel, ${mot('version').toLowerCase()} ${__VERSION__}${o.fluide().ips ? `<br>${mot('fluidite', { a: o.fluide().ips })}` : ''}`,
         'p',
       ),
     ]);
@@ -203,3 +204,9 @@ export const pages = {
   },
 };
 declare const __VERSION__: string;
+declare const __KIND__: string;
+/** Ouvert dans Safari sur un iPhone ou un iPad : on dit comment le garder. Posé sur l'écran d'accueil, on n'en parle plus. */
+const aPoser = () =>
+  __KIND__ === 'pwa' &&
+  (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) &&
+  !(navigator as Navigator & { standalone?: boolean }).standalone;

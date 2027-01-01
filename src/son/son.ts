@@ -21,7 +21,9 @@ export class Son {
       this.m = c.createGain();
       this.m.gain.value = reglages.son ? 0.8 : 0;
       const k = c.createDynamicsCompressor();
-      this.m.connect(k).connect(c.destination);
+      const fort = c.createGain();
+      fort.gain.value = 2; // le haut-parleur d'un téléphone est faible, et le compresseur a déjà mis les sons à la même hauteur
+      this.m.connect(k).connect(fort).connect(c.destination);
       this.bruit = c.createBuffer(1, c.sampleRate * 2, c.sampleRate);
       const d = this.bruit.getChannelData(0);
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -95,10 +97,11 @@ export class Son {
   /** Un quartier s'éteint ; une roue se bloque. */
   eteint(i: number) {
     this.note(150 - i * 14, 0.5, 0.3, 0, 'sine', 0.45);
+    this.note(430 - i * 38, 0.3, 0.14, 0, 'triangle', 0.5);
     this.souffle(500 - i * 50, 0.35, 0.3, 0, 0.9, 90);
   }
   grince(k: number) {
-    this.souffle(240 + 160 * k, 0.09, 0.1, 0, 9, 210 + 120 * k);
+    this.souffle(300 + 260 * k, 0.1, 0.7, 0, 9, 260 + 200 * k);
   }
   bloque() {
     this.note(74, 0.5, 0.5, 0, 'sine', 0.7);
@@ -143,7 +146,7 @@ export class Son {
     s.stop(a + d + 0.05);
   }
   prend() {
-    this.note(392, 0.12, 0.1, 0, 'sine', 1.3);
+    this.note(392, 0.12, 0.2, 0, 'sine', 1.3);
   }
   pose() {
     this.note(110, 0.16, 0.35, 0, 'sine', 0.6);
@@ -190,6 +193,6 @@ export class Son {
     for (let i = 0; i < 8; i++) this.souffle(2600, 0.05, 0.12, i * 0.15, 2);
   }
   rembobine() {
-    this.souffle(300, 0.6, 0.25, 0, 1.2, 1900);
+    this.souffle(300, 0.6, 0.7, 0, 1.2, 1900);
   }
 }

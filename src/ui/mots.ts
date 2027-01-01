@@ -80,6 +80,7 @@ const M = {
     'Two right predictions in a row: understood. A mission where nothing tells you: applied. Three days later: mastered.',
   ],
   // réglages
+  poser: ['Pour le garder sur ton écran : Partager, puis « Sur l’écran d’accueil ».', 'To keep it on your screen: Share, then “Add to Home Screen”.'],
   sonR: ['Son', 'Sound'],
   langueR: ['Langue', 'Language'],
   oui: ['Oui', 'On'],
