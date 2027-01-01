@@ -1,0 +1,7 @@
+MINDTRAVEL icone : puce {
+MINDTRAVEL icone : la roue a cédé 1 fois
+MINDTRAVEL icone : 9 personnes au quai, 0 trempées, images par seconde 60
+MINDTRAVEL icone : premier champ semé en 5.2 jours
+MINDTRAVEL bas de l'écran : 66 teintes
+MINDTRAVEL posé, joué, fermé, rouvert sans réseau
+Test Case '-[SafariTests.Install testInstall]' passed (356.738 seconds).
