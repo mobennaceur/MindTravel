@@ -12,7 +12,7 @@ const M = {
   arreteDit: ['La rivière monte. Tourne la roue !', 'The river is rising. Turn the wheel!'],
   bloquee: ['Bloquée.', 'Jammed.'],
   bloqueeDit: ['Plus personne ne sait comment ça marche.', 'Nobody knows how it works any more.'],
-  eux: ['Il y a 3 800 ans, des gens ont tenu tête à l’eau.', '3,800 years ago, people stood up to the water.'],
+  eux: ['D’autres ont vaincu l’eau, il y a 3 800 ans.', 'Others beat the water, 3,800 years ago.'],
   rejoindre: ['Les rejoindre', 'Join them'],
   repartir: ['Repartir', 'Set off'],
   ville0: ['La rivière monte. Cinq pannes.', 'The river is rising. Five breakdowns.'],
@@ -68,6 +68,7 @@ const M = {
   effacerOui: ['Effacer', 'Erase'],
   garder: ['Garder', 'Keep'],
   version: ['Version', 'Version'],
+  fluidite: ['Sur cet appareil : {a} images par seconde.', 'On this device: {a} frames per second.'],
   // l'écart
   doigt: ['Au doigt près !', 'To the finger!'],
   presque: ['Presque.', 'Almost.'],
@@ -82,14 +83,14 @@ const M = {
   nuit: ['La nuit des marques', 'The night of the marks'],
   nuitBut: ['Ramène les neuf au quai. Trois par voyage.', 'Bring all nine to the quay. Three per trip.'],
   nuit1: ['Tire la barque ! Ils sont neuf sur les toits.', 'Pull the boat! There are nine of them on the roofs.'],
-  nuit2: ['Voilà ce que l’eau gagne en un voyage. Et au prochain ?', 'That is what the water gains in one trip. And the next one?'],
+  nuit2: ['L’eau gagne ça à chaque voyage.', 'The water gains this on every trip.'],
   unVoyage: ['1 voyage', '1 trip'],
-  nuit3: ['Ta ligne rouge est sur toutes les maisons. Qui passe en premier ?', 'Your red line is on every house. Who goes first?'],
+  nuit3: ['Ta ligne rouge est sur chaque maison. Qui passe en premier ?', 'Your red line is on every house. Who goes first?'],
   nuit4: ['On les repêche. Ta ligne rouge passait au-dessus de ce toit.', 'We are fishing them out. Your red line was above that roof.'],
   nuit4b: ['On les repêche. Ta ligne rouge était trop basse.', 'We are fishing them out. Your red line was too low.'],
   nuit5: ['Ces traits, sur le temple… L’eau est déjà montée jusque-là.', 'Those lines on the temple… The water has been up there before.'],
-  nuit6: ['Elle reviendra l’an prochain. Et elle viendra de plus haut.', 'It will be back next year. And it will come from higher up.'],
-  ouEau: ['Où sera l’eau ?', 'Where will the water be?'],
+  nuit6: ['Elle reviendra l’an prochain. Et elle viendra de plus haut.', 'It will be back next year, and from higher up.'],
+  ouEau: ['Où sera l’eau au retour ?', 'Where will the water be?'],
   ouEauBut: ['Fais glisser le jalon, puis pars.', 'Slide the stake, then go.'],
   aLeau: ['À l’eau !', 'Overboard!'],
   // cinquante jours d'eau
@@ -121,6 +122,7 @@ const M = {
   fleuveEntre: ['Regarde : le fleuve est plus haut. Il entre !', 'Look: the river is higher. It’s coming in!'],
 } satisfies Record<string, [string, string]>;
 export type Mot = keyof typeof M;
+export const TEXTES: Record<string, [string, string]> = M;
 export const mot = (k: Mot, v?: Record<string, string | number>) => {
   let s: string = M[k][reglages.langue === 'en' ? 1 : 0];
   // l'espace avant ! ? : ; ne se coupe pas en français

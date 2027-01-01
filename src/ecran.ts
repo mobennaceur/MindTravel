@@ -16,5 +16,5 @@ export interface Ecran {
   /** Pour les essais : où en est la scène. */
   etat?(): unknown;
 }
-export type Outils = { e: Encre; ui: Ui; son: Son; partie: Partie; garde: () => void; va: (n: NomEcran, k?: number) => void };
+export type Outils = { e: Encre; ui: Ui; son: Son; partie: Partie; garde: () => void; va: (n: NomEcran, k?: number) => void; /** Images par seconde mesurées sur cet appareil, et finesse du dessin. */ fluide: () => { ips: number; finesse: number } };
 export type NomEcran = 'ville' | 'vallee' | 'marques' | 'bassins';

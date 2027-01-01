@@ -10,6 +10,7 @@ import { Fil } from '../moteur/fil.ts';
 import { Camera, type Cadrage } from '../moteur/camera.ts';
 import { tape, type Doigt } from '../moteur/doigt.ts';
 import { PALETTE, scene, type Lot, type Scene } from '../moteur/encre.ts';
+import { GAGNE, noye, TOITS } from './nuit.ts';
 import { CL, numero, Tas } from '../moteur/formes.ts';
 import { pose, vers, type V3 } from '../moteur/maths.ts';
 import { icone } from '../ui/icones.ts';
@@ -17,8 +18,6 @@ import { mot } from '../ui/mots.ts';
 
 type Etape = 'eveil' | 'rame' | 'debarque' | 'stele' | 'prevoit' | 'noyade' | 'aube';
 type Gens = { q: Quelquun; toit: number; ou: 'toit' | 'barque' | 'quai' | 'saute'; s: number; de: V3; t: number; vers: 'barque' | 'quai'; place: V3 };
-/** x, y, hauteur du toit en marques, habitants. Le plus proche n'est pas le plus pressé ; le plus rentable non plus. */
-export const TOITS: [number, number, number, number][] = [[-6.0, 7.6, 3.6, 3], [6.2, 9.4, 1.55, 2], [-8.2, 22.5, 1.3, 1], [8.2, 27.0, 2.5, 3]];
 const QUAI: V3 = [-1.9, -2.6, 0], PAUME = 4; // quatre paumes dans une marque
 export class Marques implements Ecran {
   scene: Scene;
@@ -149,7 +148,7 @@ export class Marques implements Ecran {
     this.cam.va(this.pres, 0.8);
   }
   private apres() {
-    const noyes = this.gens.filter((g) => g.ou === 'toit' && this.L > TOITS[g.toit]![2] + 0.32);
+    const noyes = this.gens.filter((g) => g.ou === 'toit' && noye(this.L, TOITS[g.toit]![2]));
     if (noyes.length) return this.noie(noyes[0]!.toit);
     if (this.gens.every((g) => g.ou === 'quai')) return this.leve();
     this.prevoit();
@@ -162,7 +161,7 @@ export class Marques implements Ecran {
     this.bouge = false;
     ui.ecart(null);
     ui.sansTraits();
-    ui.titre(mot('ouEau'), mot('ouEauBut'));
+    ui.titre(mot('ouEau'), this.voyage === 1 ? '' : mot('ouEauBut'));
     ui.soleils(0, 0);
     if (this.voyage === 1) ui.parle('meryt', 'nuit2', 'bas');
   }
@@ -271,7 +270,7 @@ export class Marques implements Ecran {
         if (g) { g.ou = 'saute'; g.vers = 'quai'; g.de = g.q.p; g.t = 0; this.te = 0; son.note(330 + 60 * this.pas++, 0.2, 0.12); }
       }
     } else if (this.etape === 'stele') {
-      const A = this.marques[this.voyage - 1]!, B = A + 1, u = borne((this.te - 0.9) / 1.5, 0, 1);
+      const A = this.marques[this.voyage - 1]!, B = A + GAGNE, u = borne((this.te - 0.9) / 1.5, 0, 1);
       this.L = A + (B - A) * u * u * (3 - 2 * u);
       if (this.te > 2.45 && this.marques.length === this.voyage) {
         this.marques.push(B);

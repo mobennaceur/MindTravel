@@ -74,7 +74,7 @@ export const pages = {
       E.replaceChildren(el('', mot('effacerSur'), 'p'), g);
     };
     E.append(e);
-    ouvre(ui, mot('reglages'), [S, L, E, el('note', `MindTravel, ${mot('version').toLowerCase()} ${__VERSION__}`, 'p')]);
+    ouvre(ui, mot('reglages'), [S, L, E, el('note', `MindTravel, ${mot('version').toLowerCase()} ${__VERSION__}${o.fluide().ips ? `<br>${mot('fluidite', { a: o.fluide().ips })}` : ''}`, 'p')]);
     // la langue change tout ce qui est écrit : en sortant, la ville se redessine
     (page!.querySelector('.sortie') as HTMLButtonElement).onclick = () => { ui.couvert = false; page?.remove(); page = null; o.va('ville'); };
   },

@@ -26,7 +26,7 @@ async function lance() {
     if (ecran) { ecran.cam.w = w; ecran.cam.h = h; ecran.cam.calcule(t); ecran.taille?.(); }
   };
   const ecrans: Record<NomEcran, (o: Outils, k?: number) => Ecran> = { ville: (o) => new Ville(o), vallee: (o) => new Vallee(o), marques: (o) => new Marques(o), bassins: (o, k) => new Bassins(o, k) };
-  const outils: Outils = { e, ui, son, partie, garde: () => gardePartie(partie), va };
+  const outils: Outils = { e, ui, son, partie, garde: () => gardePartie(partie), va, fluide: () => ({ ips: 0, finesse: dpr }) };
   function va(n: NomEcran, k?: number) {
     ecran?.ferme?.();
     ui.vide();
@@ -54,12 +54,15 @@ async function lance() {
 
   // la finesse : on vise soixante images par seconde, et on ne remonte qu'une fois
   let av = 0, main = false, lent = 0, n = 0, somme = 0;
+  outils.fluide = () => ({ ips: Math.round(ips), finesse: dpr });
+  let ips = 0;
   const mesure = (d: number) => {
     if (d > 0.1) return;
     somme += d;
     if (++n < 50) return;
     const m = somme / n;
     n = somme = 0;
+    ips = 1 / m;
     if (m > 0.0205 && dpr > 1.2) { if (++lent >= 2) { lent = 0; dpr = Math.max(1.15, dpr * 0.84); taille(); } } else lent = 0;
   };
   const boucle = (x: number) => {
@@ -76,7 +79,7 @@ async function lance() {
   Object.assign(globalThis, {
     MT: {
       version: __VERSION__, sorte: __KIND__, partie, va,
-      get ecran() { return ecran; }, get nom() { return nom; }, get dpr() { return dpr; },
+      get ecran() { return ecran; }, get fluide() { return outils.fluide(); }, get nom() { return nom; }, get dpr() { return dpr; },
       tiens() { main = true; },
       rends() { main = false; av = 0; },
       avance(s: number, pas = 1 / 60) { for (let k = Math.max(1, Math.round(s / pas)); k > 0; k--) avance(pas); },

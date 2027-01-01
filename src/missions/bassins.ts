@@ -198,7 +198,8 @@ export class Bassins implements Ecran {
     const p = this.prise;
     if (!p) return;
     if (p.q === 'equipe') {
-      let m = 86, c = -1;
+      // le doigt est revenu sur la barque : l'équipe y remonte, même si une digue est proche
+      let m = y > this.ecranDe([this.bat[0], this.bat[1], this.bat[2] + 1.6])[1] - 14 ? -1 : 86, c = -1;
       this.ter.digues.forEach((d) => {
         if (this.equipes.some((e, k) => k !== p.k && e.ou === d.k)) return;
         const e = this.ecranDe(d.milieu), q = Math.hypot(e[0] - x, e[1] - (y - 34));
@@ -261,8 +262,10 @@ export class Bassins implements Ecran {
     if (this.etape !== 'prepare') return;
     this.o.ui.boutons(this.jal && !(this.n === 0 && this.lacher === 0 && !this.equipes.some((e) => e.ou >= 0)) ? [{ t: mot('lacher'), f: () => this.lache(), i: icone('main', 30), pulse: true }] : []);
   }
+  /** Où se plante le jalon le long du mur ; les maisons du village en cachent la moitié. */
+  private coin(i: number) { return i === this.c.village ? 0.16 : 0.4; }
   private pres(b: Bassin): Cadrage {
-    const m = this.ter.mur(b, 0.52, 3.2);
+    const m = this.ter.mur(b, this.coin(b.i) + 0.12, 3.2);
     return { de: [m[0] * 0.96, m[1] - 10.5, b.fond + 7.6], a: [m[0], m[1], b.fond + 1.1], f: 23, large: 8.6 };
   }
   // ——— le lâcher
@@ -498,7 +501,7 @@ export class Bassins implements Ecran {
     const { cam } = this, zr = this.eau.fleuve * MARQUE, w = cam.w, h = cam.h, loin = cam.c !== this.large;
     if (!loin && this.etape !== 'fini') {
       // la barque des équipes attend au bas de l'écran, quel que soit l'appareil
-      const a = cam.sol(w * 0.12, h * 0.845, zr), b = cam.sol(w * 0.88, h * 0.845, zr);
+      const l = Math.min(w * 0.38, h * 0.2), a = cam.sol(w / 2 - l, h * 0.845, zr), b = cam.sol(w / 2 + l, h * 0.845, zr);
       this.bat = [(a[0] + b[0]) / 2, a[1], zr];
       this.batE = (b[0] - a[0]) / 16;
     }
@@ -549,7 +552,7 @@ export class Bassins implements Ecran {
   private jalonDessine(t: number) {
     const j = this.jal, p = this.prise, E = this.batE;
     let but: V3, h = 4.6, g = 3.4;
-    if (j) { const m = this.ter.mur(this.ter.bassins[j.b]!, 0.4, j.h, 0.35); but = m; h = 3.4; g = 3; }
+    if (j) { const m = this.ter.mur(this.ter.bassins[j.b]!, this.coin(j.b), j.h, 0.35); but = m; h = 3.4; g = 3; }
     else if (p?.q === 'jalon') but = this.cam.sol(this.x, this.y - 30, this.ter.haut * 0.5 + 1);
     else if (this.etape === 'coule' || this.etape === 'deborde') { but = [this.bat[0] + 6.1 * E, this.bat[1], this.bat[2] + 0.7 * E]; h = 4.2 * E; g = 3 * E; }
     else { but = [this.bat[0] + 6.1 * E, this.bat[1], this.bat[2] + 0.7 * E]; h = 4.2 * E; g = 3 * E; }
@@ -560,7 +563,7 @@ export class Bassins implements Ecran {
     pose(but, 0, 1, this.lj.MO);
     const regle = p?.q === 'jalon' && j && !this.cam.enRoute ? Math.round((j.h - this.eau.d[j.b]!) * 2) / 2 : null;
     if (regle === null) this.o.ui.etiquette(null);
-    else { const q = this.ecranDe(this.ter.mur(this.ter.bassins[j!.b]!, 0.4, j!.h, 0.35)), v = Math.abs(regle), n = (v < 1 && v > 0 ? '' : String(Math.floor(v))) + (v % 1 ? '½' : ''); this.o.ui.etiquette([q[0] - 16, q[1]], regle === 0 ? '=' : (regle < 0 ? '−' : '+') + n); }
+    else { const q = this.ecranDe(this.ter.mur(this.ter.bassins[j!.b]!, this.coin(j!.b), j!.h, 0.35)), v = Math.abs(regle), n = (v < 1 && v > 0 ? '' : String(Math.floor(v))) + (v % 1 ? '½' : ''); this.o.ui.etiquette([q[0] - 16, q[1]], regle === 0 ? '=' : (regle < 0 ? '−' : '+') + n); }
     // la ligne prévue sur le mur, et la ligne d'eau quand on mesure
     const { ui } = this.o;
     if (j && (this.etape === 'prepare' || this.etape === 'coule' || this.etape === 'mesure')) {
@@ -569,7 +572,7 @@ export class Bassins implements Ecran {
       if (this.etape === 'mesure' && this.te > 0.45) {
         const d = this.dernier!.d;
         ui.ligne('eau', L(d), '#FFF6DC', false, 4);
-        const k = sortie((this.te - 0.7) / 0.35), x = 0.54, a = this.ecranDe(this.ter.mur(b, x, j.h, 0.1)), c = this.ecranDe(this.ter.mur(b, x, j.h + (d - j.h) * k, 0.1));
+        const k = sortie((this.te - 0.7) / 0.35), x = this.coin(j.b) + 0.14, a = this.ecranDe(this.ter.mur(b, x, j.h, 0.1)), c = this.ecranDe(this.ter.mur(b, x, j.h + (d - j.h) * k, 0.1));
         if (Math.abs(d - j.h) > 0.3 && k > 0) ui.mesure('ecart', a, c);
       }
     } else { ui.oublie('prevu'); ui.oublie('eau'); ui.oublie('ecart'); }

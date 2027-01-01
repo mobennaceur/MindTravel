@@ -28,9 +28,9 @@ export class Ui {
   constructor() {
     this.svg.id = 'traits';
     this.racine.before(this.svg);
-    this.ou.append(this.h1, this.p, this.sol);
+    this.ou.append(this.h1, this.p);
     this.haut.append(this.ou);
-    this.racine.append(this.haut, this.ec, this.bas, this.voile);
+    this.racine.append(this.haut, this.sol, this.ec, this.bas, this.voile);
   }
   /** Une page couvre la scène : inutile de la dessiner. */
   couvert = false;
@@ -104,12 +104,14 @@ export class Ui {
     b.dataset.t = t;
     this.racine.insertBefore(b, this.bas);
     this.bulle = b;
+    this.racine.classList.toggle('parle-haut', ou === 'haut');
     requestAnimationFrame(() => requestAnimationFrame(() => b.classList.remove('parti')));
     if (duree) setTimeout(() => this.bulle === b && this.tais(), duree * 1000);
   }
   tais() {
     const b = this.bulle;
     this.bulle = null;
+    this.racine.classList.remove('parle-haut');
     if (!b) return;
     b.classList.add('parti');
     setTimeout(() => b.remove(), 380);
